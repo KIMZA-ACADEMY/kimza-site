@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mwzmb3az">
-<link rel="stylesheet" href="app.css?v=mwzmb3az">
+<link rel="stylesheet" href="site.css?v=mx0p9x3x">
+<link rel="stylesheet" href="app.css?v=mx0p9x3x">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mwzmb3az"></script>
-<script src="portal-i18n.js?v=mwzmb3az"></script>
+<script src="app.js?v=mx0p9x3x"></script>
+<script src="portal-i18n.js?v=mx0p9x3x"></script>
 
 <script>
 (async function () {
@@ -39,8 +39,9 @@
 
   function jitsiUrl(s) {
     var nm = encodeURIComponent((prof.full_name || "KIMZA").replace(/"/g, ""));
-    return "https://meet.jit.si/" + encodeURIComponent(s.room) + "#userInfo.displayName=%22" + nm + "%22&config.prejoinPageEnabled=false";
+    return "https://" + SERVER + "/" + encodeURIComponent(s.room) + "#userInfo.displayName=%22" + nm + "%22&config.prejoinPageEnabled=false";
   }
+  var SERVER = "meet.ffmuc.net";   // a public Jitsi server that does NOT need a logged-in moderator (meet.jit.si does); the teacher can change it
   function joinUrl(s) { return s.provider === "link" && s.link ? s.link : jitsiUrl(s); }
   function fmt(d) { try { return new Date(d).toLocaleString("ar", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch (e) { return String(d); } }
   function left(ms) {
@@ -57,6 +58,7 @@
   }
 
   async function load() {
+    try { var sv = (await sb.from("teacher_settings").select("value").eq("key", "live_server").maybeSingle()).data; if (sv && /^[a-z0-9.-]+$/i.test(sv.value || "")) SERVER = sv.value; } catch (e) {}
     var q = sb.from("live_sessions").select("*").order("starts_at");
     var r = await q;
     var list = r.data || [];
@@ -87,7 +89,8 @@
     var h = '<h1>🎥 الحصص المباشرة</h1>';
     if (!IS_T) h += '<p class="muted">تفتح الغرفة قبل موعد الحصة بـ 10 دقائق. اضغط «انضم الآن» وسيفتح الاجتماع في صفحة جديدة. اسمح للمتصفح باستخدام الميكروفون (والكاميرا إن طلب المعلم).</p>';
     if (IS_T) {
-      var lv = '<option value="">كل الطلاب</option>' + LEVELS.map(function (l) { return '<option value="L:' + l + '">مستوى ' + l + "</option>"; }).join("") + Object.keys(groups).map(function (g) { return '<option value="G:' + g + '">مجموعة: ' + esc(groups[g]) + "</option>"; }).join("");
+      h += '<div class="tile" style="margin-bottom:10px"><strong>🖥 سيرفر الفيديو:</strong> <input id="lvSrv" dir="ltr" value="' + esc(SERVER) + '" style="max-width:240px"> <button class="btn btn-ghost sm" id="lvSrvSave" type="button">حفظ</button><div class="muted" style="font-size:.85rem;margin-top:4px">السيرفر الرسمي meet.jit.si يشترط تسجيل دخول المشرف (Google) وإلا تبقى الغرفة «بانتظار المشرف». السيرفر الافتراضي هنا لا يشترط ذلك: أول من يدخل يصبح مشرفاً، ويمكنه جعل أي شخص مشرفاً من قائمة المشاركين (⋮ ← منح صلاحيات المشرف).</div></div>';
+      var lv ='<option value="">كل الطلاب</option>' + LEVELS.map(function (l) { return '<option value="L:' + l + '">مستوى ' + l + "</option>"; }).join("") + Object.keys(groups).map(function (g) { return '<option value="G:' + g + '">مجموعة: ' + esc(groups[g]) + "</option>"; }).join("");
       h += '<div class="tile"><h2 style="margin-top:0" id="lvFormT">جدولة حصة جديدة</h2><div class="form" id="lvForm">' +
         '<div><label for="lvTitle">عنوان الحصة</label><input id="lvTitle" placeholder="مثال: حصة A1 - الدرس 5"></div>' +
         '<div class="row" style="border:0;padding:0;justify-content:flex-start;gap:16px;flex-wrap:wrap"><div><label for="lvAud">لمن؟</label><select id="lvAud">' + lv + "</select></div>" +
@@ -150,6 +153,10 @@
       await sb.from("live_sessions").update({ cancelled: !s.cancelled }).eq("id", id); load(); }); });
     app.querySelectorAll("[data-del]").forEach(function (b) { b.addEventListener("click", async function () {
       if (!confirm("حذف هذه الحصة نهائياً؟")) return; await sb.from("live_sessions").delete().eq("id", b.getAttribute("data-del")); load(); }); });
+    if ($("lvSrvSave")) $("lvSrvSave").addEventListener("click", async function () {
+      var v = $("lvSrv").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""); if (!/^[a-z0-9.-]+$/i.test(v)) { KZ.toast("اسم السيرفر غير صحيح.", true); return; }
+      var r = await sb.from("teacher_settings").upsert({ key: "live_server", value: v }); KZ.toast(r.error ? "تعذر الحفظ." : "حُفظ ✅", !!r.error); if (!r.error) { SERVER = v; load(); }
+    });
     app.querySelectorAll("[data-copy]").forEach(function (b) { b.addEventListener("click", function () {
       var s = list.filter(function (x) { return String(x.id) === b.getAttribute("data-copy"); })[0]; if (!s) return;
       var txt = "🎥 " + s.title + "\n" + fmt(s.starts_at) + " (" + s.duration_min + " دقيقة)\nادخل من صفحة «الحصص المباشرة» في الموقع: " + location.origin + "/live.html";
