@@ -302,38 +302,51 @@
   // ----- search box above every long list (students, lessons ...): type a few letters to filter -----
   function nrm(t) { return String(t || "").toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); }); }
   KZ.enhanceSelects = function (root) {
+    if (!(KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff"))) return;
     (root || document).querySelectorAll("select").forEach(function (sel) {
-      if (!(KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff"))) return;
-      if (sel.dataset.kzs || sel.dataset.nosearch || sel.options.length < 8) return;
+      if (sel.dataset.kzs || sel.dataset.nosearch || sel.options.length < 8 || !sel.parentNode) return;
       sel.dataset.kzs = "1";
-      var inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "🔎 ابحث بالاسم أو الرقم…"; inp.setAttribute("aria-label", "بحث في القائمة");
+      // the search box and its list live together in one wrapper, so they can never drift apart
+      var wrap = document.createElement("div"); wrap.className = "kzs-wrap"; wrap.style.cssText = "display:block;width:100%";
+      sel.parentNode.insertBefore(wrap, sel);
+      var inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "🔎 ابحث في هذه القائمة…"; inp.setAttribute("aria-label", "بحث في القائمة");
       inp.style.cssText = "display:block;width:100%;margin-bottom:4px;box-sizing:border-box";
-      sel.parentNode.insertBefore(inp, sel);
-      var snap = null;
-      function opts() { return Array.prototype.map.call(sel.options, function (o) { return { v: o.value, t: o.textContent, sel: o.selected, d: o.disabled }; }); }
-      function fill(list, keep) {
-        var chosen = {}; Array.prototype.forEach.call(sel.selectedOptions || [], function (o) { chosen[o.value] = 1; });
-        sel.innerHTML = ""; list.forEach(function (o) { var e = document.createElement("option"); e.value = o.v; e.textContent = o.t; e.disabled = o.d; if (chosen[o.v] || (keep && o.sel && !Object.keys(chosen).length)) e.selected = true; sel.appendChild(e); });
+      wrap.appendChild(inp); wrap.appendChild(sel);
+      var all = null, mine = false;
+      function read() { return Array.prototype.map.call(sel.options, function (o) { return { v: o.value, t: o.textContent, d: o.disabled }; }); }
+      function fill(list, keepVal) {
+        mine = true; sel.innerHTML = "";
+        list.forEach(function (o) { var e = document.createElement("option"); e.value = o.v; e.textContent = o.t; e.disabled = o.d; sel.appendChild(e); });
+        if (keepVal !== undefined && keepVal !== null) sel.value = keepVal;
+        setTimeout(function () { mine = false; }, 0);
       }
+      // the page refilled the list by itself (a new set of students, lessons ...): forget the old copy and the typed text
+      new MutationObserver(function () { if (mine) return; all = null; inp.value = ""; }).observe(sel, { childList: true });
       inp.addEventListener("input", function () {
-        var q = nrm(inp.value.trim());
-        if (!snap) snap = opts();
-        var sv = sel.value;
-        if (!q) { var all = snap; snap = null; fill(all, false); if (sv) sel.value = sv; return; }
+        var q = nrm(inp.value.trim()), sv = sel.value;
+        if (!all) all = read();
+        if (!q) { fill(all, sv); return; }
         var words = q.split(/\s+/);
-        var m = snap.filter(function (o) { var t = nrm(o.t); return o.v === sv || words.every(function (w) { return t.indexOf(w) >= 0; }); });
-        fill(m, false); if (sv) sel.value = sv;
+        var m = all.filter(function (o) { var t = nrm(o.t + " " + o.v); return o.v === sv || words.every(function (w) { return t.indexOf(w) >= 0; }); });
+        fill(m, sv);
       });
-      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var f = Array.prototype.filter.call(sel.options, function (o) { return o.value !== ""; })[0]; if (f && !sel.multiple) { sel.value = f.value; sel.dispatchEvent(new Event("change", { bubbles: true })); } } });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return; e.preventDefault();
+        var f = Array.prototype.filter.call(sel.options, function (o) { return o.value !== "" && !o.disabled; })[0];
+        if (f && !sel.multiple) { sel.value = f.value; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+      });
     });
   };
   // ----- teacher panel: a search box above every long list of rows/cards/table rows -----
   KZ.enhanceLists = function (root) {
     if (!(KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff"))) return;
-    var scope = root.querySelector ? root.querySelector("#view") : null; if (!scope || scope.querySelector("#stQ")) return;
+    var scope = root.querySelector ? root.querySelector("#view") : null; if (!scope) return;
+    // remove search boxes whose list has been replaced by the page
+    document.querySelectorAll("input[data-kzl]").forEach(function (i) { if (!i._host || !i._host.isConnected) { if (i._cnt) i._cnt.remove(); i.remove(); } });
+    if (scope.querySelector("#stQ")) return;
     var cands = [];
     scope.querySelectorAll("*").forEach(function (el) {
-      if (el.dataset.kzl || el.tagName === "SELECT" || el.tagName === "NAV" || el.tagName === "THEAD" || el.closest("[data-kzl-skip]")) return;
+      if (el.dataset.kzl || el.tagName === "SELECT" || el.tagName === "NAV" || el.tagName === "THEAD" || el.closest("[data-kzl-skip],.kzs-wrap")) return;
       var kids = Array.prototype.filter.call(el.children, function (c) { return c.nodeType === 1; });
       if (kids.length < 8) return;
       var sig = kids[0].tagName + "." + (kids[0].className || "").toString().split(" ")[0];
@@ -342,21 +355,23 @@
       var avg = same.reduce(function (s, c) { return s + (c.textContent || "").trim().length; }, 0) / same.length;
       if (avg < 12) return;                                   // buttons / chips / tabs
       if (same[0].tagName === "OPTION" || same[0].tagName === "LI" && el.closest(".agroups,.tabs")) return;
-      cands.push({ el: el, items: same });
+      cands.push({ el: el, sig: sig });
     });
     cands.forEach(function (c) {
-      // skip containers nested in another candidate (keep the outermost)
-      if (cands.some(function (o) { return o.el !== c.el && o.el.contains(c.el); })) return;
+      if (cands.some(function (o) { return o.el !== c.el && o.el.contains(c.el); })) return;   // keep the outermost
       if (c.el.dataset.kzl) return; c.el.dataset.kzl = "1";
       var host = c.el.tagName === "TBODY" ? c.el.closest("table") : c.el;
-      var inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "🔎 ابحث في هذه القائمة بالاسم أو أي كلمة…"; inp.setAttribute("aria-label", "بحث في القائمة");
-      inp.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:6px 0 10px"; inp.dataset.kzl = "1";
-      host.parentNode.insertBefore(inp, host);
-      var cnt = document.createElement("div"); cnt.className = "muted"; cnt.style.cssText = "margin:-4px 0 8px;font-size:.85rem"; inp.after(cnt);
+      var holder = host.parentNode; if (!holder) return;
+      var inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "🔎 ابحث في القائمة التي تحته…"; inp.setAttribute("aria-label", "بحث في القائمة");
+      inp.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:6px 0 4px;grid-column:1/-1;flex:0 0 100%"; inp.dataset.kzl = "1"; inp._host = c.el;
+      holder.insertBefore(inp, host);
+      var cnt = document.createElement("div"); cnt.className = "muted"; cnt.style.cssText = "margin:0 0 8px;font-size:.85rem;grid-column:1/-1;flex:0 0 100%"; inp.after(cnt); inp._cnt = cnt;
       inp.addEventListener("input", function () {
+        // the rows are read again at every keystroke, so a list the page redrew is still searched
+        var items = Array.prototype.filter.call(c.el.children, function (k) { return k.nodeType === 1 && k.tagName + "." + (k.className || "").toString().split(" ")[0] === c.sig; });
         var q = nrm(inp.value.trim()), words = q ? q.split(/\s+/) : [], shown = 0;
-        c.items.forEach(function (it) { var ok = !words.length || words.every(function (w) { return nrm(it.textContent).indexOf(w) >= 0; }); it.style.display = ok ? "" : "none"; if (ok) shown++; });
-        cnt.textContent = words.length ? shown + " من " + c.items.length : "";
+        items.forEach(function (it) { var ok = !words.length || words.every(function (w) { return nrm(it.textContent).indexOf(w) >= 0; }); it.style.display = ok ? "" : "none"; if (ok) shown++; });
+        cnt.textContent = words.length ? shown + " من " + items.length : "";
       });
     });
   };
