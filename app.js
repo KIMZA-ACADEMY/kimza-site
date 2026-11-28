@@ -421,6 +421,7 @@
           var pend = dt.filter(function (t) { return !dn[t.id]; }); if (pend.length) out.push({ n: pend.length, icon: "✅", text: "مهام جديدة لك" + (pend.length > 1 ? " (" + pend.length + ")" : ""), href: "dashboard.html" });
         } catch (e) {}
       }
+      try { if (KZ.profile.role === "student") { var svs = (await sb.from("surveys").select("id,title").eq("closed", false)).data || [], dn = ((await sb.from("survey_answers").select("survey_id").eq("user_id", uid)).data || []).map(function (x) { return x.survey_id; }); svs.filter(function (x) { return dn.indexOf(x.id) < 0; }).forEach(function (x) { out.push({ n: 1, icon: "📋", text: "استبيان بانتظارك: " + x.title, href: "dashboard.html?survey=" + x.id }); }); } } catch (e) {}
       try { var ru = (await sb.rpc("room_unread")).data || []; ru.forEach(function (x) { add(x.n, "💬", "رسائل جديدة في " + roomName(x.room), "community.html#room=" + encodeURIComponent(x.room)); }); } catch (e) {}
       if (isT) { try { localStorage.setItem("kz-bell-dis-" + uid, JSON.stringify(dis)); } catch (e) {} KZ._bellRaw = r; }
       items = out;
@@ -1090,7 +1091,7 @@
       if (!KZ.profile || KZ.profile.role !== "student") return;
       var ss = (await sb.from("surveys").select("id,title,intro,questions,closed").eq("closed", false).order("id")).data || [];
       var mine = ((await sb.from("survey_answers").select("survey_id").eq("user_id", KZ.user.id)).data || []).map(function (x) { return x.survey_id; });
-      var sk = {}; try { sk = JSON.parse(sessionStorage.getItem("kz-sv-skip") || "{}"); } catch (e) {}
+      var sk = {}; try { sk = JSON.parse(sessionStorage.getItem("kz-sv-skip") || "{}"); } catch (e) {} if (/[?&]survey=/.test(location.search)) sk = {};
       var s = ss.filter(function (x) { return mine.indexOf(x.id) < 0 && !sk[x.id]; })[0]; if (!s) return;
       var qs = s.questions || [], ans = {};
       var ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
