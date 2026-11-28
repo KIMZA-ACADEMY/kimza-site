@@ -96,7 +96,7 @@
       '<button class="btn btn-ghost sm" id="lookBtn" type="button" title="مظهري" aria-label="مظهري" style="color:var(--cream)">🎨</button>' + '<span class="who">' + esc(prof ? prof.full_name : "") + '</span><button class="btn btn-ghost sm" id="logoutBtn" type="button" style="color:var(--cream)">خروج</button></nav></div>';
     var el = document.getElementById("appHeader");
     if (el) el.innerHTML = h;
-    try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {}
+    try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {} try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {}
     try { KZ.startSelectSearch(); } catch (e) {}
     if (isT) { try { sb.from("name_requests").select("id", { count: "exact", head: true }).eq("status", "pending").then(function (r) { var n = r && r.count; var l = document.querySelector('#appHeader a[href="account.html"]'); if (n && l) l.insertAdjacentHTML("beforeend", ' <span style="background:#c62828;color:#fff;border-radius:20px;padding:0 8px;font-weight:800">' + n + "</span>"); }); } catch (e) {} }
     try { KZ.notifyStart(); } catch (e) {}
@@ -1145,5 +1145,65 @@
         KZ.toast("شكراً لك 🌟 رأيك وصلنا."); ov.remove();
       };
     } catch (e) {}
+  };
+})();
+
+// ----- private to-do list: a floating button for every account (students, assistants, teacher) -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var EX = ["مراجعة كلمات اليوم", "قراءة القرآن", "قراءة قصة قصيرة بالإنجليزي", "الاستماع للقصة 3 مرات", "حل الواجب", "مساعدة أمي في المطبخ"];
+  KZ.mountTodoButton = function () {
+    if (document.getElementById("kzTodo") || !KZ.user) return;
+    var sb = KZ.sb, esc = KZ.esc, items = [], open = false;
+    var b = document.createElement("button"); b.id = "kzTodo"; b.type = "button";
+    b.style.cssText = "position:fixed;z-index:901;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.95";
+    b.setAttribute("aria-label", "قائمة مهامي الخاصة (اسحب الزر لتحريكه)"); b.title = "قائمة مهامي الخاصة (اسحب الزر لتحريكه)";
+    b.innerHTML = '✅<span id="kzTodoN" style="position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#D4AF37;color:#0B1F44;font:700 12px/20px sans-serif;text-align:center;padding:0 5px;display:none"></span>';
+    document.body.appendChild(b);
+    KZ.dragFab(b, "kz-fab-todo", 8, function () { return Math.round(innerHeight * 0.42) + 104; });
+    var panel = document.createElement("div"); panel.id = "kzTodoP"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "قائمة مهامي");
+    panel.style.cssText = "position:fixed;z-index:902;width:min(340px,92vw);max-height:min(78vh,560px);overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:14px;line-height:1.6";
+    document.body.appendChild(panel);
+    function count() { var n = items.filter(function (x) { return !x.done; }).length, e = document.getElementById("kzTodoN"); if (e) { e.textContent = n; e.style.display = n ? "block" : "none"; } }
+    function place() {
+      var r = b.getBoundingClientRect(), w = Math.min(340, innerWidth * 0.92);
+      var left = r.left > innerWidth / 2 ? r.left - w - 8 : r.right + 8; left = Math.max(8, Math.min(innerWidth - w - 8, left));
+      panel.style.left = left + "px"; panel.style.right = "auto"; var ph = panel.offsetHeight || 300; panel.style.top = Math.max(8, Math.min(innerHeight - ph - 8, r.top - 20)) + "px";
+    }
+    async function load() { var r = await sb.from("todos").select("id,body,done,pos").order("pos").order("id"); items = r.data || []; count(); if (open) draw(); }
+    async function saveOrder() { for (var i = 0; i < items.length; i++) { if (items[i].pos !== i) { items[i].pos = i; await sb.from("todos").update({ pos: i }).eq("id", items[i].id); } } }
+    function draw() {
+      var h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:1.05rem">✅ قائمة مهامي</strong><button type="button" id="tdX" class="btn btn-ghost sm" aria-label="إغلاق">✕</button></div>' +
+        '<div style="font-size:.8rem;opacity:.75;margin-bottom:8px">قائمة خاصة بك وحدك، لا يراها أحد غيرك.</div>' +
+        '<form id="tdF" style="display:flex;gap:6px;margin-bottom:8px"><input id="tdI" maxlength="300" placeholder="اكتب شيئاً تريد فعله..." style="flex:1;min-width:0"><button class="btn btn-primary sm" type="submit">إضافة</button></form>';
+      if (!items.length) h += '<div style="font-size:.9rem;margin:6px 0 4px">أمثلة لما يمكنك كتابته (اضغط مثالاً لتضعه في الخانة):</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + EX.map(function (t) { return '<button type="button" class="btn btn-ghost sm" data-ex="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>";
+      h += '<div id="tdL">' + items.map(function (it, i) {
+        return '<div class="tdr" data-id="' + it.id + '" style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line,#ddd)"><input type="checkbox" style="flex:none;width:20px;min-width:20px;height:20px;padding:0;margin:0" data-ck="' + it.id + '"' + (it.done ? " checked" : "") + ' aria-label="تم"><span style="flex:1 1 0;min-width:0;word-break:break-word;' + (it.done ? "text-decoration:line-through;opacity:.55" : "") + '">' + esc(it.body) + "</span>" +
+          '<button type="button" class="btn btn-ghost sm" style="flex:none;min-width:0;padding:2px 8px;width:auto" data-up="' + it.id + '"' + (i === 0 ? " disabled" : "") + ' aria-label="للأعلى">▲</button><button type="button" class="btn btn-ghost sm" style="flex:none;min-width:0;padding:2px 8px;width:auto" data-dn="' + it.id + '"' + (i === items.length - 1 ? " disabled" : "") + ' aria-label="للأسفل">▼</button><button type="button" class="btn btn-ghost sm" style="flex:none;min-width:0;padding:2px 8px;width:auto" data-rm="' + it.id + '" aria-label="حذف">🗑</button></div>';
+      }).join("") + "</div>";
+      if (items.some(function (x) { return x.done; })) h += '<div style="margin-top:8px"><button type="button" class="btn btn-ghost sm" id="tdClr">🧹 احذف المنجزة</button></div>';
+      panel.innerHTML = h;
+      panel.querySelector("#tdX").onclick = function () { toggle(false); };
+      var inp = panel.querySelector("#tdI");
+      panel.querySelectorAll("[data-ex]").forEach(function (x) { x.onclick = function () { inp.value = x.getAttribute("data-ex"); inp.focus(); }; });
+      panel.querySelector("#tdF").onsubmit = async function (e) {
+        e.preventDefault(); var v = inp.value.trim(); if (!v) return;
+        var r = await sb.from("todos").insert({ body: v, pos: items.length }).select("id,body,done,pos").single();
+        if (r.error) { KZ.toast(/limit/i.test(r.error.message || "") ? "وصلت إلى 100 مهمة. احذف بعضها." : "تعذرت الإضافة.", true); return; }
+        items.push(r.data); count(); draw(); var n = panel.querySelector("#tdI"); if (n) n.focus();
+      };
+      panel.querySelectorAll("[data-ck]").forEach(function (c) { c.onchange = async function () { var it = items.filter(function (x) { return String(x.id) === c.getAttribute("data-ck"); })[0]; it.done = c.checked; await sb.from("todos").update({ done: c.checked }).eq("id", it.id); count(); draw(); }; });
+      function move(id, d) { var i = items.findIndex(function (x) { return String(x.id) === id; }), j = i + d; if (i < 0 || j < 0 || j >= items.length) return; var t = items[i]; items[i] = items[j]; items[j] = t; draw(); saveOrder(); }
+      panel.querySelectorAll("[data-up]").forEach(function (x) { x.onclick = function () { move(x.getAttribute("data-up"), -1); }; });
+      panel.querySelectorAll("[data-dn]").forEach(function (x) { x.onclick = function () { move(x.getAttribute("data-dn"), 1); }; });
+      panel.querySelectorAll("[data-rm]").forEach(function (x) { x.onclick = async function () { var id = x.getAttribute("data-rm"); items = items.filter(function (i) { return String(i.id) !== id; }); count(); draw(); await sb.from("todos").delete().eq("id", id); saveOrder(); }; });
+      place();
+      var cl = panel.querySelector("#tdClr"); if (cl) cl.onclick = async function () { var ids = items.filter(function (x) { return x.done; }).map(function (x) { return x.id; }); items = items.filter(function (x) { return !x.done; }); count(); draw(); await sb.from("todos").delete().in("id", ids); saveOrder(); };
+    }
+    function toggle(on) { open = on === undefined ? !open : on; panel.hidden = !open; if (open) { place(); draw(); var i = panel.querySelector("#tdI"); if (i && innerWidth > 700) i.focus(); } }
+    b.addEventListener("click", function () { toggle(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) toggle(false); });
+    window.addEventListener("resize", function () { if (open) place(); });
+    load();
   };
 })();
