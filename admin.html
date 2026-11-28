@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx0vn6an">
-<link rel="stylesheet" href="app.css?v=mx0vn6an">
+<link rel="stylesheet" href="site.css?v=mx11u0dx">
+<link rel="stylesheet" href="app.css?v=mx11u0dx">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx0vn6an"></script>
-<script src="portal-i18n.js?v=mx0vn6an"></script>
-<script src="i18n.js?v=mx0vn6an"></script>
+<script src="app.js?v=mx11u0dx"></script>
+<script src="portal-i18n.js?v=mx11u0dx"></script>
+<script src="i18n.js?v=mx11u0dx"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -226,10 +226,10 @@
       if (G("bwSys").checked) { if (confirm("سترسَل الرسالة أيضاً داخل الموقع إلى " + q.length + " طالباً. متابعة؟")) await sysCopy(); }
       function step() {
         if (i >= q.length) { G("bwQ").innerHTML = '<div class="infobox" style="margin-top:12px">✅ انتهت القائمة. فتحتَ واتساب لـ ' + done + " من " + q.length + " طالباً.</div>"; return; }
-        var p = q[i], msg = tp.split("{name}").join(p.full_name || ""), url = "https://api.whatsapp.com/send?phone=" + waNum(p) + "&text=" + encodeURIComponent(msg);
+        var p = q[i], msg = tp.split("{name}").join(p.full_name || ""), url = "https://web.whatsapp.com/send?phone=" + waNum(p) + "&text=" + encodeURIComponent(msg);
         if (!waNum(p)) { i++; step(); return; }
         G("bwQ").innerHTML = '<div class="tile" style="margin-top:12px;border:2px solid var(--gold)"><strong>' + (i + 1) + " من " + q.length + ": " + esc(p.full_name) + '</strong><div style="white-space:pre-wrap;background:#e7f7e3;color:#0b3d1c;border-radius:12px;padding:10px;margin:8px 0">' + esc(msg) + '</div>' +
-          '<div class="btns"><a class="btn btn-primary" id="bwOpen" href="' + esc(url) + '" target="_blank" rel="noopener">📲 افتح واتساب لهذا الطالب</a><button class="btn btn-ghost" id="bwCopy" type="button">📋 انسخ الرسالة</button><button class="btn btn-ghost" id="bwNext" type="button">تمّ، التالي ›</button><button class="btn btn-ghost" id="bwSkip" type="button">تخطَّ</button></div><div class="bar" style="height:6px;background:var(--line);border-radius:6px;margin-top:10px"><i style="display:block;height:6px;border-radius:6px;background:var(--gold);width:' + Math.round(i / q.length * 100) + '%"></i></div></div>';
+          '<div class="btns"><a class="btn btn-primary" id="bwOpen" href="' + esc(url) + '" target="kzwa">📲 افتح واتساب لهذا الطالب (نفس التبويب)</a><button class="btn btn-ghost" id="bwCopy" type="button">📋 انسخ الرسالة</button><button class="btn btn-ghost" id="bwNext" type="button">تمّ، التالي ›</button><button class="btn btn-ghost" id="bwSkip" type="button">تخطَّ</button></div><div class="bar" style="height:6px;background:var(--line);border-radius:6px;margin-top:10px"><i style="display:block;height:6px;border-radius:6px;background:var(--gold);width:' + Math.round(i / q.length * 100) + '%"></i></div></div>';
         G("bwOpen").addEventListener("click", function () { done++; setTimeout(function () { var b = G("bwNext"); if (b) b.focus(); }, 400); });
         G("bwCopy").addEventListener("click", function () { try { navigator.clipboard.writeText(msg); KZ.toast("نُسخت الرسالة، الصقها في واتساب."); } catch (e) { KZ.toast("تعذر النسخ.", true); } });
         G("bwNext").addEventListener("click", function () { i++; step(); });
