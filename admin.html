@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx20smdn">
-<link rel="stylesheet" href="app.css?v=mx20smdn">
+<link rel="stylesheet" href="site.css?v=mx218f3a">
+<link rel="stylesheet" href="app.css?v=mx218f3a">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx20smdn"></script>
-<script src="portal-i18n.js?v=mx20smdn"></script>
-<script src="i18n.js?v=mx20smdn"></script>
+<script src="app.js?v=mx218f3a"></script>
+<script src="portal-i18n.js?v=mx218f3a"></script>
+<script src="i18n.js?v=mx218f3a"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -78,7 +78,7 @@
   var GROUPS = [
     ["👥", "الطلاب", ["perf", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
-    ["💬", "التواصل والمهام", ["dtasks", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
+    ["💬", "التواصل والمهام", ["dtasks", "daily", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
     ["🎨", "الموقع والتصميم", ["designer", "texts", "courses", "themes", "features"]],
     ["⚙️", "الإعدادات", ["settings", "devices", "staff", "audit"]]
@@ -88,7 +88,7 @@
   TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
-  TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.audit = "🕵️ مراقبة المراسلات";
+  TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.audit = "🕵️ مراقبة المراسلات";
   function groupOf(name) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][2].indexOf(name) >= 0) return i; return 0; }
   app.innerHTML = '<h1>لوحة المعلم</h1><div class="agroups" id="agroups" role="tablist">' +
     GROUPS.map(function (g, i) { return g[2].some(canTab) ? '<button type="button" data-g="' + i + '" aria-selected="false"><span aria-hidden="true">' + g[0] + "</span> " + g[1] + "</button>" : ""; }).join("") +
@@ -2163,6 +2163,20 @@
       if (!fr.length) { KZ.toast("اختر شيئاً واحداً على الأقل للوجه.", true); return; }
       var r = await sb.from("card_layout").upsert({ scope: sc, skey: key, front: fr, back: bk }, { onConflict: "scope,skey" }); KZ.toast(r.error ? "تعذر الحفظ." : "حُفظ ✅", !!r.error); VIEWS.cardlayout(); });
     view.querySelectorAll("[data-cld]").forEach(function (b) { b.addEventListener("click", async function () { await sb.from("card_layout").delete().eq("id", b.getAttribute("data-cld")); VIEWS.cardlayout(); }); });
+  };
+
+  // ---------- obligatory daily tasks: reset hour + today's completion per student ----------
+  VIEWS.daily = async function () {
+    var rh = (await sb.rpc("daily_reset_hour")).data, ov = await sb.rpc("teacher_daily_overview"), rows = ov.data || [];
+    function hrs(h) { return (h % 12 === 0 ? 12 : h % 12) + ":00 " + (h < 12 ? "صباحاً" : "مساءً"); }
+    var done = rows.filter(function (x) { return x.hw && x.story && x.anki; }).length;
+    var h = '<h2 style="margin-top:0">🗓 المهام الإلزامية اليومية</h2><p class="muted">كل طالب عنده ثلاث مهام يومية في لوحته: حلّ الواجب، تكرار القصة، مراجعة كلمات AnkiDroid. تتجدد (تبدأ من الصفر) كل يوم في الساعة التي تحددها هنا بتوقيت اليمن. الواجب والقصة تُحسبان تلقائياً من الموقع، ومراجعة AnkiDroid يؤكدها الطالب بزر «أنجزتُها». عدد مرات القصة المطلوب يُضبط من تبويب «الطلاقة والجهد».</p>' +
+      '<div class="tile form" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><div><label for="dyH">ساعة تجدد المهام يومياً</label><select id="dyH" data-nosearch>' + Array.from({ length: 24 }, function (_, i) { return '<option value="' + i + '"' + (i === rh ? " selected" : "") + ">" + hrs(i) + "</option>"; }).join("") + '</select></div><div class="btns"><button class="btn btn-primary" id="dyS" type="button">حفظ الساعة</button></div><span class="muted" id="dyM"></span></div>' +
+      '<h3 style="margin-top:18px">اليوم: أنجز الثلاث ' + done + " من " + rows.length + " طالباً</h3>" +
+      '<div class="tile tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>المستوى</th><th>📝 الواجب</th><th>🔁 القصة</th><th>🃏 AnkiDroid</th></tr></thead><tbody>' +
+      rows.map(function (x) { var c = function (b) { return b ? '<span class="badge ok">✅</span>' : '<span class="badge">—</span>'; }; return "<tr><td>" + esc(x.full_name) + '</td><td class="en">' + esc(x.level || "") + "</td><td>" + c(x.hw) + "</td><td>" + c(x.story) + " <span class=\"muted\">" + x.reps + "</span></td><td>" + c(x.anki) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    view.innerHTML = h;
+    $("dyS").addEventListener("click", async function () { var r = await sb.rpc("teacher_set_daily_reset", { p_hour: Number($("dyH").value) }); $("dyM").textContent = r.error ? "تعذر الحفظ." : "✅ حُفظ. ستتجدد المهام الساعة " + hrs(Number($("dyH").value)); });
   };
 
   // ---------- students' opinions about the academy (approve / hide / show / pin / edit / delete) ----------

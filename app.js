@@ -1151,6 +1151,7 @@
 // ----- private to-do list: a floating button for every account (students, assistants, teacher) -----
 (function () {
   var KZ = window.KZ; if (!KZ) return;
+  var AG = ["📋 1) مراجعة سريعة للكلمات (حوالي 10 دقائق)", "📋 2) الانتقال إلى الحصة وشرح الدرس", "📋 3) التمارين (صفحة الحصة)", "📋 4) الخاتمة وعرض القصة", "📋 5) تذكير الطلاب: حلّ الواجب", "📋 6) تذكير الطلاب: كرّروا القصة", "📋 7) تذكير الطلاب: راجعوا كلمات AnkiDroid"];
   var EX = ["مراجعة كلمات اليوم", "قراءة القرآن", "قراءة قصة قصيرة بالإنجليزي", "الاستماع للقصة 3 مرات", "حل الواجب", "مساعدة أمي في المطبخ"];
   KZ.mountTodoButton = function () {
     if (document.getElementById("kzTodo") || !KZ.user) return;
@@ -1175,6 +1176,7 @@
     function draw() {
       var h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:1.05rem">✅ قائمة مهامي</strong><button type="button" id="tdX" class="btn btn-ghost sm" aria-label="إغلاق">✕</button></div>' +
         '<div style="font-size:.8rem;opacity:.75;margin-bottom:8px">قائمة خاصة بك وحدك، لا يراها أحد غيرك.</div>' +
+        (KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff") ? '<div style="background:rgba(212,175,55,.15);border-radius:10px;padding:8px;margin-bottom:8px"><strong>أجندة الحصة</strong><div class="btns" style="margin-top:6px"><button type="button" class="btn btn-primary sm" id="agAdd">📋 ضع أجندة الحصة في قائمتي</button><button type="button" class="btn btn-ghost sm" id="agReset">🔄 حصة جديدة (أزل كل العلامات)</button></div></div>' : "") +
         '<form id="tdF" style="display:flex;gap:6px;margin-bottom:8px"><input id="tdI" maxlength="300" placeholder="اكتب شيئاً تريد فعله..." style="flex:1;min-width:0"><button class="btn btn-primary sm" type="submit">إضافة</button></form>';
       if (!items.length) h += '<div style="font-size:.9rem;margin:6px 0 4px">أمثلة لما يمكنك كتابته (اضغط مثالاً لتضعه في الخانة):</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + EX.map(function (t) { return '<button type="button" class="btn btn-ghost sm" data-ex="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>";
       h += '<div id="tdL">' + items.map(function (it, i) {
@@ -1184,6 +1186,18 @@
       if (items.some(function (x) { return x.done; })) h += '<div style="margin-top:8px"><button type="button" class="btn btn-ghost sm" id="tdClr">🧹 احذف المنجزة</button></div>';
       panel.innerHTML = h;
       panel.querySelector("#tdX").onclick = function () { toggle(false); };
+      var ga = panel.querySelector("#agAdd"), gr = panel.querySelector("#agReset");
+      if (ga) ga.onclick = async function () {
+        if (items.some(function (x) { return /^📋 /.test(x.body); })) { KZ.toast("الأجندة موجودة في قائمتك. استعمل «حصة جديدة» لإعادة ضبطها."); return; }
+        var base = items.length, rows = AG.map(function (t, i) { return { body: t, pos: base + i }; });
+        var r = await sb.from("todos").insert(rows).select("id,body,done,pos"); if (r.error) { KZ.toast(/limit/i.test(r.error.message || "") ? "قائمتك ممتلئة (100). احذف بعض المهام." : "تعذرت الإضافة.", true); return; }
+        items = items.concat(r.data || []); count(); draw(); KZ.toast("أُضيفت أجندة الحصة ✅");
+      };
+      if (gr) gr.onclick = async function () {
+        var ids = items.filter(function (x) { return /^📋 /.test(x.body) && x.done; }).map(function (x) { return x.id; });
+        if (!ids.length) { KZ.toast("لا علامات لإزالتها."); return; }
+        await sb.from("todos").update({ done: false }).in("id", ids); items.forEach(function (x) { if (/^📋 /.test(x.body)) x.done = false; }); count(); draw(); KZ.toast("بدأت حصة جديدة 🔄");
+      };
       var inp = panel.querySelector("#tdI");
       panel.querySelectorAll("[data-ex]").forEach(function (x) { x.onclick = function () { inp.value = x.getAttribute("data-ex"); inp.focus(); }; });
       panel.querySelector("#tdF").onsubmit = async function (e) {
@@ -1347,6 +1361,36 @@
       var cur = await mine(), c = document.createElement("div"); c.id = "kzOpCard"; c.className = "tile"; c.style.cssText = "margin-top:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid #D4AF37";
       c.innerHTML = '<div><strong>💬 شاركنا رأيك في الأكاديمية</strong><div class="muted" style="font-size:.9rem">' + (cur ? "حالة رأيك: " + ST[cur.status] : "اكتب كلمات طيبة لمجتمعنا، ونساعدك بأسئلة بسيطة.") + '</div></div><button type="button" class="btn btn-primary" id="opOpen">' + (cur ? "تعديل رأيي" : "اكتب رأيك") + "</button>";
       host.insertAdjacentElement("afterend", c); c.querySelector("#opOpen").onclick = function () { KZ.openOpinion(); };
+    } catch (e) {}
+  };
+})();
+
+// ----- the student's three obligatory daily tasks (homework, repeat the story, AnkiDroid words); the day turns over at an hour the teacher sets -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  function hr(h) { h = Number(h); return (h % 12 === 0 ? 12 : h % 12) + ":00 " + (h < 12 ? "صباحاً" : "مساءً"); }
+  KZ.dailyBox = async function (refresh) {
+    try {
+      if (!KZ.profile || KZ.profile.role !== "student" || (KZ.on && !KZ.on("w_daily"))) return;
+      var old = document.getElementById("kzDaily"); if (old) { if (!refresh) return; old.remove(); }
+      var host = document.querySelector(".dhero"); if (!host) return;
+      var r = await KZ.sb.rpc("my_daily"); var d = r.data; if (r.error || !d) return;
+      var ck = d.checks || {}, repsOk = d.story_reps >= d.story_target;
+      var T = [
+        { k: "hw", icon: "📝", t: "حلّ واجب درسك", sub: d.hw_today > 0 ? "سلّمتَ واجباً اليوم" : "افتح درسك وحلّ الواجب (لا يزيد عن 15 دقيقة)", done: d.hw_today > 0 || ck.hw === true, link: "dashboard.html#lessons", lab: "افتح دروسي", manual: true },
+        { k: "story", icon: "🔁", t: "كرّر القصة وظلِّلها", sub: "الاستماع الكامل اليوم: " + d.story_reps + " / " + d.story_target, done: repsOk || ck.story === true, link: "dashboard.html#lessons", lab: "افتح القصة", manual: true },
+        { k: "anki", icon: "🃏", t: "راجع كلمات AnkiDroid", sub: "افتح تطبيق AnkiDroid وراجع بطاقات اليوم (أو صفحة المراجعة هنا)", done: ck.anki === true, link: "review.html", lab: "مراجعة الموقع", manual: true }
+      ], n = T.filter(function (x) { return x.done; }).length, esc = KZ.esc;
+      var c = document.createElement("div"); c.id = "kzDaily"; c.className = "tile"; c.style.cssText = "margin-top:14px;border:2px solid #D4AF37";
+      c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:1.1rem">✅ مهامك الإلزامية اليوم (' + n + " / 3)</strong><span class=\"muted\" style=\"font-size:.85rem\">تتجدد كل يوم الساعة " + hr(d.reset_hour) + " (بتوقيت اليمن)</span></div>" +
+        '<div style="height:8px;background:var(--line,#ddd);border-radius:6px;margin:8px 0"><i style="display:block;height:8px;border-radius:6px;background:#D4AF37;width:' + Math.round(n / 3 * 100) + '%"></i></div>' +
+        T.map(function (x) {
+          return '<div class="row" style="align-items:center;gap:10px;' + (x.done ? "opacity:.65" : "") + '"><div style="flex:1"><strong>' + x.icon + " " + x.t + '</strong><div class="muted" style="font-size:.88rem">' + esc(x.sub) + "</div></div>" +
+            (x.done ? '<span class="badge ok">تمّ ✅</span>' + (ck[x.k] === true ? ' <button class="btn btn-ghost sm" data-dlu="' + x.k + '" type="button" title="إلغاء العلامة">↩</button>' : "") : '<a class="btn btn-ghost sm" href="' + x.link + '">' + x.lab + '</a> <button class="btn btn-primary sm" data-dl="' + x.k + '" type="button">أنجزتُها ✔</button>') + "</div>";
+        }).join("") + (n === 3 ? '<p style="margin:8px 0 0">🎉 أنجزتَ كل مهام اليوم. أحسنت!</p>' : "");
+      host.insertAdjacentElement("afterend", c);
+      c.querySelectorAll("[data-dl]").forEach(function (b) { b.onclick = async function () { b.disabled = true; var x = await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dl"), p_done: true }); if (x.error) { KZ.toast("تعذر الحفظ.", true); b.disabled = false; return; } KZ.toast("أحسنت ✅"); try { KZ.confetti && KZ.confetti(); } catch (e) {} KZ.dailyBox(true); }; });
+      c.querySelectorAll("[data-dlu]").forEach(function (b) { b.onclick = async function () { await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dlu"), p_done: false }); KZ.dailyBox(true); }; });
     } catch (e) {}
   };
 })();
