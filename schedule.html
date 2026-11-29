@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mwzmb3az">
-<link rel="stylesheet" href="app.css?v=mwzmb3az">
+<link rel="stylesheet" href="site.css?v=mx1sho9j">
+<link rel="stylesheet" href="app.css?v=mx1sho9j">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mwzmb3az"></script>
-<script src="portal-i18n.js?v=mwzmb3az"></script>
+<script src="app.js?v=mx1sho9j"></script>
+<script src="portal-i18n.js?v=mx1sho9j"></script>
 
 <script>
 (async function () {
@@ -112,13 +112,17 @@
     state.asg = res[4].data || [];
     if (IS_T) {
       state.votes = votes;
+      try { state.sg = (await sb.from("student_groups").select("id,name").order("name")).data || []; state.gm = (await sb.from("group_members").select("group_id,user_id").limit(10000)).data || []; } catch (e) { state.sg = []; state.gm = []; }
       var ids = Array.from(new Set(votes.map(function (v) { return v.user_id; })));
       var pr = ids.length ? (await sb.from("profiles").select("id,full_name,level").in("id", ids)).data || [] : [];
       var vkey = {}; votes.forEach(function (v) { vkey[v.user_id + "|" + v.level] = 1; });
       pr.forEach(function (x) { state.names[x.id] = x.full_name; });
       var all = (await sb.from("profiles").select("id,full_name,level,vote_levels,role,status").neq("role", "teacher").eq("status", "active")).data || [];
       state.notVoted = [];
-      all.forEach(function (x) { ((x.vote_levels && x.vote_levels.length) ? x.vote_levels : [String(x.level)]).forEach(function (lv) { if (!vkey[x.id + "|" + lv]) state.notVoted.push({ id: x.id, full_name: x.full_name, level: lv }); }); });
+      var aL = p.aud_levels || [], aG = p.aud_groups || [], aU = p.aud_users || [], everyone = !aL.length && !aG.length && !aU.length;
+      var inG = {}; (state.gm || []).forEach(function (m) { if (aG.indexOf(m.group_id) >= 0) inG[m.user_id] = 1; });
+      function inAud(x, lv) { return everyone || aU.indexOf(x.id) >= 0 || !!inG[x.id] || aL.indexOf(lv) >= 0; }
+      all.forEach(function (x) { ((x.vote_levels && x.vote_levels.length) ? x.vote_levels : [String(x.level)]).forEach(function (lv) { if (inAud(x, lv) && !vkey[x.id + "|" + lv]) state.notVoted.push({ id: x.id, full_name: x.full_name, level: lv }); }); });
     }
   }
 
@@ -244,6 +248,20 @@
   }
   function total(lv) { var t = 0; Object.keys(state.counts).forEach(function (k) { t += state.counts[k][lv] || 0; }); return t; }
 
+  function audText(p) {
+    var L = p.aud_levels || [], G = p.aud_groups || [], U = p.aud_users || [];
+    if (!L.length && !G.length && !U.length) return "كل الطلاب";
+    var t = []; if (L.length) t.push("مستوى " + L.join(" و")); if (G.length) t.push(G.length + " مجموعة"); if (U.length) t.push(U.length + " طالب محدّد");
+    return t.join(" + ");
+  }
+  function audHtml(p) {
+    var L = p.aud_levels || [], G = p.aud_groups || [];
+    return '<div class="tile" style="margin-top:12px;border:2px dashed var(--gold)"><h3 style="margin:0 0 4px">🎯 من يرى هذا الاستفتاء ويصوّت؟</h3><div class="muted" style="font-size:.9rem;margin-bottom:8px">اتركه كله فارغاً = كل الطلاب. إن اخترتَ شيئاً فلن يرى الاستفتاء إلا هؤلاء (الجمع بينها: يكفي أن يكون الطالب في أحدها).</div>' +
+      '<div><strong>المستويات:</strong> ' + LEVELS.map(function (l) { return '<label style="margin-inline-end:12px"><input type="checkbox" data-al="' + l + '"' + (L.indexOf(l) >= 0 ? " checked" : "") + "> " + l + "</label>"; }).join("") + "</div>" +
+      ((state.sg || []).length ? '<div style="margin-top:6px"><strong>المجموعات:</strong> ' + state.sg.map(function (g) { return '<label style="margin-inline-end:12px"><input type="checkbox" data-ag="' + g.id + '"' + (G.indexOf(g.id) >= 0 ? " checked" : "") + "> " + esc(g.name) + "</label>"; }).join("") + "</div>" : "") +
+      '<div style="margin-top:6px"><label for="tUsers"><strong>طلاب محدّدون</strong> (رقم أو اسم مستخدم، سطر لكل طالب)</label><textarea id="tUsers" rows="3" dir="ltr" placeholder="776258366&#10;784979244"></textarea></div>' +
+      '<div class="muted" id="tAudNow" style="margin-top:6px">الحالي: ' + esc(audText(p)) + "</div></div>";
+  }
   function teacherView() {
     var p = state.poll, h = '<h1>مواعيد الحصص (لوحة المعلم)</h1>';
     h += '<div class="tile"><div class="row" style="border:0;padding:0"><div><label for="tSel">الاستفتاء</label><select id="tSel">' + state.polls.map(function (x) { return '<option value="' + x.id + '"' + (p && p.id === x.id ? " selected" : "") + ">" + esc(x.title) + " (" + ({ draft: "مسودة", open: "مفتوح", closed: "مغلق" }[x.status]) + ")</option>"; }).join("") + '</select></div>' +
@@ -255,7 +273,7 @@
       '<div><label for="tNote">ملاحظة للطلاب (اختياري)</label><textarea id="tNote" rows="2">' + esc(p.note || "") + "</textarea></div>" +
       '<div class="row" style="border:0;padding:0;justify-content:flex-start;gap:18px"><div><label for="tPicks">عدد الأصوات الإجبارية (على الأقل)</label><select id="tPicks">' + [1, 2, 3, 4].map(function (n) { return '<option' + (n === p.picks ? " selected" : "") + ">" + n + "</option>"; }).join("") + '</select></div><div><label for="tExtra">أصوات اختيارية إضافية (يستطيع الطالب تركها)</label><select id="tExtra">' + [0, 1, 2, 3, 4].map(function (n) { return '<option' + (n === (p.extra_picks || 0) ? " selected" : "") + ">" + n + "</option>"; }).join("") + '</select></div>' +
       '<div><label for="tCap">الحد الأقصى لكل مستوى في الساعة</label><input id="tCap" type="number" min="1" max="500" value="' + (p.capacity || 11) + '" style="width:90px"></div><div><label style="display:block">إظهار أسماء المستويات للطلاب</label><label><input type="checkbox" id="tShow"' + (p.show_levels ? " checked" : "") + '> نعم (وإلا يرون نقاطاً ملوّنة فقط)</label></div><div><label for="tOv">إذا امتلأ فريق مستوى في ساعة</label><select id="tOv"><option value="allow"' + ((p.overflow_mode || "allow") === "allow" ? " selected" : "") + '>يُفتح فريق جديد على نفس الموعد</option><option value="block"' + (p.overflow_mode === "block" ? " selected" : "") + '>لا يُسمح للفريق الجديد بنفس الموعد</option></select></div><div><label for="tClose">آخر موعد للتصويت</label><input id="tClose" type="datetime-local" value="' + dt + '"></div></div>' +
-      '<div class="btns"><button class="btn btn-primary" id="tSave" type="button">حفظ الإعدادات</button>' +
+      audHtml(p) + '<div class="btns"><button class="btn btn-primary" id="tSave" type="button">حفظ الإعدادات</button>' +
       (p.status !== "open" ? '<button class="btn btn-primary" id="tOpen" type="button" style="background:#2e7d32">▶ فتح التصويت للطلاب</button>' : '<button class="btn btn-ghost" id="tClosePoll" type="button">⏹ إغلاق التصويت</button>') +
       '<button class="btn danger sm" id="tDel" type="button">حذف الاستفتاء</button> <span id="tMsg" class="muted"></span></div></div></div>';
     // slots
@@ -322,14 +340,30 @@
       var u = $("dvAll").value; if (!u || !confirm("حذف كل أصوات هذا الطالب في هذا الاستفتاء؟")) return;
       var r = await sb.rpc("teacher_delete_votes", { p_poll: p.id, p_user: u, p_slot: null });
       if (r.error) { alert("تعذر الحذف: " + r.error.message); return; } await loadPoll(); teacherView(); });
+    (async function () { var ids = p.aud_users || []; if (!ids.length || !$("tUsers")) return; var r = await sb.from("profiles").select("id,username").in("id", ids); $("tUsers").value = (r.data || []).map(function (x) { return x.username; }).join("\n"); })();
+    async function readAud() {
+      var levels = [], groups = [];
+      view_(app).querySelectorAll("[data-al]:checked").forEach(function (c) { levels.push(c.getAttribute("data-al")); });
+      view_(app).querySelectorAll("[data-ag]:checked").forEach(function (c) { groups.push(Number(c.getAttribute("data-ag"))); });
+      var want = ($("tUsers").value || "").split(/[\n,]/).map(function (x) { return x.trim().replace(/^\+?967/, ""); }).filter(Boolean), users = [];
+      if (want.length) {
+        var r = await sb.from("profiles").select("id,username").in("username", want.concat(want.map(function (w) { return "967" + w; })));
+        var got = r.data || []; users = got.map(function (x) { return x.id; });
+        var miss = want.filter(function (w) { return !got.some(function (g) { return String(g.username).replace(/^\+?967/, "") === w; }); });
+        if (miss.length) { $("tMsg").textContent = "لم أجد: " + miss.join("، ") + " (صحّح الأرقام ثم احفظ)"; return null; }
+      }
+      return { levels: levels, groups: groups, users: users };
+    }
+    function view_(a) { return a; }
     $("tSave").addEventListener("click", async function () {
       var c = $("tClose").value ? new Date($("tClose").value).toISOString() : null;
-      var r = await sb.from("vote_polls").update({ title: $("tTitle").value.trim(), note: $("tNote").value.trim() || null, picks: Number($("tPicks").value), extra_picks: Number($("tExtra").value), closes_at: c, capacity: Math.max(1, Math.min(500, Number($("tCap").value) || 11)), show_levels: $("tShow").checked, overflow_mode: $("tOv").value }).eq("id", p.id);
+      var aud = await readAud(); if (!aud) return;
+      var r = await sb.from("vote_polls").update({ aud_levels: aud.levels, aud_groups: aud.groups, aud_users: aud.users, title: $("tTitle").value.trim(), note: $("tNote").value.trim() || null, picks: Number($("tPicks").value), extra_picks: Number($("tExtra").value), closes_at: c, capacity: Math.max(1, Math.min(500, Number($("tCap").value) || 11)), show_levels: $("tShow").checked, overflow_mode: $("tOv").value }).eq("id", p.id);
       $("tMsg").textContent = r.error ? r.error.message : "✅ تم الحفظ"; if (!r.error) { await loadPolls(); }
     });
     $("tOpen") && $("tOpen").addEventListener("click", async function () {
       if (!state.slots.length) { $("tMsg").textContent = "أضف مواعيد أولاً."; return; }
-      var ok = await KZ.confirmBox("فتح التصويت؟", "سيظهر الاستفتاء لكل الطلاب، وكل طالب يختار " + p.picks + (p.extra_picks ? " إلى " + (p.picks + p.extra_picks) : "") + " مواعيد.", "نعم، افتح", "إلغاء"); if (!ok) return;
+      var ok = await KZ.confirmBox("فتح التصويت؟", "سيظهر الاستفتاء لـ" + audText(p) + "، وكل طالب يختار " + p.picks + (p.extra_picks ? " إلى " + (p.picks + p.extra_picks) : "") + " مواعيد.", "نعم، افتح", "إلغاء"); if (!ok) return;
       await sb.from("vote_polls").update({ status: "open" }).eq("id", p.id); await loadPolls(); await loadPoll(); teacherView();
     });
     $("tClosePoll") && $("tClosePoll").addEventListener("click", async function () {
