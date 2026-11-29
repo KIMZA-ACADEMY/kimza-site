@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx218f3a">
-<link rel="stylesheet" href="app.css?v=mx218f3a">
+<link rel="stylesheet" href="site.css?v=mx27ees1">
+<link rel="stylesheet" href="app.css?v=mx27ees1">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx218f3a"></script>
-<script src="portal-i18n.js?v=mx218f3a"></script>
+<script src="app.js?v=mx27ees1"></script>
+<script src="portal-i18n.js?v=mx27ees1"></script>
 
 <script>
 (async function () {
@@ -203,12 +203,12 @@
     Object.keys(weeks).forEach(function (w) {
       var wl = w.split("|")[0];
       if (!lvSeen[wl] && LVGOAL[wl]) { lvSeen[wl] = 1; var gg = LVGOAL[wl]; html += '<section class="lvban" data-lv="' + wl + '"><div class="lvban-big" aria-hidden="true">' + wl + '</div><div><h2>' + gg.n + '</h2><p>' + gg.t + '</p><ul>' + gg.b.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div></section>"; }
-      html += '<h3 class="wk">' + (LV.length > 1 ? "مستوى " + esc(w.split("|")[0]) + " — " : "") + "الأسبوع " + w.split("|")[1] + '</h3><div class="lgrid">';
+      html += '<h3 class="wk">' + (LV.length > 1 ? "مستوى " + esc(w.split("|")[0]) + " — " : "") + (Number(w.split("|")[1]) > 0 ? "الأسبوع " + w.split("|")[1] : "🔤 ابدأ من هنا (دورة الحروف)") + '</h3><div class="lgrid">';
       weeks[w].forEach(function (l) {
         var h = hwMap[l.id];
         var chips = [["words", "الكلمات"], ["story", "القصة"], ["audio", "الصوت"], ["exercises", "التمارين"], ["homework", "الواجب"]].filter(function (c) { return l["open_" + c[0]]; }).map(function (c) { return '<span class="badge">' + c[1] + "</span>"; }).join(" ");
-        if (!l.is_open) { html += '<div class="lcard locked" aria-disabled="true"><span class="lnum">' + l.num + '</span><span class="lbody"><strong>الدرس ' + l.num + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips"><span class="badge">🔒 سيُفتح قريباً</span></span></span></div>'; return; }
-        html += '<a class="lcard" href="lesson.html?id=' + esc(l.id) + '"><span class="lnum">' + l.num + '</span><span class="lbody"><strong>الدرس ' + l.num + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips">' + chips + (h ? ' <span class="badge ok">الواجب ' + h.first_score + "/" + h.total + "</span>" : "") + '</span></span><span class="go" aria-hidden="true">‹</span></a>';
+        if (!l.is_open) { html += '<div class="lcard locked" aria-disabled="true"><span class="lnum">' + (l.num > 0 ? l.num : "🔤") + '</span><span class="lbody"><strong>' + (l.num > 0 ? "الدرس " + l.num : "ابدأ من هنا") + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips"><span class="badge">🔒 سيُفتح قريباً</span></span></span></div>'; return; }
+        html += '<a class="lcard" href="lesson.html?id=' + esc(l.id) + '"><span class="lnum">' + (l.num > 0 ? l.num : "🔤") + '</span><span class="lbody"><strong>' + (l.num > 0 ? "الدرس " + l.num : "ابدأ من هنا") + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips">' + chips + (h ? ' <span class="badge ok">الواجب ' + h.first_score + "/" + h.total + "</span>" : "") + '</span></span><span class="go" aria-hidden="true">‹</span></a>';
       });
       html += "</div>";
     });
