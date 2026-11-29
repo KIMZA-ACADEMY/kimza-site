@@ -401,7 +401,7 @@
       function add(n, icon, text, href) { n = Number(n) || 0; if (isT) { var k = href; if (n <= (dis[k] || 0)) { if (n < (dis[k] || 0)) { dis[k] = n; } n = 0; } else n = n - (dis[k] || 0); } if (n > 0) out.push({ n: n, icon: icon, text: text + (n > 1 ? " (" + n + ")" : ""), href: href, key: href }); }
       if (isT) {
         add(r.student_msgs, "✉️", "رسائل جديدة من الطلاب", "admin.html#messages"); add(r.name_req, "✏️", "طلبات تغيير اسم", "account.html"); add(r.pay_req, "💳", "إيصالات وطلبات دفع", "admin.html#payments"); add(r.up_req, "🚀", "طلاب وافقوا على اختبارات الترقية", "admin.html#upgrades"); add(r.new_students, "🧑‍🎓", "طلاب جدد ينتظرون القبول", "admin.html#applications"); add(r.events, "🔑", "طلاب غيّروا كلمة المرور", "admin.html#events");
-        if (KZ.profile.role === "teacher") { try { var pb = await sb.from("speaking_bookings").select("id", { count: "exact", head: true }).eq("status", "pending"); add(pb.count, "📅", "طلبات حجز حصص محادثة", "admin.html#bookings"); } catch (e) {} }
+        if (KZ.profile.role === "teacher") { try { var pb = await sb.from("speaking_bookings").select("id", { count: "exact", head: true }).eq("status", "pending"); add(pb.count, "📅", "طلبات حجز حصص محادثة", "admin.html#bookings"); var po = await sb.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "pending"); add(po.count, "💬", "آراء طلاب بانتظار الموافقة", "admin.html#opinions"); } catch (e) {} }
       } else {
         add(r.teacher_msgs, "✉️", "رسالة جديدة من معلمك", "messages.html"); add(r.fr_req, "🤝", "طلب صداقة جديد", "friends.html"); add(r.fr_msgs, "💬", "رسالة جديدة من صديق", "friends.html");
         try {
@@ -1287,5 +1287,66 @@
     b.addEventListener("click", function () { toggle(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "draw") setMode("view"); });
     fit();
+  };
+})();
+
+// ----- students write their opinion about the academy (teacher approves it; shown on the public home page) -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var QS = [
+    ["like", "ما أكثر شيء أعجبك في الأكاديمية؟", "مثال: الشرح الواضح، أو أن الحصص مرتبة، أو الجو اللطيف"],
+    ["change", "ماذا تغيّر في إنجليزيتك أو في ثقتك بنفسك منذ بدأتَ؟", "مثال: صرتُ أفهم القصص، أو أتكلم دون خوف"],
+    ["teacher", "ما رأيك في الشرح والمعلم؟", "مثال: يشرح ببساطة ويصبر علينا"],
+    ["tools", "ما رأيك في الواجبات والبطاقات والموقع؟", "مثال: البطاقات ساعدتني على حفظ الكلمات"],
+    ["advice", "لمن تنصح بالأكاديمية؟ وماذا تقول لمن يتردد؟", "مثال: أنصح بها كل من يريد أن يتعلم بجدية"]
+  ];
+  var ST = { pending: "بانتظار موافقة المعلم", approved: "ظاهر على الموقع ✅", hidden: "غير ظاهر حالياً" };
+  async function mine() { try { var r = await KZ.sb.from("testimonials").select("*").maybeSingle(); return r.data || null; } catch (e) { return null; } }
+  KZ.openOpinion = async function () {
+    var old = document.getElementById("kzOp"); if (old) old.remove();
+    var cur = await mine(), ans = (cur && cur.answers) || {}, rating = (cur && cur.rating) || 0, esc = KZ.esc;
+    var ov = document.createElement("div"); ov.id = "kzOp"; ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+    ov.innerHTML = '<div style="max-width:620px;width:100%;max-height:94vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;padding:20px;line-height:1.7" role="dialog" aria-label="شاركنا رأيك">' +
+      '<h2 style="margin:0 0 4px">💬 شاركنا رأيك في أكاديمية كيمزا</h2>' +
+      '<p class="muted" style="margin:0 0 8px">رأيك الصادق يساعد من يفكّر بالانضمام. أجب عن الأسئلة التي تريد (كلها اختيارية)، ثم اضغط «اجمع لي رأياً» وعدّل النص كما تشاء.</p>' +
+      (cur ? '<div style="background:rgba(212,175,55,.15);border-radius:10px;padding:6px 10px;margin-bottom:8px">حالة رأيك الحالي: <b>' + ST[cur.status] + "</b> (إن عدّلتَه يعود للمراجعة)</div>" : "") +
+      QS.map(function (q) { return "<div style=\"margin:8px 0\"><label style=\"font-weight:700\">" + q[1] + '</label><textarea data-q="' + q[0] + '" rows="2" maxlength="220" placeholder="' + esc(q[2]) + '" style="width:100%">' + esc(ans[q[0]] || "") + "</textarea></div>"; }).join("") +
+      '<div class="btns"><button type="button" class="btn btn-ghost" id="opGen">✨ اجمع لي رأياً من إجاباتي</button></div>' +
+      '<label style="font-weight:700;display:block;margin-top:10px" for="opBody">رأيك (يظهر على الموقع)</label><textarea id="opBody" rows="5" maxlength="800" style="width:100%" placeholder="اكتب رأيك هنا، أو اتركه يُجمع من إجاباتك أعلاه">' + esc(cur ? cur.body : "") + "</textarea>" +
+      '<div style="margin-top:8px"><label style="font-weight:700">تقييمك</label> <span id="opStars"></span></div>' +
+      '<div style="margin-top:8px"><label style="font-weight:700;display:block" for="opName">الاسم الذي يظهر مع رأيك</label><input id="opName" maxlength="40" style="width:100%" placeholder="اكتب أي اسم تحبه (يمكن أن يكون اسماً مستعاراً)" value="' + esc(cur ? cur.display_name : "") + '"></div>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="opOk" style="width:20px;min-width:20px;height:20px;padding:0;margin-top:3px"> <span>أوافق على نشر رأيي والاسم الذي كتبتُه على موقع الأكاديمية. لا أكتب أرقام هواتف ولا روابط.</span></label>' +
+      '<div class="btns"><button type="button" class="btn btn-primary" id="opGo">إرسال رأيي</button><button type="button" class="btn btn-ghost" id="opX">إغلاق</button> <span id="opMsg" class="muted"></span></div></div>';
+    document.body.appendChild(ov);
+    var q = function (s) { return ov.querySelector(s); };
+    function stars() { q("#opStars").innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-s="' + n + '" aria-label="' + n + ' من 5" style="border:0;background:none;font-size:28px;cursor:pointer;color:' + (n <= rating ? "#D4AF37" : "#999") + '">★</button>'; }).join(""); q("#opStars").querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { rating = Number(b.getAttribute("data-s")); stars(); }; }); }
+    stars();
+    q("#opX").onclick = function () { ov.remove(); };
+    q("#opGen").onclick = function () {
+      var parts = []; ov.querySelectorAll("[data-q]").forEach(function (t) { var v = t.value.trim(); if (v) parts.push(v.replace(/[.؟?!]*$/, "") + "."); });
+      if (!parts.length) { q("#opMsg").textContent = "اكتب إجابة واحدة على الأقل ليجمعها لك."; return; }
+      q("#opBody").value = parts.join(" ").slice(0, 800); q("#opMsg").textContent = "جُمع الرأي، عدّله كما تحب.";
+    };
+    q("#opGo").onclick = async function () {
+      var body = q("#opBody").value.trim(), name = q("#opName").value.trim(), m = q("#opMsg");
+      if (body.length < 10) { m.textContent = "اكتب رأياً من 10 أحرف على الأقل."; return; }
+      if (name.length < 2) { m.textContent = "اكتب الاسم الذي يظهر مع رأيك."; return; }
+      if (!q("#opOk").checked) { m.textContent = "ضع علامة الموافقة على النشر."; return; }
+      var a = {}; ov.querySelectorAll("[data-q]").forEach(function (t) { if (t.value.trim()) a[t.getAttribute("data-q")] = t.value.trim(); });
+      this.disabled = true; var r = await KZ.sb.rpc("submit_testimonial", { p_name: name, p_body: body, p_rating: rating || 0, p_answers: a });
+      if (r.error) { m.textContent = /links|phone/.test(r.error.message || "") ? "لا تكتب أرقام هواتف أو روابط في الرأي." : "تعذر الإرسال، حاول لاحقاً."; this.disabled = false; return; }
+      ov.remove(); KZ.toast("شكراً لك 🌟 وصل رأيك، وسيظهر بعد مراجعة المعلم."); KZ.opinionCard(true);
+    };
+  };
+  // a small card on the student dashboard
+  KZ.opinionCard = async function (refresh) {
+    try {
+      if (!KZ.profile || KZ.profile.role !== "student" || (KZ.on && !KZ.on("w_opinion"))) return;
+      var old = document.getElementById("kzOpCard"); if (old) { if (!refresh) return; old.remove(); }
+      var host = document.querySelector(".dhero"); if (!host) return;
+      var cur = await mine(), c = document.createElement("div"); c.id = "kzOpCard"; c.className = "tile"; c.style.cssText = "margin-top:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid #D4AF37";
+      c.innerHTML = '<div><strong>💬 شاركنا رأيك في الأكاديمية</strong><div class="muted" style="font-size:.9rem">' + (cur ? "حالة رأيك: " + ST[cur.status] : "اكتب كلمات طيبة لمجتمعنا، ونساعدك بأسئلة بسيطة.") + '</div></div><button type="button" class="btn btn-primary" id="opOpen">' + (cur ? "تعديل رأيي" : "اكتب رأيك") + "</button>";
+      host.insertAdjacentElement("afterend", c); c.querySelector("#opOpen").onclick = function () { KZ.openOpinion(); };
+    } catch (e) {}
   };
 })();

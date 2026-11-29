@@ -309,3 +309,24 @@
       .then(function (rows) { rows.forEach(function (f) { flags[f.key] = f.enabled; }); run(); });
   });
 })();
+
+// ----- home page: "what our students say" (approved opinions only) -----
+(function () {
+  function go() {
+    var grid = document.getElementById("voicesGrid"), cfg = window.KIMZA_SUPABASE; if (!grid || !cfg) return;
+    fetch(cfg.url + "/rest/v1/rpc/public_testimonials", { method: "POST", headers: { apikey: cfg.publishableKey, "Content-Type": "application/json" }, body: "{}" })
+      .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      .then(function (rows) {
+        if (!rows || !rows.length) return;
+        rows.forEach(function (x) {
+          var c = document.createElement("figure"); c.className = "voice";
+          var s = document.createElement("div"); s.className = "vstars"; s.setAttribute("aria-label", (x.rating || 5) + " / 5"); s.textContent = new Array((x.rating || 5) + 1).join("★");
+          var q = document.createElement("blockquote"); q.textContent = x.body;
+          var n = document.createElement("figcaption"); n.textContent = "— " + x.display_name;
+          c.appendChild(s); c.appendChild(q); c.appendChild(n); grid.appendChild(c);
+        });
+        var sec = document.getElementById("voices"); if (sec) sec.classList.remove("voices-empty");
+      });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();

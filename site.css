@@ -435,3 +435,6 @@ html{scrollbar-color:#B8963A transparent;scrollbar-width:thin}
   .nav-links a{flex:0 0 auto;padding:6px 14px;font-size:14px;border:1px solid rgba(248,244,233,.22);border-radius:999px;white-space:nowrap}
   .nav-tools{margin-inline-start:auto}
 }
+
+/* students' opinions */
+.voices-empty{display:none!important}.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}.voice{margin:0;background:var(--surface,#fff);border:1px solid var(--line,#e3dcc6);border-radius:16px;padding:18px 18px 14px;box-shadow:0 6px 20px rgba(11,31,68,.08);transition:transform .2s,box-shadow .2s}.voice:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,31,68,.14)}.voice .vstars{color:#D4AF37;font-size:20px;letter-spacing:2px}.voice blockquote{margin:8px 0 10px;line-height:1.9;font-size:1.02rem}.voice figcaption{font-weight:700;color:var(--muted,#555)}
