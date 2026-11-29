@@ -1282,8 +1282,7 @@
     }
     function toggle(on) {
       panelOpen = on === undefined ? !panelOpen : on; panel.hidden = !panelOpen;
-      if (panelOpen) { setMode("draw"); draw(); }
-      else { setMode(strokes.length ? "view" : "off"); }   // closing the panel gives the page back (scrolling works), marks stay visible
+      if (panelOpen) { if (mode === "off") setMode("draw"); draw(); }   // opening / closing the panel never changes the chosen mode: it is remembered
     }
     b.addEventListener("click", function () { toggle(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "draw") setMode("view"); });
