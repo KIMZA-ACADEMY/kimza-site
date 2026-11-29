@@ -96,7 +96,7 @@
       '<button class="btn btn-ghost sm" id="lookBtn" type="button" title="مظهري" aria-label="مظهري" style="color:var(--cream)">🎨</button>' + '<span class="who">' + esc(prof ? prof.full_name : "") + '</span><button class="btn btn-ghost sm" id="logoutBtn" type="button" style="color:var(--cream)">خروج</button></nav></div>';
     var el = document.getElementById("appHeader");
     if (el) el.innerHTML = h;
-    try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {} try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {}
+    try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {} try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {} try { KZ.mountPenButton && KZ.mountPenButton(); } catch (e) {}
     try { KZ.startSelectSearch(); } catch (e) {}
     if (isT) { try { sb.from("name_requests").select("id", { count: "exact", head: true }).eq("status", "pending").then(function (r) { var n = r && r.count; var l = document.querySelector('#appHeader a[href="account.html"]'); if (n && l) l.insertAdjacentHTML("beforeend", ' <span style="background:#c62828;color:#fff;border-radius:20px;padding:0 8px;font-weight:800">' + n + "</span>"); }); } catch (e) {} }
     try { KZ.notifyStart(); } catch (e) {}
@@ -1205,5 +1205,88 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) toggle(false); });
     window.addEventListener("resize", function () { if (open) place(); });
     load();
+  };
+})();
+
+// ----- screen marker: draw on top of ANY portal page (nothing is saved; clear it or leave the page) -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var COLORS = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa", "#ffffff", "#111111"];
+  KZ.mountPenButton = function () {
+    if (document.getElementById("kzPen") || !KZ.user) return;
+    var strokes = [], cur = null, color = COLORS[0], size = 6, mode = "off", panelOpen = false;
+    var b = document.createElement("button"); b.id = "kzPen"; b.type = "button";
+    b.style.cssText = "position:fixed;z-index:901;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.95";
+    b.setAttribute("aria-label", "قلم التعليم على الشاشة (اسحب الزر لتحريكه)"); b.title = "قلم التعليم على الشاشة (اسحب الزر لتحريكه)";
+    b.innerHTML = '🖍<span id="kzPenDot" style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e53935;border:2px solid #fff;display:none"></span>';
+    document.body.appendChild(b);
+    KZ.dragFab(b, "kz-fab-pen", 8, function () { return Math.round(innerHeight * 0.42) + 156; });
+    var cv = document.createElement("canvas"); cv.id = "kzPenCv";
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:899;pointer-events:none;touch-action:none;display:none";
+    document.body.appendChild(cv);
+    var ctx = cv.getContext("2d");
+    var panel = document.createElement("div"); panel.id = "kzPenP"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "قلم الشاشة");
+    panel.style.cssText = "position:fixed;z-index:902;width:min(300px,92vw);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:12px;line-height:1.5";
+    document.body.appendChild(panel);
+
+    function fit() { var d = window.devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); }
+    function paint(s) {
+      if (!s.p.length) return; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (s.p.length === 1) { ctx.beginPath(); ctx.arc(s.p[0][0], s.p[0][1], s.w / 2, 0, 6.2832); ctx.fill(); return; }
+      ctx.beginPath(); ctx.moveTo(s.p[0][0], s.p[0][1]);
+      for (var i = 1; i < s.p.length - 1; i++) { var mx = (s.p[i][0] + s.p[i + 1][0]) / 2, my = (s.p[i][1] + s.p[i + 1][1]) / 2; ctx.quadraticCurveTo(s.p[i][0], s.p[i][1], mx, my); }
+      var l = s.p[s.p.length - 1]; ctx.lineTo(l[0], l[1]); ctx.stroke();
+    }
+    function redraw() { ctx.clearRect(0, 0, innerWidth, innerHeight); strokes.forEach(paint); if (cur) paint(cur); dot(); }
+    function dot() { var e = document.getElementById("kzPenDot"); if (e) e.style.display = strokes.length ? "block" : "none"; }
+    function setMode(m) {
+      mode = m;
+      cv.style.display = (m === "off" && !strokes.length) ? "none" : "block";
+      cv.style.pointerEvents = m === "draw" ? "auto" : "none";
+      cv.style.cursor = m === "draw" ? "crosshair" : "default";
+      if (panelOpen) draw();
+    }
+    cv.addEventListener("pointerdown", function (e) {
+      if (mode !== "draw") return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      cur = { c: color, w: size, p: [[e.clientX, e.clientY]] }; redraw();
+    });
+    cv.addEventListener("pointermove", function (e) { if (!cur) return; e.preventDefault(); cur.p.push([e.clientX, e.clientY]); redraw(); });
+    function up() { if (!cur) return; strokes.push(cur); cur = null; redraw(); }
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    window.addEventListener("resize", function () { fit(); if (panelOpen) place(); });
+
+    function place() {
+      var r = b.getBoundingClientRect(), w = Math.min(300, innerWidth * 0.92);
+      var left = r.left > innerWidth / 2 ? r.left - w - 8 : r.right + 8; left = Math.max(8, Math.min(innerWidth - w - 8, left));
+      panel.style.left = left + "px"; panel.style.right = "auto";
+      var ph = panel.offsetHeight || 260; panel.style.top = Math.max(8, Math.min(innerHeight - ph - 8, r.top - 20)) + "px";
+    }
+    function draw() {
+      var btn = function (id, t, on) { return '<button type="button" class="btn ' + (on ? "btn-primary" : "btn-ghost") + ' sm" id="' + id + '" style="flex:1;min-width:0;padding:6px 8px">' + t + "</button>"; };
+      panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🖍 قلم الشاشة</strong><button type="button" id="pnX" class="btn btn-ghost sm" aria-label="إغلاق">✕</button></div>' +
+        '<div style="display:flex;gap:6px;margin-bottom:8px">' + btn("pnDraw", "✏️ رسم (يوقف التمرير)", mode === "draw") + btn("pnView", "👁 تصفّح (العلامات باقية)", mode === "view") + "</div>" +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" aria-label="لون" style="width:30px;height:30px;border-radius:50%;border:' + (c === color ? "3px solid #D4AF37" : "2px solid #999") + ';background:' + c + ';padding:0;cursor:pointer"></button>'; }).join("") +
+        '<input type="color" id="pnCol" value="' + (color.length === 7 ? color : "#e53935") + '" aria-label="لون مخصّص" style="width:34px;height:30px;padding:0;border:0;background:none"></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:.85rem">الحجم</span><input type="range" id="pnSz" min="2" max="40" value="' + size + '" style="flex:1;min-width:0"><span id="pnPv" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><span style="display:block;border-radius:50%;background:' + color + ';border:1px solid #888;width:' + Math.max(4, size) + "px;height:" + Math.max(4, size) + 'px"></span></span></div>' +
+        '<div style="display:flex;gap:6px">' + btn("pnUndo", "↩ تراجع", false) + btn("pnClr", "🗑 مسح الكل", false) + "</div>" +
+        '<div style="font-size:.75rem;opacity:.7;margin-top:6px">لا شيء يُحفظ: العلامات تختفي عند مغادرة الصفحة أو عند «مسح الكل».</div>';
+      panel.querySelector("#pnX").onclick = function () { toggle(false); };
+      panel.querySelector("#pnDraw").onclick = function () { setMode("draw"); };
+      panel.querySelector("#pnView").onclick = function () { setMode("view"); };
+      panel.querySelectorAll("[data-c]").forEach(function (x) { x.onclick = function () { color = x.getAttribute("data-c"); draw(); }; });
+      panel.querySelector("#pnCol").oninput = function () { color = this.value; var pv = panel.querySelector("#pnPv span"); if (pv) pv.style.background = color; };
+      panel.querySelector("#pnSz").oninput = function () { size = Number(this.value); var pv = panel.querySelector("#pnPv span"); if (pv) { pv.style.width = pv.style.height = Math.max(4, size) + "px"; } };
+      panel.querySelector("#pnUndo").onclick = function () { strokes.pop(); redraw(); if (!strokes.length && mode === "off") cv.style.display = "none"; };
+      panel.querySelector("#pnClr").onclick = function () { strokes = []; cur = null; redraw(); if (mode === "off") cv.style.display = "none"; };
+      place();
+    }
+    function toggle(on) {
+      panelOpen = on === undefined ? !panelOpen : on; panel.hidden = !panelOpen;
+      if (panelOpen) { setMode("draw"); draw(); }
+      else { setMode(strokes.length ? "view" : "off"); }   // closing the panel gives the page back (scrolling works), marks stay visible
+    }
+    b.addEventListener("click", function () { toggle(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "draw") setMode("view"); });
+    fit();
   };
 })();
