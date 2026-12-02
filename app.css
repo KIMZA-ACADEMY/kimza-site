@@ -23,6 +23,7 @@ body.app{background:var(--bg)}
 .tabs button[aria-selected="true"]{background:var(--navy);color:var(--gold);border-color:var(--gold)}
 .btn.sm{padding:6px 14px;min-height:36px;font-size:15px}
 .btn.danger{background:var(--bad);color:#fff}
+.stfil.active{background:var(--navy);color:var(--gold);border-color:var(--gold)}
 table.t{width:100%;border-collapse:collapse;font-size:16px}
 table.t th,table.t td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
 table.t th{color:var(--muted);font-size:14px}

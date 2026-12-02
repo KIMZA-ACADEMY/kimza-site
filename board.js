@@ -316,7 +316,7 @@ var KZBoard = (function () {
       if (whole) { var b = contentBounds(); if (!b) { flash("السبورة فارغة"); return; } var pad = 40, s = Math.min(3, 4000 / Math.max(b.w + 2 * pad, b.h + 2 * pad)); w = Math.round((b.w + 2 * pad) * s); h = Math.round((b.h + 2 * pad) * s); v = { x: (pad - b.x) * s, y: (pad - b.y) * s, k: s }; }
       else { var f = 2; w = Math.round(W * f); h = Math.round(H * f); v = { x: view.x * f, y: view.y * f, k: view.k * f }; }
       c2.width = w; c2.height = h; drawScene(x2, v, w, h, !whole, bg); objs.forEach(function (o) { drawObj(x2, o); });
-      c2.toBlob(function (bl) { if (cb) { cb(bl); return; } var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = "kimza-board-" + lessonId + (whole ? "" : "-screen") + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); flash("تم حفظ الصورة"); }, "image/png");
+      c2.toBlob(function (bl) { if (cb) { cb(bl); return; } var bn = (boards.filter(function (x) { return x.id === boardId; })[0] || {}).name || "سبورة"; var nm = prompt("اسم ملف الصورة:", bn); if (nm === null) return; var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = (nm.trim() || bn) + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); flash("تم حفظ الصورة"); }, "image/png");
     }
 
     // ---------- persistence ----------

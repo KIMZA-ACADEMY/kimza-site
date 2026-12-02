@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx6orf8r">
-<link rel="stylesheet" href="app.css?v=mx6orf8r">
+<link rel="stylesheet" href="site.css?v=mx6qw0md">
+<link rel="stylesheet" href="app.css?v=mx6qw0md">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx6orf8r"></script>
-<script src="portal-i18n.js?v=mx6orf8r"></script>
-<script src="i18n.js?v=mx6orf8r"></script>
+<script src="app.js?v=mx6qw0md"></script>
+<script src="portal-i18n.js?v=mx6qw0md"></script>
+<script src="i18n.js?v=mx6qw0md"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -350,16 +350,35 @@
       }); });
     }
     async function drawCards() {
-      var hide = {}; ((await sb.from("card_hide").select("level,upto").eq("user_id", p.id)).data || []).forEach(function (x) { hide[x.level] = x.upto; });
+      var hide = {}; ((await sb.from("card_hide").select("level,upto,hidden_lessons").eq("user_id", p.id)).data || []).forEach(function (x) { hide[x.level] = { upto: x.upto || 0, hl: x.hidden_lessons || null }; });
       var cfg = (await sb.from("student_card_cfg").select("new_per_day").eq("user_id", p.id).maybeSingle()).data;
       var set = [p.level].concat(extra).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).sort();
-      $("acCards").innerHTML = set.map(function (lv) { return '<div class="grid2" style="align-items:end;margin-bottom:6px"><div><label for="hd' + lv + '">إخفاء كلمات أول ... دروس من ' + lv + '</label><input id="hd' + lv + '" type="number" min="0" max="200" data-hd="' + lv + '" value="' + (hide[lv] || 0) + '" style="width:110px"></div><div class="muted">0 = لا إخفاء</div></div>'; }).join("") +
-        '<div class="grid2" style="align-items:end"><div><label for="npd">تحديد عدد كلمات جديدة في اليوم (اختياري)</label><input id="npd" type="number" min="0" max="100" placeholder="بلا حد" value="' + (cfg && cfg.new_per_day != null ? cfg.new_per_day : "") + '" style="width:110px"></div><div class="muted">اتركه فارغاً = بلا حد (الافتراضي)</div></div>' +
+      var lsMap = {};
+      for (var lv of set) { lsMap[lv] = (await sb.from("lessons").select("id,num,title").eq("level", lv).order("num")).data || []; }
+      function hiddenCount(lv) { var h = hide[lv]; if (!h) return 0; if (h.hl) return h.hl.length; return h.upto; }
+      function isHiddenLesson(lv, num) { var h = hide[lv]; if (!h) return false; if (h.hl) return h.hl.indexOf(num) >= 0; return h.upto > 0 && num <= h.upto; }
+      $("acCards").innerHTML = set.map(function (lv) {
+        var ls = lsMap[lv] || []; var hc = hiddenCount(lv);
+        return '<details style="margin-bottom:12px"' + (hc > 0 ? ' open' : '') + '><summary style="cursor:pointer;font-weight:600;padding:6px 0">🃏 كلمات مستوى ' + lv + ' <span class="muted" data-hcs="' + lv + '">(' + (hc ? hc + ' درس مخفٍ من ' + ls.length : 'كل الدروس ظاهرة') + ')</span></summary>' +
+          '<div style="padding:8px 0 0 8px"><p class="muted" style="margin:0 0 6px">✅ مؤشَّر = الكلمات ظاهرة. أزل التأشير لإخفاء كلمات ذلك الدرس.</p>' +
+          ls.map(function (l) { return '<label style="font-weight:400;display:block;padding:2px 0"><input type="checkbox" data-hl="' + lv + '" data-num="' + l.num + '"' + (!isHiddenLesson(lv, l.num) ? ' checked' : '') + ' style="width:auto;min-height:0"> الدرس ' + l.num + (l.title ? ' — ' + esc(l.title) : '') + '</label>'; }).join('') +
+          '</div></details>';
+      }).join('') +
+        '<div class="grid2" style="align-items:end;margin-top:12px"><div><label for="npd">تحديد عدد كلمات جديدة في اليوم (اختياري)</label><input id="npd" type="number" min="0" max="100" placeholder="بلا حد" value="' + (cfg && cfg.new_per_day != null ? cfg.new_per_day : "") + '" style="width:110px"></div><div class="muted">اتركه فارغاً = بلا حد (الافتراضي)</div></div>' +
         '<div style="margin-top:12px"><button class="btn btn-secondary" id="grantAllWords" type="button">🎁 منح كل الكلمات السابقة (للطالب المتأخر)</button><div class="muted" style="margin-top:4px">يفتح له كل الكلمات من جميع الدروس المُفعَّلة دفعة واحدة — مفيد للطالب الذي انضم متأخراً.</div></div>';
-      $("acCards").querySelectorAll("[data-hd]").forEach(function (i) { i.addEventListener("change", async function () {
-        var n = Math.max(0, Math.min(200, Number(i.value) || 0)), lv = i.getAttribute("data-hd"), r;
-        r = n > 0 ? await sb.from("card_hide").upsert({ user_id: p.id, level: lv, upto: n }, { onConflict: "user_id,level" }) : await sb.from("card_hide").delete().eq("user_id", p.id).eq("level", lv);
-        KZ.toast(r.error ? "تعذر الحفظ." : (n > 0 ? "أُخفيت كلمات أول " + n + " دروس من " + lv + " عنه." : "عادت كل الكلمات له."), !!r.error);
+      var saveTimers = {};
+      async function saveHidden(lv) {
+        var cbs = $("acCards").querySelectorAll('[data-hl="' + lv + '"]');
+        var hidden = []; cbs.forEach(function (c) { if (!c.checked) hidden.push(Number(c.getAttribute("data-num"))); });
+        var r = hidden.length === 0 ? await sb.from("card_hide").delete().eq("user_id", p.id).eq("level", lv)
+          : await sb.from("card_hide").upsert({ user_id: p.id, level: lv, upto: 0, hidden_lessons: hidden }, { onConflict: "user_id,level" });
+        if (!r.error) { hide[lv] = { upto: 0, hl: hidden.length ? hidden : null }; }
+        var sp = $("acCards").querySelector('[data-hcs="' + lv + '"]');
+        if (sp) sp.textContent = '(' + (hidden.length ? hidden.length + ' درس مخفٍ من ' + (lsMap[lv] || []).length : 'كل الدروس ظاهرة') + ')';
+        KZ.toast(r.error ? "تعذر الحفظ." : (hidden.length ? hidden.length + " دروس مخفية من " + lv : "كل كلمات " + lv + " ظاهرة له."), !!r.error);
+      }
+      $("acCards").querySelectorAll("[data-hl]").forEach(function (c) { c.addEventListener("change", function () {
+        var lv = c.getAttribute("data-hl"); clearTimeout(saveTimers[lv]); saveTimers[lv] = setTimeout(function () { saveHidden(lv); }, 500);
       }); });
       $("npd").addEventListener("change", async function () {
         var v = $("npd").value.trim(), r;
@@ -370,10 +389,7 @@
         if (!confirm("هل تريد فتح كل الكلمات من جميع مستوياته دفعة واحدة؟ هذا مناسب للطالب الذي انضم متأخراً.")) return;
         var lvs = [p.level].concat(extra).filter(function (x, i, arr) { return arr.indexOf(x) === i; });
         var errs = [];
-        for (var lv of lvs) {
-          var r = await sb.from("card_hide").delete().eq("user_id", p.id).eq("level", lv);
-          if (r.error) errs.push(lv);
-        }
+        for (var lv of lvs) { var r = await sb.from("card_hide").delete().eq("user_id", p.id).eq("level", lv); if (r.error) errs.push(lv); }
         var r2 = await sb.from("student_card_cfg").delete().eq("user_id", p.id);
         if (errs.length || r2.error) { KZ.toast("تعذر تنفيذ بعض التغييرات.", true); }
         else { KZ.toast("✅ كل الكلمات متاحة له الآن بلا حد."); drawCards(); }
@@ -402,10 +418,15 @@
     var pend = nm.list.filter(function (p) { return p.status === "pending"; });
     if (pend.length) h += '<div class="tile" style="margin-top:24px;border:2px solid var(--gold)"><h2 style="margin-top:0">🆕 طلبات انضمام جديدة (' + pend.length + ')</h2><p class="muted">أنهى هؤلاء اختبار تحديد المستوى وسُجّلوا تلقائياً. اسم الدخول رقمهم، وكلمة المرور المؤقتة Kimza2026Demo. اقبل من تريد ليدخل ويدرس.</p>' +
       pend.map(function (p) { return '<div class="row"><div><strong>' + esc(p.full_name) + '</strong> <span class="muted en">' + esc(p.username || "") + '</span></div><div class="btns"><select data-pl="' + p.id + '" aria-label="المستوى">' + opts(LEVELS, p.level) + '</select> <button class="btn btn-primary sm" data-pok="' + p.id + '" type="button">✅ قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|accept" type="button">📲 رسالة قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|reject" type="button">📲 رسالة رفض</button> <button class="btn danger sm" data-pno="' + p.id + '" type="button">رفض</button></div></div>'; }).join("") + "</div>";
-    h += '<div class="tile form" style="margin-top:24px"><div><label for="stQ">🔎 بحث عن طالب (الاسم أو اسم المستخدم أو الرقم أو المستوى)</label><input id="stQ" dir="auto" autocomplete="off" placeholder="اكتب جزءاً من الاسم أو الرقم..."></div><div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="bwBtn" type="button">📣 رسالة واتساب لعدة طلاب (فلترة بالملاحظات)</button></div></div>';
+    h += '<div class="tile form" style="margin-top:24px"><div><label for="stQ">🔎 بحث عن طالب (الاسم أو اسم المستخدم أو الرقم أو المستوى)</label><input id="stQ" dir="auto" autocomplete="off" placeholder="اكتب جزءاً من الاسم أو الرقم..."></div>' +
+      '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">' +
+      ['', 'unpaid', 'paid', 'delayed', 'nophone', 'stopped'].map(function (k) { var labels = {'': 'الكل', unpaid: '💳 غير مدفوع', paid: '💰 مدفوع', delayed: '⏳ مؤجَّل', nophone: '📵 بلا رقم', stopped: '📦 مؤرشف'}; return '<button class="btn btn-ghost sm stfil' + (k ? '' : ' active') + '" data-stf="' + k + '" type="button">' + labels[k] + '</button>'; }).join('') +
+      '</div>' +
+      '<div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="bwBtn" type="button">📣 رسالة واتساب لعدة طلاب (فلترة بالملاحظات)</button></div></div>';
     h += '<h2 style="margin-top:24px">الطلاب (' + nm.list.length + ')</h2><div class="tile tablewrap"><table class="t"><thead><tr><th>الاسم</th><th>المستخدم</th><th>المستوى</th><th>الحالة</th><th>مستويات إضافية</th><th>غياب</th><th></th></tr></thead><tbody>';
     nm.list.forEach(function (p) {
-      h += '<tr data-q="' + esc(((p.full_name || "") + " " + (p.username || "") + " " + (p.level || "")).toLowerCase()) + '"><td>' + esc(p.full_name) + '</td><td class="en">' + esc(p.username || "") + '</td>' +
+      var noPhone = !p.phone && !/^[0-9+]{8,}$/.test(p.username || "");
+      h += '<tr data-q="' + esc(((p.full_name || "") + " " + (p.username || "") + " " + (p.level || "")).toLowerCase()) + '" data-stf2="' + esc(p.pay_status || "unpaid") + '|' + esc(p.status || "") + (noPhone ? "|nophone" : "") + '"><td>' + esc(p.full_name) + '</td><td class="en">' + esc(p.username || "") + '</td>' +
         '<td><select data-lv="' + p.id + '">' + opts(LEVELS, p.level) + '</select></td>' +
         '<td><select data-st="' + p.id + '">' + opts(Object.keys(ST).map(function (k) { return [k, ST[k]]; }), p.status) + '</select></td>' +
         '<td class="en">' + ((p.completed_levels || []).join(" ") || "—") + '</td><td>' + (abs[p.id] || 0) + (abs[p.id] > 3 ? ' <span class="badge bad">!</span>' : "") + '</td>' +
@@ -425,7 +446,22 @@
     view.querySelectorAll("[data-ph]").forEach(function (b) { b.addEventListener("click", async function () {
       var p = nm.map[b.getAttribute("data-ph")]; var v = prompt("رقم واتساب " + p.full_name + " (مع رمز الدولة أو بدونه):", p.phone || (/^[0-9+]{8,}$/.test(p.username || "") ? p.username : "")); if (v === null) return;
       var r = await sb.rpc("teacher_set_phone", { p_user: p.id, p_phone: v }); KZ.toast(r.error ? "تعذر الحفظ." : "حُفظ الرقم ✅", !!r.error); if (!r.error) p.phone = v.replace(/\D/g, ""); }); });
-    $("stQ").addEventListener("input", function () { var q = $("stQ").value.trim().toLowerCase().replace(/^\+?967/, ""); view.querySelectorAll("tr[data-q]").forEach(function (tr) { tr.style.display = !q || tr.getAttribute("data-q").indexOf(q) >= 0 ? "" : "none"; }); });
+    var activeFil = "";
+    function applyStFilters() {
+      var q = $("stQ").value.trim().toLowerCase().replace(/^\+?967/, "");
+      view.querySelectorAll("tr[data-q]").forEach(function (tr) {
+        var stf2 = tr.getAttribute("data-stf2") || "";
+        var matchQ = !q || tr.getAttribute("data-q").indexOf(q) >= 0;
+        var matchF = !activeFil || (activeFil === "nophone" ? stf2.indexOf("nophone") >= 0 : activeFil === "stopped" ? stf2.indexOf("stopped") >= 0 : stf2.indexOf(activeFil) >= 0);
+        tr.style.display = matchQ && matchF ? "" : "none";
+      });
+    }
+    $("stQ").addEventListener("input", applyStFilters);
+    view.querySelectorAll("[data-stf]").forEach(function (b) { b.addEventListener("click", function () {
+      activeFil = b.getAttribute("data-stf");
+      view.querySelectorAll(".stfil").forEach(function (x) { x.classList.toggle("active", x === b); });
+      applyStFilters();
+    }); });
 
     function showCreds(rows) {
       var txt = rows.map(function (r) { return r.name + " | " + r.user + " | " + r.pw; }).join("\n");

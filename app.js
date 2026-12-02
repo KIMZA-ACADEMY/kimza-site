@@ -96,7 +96,7 @@
       '<button class="btn btn-ghost sm" id="lookBtn" type="button" title="مظهري" aria-label="مظهري" style="color:var(--cream)">🎨</button>' + '<span class="who">' + esc(prof ? prof.full_name : "") + '</span><button class="btn btn-ghost sm" id="logoutBtn" type="button" style="color:var(--cream)">خروج</button></nav></div>';
     var el = document.getElementById("appHeader");
     if (el) el.innerHTML = h;
-    try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {} try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {} try { KZ.mountPenButton && KZ.mountPenButton(); } catch (e) {}
+    try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {} try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {} try { KZ.mountPenButton && KZ.mountPenButton(); } catch (e) {} try { KZ.mountTimerButton && KZ.mountTimerButton(); } catch (e) {}
     try { KZ.startSelectSearch(); } catch (e) {}
     if (isT) { try { sb.from("name_requests").select("id", { count: "exact", head: true }).eq("status", "pending").then(function (r) { var n = r && r.count; var l = document.querySelector('#appHeader a[href="account.html"]'); if (n && l) l.insertAdjacentHTML("beforeend", ' <span style="background:#c62828;color:#fff;border-radius:20px;padding:0 8px;font-weight:800">' + n + "</span>"); }); } catch (e) {} }
     try { KZ.notifyStart(); } catch (e) {}
@@ -234,7 +234,7 @@
       if (q("#kzrX")) q("#kzrX").onclick = function () { if (mr && mr.state === "recording") { try { mr.stop(); } catch (e) {} } stopStream(); panel.style.display = "none"; };
       if (q("#kzrGo")) q("#kzrGo").onclick = start;
       if (q("#kzrStop")) q("#kzrStop").onclick = function () { try { mr.stop(); } catch (e) {} };
-      if (q("#kzrSave")) q("#kzrSave").onclick = function () { var ext = /mp4/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : "webm", a2 = document.createElement("a"); a2.href = url; a2.download = "kimza-recording-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + "." + ext; document.body.appendChild(a2); a2.click(); a2.remove(); };
+      if (q("#kzrSave")) q("#kzrSave").onclick = function () { var ext = /mp4/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : "webm"; var nm = prompt("اسم التسجيل:", "تسجيلي"); if (nm === null) return; var a2 = document.createElement("a"); a2.href = url; a2.download = (nm.trim() || "تسجيلي") + "." + ext; document.body.appendChild(a2); a2.click(); a2.remove(); };
       if (q("#kzrDel")) q("#kzrDel").onclick = function () { cleanup(); draw("idle"); };
       if (q("#kzrAgain")) q("#kzrAgain").onclick = function () { cleanup(); start(); };
     }
@@ -269,6 +269,23 @@
     b.textContent = "🧑‍🏫"; b.addEventListener("click", KZ.openBoard); document.body.appendChild(b);
     KZ.dragFab(b, "kz-fab-board", 8, function () { return Math.round(innerHeight * 0.42); });
   };
+  // ----- fullscreen: move fixed FABs into the fullscreen element so they remain visible -----
+  (function () {
+    var FAB_IDS = ["kzBell", "kzrFab", "kzbFab", "kzTodo", "kzPen", "kzTick", "kzHand", "kzTimFab"];
+    document.addEventListener("fullscreenchange", function () {
+      var fs = document.fullscreenElement;
+      FAB_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var panel = document.getElementById(id + "P");
+        if (fs) {
+          if (el.parentNode !== fs) { fs.appendChild(el); if (panel && panel.parentNode !== fs) fs.appendChild(panel); }
+        } else {
+          if (el.parentNode !== document.body) { document.body.appendChild(el); if (panel && panel.parentNode !== document.body) document.body.appendChild(panel); }
+        }
+      });
+    });
+  })();
   // ----- WhatsApp-style reply: swipe a message (either direction) or tap the arrow to reply to it -----
   KZ.quote = function (m) {
     if (!m) return "";
@@ -398,7 +415,7 @@
       var out = [], r = {};
       try { r = (await sb.rpc("my_notifications")).data || {}; } catch (e) {}
       var dis = {}; try { dis = JSON.parse(localStorage.getItem("kz-bell-dis-" + uid) || "{}"); } catch (e) {}
-      function add(n, icon, text, href) { n = Number(n) || 0; if (isT) { var k = href; if (n <= (dis[k] || 0)) { if (n < (dis[k] || 0)) { dis[k] = n; } n = 0; } else n = n - (dis[k] || 0); } if (n > 0) out.push({ n: n, icon: icon, text: text + (n > 1 ? " (" + n + ")" : ""), href: href, key: href }); }
+      function add(n, icon, text, href) { n = Number(n) || 0; var k = href; if (n <= (dis[k] || 0)) { if (n < (dis[k] || 0)) { dis[k] = n; } n = 0; } else { n = n - (dis[k] || 0); } if (n > 0) out.push({ n: n, icon: icon, text: text + (n > 1 ? " (" + n + ")" : ""), href: href, key: href }); }
       if (isT) {
         add(r.student_msgs, "✉️", "رسائل جديدة من الطلاب", "admin.html#messages"); add(r.name_req, "✏️", "طلبات تغيير اسم", "account.html"); add(r.pay_req, "💳", "إيصالات وطلبات دفع", "admin.html#payments"); add(r.up_req, "🚀", "طلاب وافقوا على اختبارات الترقية", "admin.html#upgrades"); add(r.new_students, "🧑‍🎓", "طلاب جدد ينتظرون القبول", "admin.html#applications"); add(r.events, "🔑", "طلاب غيّروا كلمة المرور", "admin.html#events");
         if (KZ.profile.role === "teacher") { try { var pb = await sb.from("speaking_bookings").select("id", { count: "exact", head: true }).eq("status", "pending"); add(pb.count, "📅", "طلبات حجز حصص محادثة", "admin.html#bookings"); var po = await sb.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "pending"); add(po.count, "💬", "آراء طلاب بانتظار الموافقة", "admin.html#opinions"); } catch (e) {} }
@@ -423,7 +440,8 @@
       }
       try { if (KZ.profile.role === "student") { var svs = (await sb.from("surveys").select("id,title").eq("closed", false)).data || [], dn = ((await sb.from("survey_answers").select("survey_id").eq("user_id", uid)).data || []).map(function (x) { return x.survey_id; }); svs.filter(function (x) { return dn.indexOf(x.id) < 0; }).forEach(function (x) { out.push({ n: 1, icon: "📋", text: "استبيان بانتظارك: " + x.title, href: "dashboard.html?survey=" + x.id }); }); } } catch (e) {}
       try { var ru = (await sb.rpc("room_unread")).data || []; ru.forEach(function (x) { add(x.n, "💬", "رسائل جديدة في " + roomName(x.room), "community.html#room=" + encodeURIComponent(x.room)); }); } catch (e) {}
-      if (isT) { try { localStorage.setItem("kz-bell-dis-" + uid, JSON.stringify(dis)); } catch (e) {} KZ._bellRaw = r; }
+      try { localStorage.setItem("kz-bell-dis-" + uid, JSON.stringify(dis)); } catch (e) {}
+      KZ._bellRaw = r;
       items = out;
       var total = out.reduce(function (s, x) { return s + x.n; }, 0), nb = document.getElementById("kzBellN");
       if (nb) { nb.textContent = total > 99 ? "99+" : total; nb.style.display = total ? "block" : "none"; }
@@ -432,12 +450,12 @@
     function draw() {
       var canPush = "Notification" in window && Notification.permission === "default";
       panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🔔 الإشعارات</strong><button type="button" data-x style="border:0;background:none;font-size:20px;cursor:pointer;color:inherit">✕</button></div>' +
-        (items.length ? items.map(function (x, i) { return '<div style="display:flex;gap:4px;align-items:center;margin-bottom:6px"><a href="' + x.href + '" data-i="' + i + '" style="flex:1;display:flex;gap:8px;align-items:center;padding:10px;border-radius:10px;background:rgba(212,175,55,.14);color:inherit;text-decoration:none"><span style="font-size:1.2rem">' + x.icon + '</span><span>' + KZ.esc(x.text) + "</span></a>" + (isT ? '<button type="button" data-d="' + i + '" title="إخفاء هذا الإشعار" aria-label="إخفاء هذا الإشعار" style="border:0;background:none;cursor:pointer;color:inherit;font-size:18px;padding:6px;opacity:.7">✕</button>' : "") + "</div>"; }).join("") : '<p style="margin:8px 0;opacity:.75">لا توجد إشعارات جديدة 🎉</p>') +
+        (items.length ? items.map(function (x, i) { return '<div style="display:flex;gap:4px;align-items:center;margin-bottom:6px"><a href="' + x.href + '" data-i="' + i + '" style="flex:1;display:flex;gap:8px;align-items:center;padding:10px;border-radius:10px;background:rgba(212,175,55,.14);color:inherit;text-decoration:none"><span style="font-size:1.2rem">' + x.icon + '</span><span>' + KZ.esc(x.text) + "</span></a>" + '<button type="button" data-d="' + i + '" title="إخفاء هذا الإشعار" aria-label="إخفاء هذا الإشعار" style="border:0;background:none;cursor:pointer;color:inherit;font-size:18px;padding:6px;opacity:.7">✕</button>' + "</div>"; }).join("") : '<p style="margin:8px 0;opacity:.75">لا توجد إشعارات جديدة 🎉</p>') +
         (canPush ? '<button type="button" data-push style="margin-top:6px;width:100%;padding:9px;border-radius:10px;border:1px solid #D4AF37;background:none;color:inherit;cursor:pointer">تفعيل تنبيهات الجهاز أيضاً</button>' : "");
       panel.querySelector("[data-x]").onclick = function () { panel.remove(); panel = null; };
       panel.querySelectorAll("[data-i]").forEach(function (a) { a.addEventListener("click", function () { try { localStorage.setItem(seenKey, new Date().toISOString()); } catch (e) {} }); });
       panel.querySelectorAll("[data-d]").forEach(function (d) { d.addEventListener("click", function () {
-        var it = items[Number(d.getAttribute("data-d"))], raw = Number((KZ._bellRaw || {})[({ "admin.html#messages": "student_msgs", "account.html": "name_req", "admin.html#applications": "new_students", "admin.html#events": "events" })[it.key]]) || (it.n + ((function () { try { return JSON.parse(localStorage.getItem("kz-bell-dis-" + uid) || "{}")[it.key] || 0; } catch (e) { return 0; } })()));
+        var it = items[Number(d.getAttribute("data-d"))], raw = it.n + ((function () { try { return JSON.parse(localStorage.getItem("kz-bell-dis-" + uid) || "{}")[it.key] || 0; } catch (e) { return 0; } })());
         try { var m = JSON.parse(localStorage.getItem("kz-bell-dis-" + uid) || "{}"); m[it.key] = raw; localStorage.setItem("kz-bell-dis-" + uid, JSON.stringify(m)); } catch (e) {}
         load(); }); });
       var pb = panel.querySelector("[data-push]");
@@ -1228,9 +1246,10 @@
   var COLORS = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa", "#ffffff", "#111111"];
   KZ.mountPenButton = function () {
     if (document.getElementById("kzPen") || !KZ.user) return;
-    var strokes = [], cur = null, color = COLORS[0], size = 6, mode = "off", panelOpen = false;
+    var strokes = [], cur = null, color = COLORS[0], size = 6, mode = "off", stripOpen = false, subOpen = "";
+    var FAB_S = "position:fixed;z-index:901;width:44px;height:44px;font-size:19px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:0;";
     var b = document.createElement("button"); b.id = "kzPen"; b.type = "button";
-    b.style.cssText = "position:fixed;z-index:901;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.95";
+    b.style.cssText = FAB_S + "opacity:.95";
     b.setAttribute("aria-label", "قلم التعليم على الشاشة (اسحب الزر لتحريكه)"); b.title = "قلم التعليم على الشاشة (اسحب الزر لتحريكه)";
     b.innerHTML = '🖍<span id="kzPenDot" style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e53935;border:2px solid #fff;display:none"></span>';
     document.body.appendChild(b);
@@ -1239,67 +1258,124 @@
     cv.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:899;pointer-events:none;touch-action:none;display:none";
     document.body.appendChild(cv);
     var ctx = cv.getContext("2d");
-    var panel = document.createElement("div"); panel.id = "kzPenP"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "قلم الشاشة");
-    panel.style.cssText = "position:fixed;z-index:902;width:min(300px,92vw);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:12px;line-height:1.5";
-    document.body.appendChild(panel);
+    // compact vertical strip (column of icon buttons, no large popup)
+    var strip = document.createElement("div"); strip.id = "kzPenP"; strip.hidden = true;
+    strip.style.cssText = "position:fixed;z-index:902;display:flex;flex-direction:column;gap:6px;align-items:center;background:rgba(11,31,68,.92);border:2px solid #D4AF37;border-radius:28px;padding:8px 6px;box-shadow:0 8px 28px rgba(0,0,0,.45)";
+    // sub-panel for colour / thickness (appears beside the strip)
+    var sub = document.createElement("div"); sub.id = "kzPenSub"; sub.hidden = true;
+    sub.style.cssText = "position:fixed;z-index:903;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:160px";
+    document.body.appendChild(strip); document.body.appendChild(sub);
 
     function fit() { var d = window.devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); }
     function paint(s) {
-      if (!s.p.length) return; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      if (s.p.length === 1) { ctx.beginPath(); ctx.arc(s.p[0][0], s.p[0][1], s.w / 2, 0, 6.2832); ctx.fill(); return; }
+      if (!s.p.length) return;
+      if (s.e) { ctx.globalCompositeOperation = "destination-out"; ctx.strokeStyle = "rgba(0,0,0,1)"; ctx.lineWidth = s.w * 3; }
+      else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w; }
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (s.p.length === 1) { ctx.beginPath(); ctx.arc(s.p[0][0], s.p[0][1], (s.e ? s.w * 1.5 : s.w / 2), 0, 6.2832); ctx.fill(); ctx.globalCompositeOperation = "source-over"; return; }
       ctx.beginPath(); ctx.moveTo(s.p[0][0], s.p[0][1]);
       for (var i = 1; i < s.p.length - 1; i++) { var mx = (s.p[i][0] + s.p[i + 1][0]) / 2, my = (s.p[i][1] + s.p[i + 1][1]) / 2; ctx.quadraticCurveTo(s.p[i][0], s.p[i][1], mx, my); }
       var l = s.p[s.p.length - 1]; ctx.lineTo(l[0], l[1]); ctx.stroke();
+      ctx.globalCompositeOperation = "source-over";
     }
     function redraw() { ctx.clearRect(0, 0, innerWidth, innerHeight); strokes.forEach(paint); if (cur) paint(cur); dot(); }
     function dot() { var e = document.getElementById("kzPenDot"); if (e) e.style.display = strokes.length ? "block" : "none"; }
     function setMode(m) {
-      mode = m;
+      mode = m; b.style.borderColor = m === "draw" ? "#e53935" : m === "erase" ? "#fb8c00" : "#D4AF37";
       cv.style.display = (m === "off" && !strokes.length) ? "none" : "block";
-      cv.style.pointerEvents = m === "draw" ? "auto" : "none";
-      cv.style.cursor = m === "draw" ? "crosshair" : "default";
-      if (panelOpen) draw();
+      cv.style.pointerEvents = (m === "draw" || m === "erase") ? "auto" : "none";
+      cv.style.cursor = m === "draw" ? "crosshair" : m === "erase" ? "cell" : "default";
+      buildStrip();
     }
+    // two-finger / multi-touch guard: only draw with the primary pointer
+    var activeId = null;
     cv.addEventListener("pointerdown", function (e) {
-      if (mode !== "draw") return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-      cur = { c: color, w: size, p: [[e.clientX, e.clientY]] }; redraw();
+      if (mode !== "draw" && mode !== "erase") return;
+      if (!e.isPrimary) { if (cur) { strokes.push(cur); cur = null; redraw(); } return; } // two-finger = cancel current stroke and let scroll
+      e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      activeId = e.pointerId;
+      cur = { c: color, w: size, p: [[e.clientX, e.clientY]], e: mode === "erase" }; redraw();
     });
-    cv.addEventListener("pointermove", function (e) { if (!cur) return; e.preventDefault(); cur.p.push([e.clientX, e.clientY]); redraw(); });
-    function up() { if (!cur) return; strokes.push(cur); cur = null; redraw(); }
+    cv.addEventListener("pointermove", function (e) {
+      if (!cur || e.pointerId !== activeId) return; e.preventDefault();
+      cur.p.push([e.clientX, e.clientY]); redraw();
+    });
+    function up(e) { if (!cur || (e && e.pointerId !== activeId)) return; strokes.push(cur); cur = null; activeId = null; redraw(); }
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-    window.addEventListener("resize", function () { fit(); if (panelOpen) place(); });
+    window.addEventListener("resize", function () { fit(); if (stripOpen) placeStrip(); });
 
-    function place() {
-      var r = b.getBoundingClientRect(), w = Math.min(300, innerWidth * 0.92);
-      var left = r.left > innerWidth / 2 ? r.left - w - 8 : r.right + 8; left = Math.max(8, Math.min(innerWidth - w - 8, left));
-      panel.style.left = left + "px"; panel.style.right = "auto";
-      var ph = panel.offsetHeight || 260; panel.style.top = Math.max(8, Math.min(innerHeight - ph - 8, r.top - 20)) + "px";
+    function placeStrip() {
+      var r = b.getBoundingClientRect();
+      var sh = strip.offsetHeight || 320, sw = strip.offsetWidth || 56;
+      var top = Math.max(8, Math.min(innerHeight - sh - 8, r.top + r.height / 2 - sh / 2));
+      var left = r.left > innerWidth / 2 ? r.left - sw - 8 : r.right + 8;
+      strip.style.left = left + "px"; strip.style.top = top + "px"; strip.style.right = "auto";
+      if (!sub.hidden) placeSub();
     }
-    function draw() {
-      var btn = function (id, t, on) { return '<button type="button" class="btn ' + (on ? "btn-primary" : "btn-ghost") + ' sm" id="' + id + '" style="flex:1;min-width:0;padding:6px 8px">' + t + "</button>"; };
-      panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🖍 قلم الشاشة</strong><button type="button" id="pnX" class="btn btn-ghost sm" aria-label="إغلاق">✕</button></div>' +
-        '<div style="display:flex;gap:6px;margin-bottom:8px">' + btn("pnDraw", "✏️ رسم (يوقف التمرير)", mode === "draw") + btn("pnView", "👁 تصفّح (العلامات باقية)", mode === "view") + "</div>" +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" aria-label="لون" style="width:30px;height:30px;border-radius:50%;border:' + (c === color ? "3px solid #D4AF37" : "2px solid #999") + ';background:' + c + ';padding:0;cursor:pointer"></button>'; }).join("") +
-        '<input type="color" id="pnCol" value="' + (color.length === 7 ? color : "#e53935") + '" aria-label="لون مخصّص" style="width:34px;height:30px;padding:0;border:0;background:none"></div>' +
-        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:.85rem">الحجم</span><input type="range" id="pnSz" min="2" max="40" value="' + size + '" style="flex:1;min-width:0"><span id="pnPv" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><span style="display:block;border-radius:50%;background:' + color + ';border:1px solid #888;width:' + Math.max(4, size) + "px;height:" + Math.max(4, size) + 'px"></span></span></div>' +
-        '<div style="display:flex;gap:6px">' + btn("pnUndo", "↩ تراجع", false) + btn("pnClr", "🗑 مسح الكل", false) + "</div>" +
-        '<div style="font-size:.75rem;opacity:.7;margin-top:6px">لا شيء يُحفظ: العلامات تختفي عند مغادرة الصفحة أو عند «مسح الكل».</div>';
-      panel.querySelector("#pnX").onclick = function () { toggle(false); };
-      panel.querySelector("#pnDraw").onclick = function () { setMode("draw"); };
-      panel.querySelector("#pnView").onclick = function () { setMode("view"); };
-      panel.querySelectorAll("[data-c]").forEach(function (x) { x.onclick = function () { color = x.getAttribute("data-c"); draw(); }; });
-      panel.querySelector("#pnCol").oninput = function () { color = this.value; var pv = panel.querySelector("#pnPv span"); if (pv) pv.style.background = color; };
-      panel.querySelector("#pnSz").oninput = function () { size = Number(this.value); var pv = panel.querySelector("#pnPv span"); if (pv) { pv.style.width = pv.style.height = Math.max(4, size) + "px"; } };
-      panel.querySelector("#pnUndo").onclick = function () { strokes.pop(); redraw(); if (!strokes.length && mode === "off") cv.style.display = "none"; };
-      panel.querySelector("#pnClr").onclick = function () { strokes = []; cur = null; redraw(); if (mode === "off") cv.style.display = "none"; };
-      place();
+    function placeSub() {
+      var sr = strip.getBoundingClientRect(), sw2 = sub.offsetWidth || 170, sh2 = sub.offsetHeight || 120;
+      var left = sr.left > innerWidth / 2 ? sr.left - sw2 - 8 : sr.right + 8;
+      left = Math.max(8, Math.min(innerWidth - sw2 - 8, left));
+      sub.style.left = left + "px"; sub.style.top = Math.max(8, Math.min(innerHeight - sh2 - 8, sr.top)) + "px"; sub.style.right = "auto";
+    }
+    function ibtn(icon, label, active, onclick) {
+      var el = document.createElement("button"); el.type = "button";
+      el.style.cssText = "width:38px;height:38px;border-radius:50%;border:2px solid " + (active ? "#D4AF37" : "transparent") + ";background:" + (active ? "rgba(212,175,55,.22)" : "transparent") + ";color:#F8F4E9;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0";
+      el.title = label; el.setAttribute("aria-label", label); el.innerHTML = icon; el.addEventListener("click", onclick); return el;
+    }
+    function buildStrip() {
+      strip.innerHTML = "";
+      strip.appendChild(ibtn("✏️", "رسم", mode === "draw", function () { subOpen = ""; sub.hidden = true; setMode(mode === "draw" ? "view" : "draw"); }));
+      strip.appendChild(ibtn("⬜", "ممحاة", mode === "erase", function () { subOpen = ""; sub.hidden = true; setMode(mode === "erase" ? "view" : "erase"); }));
+      strip.appendChild(ibtn("👁", "تصفّح (العلامات باقية)", mode === "view", function () { subOpen = ""; sub.hidden = true; setMode("view"); }));
+      // color swatch showing current color
+      var csw = ibtn('<span style="display:block;width:18px;height:18px;border-radius:50%;background:' + color + ';border:2px solid #fff"></span>', "الألوان", subOpen === "col", function () {
+        if (subOpen === "col") { subOpen = ""; sub.hidden = true; } else { subOpen = "col"; buildSub(); sub.hidden = false; setTimeout(placeSub, 0); }
+      });
+      strip.appendChild(csw);
+      // thickness swatch
+      strip.appendChild(ibtn('<span style="display:block;width:' + Math.max(4, Math.min(18, size)) + 'px;height:' + Math.max(4, Math.min(18, size)) + 'px;border-radius:50%;background:#D4AF37"></span>', "الحجم", subOpen === "sz", function () {
+        if (subOpen === "sz") { subOpen = ""; sub.hidden = true; } else { subOpen = "sz"; buildSub(); sub.hidden = false; setTimeout(placeSub, 0); }
+      }));
+      strip.appendChild(ibtn("↩", "تراجع", false, function () { strokes.pop(); redraw(); if (!strokes.length && mode === "off") cv.style.display = "none"; }));
+      strip.appendChild(ibtn("✕", "إيقاف القلم نهائياً وإغلاق", false, function () { strokes = []; cur = null; subOpen = ""; sub.hidden = true; setMode("off"); cv.style.display = "none"; toggle(false); }));
+      setTimeout(placeStrip, 0);
+    }
+    function buildSub() {
+      sub.innerHTML = "";
+      if (subOpen === "col") {
+        var row = document.createElement("div"); row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px";
+        COLORS.forEach(function (c) {
+          var cs = document.createElement("button"); cs.type = "button"; cs.setAttribute("aria-label", "لون"); cs.setAttribute("data-c", c);
+          cs.style.cssText = "width:28px;height:28px;border-radius:50%;border:" + (c === color ? "3px solid #D4AF37" : "2px solid #999") + ";background:" + c + ";padding:0;cursor:pointer";
+          cs.addEventListener("click", function () { color = c; buildStrip(); buildSub(); });
+          row.appendChild(cs);
+        });
+        var ci = document.createElement("input"); ci.type = "color"; ci.value = color.length === 7 ? color : "#e53935"; ci.setAttribute("aria-label", "لون مخصّص");
+        ci.style.cssText = "width:34px;height:28px;padding:0;border:0;cursor:pointer;background:none";
+        ci.addEventListener("input", function () { color = ci.value; buildStrip(); buildSub(); });
+        row.appendChild(ci); sub.appendChild(row);
+      } else if (subOpen === "sz") {
+        var lbl = document.createElement("div"); lbl.style.cssText = "font-size:.8rem;opacity:.8;margin-bottom:6px"; lbl.textContent = "الحجم"; sub.appendChild(lbl);
+        var sl = document.createElement("input"); sl.type = "range"; sl.min = 2; sl.max = 40; sl.value = size; sl.style.cssText = "width:100%;margin-bottom:6px";
+        sl.addEventListener("input", function () { size = Number(sl.value); buildStrip(); });
+        sub.appendChild(sl);
+        var pv = document.createElement("div"); pv.style.cssText = "display:flex;justify-content:center";
+        var dot2 = document.createElement("span"); dot2.style.cssText = "display:block;border-radius:50%;background:#D4AF37;border:1px solid #888;width:" + Math.max(4, size) + "px;height:" + Math.max(4, size) + "px";
+        pv.appendChild(dot2); sub.appendChild(pv);
+      }
     }
     function toggle(on) {
-      panelOpen = on === undefined ? !panelOpen : on; panel.hidden = !panelOpen;
-      if (panelOpen) { if (mode === "off") setMode("draw"); draw(); }   // opening / closing the panel never changes the chosen mode: it is remembered
+      stripOpen = on === undefined ? !stripOpen : on; strip.hidden = !stripOpen;
+      if (!stripOpen) { sub.hidden = true; subOpen = ""; }
+      if (stripOpen) { if (mode === "off") setMode("draw"); buildStrip(); }
     }
     b.addEventListener("click", function () { toggle(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "draw") setMode("view"); });
+    // close sub-panel when clicking outside
+    document.addEventListener("pointerdown", function (e) {
+      if (!subOpen) return; if (!sub.contains(e.target) && !strip.contains(e.target)) { subOpen = ""; sub.hidden = true; buildStrip(); }
+    }, true);
     fit();
   };
 })();
@@ -1392,5 +1468,59 @@
       c.querySelectorAll("[data-dl]").forEach(function (b) { b.onclick = async function () { b.disabled = true; var x = await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dl"), p_done: true }); if (x.error) { KZ.toast("تعذر الحفظ.", true); b.disabled = false; return; } KZ.toast("أحسنت ✅"); try { KZ.confetti && KZ.confetti(); } catch (e) {} KZ.dailyBox(true); }; });
       c.querySelectorAll("[data-dlu]").forEach(function (b) { b.onclick = async function () { await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dlu"), p_done: false }); KZ.dailyBox(true); }; });
     } catch (e) {}
+  };
+})();
+
+// ----- floating timer FAB: countdown + stopwatch for students and teacher -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  KZ.mountTimerButton = function () {
+    if (document.getElementById("kzTimFab")) return;
+    var b = document.createElement("button"); b.id = "kzTimFab"; b.type = "button";
+    b.style.cssText = "position:fixed;z-index:900;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.92";
+    b.setAttribute("aria-label", "المؤقت (اسحب لتحريكه)"); b.textContent = "⏱";
+    var panel = null, mode = "idle", sw = 0, cd = 0, cdMax = 0, tm = null, beepDone = false;
+    function fmt(s) { var m = Math.floor(s / 60), sec = s % 60; return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0"); }
+    function beep() { try { var ac = new (window.AudioContext || window.webkitAudioContext)(); var osc = ac.createOscillator(); osc.connect(ac.destination); osc.frequency.value = 880; osc.start(); setTimeout(function () { osc.stop(); ac.close(); }, 500); } catch (e) {} }
+    function tick() { if (mode === "sw") { sw++; } else if (mode === "cd") { if (cd > 0) { cd--; } if (cd === 0 && !beepDone) { beepDone = true; beep(); if (KZ.toast) KZ.toast("⏱ انتهى الوقت!"); } } draw(); }
+    function draw() {
+      if (!panel) return;
+      var display = mode === "sw" ? fmt(sw) : (mode === "cd" ? fmt(cd) : "--:--");
+      var pct = (mode === "cd" && cdMax > 0) ? Math.round((cdMax - cd) / cdMax * 100) : 0;
+      var h = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><strong style="flex:1">⏱ المؤقت</strong><button type="button" id="kzTimX" style="border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer">✕</button></div>';
+      h += '<div style="font-size:2.2rem;font-weight:800;text-align:center;letter-spacing:2px;margin:4px 0;font-family:monospace">' + display + '</div>';
+      if (mode === "cd" && cdMax > 0) h += '<div style="height:6px;background:rgba(255,255,255,.18);border-radius:4px;margin:4px 0"><i style="display:block;height:6px;border-radius:4px;background:#D4AF37;width:' + pct + '%"></i></div>';
+      h += '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">';
+      if (mode === "idle") {
+        h += '<button type="button" class="btn btn-primary sm" id="kzTimCdStart">⏱ عدّ تنازلي</button>';
+        h += '<button type="button" class="btn btn-ghost sm" id="kzTimSwStart">▶ ساعة إيقاف</button>';
+      } else {
+        h += '<button type="button" class="btn btn-primary sm" id="kzTimPause">' + (tm ? "⏸ إيقاف" : "▶ استمرار") + '</button>';
+        h += '<button type="button" class="btn danger sm" id="kzTimReset">↺ إعادة</button>';
+      }
+      h += '</div>';
+      panel.innerHTML = h;
+      var q = function (id) { return panel.querySelector(id); };
+      if (q("#kzTimX")) q("#kzTimX").onclick = function () { clearInterval(tm); tm = null; panel.style.display = "none"; };
+      if (q("#kzTimCdStart")) q("#kzTimCdStart").onclick = function () { var mins = prompt("كم دقيقة؟", "5"); if (!mins || isNaN(Number(mins)) || Number(mins) <= 0) return; cd = cdMax = Math.round(Number(mins) * 60); beepDone = false; mode = "cd"; clearInterval(tm); tm = setInterval(tick, 1000); draw(); };
+      if (q("#kzTimSwStart")) q("#kzTimSwStart").onclick = function () { sw = 0; mode = "sw"; clearInterval(tm); tm = setInterval(tick, 1000); draw(); };
+      if (q("#kzTimPause")) q("#kzTimPause").onclick = function () { if (tm) { clearInterval(tm); tm = null; } else { tm = setInterval(tick, 1000); } draw(); };
+      if (q("#kzTimReset")) q("#kzTimReset").onclick = function () { clearInterval(tm); tm = null; sw = 0; cd = cdMax; beepDone = false; mode = "idle"; draw(); };
+    }
+    b.addEventListener("click", function () {
+      if (!panel) {
+        panel = document.createElement("div"); panel.id = "kzTimFabP";
+        panel.style.cssText = "position:fixed;bottom:70px;inset-inline-end:16px;z-index:901;width:min(280px,calc(100vw - 32px));background:#0B1F44;color:#F8F4E9;border:2px solid #D4AF37;border-radius:14px;padding:12px;box-shadow:0 10px 36px rgba(0,0,0,.5);display:none;direction:rtl";
+        document.body.appendChild(panel); draw();
+      }
+      if (panel.style.display === "none") {
+        panel.style.display = "block"; draw();
+        var r = b.getBoundingClientRect(), pw = panel.offsetWidth || 280, ph = panel.offsetHeight || 160;
+        var px = Math.max(8, Math.min(innerWidth - pw - 8, r.left)), py = r.top > innerHeight / 2 ? r.top - ph - 8 : r.bottom + 8;
+        panel.style.left = px + "px"; panel.style.top = Math.max(8, Math.min(innerHeight - ph - 8, py)) + "px"; panel.style.bottom = "auto"; panel.style.right = "auto";
+      } else { panel.style.display = "none"; }
+    });
+    document.body.appendChild(b);
+    KZ.dragFab(b, "kz-fab-timer", 60, function () { return Math.round(innerHeight * 0.42) + 104; });
   };
 })();
