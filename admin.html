@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx6e33lv">
-<link rel="stylesheet" href="app.css?v=mx6e33lv">
+<link rel="stylesheet" href="site.css?v=mx6orf8r">
+<link rel="stylesheet" href="app.css?v=mx6orf8r">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx6e33lv"></script>
-<script src="portal-i18n.js?v=mx6e33lv"></script>
-<script src="i18n.js?v=mx6e33lv"></script>
+<script src="app.js?v=mx6orf8r"></script>
+<script src="portal-i18n.js?v=mx6orf8r"></script>
+<script src="i18n.js?v=mx6orf8r"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -302,7 +302,7 @@
       '<h3 style="margin-top:20px">التصويت على مواعيد الحصص</h3><p class="muted">اختر المستويات التي يمثّلها في التصويت. يصوّت لكل مستوى على حدة. إن لم تختر شيئاً يصوّت لمستواه الأساسي فقط.</p><div id="acVt" style="display:flex;gap:14px;flex-wrap:wrap"></div>' +
       '<h3 style="margin-top:20px">دروس مفتوحة له وحده</h3><p class="muted">الدرس يفتح له بكل أجزائه حتى لو كان مغلقاً على بقية الطلاب.</p>' +
       '<div class="form"><div><label for="acL">المستوى</label><select id="acL">' + opts(LEVELS, gl) + '</select></div></div><div id="acList" style="margin-top:10px"></div>' +
-      '<h3 style="margin-top:20px">🃏 كلمات المراجعة لهذا الطالب</h3><p class="muted">إن بدأ من درس متأخر فأخفِ عنه كلمات أول الدروس حتى لا تتراكم عليه (كل درس نحو 7 كلمات). وحدّد كم كلمة جديدة تظهر له كل يوم.</p><div id="acCards"></div>' +
+      '<h3 style="margin-top:20px">🃏 كلمات المراجعة لهذا الطالب</h3><p class="muted">الكلمات تظهر للطالب بلا حد افتراضياً — المعلم يتحكم بالإيقاع عن طريق زر «📚 كلمات المراجعة» في كل درس. إن أردت تحديد عدد معين للطالب اكتبه أدناه (مثلاً 7 كلمة/يوم للطالب المتأخر). اتركه فارغاً = بلا حد.</p><div id="acCards"></div>' +
       '<div class="btns" style="margin-top:16px"><button class="btn btn-primary" id="acX" type="button">إغلاق</button></div></div>';
     document.body.appendChild(ov);
     $("acX").addEventListener("click", function () { ov.remove(); VIEWS.students(); });
@@ -354,7 +354,8 @@
       var cfg = (await sb.from("student_card_cfg").select("new_per_day").eq("user_id", p.id).maybeSingle()).data;
       var set = [p.level].concat(extra).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).sort();
       $("acCards").innerHTML = set.map(function (lv) { return '<div class="grid2" style="align-items:end;margin-bottom:6px"><div><label for="hd' + lv + '">إخفاء كلمات أول ... دروس من ' + lv + '</label><input id="hd' + lv + '" type="number" min="0" max="200" data-hd="' + lv + '" value="' + (hide[lv] || 0) + '" style="width:110px"></div><div class="muted">0 = لا إخفاء</div></div>'; }).join("") +
-        '<div class="grid2" style="align-items:end"><div><label for="npd">كلمات جديدة في اليوم</label><input id="npd" type="number" min="0" max="100" placeholder="10" value="' + (cfg && cfg.new_per_day != null ? cfg.new_per_day : "") + '" style="width:110px"></div><div class="muted">اتركه فارغاً = 10 (الافتراضي)</div></div>';
+        '<div class="grid2" style="align-items:end"><div><label for="npd">تحديد عدد كلمات جديدة في اليوم (اختياري)</label><input id="npd" type="number" min="0" max="100" placeholder="بلا حد" value="' + (cfg && cfg.new_per_day != null ? cfg.new_per_day : "") + '" style="width:110px"></div><div class="muted">اتركه فارغاً = بلا حد (الافتراضي)</div></div>' +
+        '<div style="margin-top:12px"><button class="btn btn-secondary" id="grantAllWords" type="button">🎁 منح كل الكلمات السابقة (للطالب المتأخر)</button><div class="muted" style="margin-top:4px">يفتح له كل الكلمات من جميع الدروس المُفعَّلة دفعة واحدة — مفيد للطالب الذي انضم متأخراً.</div></div>';
       $("acCards").querySelectorAll("[data-hd]").forEach(function (i) { i.addEventListener("change", async function () {
         var n = Math.max(0, Math.min(200, Number(i.value) || 0)), lv = i.getAttribute("data-hd"), r;
         r = n > 0 ? await sb.from("card_hide").upsert({ user_id: p.id, level: lv, upto: n }, { onConflict: "user_id,level" }) : await sb.from("card_hide").delete().eq("user_id", p.id).eq("level", lv);
@@ -364,6 +365,18 @@
         var v = $("npd").value.trim(), r;
         r = v === "" ? await sb.from("student_card_cfg").delete().eq("user_id", p.id) : await sb.from("student_card_cfg").upsert({ user_id: p.id, new_per_day: Math.max(0, Math.min(100, Number(v) || 0)) }, { onConflict: "user_id" });
         KZ.toast(r.error ? "تعذر الحفظ." : "تم الحفظ.", !!r.error);
+      });
+      $("grantAllWords").addEventListener("click", async function () {
+        if (!confirm("هل تريد فتح كل الكلمات من جميع مستوياته دفعة واحدة؟ هذا مناسب للطالب الذي انضم متأخراً.")) return;
+        var lvs = [p.level].concat(extra).filter(function (x, i, arr) { return arr.indexOf(x) === i; });
+        var errs = [];
+        for (var lv of lvs) {
+          var r = await sb.from("card_hide").delete().eq("user_id", p.id).eq("level", lv);
+          if (r.error) errs.push(lv);
+        }
+        var r2 = await sb.from("student_card_cfg").delete().eq("user_id", p.id);
+        if (errs.length || r2.error) { KZ.toast("تعذر تنفيذ بعض التغييرات.", true); }
+        else { KZ.toast("✅ كل الكلمات متاحة له الآن بلا حد."); drawCards(); }
       });
     }
     drawLv(); drawVt(); drawCards(); $("acL").addEventListener("change", drawLs); drawLs();
@@ -490,7 +503,7 @@
   // ================= Lessons: open or lock every part of every lesson =================
   var lessonLevel = "A1";
   var TABL = [["words", "الكلمات"], ["story", "القصة والصوت"], ["exercises", "التمارين"], ["homework", "الواجب"], ["files", "المجلد"]];
-  var PARTS = [["words", "الكلمات"], ["story", "القصة"], ["audio", "الصوت"], ["exercises", "التمارين"], ["homework", "الواجب"]];
+  var PARTS = [["words", "📚 كلمات المراجعة"], ["story", "القصة"], ["audio", "الصوت"], ["exercises", "التمارين"], ["homework", "الواجب"]];
   VIEWS.lessons = async function () {
     var r = await sb.from("lessons").select("id,num,title,open_words,open_story,open_audio,open_exercises,open_homework,hidden_tabs").eq("level", lessonLevel).order("num");
     var ls = r.data || [];
