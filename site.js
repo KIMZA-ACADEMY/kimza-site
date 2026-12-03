@@ -278,6 +278,37 @@
 })();
 
 
+/* Android app button: every address offers the app built for that same address (Android phones, home + login pages) */
+(function () {
+  var h = location.hostname;
+  var APK = /onrender\.com$/.test(h) ? "KIMZA-Academy-Render.apk" : /github\.io$/.test(h) ? "KIMZA-Academy-GitHub.apk" : /netlify\.app$/.test(h) ? "KIMZA-Academy.apk" : null;
+  if (!APK || !/Android/i.test(navigator.userAgent)) return;
+  if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) return;
+  try { if (sessionStorage.getItem("kz-apk-x")) return; } catch (e) {}
+  function ready(f) { if (document.readyState !== "loading") f(); else document.addEventListener("DOMContentLoaded", f); }
+  ready(function () {
+    var p = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "");
+    if (p !== "index" && p !== "login" && p !== "") return;
+    var cfg = window.KIMZA_SUPABASE;
+    function show() {
+      var ar = (document.documentElement.lang || "ar").indexOf("ar") === 0;
+      var w = document.createElement("div");
+      w.style.cssText = "position:fixed;bottom:98px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:9998;display:flex;align-items:center;background:#0B1F44;border:2px solid #D4AF37;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:700 14px/1.4 Tajawal,Tahoma,Arial,sans-serif";
+      var a = document.createElement("a"); a.href = APK; a.setAttribute("download", APK);
+      a.style.cssText = "color:#F8F4E9;text-decoration:none;padding:9px 6px 9px 16px";
+      a.textContent = ar ? "📱 تحميل تطبيق الأندرويد" : "📱 Download the Android app";
+      var x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", ar ? "إخفاء" : "Hide");
+      x.style.cssText = "border:0;background:none;color:#D4AF37;cursor:pointer;font-size:15px;padding:9px 14px 9px 8px";
+      x.onclick = function () { w.remove(); try { sessionStorage.setItem("kz-apk-x", "1"); } catch (e) {} };
+      w.appendChild(a); w.appendChild(x); document.body.appendChild(w);
+    }
+    if (!cfg || !window.fetch) { show(); return; }
+    fetch(cfg.url + "/rest/v1/site_features?select=enabled&key=eq.apk_button", { headers: { apikey: cfg.publishableKey } })
+      .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      .then(function (rows) { if (!(rows[0] && rows[0].enabled === false)) show(); });
+  });
+})();
+
 // ----- home page: "what our students say" (approved opinions only) -----
 (function () {
   function go() {
