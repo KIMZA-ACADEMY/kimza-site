@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Ø§Ù„Ø¯Ø±Ø³ Â· KIMZA Academy</title>
+<title>الدرس · KIMZA Academy</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
-<script>(function(){var shown=false;function show(){if(shown||window.KZ)return;shown=true;var d=document.createElement("div");d.id="kzGuard";d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0B1F44;color:#fff;padding:12px 16px;text-align:center;font:15px/1.6 Tahoma,Arial,sans-serif";d.innerHTML='Ø§Ù„ØµÙØ­Ø© Ù„Ø§ ØªÙƒØªÙ…Ù„ Ø§Ù„ØªØ­Ù…ÙŠÙ„ØŸ Ù‚Ø¯ ÙŠÙƒÙˆÙ† Ø§Ù„Ø§ØªØµØ§Ù„ Ø¶Ø¹ÙŠÙØ§Ù‹ Ø£Ùˆ Ù…ØªØµÙØ­Ùƒ Ù‚Ø¯ÙŠÙ…Ø§Ù‹. <a href="check.html" style="color:#D4AF37;font-weight:bold">Ø§Ø¶ØºØ· Ù‡Ù†Ø§ Ù„Ø§Ø®ØªØ¨Ø§Ø± Ø§Ù„Ø§ØªØµØ§Ù„</a>';(document.body||document.documentElement).appendChild(d)}function hide(){var e=document.getElementById("kzGuard");if(e&&e.parentNode)e.parentNode.removeChild(e)}addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT")setTimeout(show,300)},true);setTimeout(function(){show();var i=setInterval(function(){if(window.KZ){hide();clearInterval(i)}},1000)},9000)})()</script>
+<script>(function(){var shown=false;function show(){if(shown||window.KZ)return;shown=true;var d=document.createElement("div");d.id="kzGuard";d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0B1F44;color:#fff;padding:12px 16px;text-align:center;font:15px/1.6 Tahoma,Arial,sans-serif";d.innerHTML='الصفحة لا تكتمل التحميل؟ قد يكون الاتصال ضعيفاً أو متصفحك قديماً. <a href="check.html" style="color:#D4AF37;font-weight:bold">اضغط هنا لاختبار الاتصال</a>';(document.body||document.documentElement).appendChild(d)}function hide(){var e=document.getElementById("kzGuard");if(e&&e.parentNode)e.parentNode.removeChild(e)}addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT")setTimeout(show,300)},true);setTimeout(function(){show();var i=setInterval(function(){if(window.KZ){hide();clearInterval(i)}},1000)},9000)})()</script>
 
 </head>
 <body class="app">
 <header class="app-nav" id="appHeader"></header>
-<main class="app-main" id="app"><p class="muted">Ø¬Ø§Ø±Ù Ø§Ù„ØªØ­Ù…ÙŠÙ„...</p></main>
+<main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
 <script src="app.js?v=mx6tls1w"></script>
@@ -40,7 +40,7 @@
 
   var l = await sb.from("lessons").select("id,num,level,title,open_words,open_story,open_audio,open_exercises,open_homework,hidden_tabs").eq("id", id).maybeSingle();
   if (!l.data) {
-    app.innerHTML = '<h1>Ø§Ù„Ø¯Ø±Ø³ ØºÙŠØ± Ù…ØªØ§Ø­</h1><p><a class="btn btn-primary" href="dashboard.html">Ø§Ù„Ø¹ÙˆØ¯Ø©</a></p>';
+    app.innerHTML = '<h1>الدرس غير متاح</h1><p><a class="btn btn-primary" href="dashboard.html">العودة</a></p>';
     return;
   }
   var L = l.data;
@@ -48,15 +48,15 @@
   var LAB = {};
   try { var lt = await sb.from("site_texts").select("key,ar").like("key", "tab.%"); (lt.data || []).forEach(function (x) { if (x.ar) LAB[x.key] = x.ar; }); } catch (e) {}
   var TABS = [
-    ["words", LAB["tab.words"] || "Ø§Ù„ÙƒÙ„Ù…Ø§Øª", L.open_words || IS_T],
-    ["story", LAB["tab.story"] || "Ø§Ù„Ù‚ØµØ© ÙˆØ§Ù„ØµÙˆØª", L.open_story || L.open_audio || IS_T],
-    ["exercises", LAB["tab.exercises"] || "Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†", L.open_exercises || IS_T],
-    ["homework", LAB["tab.homework"] || "Ø§Ù„ÙˆØ§Ø¬Ø¨", (L.open_homework && KZ.on("homework")) || IS_T],
-    ["files", LAB["tab.files"] || "Ø§Ù„Ù…Ø¬Ù„Ø¯", true]
+    ["words", LAB["tab.words"] || "الكلمات", L.open_words || IS_T],
+    ["story", LAB["tab.story"] || "القصة والصوت", L.open_story || L.open_audio || IS_T],
+    ["exercises", LAB["tab.exercises"] || "التمارين", L.open_exercises || IS_T],
+    ["homework", LAB["tab.homework"] || "الواجب", (L.open_homework && KZ.on("homework")) || IS_T],
+    ["files", LAB["tab.files"] || "المجلد", true]
   ];
   var HID = L.hidden_tabs || [];
   if (!IS_T) TABS = TABS.filter(function (t) { return HID.indexOf(t[0]) < 0; });
-  if (!TABS.length) TABS = [["words", "Ø§Ù„ÙƒÙ„Ù…Ø§Øª", false]];
+  if (!TABS.length) TABS = [["words", "الكلمات", false]];
   var first = (TABS.filter(function (t) { return t[2]; })[0] || TABS[0])[0];
   var ME = null;
   try { if (!IS_T) { var mp = await sb.from("student_prefs").select("nickname,emoji,color").maybeSingle(); if (mp.data && mp.data.nickname) ME = mp.data; } } catch (e) {}
@@ -85,28 +85,28 @@
   (c.data || []).forEach(function (x) { content[x.kind] = x.body; });
   var done = IS_T ? { data: null } : await sb.from("homework_submissions").select("first_score,total").eq("lesson_id", id).maybeSingle();
 
-  var html = '<p><a href="' + BACK + '">&larr; Ø§Ù„Ø¹ÙˆØ¯Ø©</a></p><h1>Ø§Ù„Ø¯Ø±Ø³ ' + L.num + ' <span class="en muted" style="font-size:.6em">' + esc(L.title || "") + "</span></h1>";
+  var html = '<p><a href="' + BACK + '">&larr; العودة</a></p><h1>الدرس ' + L.num + ' <span class="en muted" style="font-size:.6em">' + esc(L.title || "") + "</span></h1>";
   html += '<div class="tabs" role="tablist">' + TABS.map(function (t) {
-    return '<button data-t="' + t[0] + '" aria-selected="' + (t[0] === first ? "true" : "false") + '">' + (t[2] ? "" : "ðŸ”’ ") + t[1] + "</button>";
-  }).join("") + '</div>' + (IS_T ? '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="labEdit" type="button">âœŽ ØªØ¹Ø¯ÙŠÙ„ Ø£Ø³Ù…Ø§Ø¡ Ø§Ù„Ø£Ø²Ø±Ø§Ø±</button></p><div id="labBox"></div>' : "") + '<div id="pane"></div>';
+    return '<button data-t="' + t[0] + '" aria-selected="' + (t[0] === first ? "true" : "false") + '">' + (t[2] ? "" : "🔒 ") + t[1] + "</button>";
+  }).join("") + '</div>' + (IS_T ? '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="labEdit" type="button">✎ تعديل أسماء الأزرار</button></p><div id="labBox"></div>' : "") + '<div id="pane"></div>';
   app.innerHTML = html;
   if (IS_T) document.getElementById("labEdit").addEventListener("click", function () {
-    var names = [["words", "Ø§Ù„ÙƒÙ„Ù…Ø§Øª"], ["story", "Ø§Ù„Ù‚ØµØ© ÙˆØ§Ù„ØµÙˆØª"], ["exercises", "Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†"], ["homework", "Ø§Ù„ÙˆØ§Ø¬Ø¨"], ["files", "Ø§Ù„Ù…Ø¬Ù„Ø¯"]];
+    var names = [["words", "الكلمات"], ["story", "القصة والصوت"], ["exercises", "التمارين"], ["homework", "الواجب"], ["files", "المجلد"]];
     var bx = document.getElementById("labBox");
-    bx.innerHTML = '<div class="tile" style="margin:8px 0"><p class="muted">ØºÙŠÙ‘Ø± Ø§Ø³Ù… ÙƒÙ„ Ø²Ø±ØŒ ÙˆØ³ÙŠØ¸Ù‡Ø± Ø§Ù„Ø§Ø³Ù… Ø§Ù„Ø¬Ø¯ÙŠØ¯ Ù„ÙƒÙ„ Ø§Ù„Ø·Ù„Ø§Ø¨ ÙÙŠ ÙƒÙ„ Ø§Ù„Ø¯Ø±ÙˆØ³.</p><div class="form" style="display:grid;gap:8px;max-width:420px">' +
+    bx.innerHTML = '<div class="tile" style="margin:8px 0"><p class="muted">غيّر اسم كل زر، وسيظهر الاسم الجديد لكل الطلاب في كل الدروس.</p><div class="form" style="display:grid;gap:8px;max-width:420px">' +
       names.map(function (n) { return '<label>' + n[1] + '</label><input data-lab="tab.' + n[0] + '" value="' + esc(LAB["tab." + n[0]] || n[1]) + '">'; }).join("") +
-      '</div><p style="margin:10px 0 0"><button class="btn btn-primary sm" id="labSave" type="button">Ø­ÙØ¸</button> <button class="btn btn-ghost sm" id="labCancel" type="button">Ø¥Ù„ØºØ§Ø¡</button></p></div>';
+      '</div><p style="margin:10px 0 0"><button class="btn btn-primary sm" id="labSave" type="button">حفظ</button> <button class="btn btn-ghost sm" id="labCancel" type="button">إلغاء</button></p></div>';
     document.getElementById("labCancel").addEventListener("click", function () { bx.innerHTML = ""; });
     document.getElementById("labSave").addEventListener("click", async function () {
       var rows = Array.prototype.map.call(bx.querySelectorAll("[data-lab]"), function (i) { return { key: i.getAttribute("data-lab"), ar: i.value.trim() }; });
       var r2 = await sb.from("site_texts").upsert(rows);
-      if (r2.error) { KZ.toast("ØªØ¹Ø°Ø± Ø§Ù„Ø­ÙØ¸: " + r2.error.message, true); return; }
-      KZ.toast("ØªÙ… Ø§Ù„Ø­ÙØ¸."); location.reload();
+      if (r2.error) { KZ.toast("تعذر الحفظ: " + r2.error.message, true); return; }
+      KZ.toast("تم الحفظ."); location.reload();
     });
   });
 
   function locked(name) {
-    return '<div class="tile"><h3>ðŸ”’ ' + name + ' Ù…ØºÙ„Ù‚</h3><p class="muted">Ø³ÙŠÙØªØ­Ù‡ Ø§Ù„Ù…Ø¹Ù„Ù… ÙÙŠ Ø§Ù„ÙˆÙ‚Øª Ø§Ù„Ù…Ù†Ø§Ø³Ø¨.</p></div>';
+    return '<div class="tile"><h3>🔒 ' + name + ' مغلق</h3><p class="muted">سيفتحه المعلم في الوقت المناسب.</p></div>';
   }
 
   function wireFs() {
@@ -114,12 +114,12 @@
       b.addEventListener("click", function () {
         var w = document.getElementById(b.getAttribute("data-fs")), on = !w.classList.contains("fs");
         w.classList.toggle("fs", on); document.body.classList.toggle("fs-open", on);
-        b.textContent = on ? "âœ• Ø¥ØºÙ„Ø§Ù‚" : "â›¶ Ù…Ù„Ø¡ Ø§Ù„Ø´Ø§Ø´Ø©";
+        b.textContent = on ? "✕ إغلاق" : "⛶ ملء الشاشة";
         try { if (on && w.requestFullscreen) w.requestFullscreen(); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
       });
     });
     document.addEventListener("fullscreenchange", function () {
-      if (!document.fullscreenElement) { document.querySelectorAll(".fswrap.fs").forEach(function (w) { w.classList.remove("fs"); var bb = w.querySelector("[data-fs]"); if (bb) bb.textContent = "â›¶ Ù…Ù„Ø¡ Ø§Ù„Ø´Ø§Ø´Ø©"; }); document.body.classList.remove("fs-open"); }
+      if (!document.fullscreenElement) { document.querySelectorAll(".fswrap.fs").forEach(function (w) { w.classList.remove("fs"); var bb = w.querySelector("[data-fs]"); if (bb) bb.textContent = "⛶ ملء الشاشة"; }); document.body.classList.remove("fs-open"); }
     });
   }
   var mediaStop = function () {};
@@ -133,17 +133,17 @@
     stopMedia();
     var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
     if (t === "words") {
-      pane.innerHTML = '<div class="tile"><p class="muted">Ø¬Ø§Ø±Ù ØªØ­Ù…ÙŠÙ„ Ø§Ù„ÙƒÙ„Ù…Ø§Øª...</p></div>';
+      pane.innerHTML = '<div class="tile"><p class="muted">جارٍ تحميل الكلمات...</p></div>';
       var wr = await sb.from("flashcards").select("id,english,arabic,example_en,example_ar,image,audio,example_audio").eq("level", L.level).eq("lesson_num", L.num).order("id");
       var words = wr.data || [];
       if (!words.length) { pane.innerHTML = '<div class="tile"><pre style="white-space:pre-wrap;font-family:inherit;direction:auto;margin:0;line-height:1.9">' + esc(content.words || "") + "</pre></div>"; return; }
       var MB = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/";
-      var bar = '<div class="audiobar"><label for="wSpd">Ø³Ø±Ø¹Ø© Ø§Ù„ØµÙˆØª</label><select id="wSpd">' + SPEEDS.map(function (v) { return '<option value="' + v + '"' + (v === 1 ? " selected" : "") + ">" + v + "x</option>"; }).join("") + '</select><label class="wloop"><input type="checkbox" id="wLoop"> ðŸ” ÙƒØ±Ù‘Ø± Ø§Ù„ØµÙˆØª Ø§Ù„Ø°ÙŠ Ø£Ø¶ØºØ· Ø¹Ù„ÙŠÙ‡ Ø­ØªÙ‰ Ø£Ø¶ØºØ· Ø¹Ù„ÙŠÙ‡ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰</label></div>';
+      var bar = '<div class="audiobar"><label for="wSpd">سرعة الصوت</label><select id="wSpd">' + SPEEDS.map(function (v) { return '<option value="' + v + '"' + (v === 1 ? " selected" : "") + ">" + v + "x</option>"; }).join("") + '</select><label class="wloop"><input type="checkbox" id="wLoop"> 🔁 كرّر الصوت الذي أضغط عليه حتى أضغط عليه مرة أخرى</label></div>';
       pane.innerHTML = bar + '<div class="wgrid">' + words.map(function (w, i) {
-        return '<article class="wcard"><button class="wimg" type="button" data-a="' + esc(w.audio || "") + '" data-tx="' + esc(w.english) + '" data-k="w' + i + '" aria-label="Ø§Ø³ØªÙ…Ø¹ Ø¥Ù„Ù‰ ' + esc(w.english) + '">' +
-          (w.image ? '<img src="' + esc(MB + w.image) + '" alt="" loading="lazy">' : '<span class="wnone" aria-hidden="true">ðŸ”Š</span>') + '<span class="wplay" aria-hidden="true">ðŸ”Š</span></button>' +
+        return '<article class="wcard"><button class="wimg" type="button" data-a="' + esc(w.audio || "") + '" data-tx="' + esc(w.english) + '" data-k="w' + i + '" aria-label="استمع إلى ' + esc(w.english) + '">' +
+          (w.image ? '<img src="' + esc(MB + w.image) + '" alt="" loading="lazy">' : '<span class="wnone" aria-hidden="true">🔊</span>') + '<span class="wplay" aria-hidden="true">🔊</span></button>' +
           '<div class="wtxt"><div class="wen" dir="ltr">' + esc(w.english) + '</div><div class="war">' + esc(w.arabic || "") + '</div>' +
-          (w.example_en ? '<button class="wex" type="button" data-a="' + esc(w.example_audio || "") + '" data-tx="' + esc(w.example_en) + '" data-k="e' + i + '"><span class="wen2" dir="ltr">' + esc(w.example_en) + '</span><span class="war2">' + esc(w.example_ar || "") + '</span><span class="wplay2" aria-hidden="true">ðŸ”Š</span></button>' : "") + "</div></article>";
+          (w.example_en ? '<button class="wex" type="button" data-a="' + esc(w.example_audio || "") + '" data-tx="' + esc(w.example_en) + '" data-k="e' + i + '"><span class="wen2" dir="ltr">' + esc(w.example_en) + '</span><span class="war2">' + esc(w.example_ar || "") + '</span><span class="wplay2" aria-hidden="true">🔊</span></button>' : "") + "</div></article>";
       }).join("") + "</div>";
       var wSpeed = 1, wLoop = false, wKey = null, wAudio = null;
       function wStop() { wKey = null; if (wAudio) { try { wAudio.pause(); } catch (e) {} wAudio = null; } try { speechSynthesis.cancel(); } catch (e) {} pane.querySelectorAll(".playing").forEach(function (x) { x.classList.remove("playing"); }); }
@@ -173,10 +173,10 @@
         var sl = String(content.story || "").split("\n"), sh = "";
         sl.forEach(function (ln) {
           if (!ln.trim()) { sh += '<div style="height:10px"></div>'; return; }
-          if (/[Ø€-Û¿]/.test(ln)) sh += '<div dir="rtl" style="color:#8a6d00;font-family:Tajawal,sans-serif;line-height:1.9;font-size:1.05rem;margin:0 0 4px">' + esc(ln) + "</div>";
+          if (/[؀-ۿ]/.test(ln)) sh += '<div dir="rtl" style="color:#8a6d00;font-family:Tajawal,sans-serif;line-height:1.9;font-size:1.05rem;margin:0 0 4px">' + esc(ln) + "</div>";
           else sh += '<div dir="ltr" style="line-height:1.9;font-size:1.1rem;font-weight:600">' + esc(ln) + "</div>";
         });
-        if (IS_T) h += '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="stEdit" type="button">âœŽ ØªØ¹Ø¯ÙŠÙ„ Ù†Øµ Ø§Ù„Ù‚ØµØ©</button></p>';
+        if (IS_T) h += '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="stEdit" type="button">✎ تعديل نص القصة</button></p>';
         h += '<div class="tile story kz-copyok" id="stText">' + sh + "</div>";
       }
       h += '<div id="saudio"></div>';
@@ -184,7 +184,7 @@
       pane.innerHTML = h;
       if (!IS_T && document.getElementById("srep")) (async function () {
         var box = document.getElementById("srep");
-        var NSTAT = { pending: "Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ù…ÙˆØ§ÙÙ‚Ø© Ø§Ù„Ù…Ø¹Ù„Ù…", approved: "ØªÙ…Øª Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©", rejected: "Ù„Ù… ÙŠÙÙˆØ§ÙÙŽÙ‚ Ø¹Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ù„Ù‚Ø¨ØŒ Ø§Ø®ØªØ± ØºÙŠØ±Ù‡" };
+        var NSTAT = { pending: "بانتظار موافقة المعلم", approved: "تمت الموافقة", rejected: "لم يُوافَق على هذا اللقب، اختر غيره" };
         var tc = 0, tt = 0, nk = null;
         async function refresh() {
           var since = new Date(); since.setHours(0, 0, 0, 0);
@@ -195,50 +195,50 @@
           draw();
         }
         function draw(msg, bad) {
-          box.innerHTML = '<h3 style="margin-top:0">ðŸ” ØªÙƒØ±Ø§Ø± Ø§Ù„Ù‚ØµØ©</h3><p class="muted" style="margin-top:0">ÙŠÙØ­Ø³Ø¨ Ø§Ù„Ø§Ø³ØªÙ…Ø§Ø¹ Ø§Ù„ÙƒØ§Ù…Ù„ Ù„Ù„Ù‚ØµØ© ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ Ø¨Ø£ÙŠ Ø³Ø±Ø¹Ø©. ÙˆØ¥Ù† Ø£Ø¹Ø¯Øª Ù‚Ø±Ø§Ø¡ØªÙ‡Ø§ Ø¨ØµÙˆØªÙƒ ÙØ§Ø¶ØºØ· Ø§Ù„Ø²Ø±. ÙƒÙ„Ù…Ø§ ÙƒØ±Ù‘Ø±Øª Ø£ÙƒØ«Ø± ØªØ­Ø³Ù‘Ù†Øª Ø·Ù„Ø§Ù‚ØªÙƒ ÙˆÙ„Ù‡Ø¬ØªÙƒ.</p>' +
-            '<div class="btns"><button class="btn btn-primary" id="repBtn" type="button">ðŸ” ÙƒØ±Ù‘Ø±ØªÙ Ø§Ù„Ù‚ØµØ© Ù…Ø±Ø© Ø£Ø®Ø±Ù‰</button> <span class="muted">Ø§Ù„ÙŠÙˆÙ…: <strong>' + tc + '</strong> Â· Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹: <strong>' + tt + '</strong></span></div>' +
+          box.innerHTML = '<h3 style="margin-top:0">🔁 تكرار القصة</h3><p class="muted" style="margin-top:0">يُحسب الاستماع الكامل للقصة تلقائياً بأي سرعة. وإن أعدت قراءتها بصوتك فاضغط الزر. كلما كرّرت أكثر تحسّنت طلاقتك ولهجتك.</p>' +
+            '<div class="btns"><button class="btn btn-primary" id="repBtn" type="button">🔁 كرّرتُ القصة مرة أخرى</button> <span class="muted">اليوم: <strong>' + tc + '</strong> · المجموع: <strong>' + tt + '</strong></span></div>' +
             '<p id="repMsg" class="muted" style="min-height:1.4em;' + (bad ? "color:#c62828" : "") + '">' + (msg || "") + '</p>' +
-            '<details><summary class="muted" style="cursor:pointer">Ø§Ù„Ù„Ù‚Ø¨ Ø§Ù„Ø®Ø§Øµ Ø¨ÙŠ</summary><div class="form" style="margin-top:8px;max-width:360px"><div><label for="nkIn">Ù„Ù‚Ø¨ Ù„Ù†ÙØ³Ùƒ (2 Ø¥Ù„Ù‰ 20 Ø­Ø±ÙØ§Ù‹)</label><input id="nkIn" maxlength="20" value="' + esc(nk ? nk.nickname : "") + '"></div>' +
-            (nk ? '<p class="muted" style="margin:0">' + esc(NSTAT[nk.status] || "") + '</p>' : "") + '<div><button class="btn btn-ghost sm" id="nkBtn" type="button">Ø­ÙØ¸ Ø§Ù„Ù„Ù‚Ø¨</button></div></div></details>';
+            '<details><summary class="muted" style="cursor:pointer">اللقب الخاص بي</summary><div class="form" style="margin-top:8px;max-width:360px"><div><label for="nkIn">لقب لنفسك (2 إلى 20 حرفاً)</label><input id="nkIn" maxlength="20" value="' + esc(nk ? nk.nickname : "") + '"></div>' +
+            (nk ? '<p class="muted" style="margin:0">' + esc(NSTAT[nk.status] || "") + '</p>' : "") + '<div><button class="btn btn-ghost sm" id="nkBtn" type="button">حفظ اللقب</button></div></div></details>';
           document.getElementById("repBtn").addEventListener("click", async function () {
             var b = this; b.disabled = true;
             var r = await sb.rpc("log_story_rep", { p_lesson: id, p_audio_seconds: (function () { var a = document.getElementById("au"); return a && isFinite(a.duration) ? Math.round(a.duration) : null; })() });
             b.disabled = false;
-            if (r.error) { draw("ØªØ¹Ø°Ø± Ø§Ù„ØªØ³Ø¬ÙŠÙ„. Ø­Ø§ÙˆÙ„ Ù„Ø§Ø­Ù‚Ø§Ù‹.", true); return; }
+            if (r.error) { draw("تعذر التسجيل. حاول لاحقاً.", true); return; }
             var d = r.data || {};
-            if (d.ok) { tc = d.today; tt = d.total; draw("âœ… ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø§Ù„ØªÙƒØ±Ø§Ø±. Ø£Ø­Ø³Ù†Øª!"); }
-            else if (d.reason === "too_soon") draw("Ø£ÙƒÙ…Ù„ Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ù‚ØµØ© Ø£ÙˆÙ„Ø§Ù‹ Ø«Ù… Ø³Ø¬Ù‘Ù„ Ø§Ù„ØªÙƒØ±Ø§Ø± (Ø¨Ø¹Ø¯ " + d.wait + " Ø«Ø§Ù†ÙŠØ©).", true);
-            else draw("Ø³Ø¬Ù‘Ù„Øª Ø§Ù„ÙŠÙˆÙ… Ù…Ø§ ÙŠÙƒÙÙŠ. Ø£Ø­Ø³Ù†ØªØŒ Ø¹ÙØ¯ ØºØ¯Ø§Ù‹!", false);
+            if (d.ok) { tc = d.today; tt = d.total; draw("✅ تم تسجيل التكرار. أحسنت!"); }
+            else if (d.reason === "too_soon") draw("أكمل إعادة القصة أولاً ثم سجّل التكرار (بعد " + d.wait + " ثانية).", true);
+            else draw("سجّلت اليوم ما يكفي. أحسنت، عُد غداً!", false);
           });
           document.getElementById("nkBtn").addEventListener("click", async function () {
             var v = document.getElementById("nkIn").value.trim();
             var r = await sb.rpc("set_fluency_nickname", { p_name: v });
-            if (r.error) { draw("ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø§Ù„Ù„Ù‚Ø¨. Ø§Ø³ØªØ®Ø¯Ù… 2 Ø¥Ù„Ù‰ 20 Ø­Ø±ÙØ§Ù‹ Ø¨Ø¯ÙˆÙ† Ø£Ø±Ù‚Ø§Ù… Ø·ÙˆÙŠÙ„Ø© Ø£Ùˆ Ø±ÙˆØ§Ø¨Ø·.", true); return; }
+            if (r.error) { draw("تعذر حفظ اللقب. استخدم 2 إلى 20 حرفاً بدون أرقام طويلة أو روابط.", true); return; }
             await refresh();
           });
         }
-        var MSGS = ["Ø£Ø­Ø³Ù†Øª! Ø§Ø³ØªÙ…Ø¹Øª Ù„Ù„Ù‚ØµØ© ÙƒØ§Ù…Ù„Ø© ðŸŽ§ ÙƒÙ„Ù…Ø§ ÙƒØ±Ø±Øª Ø£ÙƒØ«Ø± Ø§Ù‚ØªØ±Ø¨ Ù†Ø·Ù‚Ùƒ Ù…Ù† Ø§Ù„Ù†Ø·Ù‚ Ø§Ù„Ø·Ø¨ÙŠØ¹ÙŠ.", "Ø±Ø§Ø¦Ø¹! Ø£Ù†Øª ØªØ¨Ù†ÙŠ Ù„Ù‡Ø¬Ø© Ø³Ù„Ø³Ø© Ù…Ø¹ ÙƒÙ„ ØªÙƒØ±Ø§Ø± ðŸŒŸ", "Ø§Ø³ØªÙ…Ø±! Ø§Ù„ØªÙƒØ±Ø§Ø± Ù‡Ùˆ Ø³Ø±Ù‘ Ø§Ù„Ø·Ù„Ø§Ù‚Ø© ðŸ’ª", "Ù…Ù…ØªØ§Ø²! Ø£Ø°Ù†Ùƒ ØªØªØ¹ÙˆÙ‘Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ù†Ø·Ù‚ Ø§Ù„ØµØ­ÙŠØ­ ðŸ‘‚", "ÙƒÙ„ Ù…Ø±Ø© ØªØ³Ù…Ø¹ ÙÙŠÙ‡Ø§ Ø§Ù„Ù‚ØµØ© ØªÙ‚Ø±Ù‘Ø¨Ùƒ Ù…Ù† Ù„Ù‡Ø¬Ø© Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ© Ø·Ù„Ù‚Ø© ðŸš€", "Ø¬Ù…ÙŠÙ„ Ø¬Ø¯Ø§Ù‹! ÙƒØ±Ù‘Ø± Ù…Ø±Ø© Ø£Ø®Ø±Ù‰ØŒ ÙÙƒÙ„ ØªÙƒØ±Ø§Ø± ÙŠØµÙ†Ø¹ ÙØ±Ù‚Ø§Ù‹ âœ¨"];
+        var MSGS = ["أحسنت! استمعت للقصة كاملة 🎧 كلما كررت أكثر اقترب نطقك من النطق الطبيعي.", "رائع! أنت تبني لهجة سلسة مع كل تكرار 🌟", "استمر! التكرار هو سرّ الطلاقة 💪", "ممتاز! أذنك تتعوّد على النطق الصحيح 👂", "كل مرة تسمع فيها القصة تقرّبك من لهجة إنجليزية طلقة 🚀", "جميل جداً! كرّر مرة أخرى، فكل تكرار يصنع فرقاً ✨"];
         window.__kzAutoRep = async function (secs) {
           var r = await sb.rpc("log_story_rep", { p_lesson: id, p_audio_seconds: secs ? Math.round(secs) : null, p_auto: true });
           var d = r && r.data;
-          if (!d || !d.ok) { if (d && d.reason === "daily_cap") draw("Ø³Ø¬Ù‘Ù„Øª Ø§Ù„ÙŠÙˆÙ… Ù…Ø§ ÙŠÙƒÙÙŠ. Ø£Ø­Ø³Ù†ØªØŒ Ø¹ÙØ¯ ØºØ¯Ø§Ù‹ Ù„ØªÙƒÙ…Ù„ Ø±Ø­Ù„ØªÙƒ Ù†Ø­Ùˆ Ø§Ù„Ø·Ù„Ø§Ù‚Ø©! ðŸŒ™"); return; }
+          if (!d || !d.ok) { if (d && d.reason === "daily_cap") draw("سجّلت اليوم ما يكفي. أحسنت، عُد غداً لتكمل رحلتك نحو الطلاقة! 🌙"); return; }
           tc = d.today; tt = d.total;
-          var m = (d.today % 5 === 0) ? "ðŸ”¥ " + d.today + " ØªÙƒØ±Ø§Ø±Ø§Øª Ø§Ù„ÙŠÙˆÙ…! Ø£Ù†Øª Ø¹Ù„Ù‰ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ù„ØªØªØ­Ø¯Ø« Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ© Ø¨Ø·Ù„Ø§Ù‚Ø©." : MSGS[(d.total * 7 + d.today) % MSGS.length];
-          draw("âœ… " + m);
+          var m = (d.today % 5 === 0) ? "🔥 " + d.today + " تكرارات اليوم! أنت على الطريق لتتحدث الإنجليزية بطلاقة." : MSGS[(d.total * 7 + d.today) % MSGS.length];
+          draw("✅ " + m);
           try { KZ.toast(m); if (d.today % 5 === 0) KZ.confetti(); } catch (e) {}
         };
         refresh();
       })();
       if (IS_T && document.getElementById("stEdit")) document.getElementById("stEdit").addEventListener("click", function () {
         var tx = document.getElementById("stText");
-        tx.innerHTML = '<p class="muted">Ø§ÙƒØªØ¨ Ø§Ù„Ù‚ØµØ© Ù‡Ù†Ø§: ÙƒÙ„ Ø³Ø·Ø± Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠ ÙŠÙ„ÙŠÙ‡ Ø³Ø·Ø± Ø¹Ø±Ø¨ÙŠØŒ ÙˆØ§Ù„Ø£Ø³Ø·Ø± Ø§Ù„ÙØ§Ø±ØºØ© ØªÙØµÙ„ Ø¨ÙŠÙ† Ø§Ù„Ø£Ø¬Ø²Ø§Ø¡.</p><textarea id="stArea" rows="16" style="width:100%;font:inherit;line-height:1.7"></textarea><p style="margin:8px 0 0"><button class="btn btn-primary sm" id="stSave" type="button">Ø­ÙØ¸</button> <button class="btn btn-ghost sm" id="stCancel" type="button">Ø¥Ù„ØºØ§Ø¡</button></p>';
+        tx.innerHTML = '<p class="muted">اكتب القصة هنا: كل سطر إنجليزي يليه سطر عربي، والأسطر الفارغة تفصل بين الأجزاء.</p><textarea id="stArea" rows="16" style="width:100%;font:inherit;line-height:1.7"></textarea><p style="margin:8px 0 0"><button class="btn btn-primary sm" id="stSave" type="button">حفظ</button> <button class="btn btn-ghost sm" id="stCancel" type="button">إلغاء</button></p>';
         document.getElementById("stArea").value = content.story || "";
         document.getElementById("stCancel").addEventListener("click", function () { show("story"); });
         document.getElementById("stSave").addEventListener("click", async function () {
           var body = document.getElementById("stArea").value;
           var r2 = await sb.from("lesson_content").upsert({ lesson_id: id, kind: "story", body: body });
-          if (r2.error) { KZ.toast("ØªØ¹Ø°Ø± Ø§Ù„Ø­ÙØ¸: " + r2.error.message, true); return; }
-          content.story = body; KZ.toast("ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù‚ØµØ©."); show("story"); });
+          if (r2.error) { KZ.toast("تعذر الحفظ: " + r2.error.message, true); return; }
+          content.story = body; KZ.toast("تم حفظ القصة."); show("story"); });
       });
       if (L.open_story || IS_T) {
         // story pictures: A1-L01-story-1.jpg, -2 ... in the public lesson-images bucket (shown in order)
@@ -257,26 +257,26 @@
             if (!okUrl) { misses++; continue; }
             misses = 0;
             box.insertAdjacentHTML("beforeend", '<div class="simg" style="position:relative;display:inline-block"><img src="' + esc(okUrl) + '" alt="" loading="lazy">' +
-              (IS_T ? '<button class="btn danger sm" type="button" data-delimg="' + esc(okName) + '" style="position:absolute;top:8px;inset-inline-start:8px">ðŸ—‘ Ø­Ø°Ù Ø§Ù„ØµÙˆØ±Ø©</button>' : "") + "</div>");
+              (IS_T ? '<button class="btn danger sm" type="button" data-delimg="' + esc(okName) + '" style="position:absolute;top:8px;inset-inline-start:8px">🗑 حذف الصورة</button>' : "") + "</div>");
           }
           box.querySelectorAll("[data-delimg]").forEach(function (b) { b.addEventListener("click", async function () {
-            if (!confirm("Ø­Ø°Ù Ù‡Ø°Ù‡ Ø§Ù„ØµÙˆØ±Ø© Ù†Ù‡Ø§Ø¦ÙŠØ§Ù‹ØŸ")) return;
+            if (!confirm("حذف هذه الصورة نهائياً؟")) return;
             var d = await KZ.removeObjects("lesson-images", [b.getAttribute("data-delimg")]);
-            if (d.error) { KZ.toast("ØªØ¹Ø°Ø± Ø§Ù„Ø­Ø°Ù: " + d.error.message, true); return; }
-            KZ.toast("ØªÙ… Ø­Ø°Ù Ø§Ù„ØµÙˆØ±Ø©."); show("story"); }); });
+            if (d.error) { KZ.toast("تعذر الحذف: " + d.error.message, true); return; }
+            KZ.toast("تم حذف الصورة."); show("story"); }); });
         })();
       }
       var sa = document.getElementById("saudio");
-      if (!L.open_audio && !IS_T) { if (!L.open_story) sa.innerHTML = locked("Ø§Ù„ØµÙˆØª"); return; }
-      sa.innerHTML = '<div class="tile"><p class="muted">Ø¬Ø§Ø±Ù ØªØ­Ù…ÙŠÙ„ Ø§Ù„ØµÙˆØª...</p></div>';
+      if (!L.open_audio && !IS_T) { if (!L.open_story) sa.innerHTML = locked("الصوت"); return; }
+      sa.innerHTML = '<div class="tile"><p class="muted">جارٍ تحميل الصوت...</p></div>';
       var s = await sb.storage.from("lesson-audio").createSignedUrl(id + ".mp3", 3600);
-      if (s.error || !s.data) { sa.innerHTML = '<div class="tile"><p class="muted">Ù„Ù… ÙŠØ±ÙØ¹ Ø§Ù„Ù…Ø¹Ù„Ù… Ù…Ù„Ù Ø§Ù„ØµÙˆØª Ù„Ù‡Ø°Ø§ Ø§Ù„Ø¯Ø±Ø³ Ø¨Ø¹Ø¯.</p></div>'; return; }
+      if (s.error || !s.data) { sa.innerHTML = '<div class="tile"><p class="muted">لم يرفع المعلم ملف الصوت لهذا الدرس بعد.</p></div>'; return; }
       var dl = await sb.storage.from("lesson-audio").createSignedUrl(id + ".mp3", 3600, { download: id + ".mp3" });
-      sa.innerHTML = '<div class="tile"><h3>ðŸŽ§ Ø§Ø³ØªÙ…Ø¹ Ø¥Ù„Ù‰ Ø§Ù„Ù‚ØµØ©</h3><audio id="au" controls controlsList="nodownload" preload="metadata" style="width:100%" src="' + esc(s.data.signedUrl) + '"></audio>' +
-        '<div class="audiobar"><label for="auSpd">Ø§Ù„Ø³Ø±Ø¹Ø©</label><select id="auSpd">' + SPEEDS.map(function (v) { return '<option value="' + v + '"' + (v === 1 ? " selected" : "") + ">" + v + "x</option>"; }).join("") + '</select>' +
-        '<button class="btn btn-ghost sm" id="auLoop" type="button" aria-pressed="false">ðŸ” ØªÙƒØ±Ø§Ø± ØªÙ„Ù‚Ø§Ø¦ÙŠ</button>' +
-        (dl.data ? '<a class="btn btn-primary sm" href="' + esc(dl.data.signedUrl) + '" download>â¬‡ ØªØ­Ù…ÙŠÙ„ Ø§Ù„ØµÙˆØª</a>' : "") + '</div>' +
-        '<p class="muted">Ø§Ø³ØªÙ…Ø¹ Ø«Ù… Ø£Ø¹Ø¯ Ø§Ù„Ù‚ØµØ© Ø¬Ù…Ù„Ø© Ø¬Ù…Ù„Ø©. ØºÙŠÙ‘Ø± Ø§Ù„Ø³Ø±Ø¹Ø© ÙˆÙØ¹Ù‘Ù„ Ø§Ù„ØªÙƒØ±Ø§Ø± Ù„ÙŠØ¹ÙŠØ¯ Ø§Ù„ØµÙˆØª Ø¯ÙˆÙ† Ø£Ù† ØªØ¶ØºØ· ÙƒÙ„ Ù…Ø±Ø©.</p></div>';
+      sa.innerHTML = '<div class="tile"><h3>🎧 استمع إلى القصة</h3><audio id="au" controls controlsList="nodownload" preload="metadata" style="width:100%" src="' + esc(s.data.signedUrl) + '"></audio>' +
+        '<div class="audiobar"><label for="auSpd">السرعة</label><select id="auSpd">' + SPEEDS.map(function (v) { return '<option value="' + v + '"' + (v === 1 ? " selected" : "") + ">" + v + "x</option>"; }).join("") + '</select>' +
+        '<button class="btn btn-ghost sm" id="auLoop" type="button" aria-pressed="false">🔁 تكرار تلقائي</button>' +
+        (dl.data ? '<a class="btn btn-primary sm" href="' + esc(dl.data.signedUrl) + '" download>⬇ تحميل الصوت</a>' : "") + '</div>' +
+        '<p class="muted">استمع ثم أعد القصة جملة جملة. غيّر السرعة وفعّل التكرار ليعيد الصوت دون أن تضغط كل مرة.</p></div>';
       var au = document.getElementById("au");
       mediaStop = function () { try { au.pause(); } catch (e) {} };
       (function () {
@@ -297,7 +297,7 @@
       })();
       document.getElementById("auSpd").addEventListener("change", function (ev) { au.playbackRate = Number(ev.target.value); });
       au.addEventListener("play", function () { au.playbackRate = Number(document.getElementById("auSpd").value); });
-      document.getElementById("auLoop").addEventListener("click", function (ev) { au.loop = !au.loop; ev.target.setAttribute("aria-pressed", String(au.loop)); ev.target.className = "btn " + (au.loop ? "btn-primary" : "btn-ghost") + " sm"; ev.target.textContent = au.loop ? "â¹ Ø¥ÙŠÙ‚Ø§Ù Ø§Ù„ØªÙƒØ±Ø§Ø±" : "ðŸ” ØªÙƒØ±Ø§Ø± ØªÙ„Ù‚Ø§Ø¦ÙŠ"; });
+      document.getElementById("auLoop").addEventListener("click", function (ev) { au.loop = !au.loop; ev.target.setAttribute("aria-pressed", String(au.loop)); ev.target.className = "btn " + (au.loop ? "btn-primary" : "btn-ghost") + " sm"; ev.target.textContent = au.loop ? "⏹ إيقاف التكرار" : "🔁 تكرار تلقائي"; });
       return;
     }
     async function fileBlobUrl(f, onp) {
@@ -320,7 +320,7 @@
         document.head.appendChild(fst);
       }
       var fbw0 = pane;
-      fbw0.innerHTML = '<div class="fbw" id="fbw"><div class="fbsw"><button type="button" data-fb="files" aria-pressed="true">ðŸ“ Ø§Ù„Ù…Ø¬Ù„Ø¯</button>' + (IS_T ? '<button type="button" data-fb="board" aria-pressed="false">ðŸ§‘â€ðŸ« Ø§Ù„Ø³Ø¨ÙˆØ±Ø©</button>' : "") + '<button type="button" id="fbFs" title="Ù…Ù„Ø¡ Ø§Ù„Ø´Ø§Ø´Ø©">â›¶</button></div><div id="fbFiles"></div><div id="fbBoard" hidden></div></div>';
+      fbw0.innerHTML = '<div class="fbw" id="fbw"><div class="fbsw"><button type="button" data-fb="files" aria-pressed="true">📁 المجلد</button>' + (IS_T ? '<button type="button" data-fb="board" aria-pressed="false">🧑‍🏫 السبورة</button>' : "") + '<button type="button" id="fbFs" title="ملء الشاشة">⛶</button></div><div id="fbFiles"></div><div id="fbBoard" hidden></div></div>';
       pane = document.getElementById("fbFiles");
       var fbw = document.getElementById("fbw"), fbBoard = document.getElementById("fbBoard"), fbInst = null;
       function fbFull(on) { fbw.classList.remove("fakefs"); if (on) { if (fbw.requestFullscreen) { fbw.requestFullscreen().catch(function () { fbw.classList.add("fakefs"); setTimeout(function () { if (fbInst) fbInst.i.setFull(true); }, 50); }); } else fbw.classList.add("fakefs"); } else { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} } setTimeout(function () { if (fbInst) { fbInst.i.setFull(on); } }, 120); }
@@ -338,17 +338,17 @@
           });
         } else if (fbInst) { fbInst.i.flush(); }
       }); });
-      if (!pane.querySelector('.fgrid,.fcard')) pane.innerHTML = '<div class="tile"><p class="muted">Ø¬Ø§Ø±Ù ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ù„ÙØ§Øª...</p></div>';
+      if (!pane.querySelector('.fgrid,.fcard')) pane.innerHTML = '<div class="tile"><p class="muted">جارٍ تحميل الملفات...</p></div>';
       var fr0 = await sb.from("lesson_files").select("*").eq("lesson_id", id).order("sort").order("id");
       var files = (fr0.data || []).filter(function (f) { return IS_T || f.is_open; });
-      var vnHdr = IS_T ? '<div class="tile" style="margin-bottom:12px"><strong>ðŸŽ™ Ù…Ù„Ø§Ø­Ø¸Ø© ØµÙˆØªÙŠØ© Ù„Ù„Ø¯Ø±Ø³:</strong> <span id="vnHost"></span><span class="muted" style="font-size:.85rem"> ØªÙØ­ÙØ¸ ÙÙŠ Ù…Ø¬Ù„Ø¯ Ø§Ù„Ø¯Ø±Ø³ ÙˆÙŠØ³ØªÙ…Ø¹ Ù„Ù‡Ø§ Ø§Ù„Ø·Ù„Ø§Ø¨ (Ø­ØªÙ‰ Ø¯Ù‚ÙŠÙ‚ØªÙŠÙ†).</span></div>' : "";
-      function vnMount() { var hh = document.getElementById("vnHost"); if (hh) KZ.voiceBar(hh, async function (blob, secs, ext) { await KZ.saveBlobToLesson(blob, id, "Ù…Ù„Ø§Ø­Ø¸Ø© ØµÙˆØªÙŠØ© " + new Date().toLocaleDateString("ar") + " (" + secs + " Ø«)", ext); KZ.toast("âœ… Ø­ÙÙØ¸Øª Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© ÙÙŠ Ù…Ø¬Ù„Ø¯ Ø§Ù„Ø¯Ø±Ø³. Ø³ØªØ¸Ù‡Ø± ÙÙŠ Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù†Ø¯ ÙØªØ­ Ø§Ù„ØªØ¨ÙˆÙŠØ¨ Ù…Ø¬Ø¯Ø¯Ø§Ù‹."); }, "Ø³Ø¬Ù‘Ù„"); }
-      if (!files.length) { pane.innerHTML = vnHdr + '<div class="tile"><p class="muted">Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ù„ÙØ§Øª ÙÙŠ Ù…Ø¬Ù„Ø¯ Ù‡Ø°Ø§ Ø§Ù„Ø¯Ø±Ø³ Ø¨Ø¹Ø¯.</p></div>'; vnMount(); return; }
+      var vnHdr = IS_T ? '<div class="tile" style="margin-bottom:12px"><strong>🎙 ملاحظة صوتية للدرس:</strong> <span id="vnHost"></span><span class="muted" style="font-size:.85rem"> تُحفظ في مجلد الدرس ويستمع لها الطلاب (حتى دقيقتين).</span></div>' : "";
+      function vnMount() { var hh = document.getElementById("vnHost"); if (hh) KZ.voiceBar(hh, async function (blob, secs, ext) { await KZ.saveBlobToLesson(blob, id, "ملاحظة صوتية " + new Date().toLocaleDateString("ar") + " (" + secs + " ث)", ext); KZ.toast("✅ حُفظت الملاحظة في مجلد الدرس. ستظهر في القائمة عند فتح التبويب مجدداً."); }, "سجّل"); }
+      if (!files.length) { pane.innerHTML = vnHdr + '<div class="tile"><p class="muted">لا توجد ملفات في مجلد هذا الدرس بعد.</p></div>'; vnMount(); return; }
       var h2 = vnHdr + '<div class="fgrid">';
       files.forEach(function (f) {
-        var kind = /^image\//.test(f.mime || "") ? "ðŸ–¼" : /pdf/.test(f.mime || "") ? "ðŸ“„" : /^audio\//.test(f.mime || "") ? "ðŸŽ§" : /^video\//.test(f.mime || "") ? "ðŸŽ¬" : "ðŸ“";
-        h2 += '<div class="fcard"><div class="ficon">' + kind + '</div><div class="fbody"><strong>' + esc(f.title) + '</strong><span class="muted">' + (f.downloadable ? "ÙŠÙ…ÙƒÙ† ØªØ­Ù…ÙŠÙ„Ù‡" : "Ù„Ù„Ø¹Ø±Ø¶ ÙÙ‚Ø·") + (IS_T && !f.is_open ? " Â· Ù…Ø®ÙÙŠ Ø¹Ù† Ø§Ù„Ø·Ù„Ø§Ø¨" : "") + '</span></div><div class="fbtns"><button class="btn btn-primary sm" data-fv="' + f.id + '" type="button">Ø¹Ø±Ø¶</button>' + (f.light_path ? '<button class="btn btn-ghost sm" data-fl="' + f.id + '" type="button" title="Ø£Ø®Ù Ø­Ø¬Ù…Ø§Ù‹ Ù„Ù„Ø¥Ù†ØªØ±Ù†Øª Ø§Ù„Ø¨Ø·ÙŠØ¡">âš¡ Ø®ÙÙŠÙØ© ' + (f.light_size ? Math.max(1, Math.round(f.light_size / 1048576)) + " MB" : "") + "</button>" : "") + (f.downloadable ? '<button class="btn btn-ghost sm" data-fd="' + f.id + '" type="button">â¬‡ ØªØ­Ù…ÙŠÙ„</button>' : "") +
-          (IS_T ? '<button class="btn btn-ghost sm" data-fh="' + f.id + '" type="button">' + (f.is_open ? "ðŸ™ˆ Ø¥Ø®ÙØ§Ø¡ Ø¹Ù† Ø§Ù„Ø·Ù„Ø§Ø¨" : "ðŸ‘ Ø¥Ø¸Ù‡Ø§Ø± Ù„Ù„Ø·Ù„Ø§Ø¨") + '</button><button class="btn btn-ghost sm" data-fdl="' + f.id + '" type="button">' + (f.downloadable ? "Ù…Ù†Ø¹ Ø§Ù„ØªØ­Ù…ÙŠÙ„" : "Ø§Ù„Ø³Ù…Ø§Ø­ Ø¨Ø§Ù„ØªØ­Ù…ÙŠÙ„") + '</button><button class="btn danger sm" data-frm="' + f.id + '" type="button">ðŸ—‘ Ø­Ø°Ù</button>' : "") + "</div></div>";
+        var kind = /^image\//.test(f.mime || "") ? "🖼" : /pdf/.test(f.mime || "") ? "📄" : /^audio\//.test(f.mime || "") ? "🎧" : /^video\//.test(f.mime || "") ? "🎬" : "📁";
+        h2 += '<div class="fcard"><div class="ficon">' + kind + '</div><div class="fbody"><strong>' + esc(f.title) + '</strong><span class="muted">' + (f.downloadable ? "يمكن تحميله" : "للعرض فقط") + (IS_T && !f.is_open ? " · مخفي عن الطلاب" : "") + '</span></div><div class="fbtns"><button class="btn btn-primary sm" data-fv="' + f.id + '" type="button">عرض</button>' + (f.light_path ? '<button class="btn btn-ghost sm" data-fl="' + f.id + '" type="button" title="أخف حجماً للإنترنت البطيء">⚡ خفيفة ' + (f.light_size ? Math.max(1, Math.round(f.light_size / 1048576)) + " MB" : "") + "</button>" : "") + (f.downloadable ? '<button class="btn btn-ghost sm" data-fd="' + f.id + '" type="button">⬇ تحميل</button>' : "") +
+          (IS_T ? '<button class="btn btn-ghost sm" data-fh="' + f.id + '" type="button">' + (f.is_open ? "🙈 إخفاء عن الطلاب" : "👁 إظهار للطلاب") + '</button><button class="btn btn-ghost sm" data-fdl="' + f.id + '" type="button">' + (f.downloadable ? "منع التحميل" : "السماح بالتحميل") + '</button><button class="btn danger sm" data-frm="' + f.id + '" type="button">🗑 حذف</button>' : "") + "</div></div>";
       });
       h2 += '</div><div id="fview"></div>';
       pane.innerHTML = h2; vnMount();
@@ -356,42 +356,42 @@
       pane.querySelectorAll("[data-fv],[data-fl]").forEach(function (b) { b.addEventListener("click", async function () {
         var f = byId[b.getAttribute("data-fv") || b.getAttribute("data-fl")], box = document.getElementById("fview");
         if (b.getAttribute("data-fl")) f = Object.assign({}, f, { path: f.light_path, size: f.light_size });
-        box.innerHTML = '<div class="tile"><p class="muted">Ø¬Ø§Ø±Ù ÙØªØ­ Ø§Ù„Ù…Ù„Ù...</p></div>';
+        box.innerHTML = '<div class="tile"><p class="muted">جارٍ فتح الملف...</p></div>';
         var m = f.mime || "", inner, u;
-        try { u = await fileBlobUrl(f, function (p) { box.innerHTML = '<div class="tile"><p class="muted">Ø¬Ø§Ø±Ù ÙØªØ­ Ø§Ù„Ù…Ù„Ù... ' + p + "%</p></div>"; }); }
-        catch (er) { box.innerHTML = '<div class="tile"><p class="muted">ØªØ¹Ø°Ø± ÙØªØ­ Ø§Ù„Ù…Ù„Ù: ' + esc(er.message || "") + "</p></div>"; return; }
+        try { u = await fileBlobUrl(f, function (p) { box.innerHTML = '<div class="tile"><p class="muted">جارٍ فتح الملف... ' + p + "%</p></div>"; }); }
+        catch (er) { box.innerHTML = '<div class="tile"><p class="muted">تعذر فتح الملف: ' + esc(er.message || "") + "</p></div>"; return; }
         if (/^image\//.test(m)) inner = '<img src="' + esc(u) + '" alt="" style="max-width:100%;border-radius:14px">';
         else if (/pdf/.test(m)) inner = '<iframe class="frame" src="' + esc(u) + '#toolbar=' + (f.downloadable ? "1" : "0") + '&navpanes=0" title="' + esc(f.title) + '"></iframe>';
         else if (/^audio\//.test(m)) inner = '<audio controls ' + (f.downloadable ? "" : 'controlsList="nodownload"') + ' style="width:100%" src="' + esc(u) + '"></audio>';
         else if (/^video\//.test(m)) inner = '<video controls ' + (f.downloadable ? "" : 'controlsList="nodownload"') + ' style="width:100%;border-radius:14px" src="' + esc(u) + '"></video>';
-        else inner = '<p class="muted">Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø¹Ø±Ø¶ Ù‡Ø°Ø§ Ø§Ù„Ù†ÙˆØ¹ Ø¯Ø§Ø®Ù„ Ø§Ù„ØµÙØ­Ø©.' + (f.downloadable ? " Ø§Ø³ØªØ®Ø¯Ù… Ø²Ø± Ø§Ù„ØªØ­Ù…ÙŠÙ„." : "") + "</p>";
+        else inner = '<p class="muted">لا يمكن عرض هذا النوع داخل الصفحة.' + (f.downloadable ? " استخدم زر التحميل." : "") + "</p>";
         box.innerHTML = '<div class="tile" style="margin-top:14px"><h3>' + esc(f.title) + "</h3>" + inner + "</div>";
         box.scrollIntoView({ behavior: "smooth", block: "start" });
       }); });
       pane.querySelectorAll("[data-fh]").forEach(function (b) { b.addEventListener("click", async function () {
         var f = byId[b.getAttribute("data-fh")]; var r = await sb.from("lesson_files").update({ is_open: !f.is_open }).eq("id", f.id);
-        KZ.toast(r.error ? "ØªØ¹Ø°Ø± Ø§Ù„ØªØºÙŠÙŠØ±." : (f.is_open ? "Ø£ÙØ®ÙÙŠ Ø¹Ù† Ø§Ù„Ø·Ù„Ø§Ø¨." : "ØµØ§Ø± Ø¸Ø§Ù‡Ø±Ø§Ù‹ Ù„Ù„Ø·Ù„Ø§Ø¨."), !!r.error); show("files"); }); });
+        KZ.toast(r.error ? "تعذر التغيير." : (f.is_open ? "أُخفي عن الطلاب." : "صار ظاهراً للطلاب."), !!r.error); show("files"); }); });
       pane.querySelectorAll("[data-fdl]").forEach(function (b) { b.addEventListener("click", async function () {
         var f = byId[b.getAttribute("data-fdl")]; var r = await sb.from("lesson_files").update({ downloadable: !f.downloadable }).eq("id", f.id);
-        KZ.toast(r.error ? "ØªØ¹Ø°Ø± Ø§Ù„ØªØºÙŠÙŠØ±." : "ØªÙ….", !!r.error); show("files"); }); });
+        KZ.toast(r.error ? "تعذر التغيير." : "تم.", !!r.error); show("files"); }); });
       pane.querySelectorAll("[data-frm]").forEach(function (b) { b.addEventListener("click", async function () {
-        var f = byId[b.getAttribute("data-frm")]; if (!confirm("Ø­Ø°Ù Â«" + f.title + "Â» Ù†Ù‡Ø§Ø¦ÙŠØ§Ù‹ØŸ Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø§Ù„ØªØ±Ø§Ø¬Ø¹. (Ù„Ù„Ø¥Ø®ÙØ§Ø¡ ÙÙ‚Ø· Ø§Ø³ØªØ®Ø¯Ù… Â«Ø¥Ø®ÙØ§Ø¡ Ø¹Ù† Ø§Ù„Ø·Ù„Ø§Ø¨Â».)")) return;
+        var f = byId[b.getAttribute("data-frm")]; if (!confirm("حذف «" + f.title + "» نهائياً؟ لا يمكن التراجع. (للإخفاء فقط استخدم «إخفاء عن الطلاب».)")) return;
         try { await KZ.removeObjects("lesson-files", [f.path]); } catch (e) {}
         var r = await sb.from("lesson_files").delete().eq("id", f.id);
-        KZ.toast(r.error ? "ØªØ¹Ø°Ø± Ø§Ù„Ø­Ø°Ù." : "Ø­ÙØ°Ù Ø§Ù„Ù…Ù„Ù.", !!r.error); show("files"); }); });
+        KZ.toast(r.error ? "تعذر الحذف." : "حُذف الملف.", !!r.error); show("files"); }); });
       pane.querySelectorAll("[data-fd]").forEach(function (b) { b.addEventListener("click", async function () {
         var f = byId[b.getAttribute("data-fd")];
-        try { var cn = navigator.connection; if (f.light_path && cn && (cn.saveData || /(^|-)2g$|3g/.test(cn.effectiveType || "")) && confirm("Ø§ØªØµØ§Ù„Ùƒ Ø¨Ø·ÙŠØ¡. Ù‡Ù„ ØªØ±ÙŠØ¯ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù†Ø³Ø®Ø© Ø§Ù„Ø®ÙÙŠÙØ© (Ø£Ø³Ø±Ø¹)ØŸ")) f = Object.assign({}, f, { path: f.light_path, size: f.light_size }); } catch (e) {}
-        KZ.toast("Ø¬Ø§Ø±Ù Ø§Ù„ØªØ­Ù…ÙŠÙ„...");
+        try { var cn = navigator.connection; if (f.light_path && cn && (cn.saveData || /(^|-)2g$|3g/.test(cn.effectiveType || "")) && confirm("اتصالك بطيء. هل تريد تحميل النسخة الخفيفة (أسرع)؟")) f = Object.assign({}, f, { path: f.light_path, size: f.light_size }); } catch (e) {}
+        KZ.toast("جارٍ التحميل...");
         try {
           var bu = await fileBlobUrl(f, function () {});
           var a = document.createElement("a"); a.href = bu; a.download = f.title.replace(/[\\/:*?"<>|]/g, "_") + "." + (f.path.split(".").pop() || "");
-          document.body.appendChild(a); a.click(); a.remove(); KZ.toast("ØªÙ… Ø§Ù„ØªØ­Ù…ÙŠÙ„.");
-        } catch (er) { KZ.toast("ØªØ¹Ø°Ø± Ø§Ù„ØªØ­Ù…ÙŠÙ„: " + (er.message || ""), true); } }); });
+          document.body.appendChild(a); a.click(); a.remove(); KZ.toast("تم التحميل.");
+        } catch (er) { KZ.toast("تعذر التحميل: " + (er.message || ""), true); } }); });
       return;
     }
     if (t === "exercises") {
-      pane.innerHTML = '<div class="infobox">ØªÙ…Ø§Ø±ÙŠÙ† Ø§Ù„Ø­ØµØ© Ø§Ù„ØªÙØ§Ø¹Ù„ÙŠØ© Ù„Ù‡Ø°Ø§ Ø§Ù„Ø¯Ø±Ø³.</div><div class="fswrap" id="exw"><div class="fsbar"><button class="btn btn-ghost sm" type="button" data-fs="exw">â›¶ Ù…Ù„Ø¡ Ø§Ù„Ø´Ø§Ø´Ø©</button></div><iframe class="frame" id="ex" sandbox="allow-scripts allow-same-origin allow-forms" title="Exercises"></iframe></div>';
+      pane.innerHTML = '<div class="infobox">تمارين الحصة التفاعلية لهذا الدرس.</div><div class="fswrap" id="exw"><div class="fsbar"><button class="btn btn-ghost sm" type="button" data-fs="exw">⛶ ملء الشاشة</button></div><iframe class="frame" id="ex" sandbox="allow-scripts allow-same-origin allow-forms" title="Exercises"></iframe></div>';
       wireFs();
       var exf = document.getElementById("ex");
       exf.addEventListener("load", function () { try { KZ.blockCopyIn(exf.contentDocument); } catch (e) {} });
@@ -404,14 +404,14 @@
     if (IS_T || !(done && done.data)) {
       var started = IS_T ? { data: null } : await sb.from("homework_starts").select("lesson_id").eq("lesson_id", id).maybeSingle();
       if (!(started.data)) {
-        var ok = await KZ.confirmBox("Ù‡Ù„ Ø£Ù†Øª Ø¬Ø§Ù‡Ø² Ù„Ù„ÙˆØ§Ø¬Ø¨ØŸ", "<p>Ø³ÙŠØ¨Ø¯Ø£ Ø§Ù„ÙˆØ§Ø¬Ø¨ Ø§Ù„Ø¢Ù†ØŒ ÙˆÙ…Ø¯ØªÙ‡ <strong>" + dmin + " Ø¯Ù‚ÙŠÙ‚Ø©</strong>.</p><p>ÙŠØ¨Ø¯Ø£ Ø§Ù„Ø¹Ø¯Ù‘Ø§Ø¯ ÙÙˆØ± Ø§Ù„Ø¶ØºØ· Ø¹Ù„Ù‰ Â«Ù†Ø¹Ù…ØŒ Ø§Ø¨Ø¯Ø£Â» <strong>ÙˆÙ„Ø§ ÙŠØªÙˆÙ‚Ù</strong> Ø­ØªÙ‰ Ù„Ùˆ Ø®Ø±Ø¬Øª Ù…Ù† Ø§Ù„ØµÙØ­Ø©. Ø¯Ø±Ø¬ØªÙƒ Ø§Ù„Ø£ÙˆÙ„Ù‰ Ù‡ÙŠ Ø§Ù„ØªÙŠ ØªÙØ­ØªØ³Ø¨.</p>", "Ù†Ø¹Ù…ØŒ Ø§Ø¨Ø¯Ø£ Ø§Ù„ÙˆØ§Ø¬Ø¨", "Ù„ÙŠØ³ Ø¨Ø¹Ø¯");
-        if (!ok) { pane.innerHTML = '<div class="tile"><h3>Ø§Ù„ÙˆØ§Ø¬Ø¨ Ø¬Ø§Ù‡Ø²</h3><p class="muted">Ø§Ø¶ØºØ· Ø¹Ù†Ø¯Ù…Ø§ ØªÙƒÙˆÙ† Ù…Ø³ØªØ¹Ø¯Ø§Ù‹. Ù„Ù† ÙŠØ¨Ø¯Ø£ Ø§Ù„Ø¹Ø¯Ù‘Ø§Ø¯ Ù‚Ø¨Ù„ Ø°Ù„Ùƒ.</p><p><button class="btn btn-primary" id="hwGo" type="button">Ø§Ø¨Ø¯Ø£ Ø§Ù„ÙˆØ§Ø¬Ø¨</button></p></div>'; document.getElementById("hwGo").addEventListener("click", function () { show("homework"); }); return; }
+        var ok = await KZ.confirmBox("هل أنت جاهز للواجب؟", "<p>سيبدأ الواجب الآن، ومدته <strong>" + dmin + " دقيقة</strong>.</p><p>يبدأ العدّاد فور الضغط على «نعم، ابدأ» <strong>ولا يتوقف</strong> حتى لو خرجت من الصفحة. درجتك الأولى هي التي تُحتسب.</p>", "نعم، ابدأ الواجب", "ليس بعد");
+        if (!ok) { pane.innerHTML = '<div class="tile"><h3>الواجب جاهز</h3><p class="muted">اضغط عندما تكون مستعداً. لن يبدأ العدّاد قبل ذلك.</p><p><button class="btn btn-primary" id="hwGo" type="button">ابدأ الواجب</button></p></div>'; document.getElementById("hwGo").addEventListener("click", function () { show("homework"); }); return; }
       }
     }
     var note = done && done.data
-      ? '<div class="infobox">Ø³Ù„Ù‘Ù…Øª Ù‡Ø°Ø§ Ø§Ù„ÙˆØ§Ø¬Ø¨. Ø¯Ø±Ø¬ØªÙƒ Ø§Ù„Ø£ÙˆÙ„Ù‰ Ø§Ù„Ù…Ø­ØªØ³Ø¨Ø©: <strong>' + done.data.first_score + " / " + done.data.total + "</strong>. Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø§Øª Ø§Ù„ØªØ§Ù„ÙŠØ© Ù„Ù„ØªØ¯Ø±ÙŠØ¨ ÙÙ‚Ø· ÙˆÙ„Ø§ ØªÙØ­ØªØ³Ø¨.</div>"
-      : '<div class="infobox">Ø§Ø¯Ø®Ù„ Ø§Ø³Ù…Ùƒ Ø«Ù… Ø£Ø¬Ø¨. <strong>Ø¯Ø±Ø¬ØªÙƒ Ø§Ù„Ø£ÙˆÙ„Ù‰ Ù‡ÙŠ Ø§Ù„ØªÙŠ ØªÙØ­ØªØ³Ø¨</strong> ÙˆØªÙØ­ÙØ¸ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹. <strong>Ø§Ù„Ù…Ø¤Ù‚Øª ÙŠØ¨Ø¯Ø£ Ù…Ù† Ø£ÙˆÙ„ ÙØªØ­ Ù„Ù„ÙˆØ§Ø¬Ø¨ ÙˆÙ„Ø§ ÙŠØªÙˆÙ‚Ù</strong> Ø­ØªÙ‰ Ù„Ùˆ Ø®Ø±Ø¬Øª Ù…Ù† Ø§Ù„ØµÙØ­Ø©.</div>';
-    pane.innerHTML = note + '<div class="fswrap" id="hww"><div class="fsbar"><button class="btn btn-ghost sm" type="button" data-fs="hww">â›¶ Ù…Ù„Ø¡ Ø§Ù„Ø´Ø§Ø´Ø©</button></div><iframe class="frame" id="hw" sandbox="allow-scripts allow-same-origin allow-forms" title="Homework"></iframe></div>';
+      ? '<div class="infobox">سلّمت هذا الواجب. درجتك الأولى المحتسبة: <strong>' + done.data.first_score + " / " + done.data.total + "</strong>. المحاولات التالية للتدريب فقط ولا تُحتسب.</div>"
+      : '<div class="infobox">ادخل اسمك ثم أجب. <strong>درجتك الأولى هي التي تُحتسب</strong> وتُحفظ تلقائياً. <strong>المؤقت يبدأ من أول فتح للواجب ولا يتوقف</strong> حتى لو خرجت من الصفحة.</div>';
+    pane.innerHTML = note + '<div class="fswrap" id="hww"><div class="fsbar"><button class="btn btn-ghost sm" type="button" data-fs="hww">⛶ ملء الشاشة</button></div><iframe class="frame" id="hw" sandbox="allow-scripts allow-same-origin allow-forms" title="Homework"></iframe></div>';
     wireFs();
     var fr = document.getElementById("hw");
     var elapsed = 0, hwHtml = content.homework || "";
@@ -435,7 +435,7 @@
         var origSubmit = w.submitHw, asked = !!(done && done.data);
         w.submitHw = async function (auto) {
           if (auto === true || asked || IS_T) return origSubmit(auto);
-          var go = await KZ.confirmBox("ØªØ³Ù„ÙŠÙ… Ø§Ù„ÙˆØ§Ø¬Ø¨", "<p>Ø¨Ø¹Ø¯ Ø§Ù„ØªØ³Ù„ÙŠÙ… <strong>Ù„Ø§ ÙŠÙ…ÙƒÙ†Ùƒ Ø§Ù„Ø­ØµÙˆÙ„ Ø¹Ù„Ù‰ Ø¯Ø±Ø¬Ø© Ø£ÙØ¶Ù„</strong>ØŒ ÙØ¯Ø±Ø¬ØªÙƒ Ø§Ù„Ø£ÙˆÙ„Ù‰ Ù‡ÙŠ Ø§Ù„ØªÙŠ ØªÙØ­ØªØ³Ø¨.</p><p>Ø±Ø§Ø¬Ø¹ Ø¥Ø¬Ø§Ø¨Ø§ØªÙƒ Ø¬ÙŠØ¯Ø§Ù‹ØŒ ÙÙ„Ø§ ÙŠØ²Ø§Ù„ Ù„Ø¯ÙŠÙƒ ÙˆÙ‚Øª.</p>", "Ø³Ù„Ù‘Ù… Ø§Ù„Ø¢Ù†", "Ø£Ø±Ø§Ø¬Ø¹ Ø¥Ø¬Ø§Ø¨Ø§ØªÙŠ");
+          var go = await KZ.confirmBox("تسليم الواجب", "<p>بعد التسليم <strong>لا يمكنك الحصول على درجة أفضل</strong>، فدرجتك الأولى هي التي تُحتسب.</p><p>راجع إجاباتك جيداً، فلا يزال لديك وقت.</p>", "سلّم الآن", "أراجع إجاباتي");
           if (!go) return;
           asked = true; return origSubmit(auto);
         };
@@ -463,7 +463,7 @@
             user_id: KZ.user.id, lesson_id: id, first_score: Number(p.first_score) || 0, total: Number(p.total) || 0,
             answers: { final_score: p.final_score, self_corrections: p.self_corrections, mistakes: p.mistakes, answers: p.answers, name: p.name }
           });
-          if (!r.error) KZ.toast("ØªÙ… Ø­ÙØ¸ Ø¯Ø±Ø¬ØªÙƒ Ø§Ù„Ø£ÙˆÙ„Ù‰.");
+          if (!r.error) KZ.toast("تم حفظ درجتك الأولى.");
         } catch (e) {}
         return { ok: true };
       };

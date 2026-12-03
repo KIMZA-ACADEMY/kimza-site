@@ -1,6 +1,6 @@
 /* KIMZA service worker: serves our own files from the cache instantly and refreshes them in the background
    (fast on slow networks in Yemen). Never touches Supabase or other sites, so data and logins are always live. */
-var CACHE = "kimza-v7";
+var CACHE = "kimza-v8";
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
@@ -9,10 +9,8 @@ self.addEventListener("fetch", function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(r).then(function (hit) {
-      var net = fetch(r).then(function (res) { if (res && res.ok) c.put(r, res.clone()); return res; }).catch(function () { return hit || c.match("login.html"); });
-      return hit || net;
-    });
+    return fetch(r, { cache: "no-cache" }).then(function (res) { if (res && res.ok) c.put(r, res.clone()); return res; })
+      .catch(function () { return c.match(r).then(function (hit) { return hit || c.match("login.html"); }); });
   }));
 });
 
