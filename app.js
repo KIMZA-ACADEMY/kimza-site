@@ -1581,92 +1581,117 @@
 })();
 
 // ----- floating timer FAB: countdown (single or multi-interval) + stopwatch -----
+// Time is computed from real clock timestamps saved in localStorage, so it keeps running when the
+// page is refreshed, when you move to another page, when the tab sleeps, and it is shared by all tabs.
 (function () {
   var KZ = window.KZ; if (!KZ) return;
+  var KEY = "kz-timer-v2";
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.mode) return s; } catch (e) {} return { mode: "idle", running: false, startAt: 0, acc: 0, queue: [], beeped: 0 }; }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function elapsed(s) { return (s.acc || 0) + (s.running ? Date.now() - s.startAt : 0); }
+  function total(s) { return (s.queue || []).reduce(function (a, b) { return a + b; }, 0) * 1000; }
+  // countdown position: which interval we are in and how much is left in it
+  function where(s) {
+    var e = elapsed(s), q = s.queue || [], sum = 0;
+    for (var i = 0; i < q.length; i++) { var len = q[i] * 1000; if (e < sum + len) return { idx: i, left: sum + len - e, len: len, done: false }; sum += len; }
+    return { idx: Math.max(0, q.length - 1), left: 0, len: (q[q.length - 1] || 0) * 1000, done: true };
+  }
+  function fmt(ms) { var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(sec).padStart(2, "0"); }
+  function fmtUp(ms) { return fmt(Math.floor(ms / 1000) * 1000); }
+  function beep(freq) { try { var ac = new (window.AudioContext || window.webkitAudioContext)(); var osc = ac.createOscillator(); var g = ac.createGain(); g.gain.value = .25; osc.connect(g); g.connect(ac.destination); osc.frequency.value = freq || 880; osc.start(); setTimeout(function () { osc.stop(); ac.close(); }, 450); } catch (e) {} try { navigator.vibrate && navigator.vibrate(300); } catch (e) {} }
+
   KZ.mountTimerButton = function () {
     if (document.getElementById("kzTimFab")) return;
     var b = document.createElement("button"); b.id = "kzTimFab"; b.type = "button";
     b.style.cssText = "position:fixed;z-index:900;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.92";
     b.setAttribute("aria-label", "المؤقت (اسحب لتحريكه)"); b.textContent = "⏱";
-    var panel = null, mode = "idle", sw = 0, cd = 0, cdMax = 0, tm = null, beepDone = false;
-    var queue = [], queueIdx = 0;
-    function fmt(s) { var m = Math.floor(s / 60), sec = s % 60; return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0"); }
-    function beep(freq) { try { var ac = new (window.AudioContext || window.webkitAudioContext)(); var osc = ac.createOscillator(); osc.connect(ac.destination); osc.frequency.value = freq || 880; osc.start(); setTimeout(function () { osc.stop(); ac.close(); }, 400); } catch (e) {} }
-    function nextInterval() {
-      queueIdx++;
-      if (queueIdx < queue.length) { cd = cdMax = queue[queueIdx]; beepDone = false; }
-      else { clearInterval(tm); tm = null; mode = "done-cd"; if (KZ.toast) KZ.toast("⏱ انتهت جميع الأوقات!"); }
-      draw();
-    }
-    function tick() {
-      if (mode === "sw") { sw++; }
-      else if (mode === "cd") {
-        if (cd > 0) { cd--; }
-        if (cd === 0 && !beepDone) {
-          beepDone = true;
-          if (queueIdx < queue.length - 1) {
-            beep(880);
-            setTimeout(nextInterval, 500);
-          } else {
-            beep(1100);
-            clearInterval(tm); tm = null; mode = "done-cd";
-            if (KZ.toast) KZ.toast("⏱ انتهت جميع الأوقات!");
-          }
+    var badge = document.createElement("span"); badge.id = "kzTimBadge";
+    badge.style.cssText = "position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#D4AF37;color:#0B1F44;font:800 11px/1 monospace;padding:3px 5px;border-radius:8px;white-space:nowrap;display:none;pointer-events:none";
+    b.appendChild(badge);
+    var panel = null, lastHtmlMode = "";
+
+    // beeps for interval boundaries; "beeped" counts boundaries already announced (shared by tabs)
+    function checkBeeps(s) {
+      if (s.mode !== "cd") return s;
+      var w = where(s), passed = w.done ? s.queue.length : w.idx;
+      if (passed > (s.beeped || 0)) {
+        var fresh = elapsed(s) - (s.queue.slice(0, passed).reduce(function (a, c) { return a + c; }, 0) * 1000) < 6000; // crossed in the last few seconds
+        s.beeped = passed;
+        if (w.done) { s.mode = "done"; s.running = false; s.acc = total(s); }
+        save(s);
+        if (fresh || document.visibilityState === "visible") {
+          beep(w.done ? 1100 : 880);
+          if (KZ.toast) KZ.toast(w.done ? "⏱ انتهى الوقت!" : "⏱ انتهى الوقت " + passed + " — بدأ الوقت " + (passed + 1));
         }
       }
-      draw();
+      return s;
+    }
+    function renderBadge(s) {
+      if (s.mode === "sw") { badge.textContent = fmtUp(elapsed(s)); badge.style.display = "block"; }
+      else if (s.mode === "cd") { badge.textContent = fmt(where(s).left); badge.style.display = "block"; }
+      else if (s.mode === "done") { badge.textContent = "00:00"; badge.style.display = "block"; }
+      else badge.style.display = "none";
+      badge.style.opacity = s.running || s.mode === "done" ? "1" : ".6";
     }
     function draw() {
-      if (!panel) return;
-      var isActive = mode === "cd" || mode === "done-cd";
-      var display = mode === "sw" ? fmt(sw) : (isActive ? fmt(cd) : "--:--");
-      var pct = (isActive && cdMax > 0) ? Math.round((cdMax - cd) / cdMax * 100) : 0;
-      var h = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><strong style="flex:1">⏱ المؤقت</strong><button type="button" id="kzTimX" style="border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer">✕</button></div>';
-      if (isActive && queue.length > 1) h += '<div style="font-size:.78rem;text-align:center;color:rgba(255,255,255,.65);margin-bottom:2px">الوقت ' + (queueIdx + 1) + ' من ' + queue.length + ' &nbsp;—&nbsp; ' + queue.map(function (s) { return (s / 60 % 1 === 0 ? s / 60 : (s / 60).toFixed(1)); }).join(' + ') + ' دقيقة</div>';
-      h += '<div style="font-size:2.2rem;font-weight:800;text-align:center;letter-spacing:2px;margin:4px 0;font-family:monospace">' + display + '</div>';
-      if (isActive && cdMax > 0) h += '<div style="height:6px;background:rgba(255,255,255,.18);border-radius:4px;margin:4px 0"><i style="display:block;height:6px;border-radius:4px;background:#D4AF37;width:' + pct + '%"></i></div>';
-      h += '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">';
-      if (mode === "idle") {
-        h += '<button type="button" class="btn btn-primary sm" id="kzTimCdStart">⏱ عدّ تنازلي</button>';
-        h += '<button type="button" class="btn btn-ghost sm" id="kzTimSwStart">▶ ساعة إيقاف</button>';
-      } else if (mode === "done-cd") {
-        h += '<button type="button" class="btn danger sm" id="kzTimReset">↺ إعادة تعيين</button>';
-      } else {
-        h += '<button type="button" class="btn btn-primary sm" id="kzTimPause">' + (tm ? "⏸ إيقاف" : "▶ استمرار") + '</button>';
-        h += '<button type="button" class="btn danger sm" id="kzTimReset">↺ إعادة تعيين</button>';
+      var s = checkBeeps(load());
+      renderBadge(s);
+      if (!panel || panel.style.display === "none") return;
+      var w = s.mode === "cd" || s.mode === "done" ? where(s) : null;
+      var disp = s.mode === "sw" ? fmtUp(elapsed(s)) : w ? fmt(w.left) : "--:--";
+      var d = panel.querySelector("#kzTimDisp");
+      var sig = s.mode + "|" + s.running + "|" + (w ? w.idx : "");
+      if (d && sig === lastHtmlMode) { // only the numbers change: update in place
+        d.textContent = disp;
+        var bar = panel.querySelector("#kzTimBar"); if (bar && w) bar.style.width = Math.round((w.len - w.left) / (w.len || 1) * 100) + "%";
+        return;
       }
-      h += '</div>';
+      lastHtmlMode = sig;
+      var h = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><strong style="flex:1">⏱ المؤقت</strong><button type="button" id="kzTimX" title="إخفاء (المؤقت يستمر)" style="border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer">✕</button></div>';
+      if (w && s.queue.length > 1) h += '<div style="font-size:.78rem;text-align:center;color:rgba(255,255,255,.7);margin-bottom:2px">الوقت ' + (w.idx + 1) + " من " + s.queue.length + " — " + s.queue.map(function (x) { return x % 60 === 0 ? x / 60 : (x / 60).toFixed(1); }).join(" + ") + " دقيقة</div>";
+      h += '<div id="kzTimDisp" style="font-size:2.3rem;font-weight:800;text-align:center;letter-spacing:2px;margin:4px 0;font-family:monospace;direction:ltr">' + disp + "</div>";
+      if (w) h += '<div style="height:6px;background:rgba(255,255,255,.18);border-radius:4px;margin:4px 0"><i id="kzTimBar" style="display:block;height:6px;border-radius:4px;background:#D4AF37;width:' + Math.round((w.len - w.left) / (w.len || 1) * 100) + '%"></i></div>';
+      if (s.mode !== "idle" && s.mode !== "done" && !s.running) h += '<div style="text-align:center;font-size:.8rem;color:#FFC93C">⏸ متوقف مؤقتاً</div>';
+      h += '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">';
+      if (s.mode === "idle") h += '<button type="button" class="btn btn-primary sm" id="kzTimCdStart">⏱ عدّ تنازلي</button><button type="button" class="btn btn-ghost sm" id="kzTimSwStart">▶ ساعة إيقاف</button>';
+      else if (s.mode === "done") h += '<button type="button" class="btn btn-primary sm" id="kzTimAgain">↻ نفس الوقت مرة أخرى</button><button type="button" class="btn danger sm" id="kzTimReset">↺ إعادة تعيين</button>';
+      else h += '<button type="button" class="btn btn-primary sm" id="kzTimPause">' + (s.running ? "⏸ إيقاف مؤقت" : "▶ استمرار") + '</button><button type="button" class="btn danger sm" id="kzTimReset">↺ إعادة تعيين</button>';
+      h += '</div><div style="font-size:.72rem;text-align:center;opacity:.6;margin-top:8px">يستمر المؤقت حتى لو انتقلت لصفحة أخرى أو حدّثت الصفحة.</div>';
       panel.innerHTML = h;
       var q = function (id) { return panel.querySelector(id); };
-      if (q("#kzTimX")) q("#kzTimX").onclick = function () { clearInterval(tm); tm = null; panel.style.display = "none"; };
+      q("#kzTimX").onclick = function () { panel.style.display = "none"; };
       if (q("#kzTimCdStart")) q("#kzTimCdStart").onclick = function () {
         var inp = prompt("أدخل المدة بالدقائق.\nلأوقات متعددة افصل بـ+ أو فاصلة (مثال: 5+2+3+1):", "5");
         if (!inp) return;
-        var parts = inp.split(/[+,،\s]+/).map(Number).filter(function (n) { return n > 0 && isFinite(n); });
+        var parts = String(inp).replace(/[٠-٩]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }).split(/[+,،\s]+/).map(Number).filter(function (n) { return n > 0 && isFinite(n); });
         if (!parts.length) return;
-        queue = parts.map(function (n) { return Math.round(n * 60); });
-        queueIdx = 0; cd = cdMax = queue[0]; beepDone = false; mode = "cd";
-        clearInterval(tm); tm = setInterval(tick, 1000); draw();
+        save({ mode: "cd", running: true, startAt: Date.now(), acc: 0, queue: parts.map(function (n) { return Math.round(n * 60); }), beeped: 0 }); lastHtmlMode = ""; draw();
       };
-      if (q("#kzTimSwStart")) q("#kzTimSwStart").onclick = function () { sw = 0; mode = "sw"; clearInterval(tm); tm = setInterval(tick, 1000); draw(); };
-      if (q("#kzTimPause")) q("#kzTimPause").onclick = function () { if (tm) { clearInterval(tm); tm = null; } else { tm = setInterval(tick, 1000); } draw(); };
-      if (q("#kzTimReset")) q("#kzTimReset").onclick = function () { clearInterval(tm); tm = null; sw = 0; cd = 0; cdMax = 0; queue = []; queueIdx = 0; beepDone = false; mode = "idle"; draw(); };
+      if (q("#kzTimSwStart")) q("#kzTimSwStart").onclick = function () { save({ mode: "sw", running: true, startAt: Date.now(), acc: 0, queue: [], beeped: 0 }); lastHtmlMode = ""; draw(); };
+      if (q("#kzTimPause")) q("#kzTimPause").onclick = function () { var t = load(); if (t.running) { t.acc = elapsed(t); t.running = false; } else { t.startAt = Date.now(); t.running = true; } save(t); lastHtmlMode = ""; draw(); };
+      if (q("#kzTimReset")) q("#kzTimReset").onclick = function () { save({ mode: "idle", running: false, startAt: 0, acc: 0, queue: [], beeped: 0 }); lastHtmlMode = ""; draw(); };
+      if (q("#kzTimAgain")) q("#kzTimAgain").onclick = function () { var t = load(); save({ mode: "cd", running: true, startAt: Date.now(), acc: 0, queue: t.queue, beeped: 0 }); lastHtmlMode = ""; draw(); };
     }
     b.addEventListener("click", function () {
       if (!panel) {
         panel = document.createElement("div"); panel.id = "kzTimFabP";
-        panel.style.cssText = "position:fixed;bottom:70px;inset-inline-end:16px;z-index:901;width:min(280px,calc(100vw - 32px));background:#0B1F44;color:#F8F4E9;border:2px solid #D4AF37;border-radius:14px;padding:12px;box-shadow:0 10px 36px rgba(0,0,0,.5);display:none;direction:rtl";
-        document.body.appendChild(panel); draw();
+        panel.style.cssText = "position:fixed;bottom:70px;inset-inline-end:16px;z-index:901;width:min(290px,calc(100vw - 32px));background:#0B1F44;color:#F8F4E9;border:2px solid #D4AF37;border-radius:14px;padding:12px;box-shadow:0 10px 36px rgba(0,0,0,.5);display:none;direction:rtl";
+        document.body.appendChild(panel);
       }
       if (panel.style.display === "none") {
-        panel.style.display = "block"; draw();
-        var r = b.getBoundingClientRect(), pw = panel.offsetWidth || 280, ph = panel.offsetHeight || 160;
+        panel.style.display = "block"; lastHtmlMode = ""; draw();
+        var r = b.getBoundingClientRect(), pw = panel.offsetWidth || 290, ph = panel.offsetHeight || 170;
         var px = Math.max(8, Math.min(innerWidth - pw - 8, r.left)), py = r.top > innerHeight / 2 ? r.top - ph - 8 : r.bottom + 8;
         panel.style.left = px + "px"; panel.style.top = Math.max(8, Math.min(innerHeight - ph - 8, py)) + "px"; panel.style.bottom = "auto"; panel.style.right = "auto";
       } else { panel.style.display = "none"; }
     });
     document.body.appendChild(b);
     KZ.dragFab(b, "kz-fab-timer", 60, function () { return Math.round(innerHeight * 0.42) + 104; });
+    // a light ticker only for the display; the real time always comes from the saved timestamps
+    setInterval(draw, 250);
+    window.addEventListener("storage", function (e) { if (e.key === KEY) { lastHtmlMode = ""; draw(); } });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { lastHtmlMode = ""; draw(); } });
+    draw();
   };
 })();
 

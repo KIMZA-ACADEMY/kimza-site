@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx92on7c">
-<link rel="stylesheet" href="app.css?v=mx92on7c">
+<link rel="stylesheet" href="site.css?v=mx9mafzg">
+<link rel="stylesheet" href="app.css?v=mx9mafzg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx92on7c"></script>
-<script src="portal-i18n.js?v=mx92on7c"></script>
-<script src="quran-data.js?v=mx92on7c"></script>
+<script src="app.js?v=mx9mafzg"></script>
+<script src="portal-i18n.js?v=mx9mafzg"></script>
+<script src="quran-data.js?v=mx9mafzg"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -420,7 +420,14 @@
     }).join("");
     w.innerHTML = h; bindReps(w);
     var t0 = {};
-    w.querySelectorAll("[data-tm]").forEach(function (b) { b.onclick = function () { t0[b.getAttribute("data-tm")] = Date.now(); b.textContent = "⏱ بدأ التوقيت"; b.disabled = true; }; });
+    cards.forEach(function (c, i) { var v = tmGet("rv" + c.from); if (v) t0[i] = v; });
+    w.querySelectorAll("[data-tm]").forEach(function (b) {
+      var ci = b.getAttribute("data-tm"), ck = "rv" + (cards[+ci] ? cards[+ci].from : ci);
+      function show() { var sec = Math.round((Date.now() - t0[ci]) / 1000); b.textContent = "⏱ " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+      function run() { b.disabled = true; show(); var iv = setInterval(function () { if (!b.isConnected) { clearInterval(iv); return; } show(); }, 1000); }
+      if (t0[ci]) run();
+      b.onclick = function () { t0[ci] = Date.now(); tmSet(ck, t0[ci]); run(); };
+    });
     w.querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { var q = +b.getAttribute("data-open"); go("mushaf", { page: Math.floor(q / 4) + 1, hl: null }); }; });
     w.querySelectorAll(".qz-rate [data-r]").forEach(function (b) {
       b.onclick = async function () {
@@ -433,6 +440,7 @@
         Object.assign(s, { next_review: r.data.next_review, stage: r.data.stage, last_rating: rt, last_review: today, reviews: (s.reviews || 0) + 1 });
         row.innerHTML = '<span>' + esc(qLabel(s.q_from, s.q_to)) + ' · <strong>' + RATE[rt] + '</strong> ✔</span><span class="muted">المراجعة القادمة بعد ' + daysTxt(r.data.days) + "</span>";
         row.classList.add("done");
+        if (card.querySelectorAll(".qz-rate:not(.done)").length === 0) tmSet("rv" + c.from, null);
         if (t0[ci] && mins > 0.3 && mins < 60 * pagesOf(s)) { var per = mins / pagesOf(s); S.min_review_page = Math.max(1, Math.min(60, S.min_review_page * 0.8 + per * 0.2)); }
         var left = plan().todo.length;
         await mark("review", left === 0, pagesOf(s), mins, true);
@@ -446,6 +454,11 @@
   }
   function nextDue() { var d = segs.map(function (s) { return s.next_review; }).sort()[0]; if (!d) return "—"; var n = daysBetween(today, d); return n <= 0 ? "اليوم" : n === 1 ? "غداً" : "بعد " + daysTxt(n); }
 
+  // memorization / review timers survive refresh and leaving the page (kept per day on this device)
+  function tmKey() { return "kz-q-tm-" + (KZ.user ? KZ.user.id : "x") + "-" + today; }
+  function tmAll() { try { return JSON.parse(localStorage.getItem(tmKey()) || "{}"); } catch (e) { return {}; } }
+  function tmGet(k) { var v = tmAll()[k]; return v && Date.now() - v < 12 * 3600000 ? v : null; }
+  function tmSet(k, v) { try { var a = tmAll(); if (v) a[k] = v; else delete a[k]; localStorage.setItem(tmKey(), JSON.stringify(a)); } catch (e) {} }
   function mNew(w) {
     var mem = effMode() === "memorize" || effMode() === "both";
     if (!mem) { w.innerHTML = '<div class="infobox">وضعك الحالي لا يشمل الحفظ. غيّره من «إعداداتي».</div>'; return; }
@@ -460,9 +473,11 @@
       '<div class="form" style="margin-top:10px"><label for="nwAmt">كم حفظتَ من المقرر؟</label><select id="nwAmt">' + qOptions(target) + '</select><div class="btns"><button type="button" class="btn btn-primary" id="nwDone">✅ حفظتُه، أضفه لمحفوظي</button></div></div>';
     h += '</div><div class="tile" style="margin-top:12px"><h3>➕ حفظت شيئاً آخر؟</h3><p class="muted">سجّل مقطعاً حفظته خارج الخطة (متصلاً بما قبله أو في موضع آخر).</p>' + rangeForm("nx") + '<div class="btns"><button type="button" class="btn btn-ghost" id="nxAdd">أضف لمحفوظي</button></div></div>';
     w.innerHTML = h; bindReps(w); bindRange("nx");
-    var t0 = null, tick = null;
+    var t0 = tmGet("new"), tick = null;
     var tm = document.getElementById("nwTm");
-    if (tm) tm.onclick = function () { t0 = Date.now(); tm.disabled = true; tick = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); var el = document.getElementById("nwT"); if (el) el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); else clearInterval(tick); }, 1000); };
+    function runNew() { if (tm) { tm.disabled = true; tm.textContent = "⏱ التوقيت يعمل"; } var upd = function () { var s = Math.round((Date.now() - t0) / 1000); var el = document.getElementById("nwT"); if (el) el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); else clearInterval(tick); }; upd(); tick = setInterval(upd, 1000); }
+    if (tm && t0) runNew();
+    if (tm) tm.onclick = function () { t0 = Date.now(); tmSet("new", t0); runNew(); };
     var op = document.getElementById("nwOpen");
     if (op) op.onclick = function () { go("mushaf", { page: Math.floor(target[0][0] / 4) + 1, hl: target[0] }); };
     var dn = document.getElementById("nwDone");
@@ -472,6 +487,7 @@
       var ok = await addSegments(runs, "new"); if (!ok) { dn.disabled = false; return; }
       var last = runs[runs.length - 1][1] - 1;
       var patch = { new_q: advanceFrom(last) };
+      tmSet("new", null);
       if (t0 && mins > 1) { var per = mins / (nq / 4); patch.min_new_page = Math.max(3, Math.min(300, S.min_new_page * 0.7 + per * 0.3)); }
       await saveSettings(patch);
       await mark("new", true, nq / 4, mins, true);
