@@ -327,7 +327,7 @@
   KZ.enhanceSelects = function (root) {
     if (!(KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff"))) return;
     (root || document).querySelectorAll("select").forEach(function (sel) {
-      if (sel.dataset.kzs || sel.dataset.nosearch || sel.options.length < 8 || !sel.parentNode) return;
+      if (sel.dataset.kzs || sel.hasAttribute("data-nosearch") || sel.options.length < 8 || !sel.parentNode) return;
       sel.dataset.kzs = "1";
       // the search box and its list live together in one wrapper, so they can never drift apart
       var wrap = document.createElement("div"); wrap.className = "kzs-wrap"; wrap.style.cssText = "display:block;width:100%";
