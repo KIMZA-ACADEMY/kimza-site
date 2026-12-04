@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx92b1ry">
-<link rel="stylesheet" href="app.css?v=mx92b1ry">
+<link rel="stylesheet" href="site.css?v=mx92ewzv">
+<link rel="stylesheet" href="app.css?v=mx92ewzv">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx92b1ry"></script>
-<script src="portal-i18n.js?v=mx92b1ry"></script>
-<script src="quran-data.js?v=mx92b1ry"></script>
+<script src="app.js?v=mx92ewzv"></script>
+<script src="portal-i18n.js?v=mx92ewzv"></script>
+<script src="quran-data.js?v=mx92ewzv"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -365,7 +365,7 @@
   function setZoom(z) { qZoom = Math.max(1, Math.min(4, Math.round(z * 100) / 100)); try { localStorage.setItem("kz-q-zoom", qZoom); } catch (e) {} applyZoom(); }
   function bindTouch(el, next, prev) {
     if (!el) return;
-    el.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); qZoom = Math.max(1, Math.min(4, qZoom * Math.exp(-e.deltaY / 150))); applyZoom(); clearTimeout(el._zt); el._zt = setTimeout(function () { setZoom(qZoom); }, 250); }, { passive: false });
+    el.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); qZoom = Math.max(1, Math.min(4, qZoom * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) / 150))); applyZoom(); clearTimeout(el._zt); el._zt = setTimeout(function () { setZoom(qZoom); }, 250); }, { passive: false });
     var st = null, pinch = null;
     el.addEventListener("touchstart", function (e) {
       if (e.touches.length === 2) { var a = e.touches[0], b = e.touches[1]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: qZoom }; st = null; }
