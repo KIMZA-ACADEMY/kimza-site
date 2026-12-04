@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx91s79b">
-<link rel="stylesheet" href="app.css?v=mx91s79b">
+<link rel="stylesheet" href="site.css?v=mx91zmg9">
+<link rel="stylesheet" href="app.css?v=mx91zmg9">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx91s79b"></script>
-<script src="portal-i18n.js?v=mx91s79b"></script>
-<script src="quran-data.js?v=mx91s79b"></script>
+<script src="app.js?v=mx91zmg9"></script>
+<script src="portal-i18n.js?v=mx91zmg9"></script>
+<script src="quran-data.js?v=mx91zmg9"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -593,14 +593,15 @@
   function stat(n, l) { return '<div class="tile qz-stat"><strong>' + esc(String(n)) + "</strong><span>" + l + "</span></div>"; }
 
   // ---------- 5) adhkar ----------
+  var AZK = [["morning", "🌅 الصباح"], ["evening", "🌙 المساء"], ["after_prayer", "🕌 بعد الصلاة"], ["sleep", "😴 النوم"], ["waking", "🌄 الاستيقاظ"], ["tasbih", "📿 تسابيح"]];
   function vAzkar(v, opt) {
-    var kind = opt.kind || (new Date().getHours() < 15 ? "morning" : "evening"), key = kind === "morning" ? "azkar_m" : "azkar_e";
+    var kind = opt.kind || (new Date().getHours() < 15 ? "morning" : "evening"), key = kind === "morning" ? "azkar_m" : kind === "evening" ? "azkar_e" : null;
     var list = adhkar.filter(function (a) { return a.kind === kind && a.active; });
     var ls = "kz-azk-" + uid + "-" + today + "-", cnt = function (id) { try { return +localStorage.getItem(ls + id) || 0; } catch (e) { return 0; } };
-    v.innerHTML = '<div class="tabs" style="margin-top:0"><button type="button" data-k="morning" aria-selected="' + (kind === "morning") + '">🌅 أذكار الصباح</button><button type="button" data-k="evening" aria-selected="' + (kind === "evening") + '">🌙 أذكار المساء</button></div>' +
+    v.innerHTML = '<div class="tabs" style="margin-top:0">' + AZK.map(function (k) { return '<button type="button" data-k="' + k[0] + '" aria-selected="' + (kind === k[0]) + '">' + k[1] + "</button>"; }).join("") + '</div>' +
       '<div class="qz-azprog tile"><div class="qz-bar"><i id="azBar"></i></div><span id="azTxt"></span><button type="button" class="btn btn-ghost sm" id="azReset">↺ صفر العدّادات</button></div>' +
       '<p class="muted">اضغط على الذكر لتعدّه. يُحفظ العدّ على هذا الجهاز لهذا اليوم فقط.</p><div id="azL">' + list.map(function (a) {
-        return '<div class="tile qz-zk" data-z="' + a.id + '" data-c="' + a.count + '" role="button" tabindex="0">' + (a.title ? '<strong class="qz-zt">' + esc(a.title) + "</strong>" : "") + '<p class="qz-zb">' + esc(a.body) + '</p><div class="qz-zf"><span class="muted">' + esc(a.source || "") + "</span>" + (a.page ? '<button type="button" class="btn btn-ghost sm" data-zp="' + a.page + '">📖 افتح في المصحف</button>' : "") + '<span class="qz-zc"><b>' + Math.min(cnt(a.id), a.count) + "</b> / " + a.count + "</span></div></div>";
+        return '<div class="tile qz-zk" data-z="' + a.id + '" data-c="' + a.count + '" role="button" tabindex="0"><span class="qz-zn">' + (list.indexOf(a) + 1) + "</span>" + (a.title ? '<strong class="qz-zt">' + esc(a.title) + "</strong>" : "") + '<p class="qz-zb' + (a.page ? " qz-zq" : "") + '">' + esc(a.body) + "</p>" + (a.virtue ? '<p class="qz-zv">✨ ' + esc(a.virtue) + "</p>" : "") + '<div class="qz-zf"><span class="muted">' + esc(a.source || "") + "</span>" + (a.page ? '<button type="button" class="btn btn-ghost sm" data-zp="' + a.page + '">📖 افتح في المصحف</button>' : "") + '<span class="qz-zc"><b>' + Math.min(cnt(a.id), a.count) + "</b> / " + a.count + "</span></div></div>";
       }).join("") + "</div>";
     v.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () { vAzkar(v, { kind: b.getAttribute("data-k") }); }; });
     function prog() {
@@ -617,7 +618,7 @@
         var id = +el.getAttribute("data-z"), c = +el.getAttribute("data-c"), n = cnt(id); if (n >= c) return;
         n++; try { localStorage.setItem(ls + id, n); } catch (x) {}
         el.querySelector(".qz-zc b").textContent = n; if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {}
-        if (prog()) { var l = logOf(key); if (!l || !l.done) { await mark(key, true, 0, 0, true); KZ.toast(kind === "morning" ? "🌅 أتممت أذكار الصباح. حفظك الله." : "🌙 أتممت أذكار المساء. حفظك الله."); } }
+        if (prog() && key) { var l = logOf(key); if (!l || !l.done) { await mark(key, true, 0, 0, true); KZ.toast(kind === "morning" ? "🌅 أتممت أذكار الصباح. حفظك الله." : "🌙 أتممت أذكار المساء. حفظك الله."); } }
       };
       el.addEventListener("click", hit); el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(e); } });
     });
@@ -693,7 +694,7 @@
     if (!isT) return;
     v.innerHTML = '<div class="tile"><h2 style="margin-top:0">📚 المصاحف</h2><p class="muted">كل مصحف = صور صفحات في التخزين. لإضافة مصحف: اكتب بياناته، ثم اختر ملف PDF من جهازك (يُحوَّل في متصفحك ويُرفع صورة صورة، ويكمل من حيث توقف) أو ارفع صوراً جاهزة باسم 001.webp ، 002.webp ...</p><div id="adM"></div>' +
       '<h3>➕ مصحف جديد</h3><div class="form"><div class="grid2"><div><label>المعرّف (حروف إنجليزية صغيرة)</label><input id="nmId" dir="ltr" placeholder="warsh-blue" maxlength="30"></div><div><label>الاسم</label><input id="nmT" maxlength="80"></div></div>' + mushafFields("nm", { pdf_start: 1, pdf_end: 604, per_sheet: 1, first_sheet: 1 }) + '<div class="btns"><button type="button" class="btn btn-primary" id="nmAdd">إضافة المصحف</button></div></div></div>' +
-      '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">🌅 الأذكار والأدعية</h2><p class="muted">راجع النصوص وعدّلها. التعديل يظهر للجميع فوراً.</p><div class="tabs" style="margin-top:0"><button type="button" data-ak="morning" aria-selected="true">الصباح</button><button type="button" data-ak="evening" aria-selected="false">المساء</button><button type="button" data-ak="dua" aria-selected="false">الأدعية</button></div><div id="adA"></div></div>';
+      '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">🌅 الأذكار والأدعية</h2><p class="muted">راجع النصوص وعدّلها. التعديل يظهر للجميع فوراً.</p><div class="tabs" style="margin-top:0">' + AZK.concat([["dua", "🤲 الأدعية"]]).map(function (k, i) { return '<button type="button" data-ak="' + k[0] + '" aria-selected="' + (i === 0) + '">' + k[1] + "</button>"; }).join("") + '</div><div id="adA"></div></div>';
     drawMushafs(); drawAdhkar("morning");
     v.querySelectorAll("[data-ak]").forEach(function (b) { b.onclick = function () { v.querySelectorAll("[data-ak]").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); }); drawAdhkar(b.getAttribute("data-ak")); }; });
     document.getElementById("nmAdd").onclick = async function () {
@@ -776,7 +777,7 @@
     var box = document.getElementById("adA"), list = adhkar.filter(function (a) { return a.kind === kind; }).sort(function (a, b) { return a.pos - b.pos; });
     box.innerHTML = list.map(function (a) {
       return '<div class="tile" data-a="' + a.id + '" style="margin-top:8px"><div class="form"><div class="grid2"><div><label>العنوان (اختياري)</label><input data-f="title" value="' + esc(a.title || "") + '"></div><div class="qz-inl"><div><label>الترتيب</label><input data-f="pos" type="number" value="' + a.pos + '"></div><div><label>العدد</label><input data-f="count" type="number" min="1" value="' + a.count + '"></div><div><label>صفحة المصحف</label><input data-f="page" type="number" min="1" max="604" value="' + (a.page || "") + '"></div></div></div>' +
-        '<label>النص</label><textarea data-f="body" rows="3">' + esc(a.body) + '</textarea><label>المصدر</label><input data-f="source" value="' + esc(a.source || "") + '"><div class="btns"><label class="qz-share"><input type="checkbox" data-f="active"' + (a.active ? " checked" : "") + '> ظاهر</label><button type="button" class="btn btn-primary sm" data-as>حفظ</button><button type="button" class="btn btn-ghost sm" data-ad>🗑 حذف</button></div></div></div>';
+        '<label>النص</label><textarea data-f="body" rows="3">' + esc(a.body) + '</textarea><label>الفضل (اختياري)</label><textarea data-f="virtue" rows="2">' + esc(a.virtue || "") + '</textarea><label>المصدر</label><input data-f="source" value="' + esc(a.source || "") + '"><div class="btns"><label class="qz-share"><input type="checkbox" data-f="active"' + (a.active ? " checked" : "") + '> ظاهر</label><button type="button" class="btn btn-primary sm" data-as>حفظ</button><button type="button" class="btn btn-ghost sm" data-ad>🗑 حذف</button></div></div></div>';
     }).join("") + '<div class="btns" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="adNew">➕ إضافة جديد</button></div>';
     var read = function (el) { var o = {}; el.querySelectorAll("[data-f]").forEach(function (i) { var k = i.getAttribute("data-f"); o[k] = i.type === "checkbox" ? i.checked : (k === "pos" || k === "count" || k === "page") ? (i.value === "" ? null : +i.value) : i.value.trim() || null; }); if (!o.count) o.count = 1; if (o.pos === null) o.pos = 0; return o; };
     box.querySelectorAll("[data-a]").forEach(function (el) {
@@ -820,6 +821,7 @@
       ".qz-zk{margin-top:10px;cursor:pointer;user-select:none;transition:transform .1s}.qz-zk:active{transform:scale(.99)}.qz-zk.done{opacity:.55;border-color:#2e7d32}",
       ".qz-zt{display:block;color:var(--link);margin-bottom:4px}.qz-zb{font-family:'Amiri','Noto Naskh Arabic',Tajawal,serif;font-size:1.25rem;line-height:2.1;margin:4px 0}",
       ".qz-zf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem}.qz-zc{font-size:1.1rem}.qz-zc b{color:var(--link);font-size:1.3rem}",
+      ".qz-zk{position:relative}.qz-zn{position:absolute;top:8px;inset-inline-end:10px;font-size:.75rem;opacity:.55}.qz-zq{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.35rem;line-height:2.3}.qz-zv{margin:4px 0;font-size:.92rem;color:var(--link);background:rgba(212,175,55,.1);border-radius:10px;padding:6px 10px}",
       ".qz-sess{margin-bottom:12px;border:2px solid var(--gold)}.qz-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}",
       ".qz-bm{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:8px 10px;border:1px dashed var(--gold);border-radius:12px}",
       ".qz-share{display:flex;align-items:center;gap:8px;font-weight:600}.qz-share input{width:20px;height:20px;margin:0}",
