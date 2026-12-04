@@ -128,6 +128,9 @@
       return;
     }
     if (node.nodeType !== 1 || /^(SCRIPT|STYLE|IFRAME|PRE|AUDIO)$/.test(node.tagName)) return;
+    // right-to-left frames (Quran, library, dialogs) follow the text: English lines left-to-right, Arabic content stays right-to-left
+    if (node.getAttribute && node.getAttribute("dir") === "rtl" && toEn) { if (!origAttr.has(node)) origAttr.set(node, {}); origAttr.get(node).dir = "rtl"; node.setAttribute("dir", "auto"); }
+    else if (!toEn && origAttr.has(node) && origAttr.get(node).dir) { node.setAttribute("dir", "rtl"); delete origAttr.get(node).dir; }
     ["placeholder", "aria-label", "title"].forEach(function (a) {
       if (node.hasAttribute && node.hasAttribute(a)) {
         var v = node.getAttribute(a);
