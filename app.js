@@ -205,10 +205,10 @@
       b.style.left = x + "px"; b.style.top = y + "px"; b.style.right = "auto"; b.style.bottom = "auto"; 
     }
     place(pos && isFinite(pos.x) ? pos.x : defX, pos && isFinite(pos.y) ? pos.y : defY());
-    var sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
+    var sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false, tol = 6;
     b.style.touchAction = "none";
-    b.addEventListener("pointerdown", function (e) { down = true; moved = false; sx = e.clientX; sy = e.clientY; ox = b.offsetLeft; oy = b.offsetTop; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
-    b.addEventListener("pointermove", function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.hypot(dx, dy) < 6) return; moved = true; place(ox + dx, oy + dy); });
+    b.addEventListener("pointerdown", function (e) { down = true; moved = false; tol = e.pointerType === "mouse" ? 6 : 14; sx = e.clientX; sy = e.clientY; ox = b.offsetLeft; oy = b.offsetTop; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+    b.addEventListener("pointermove", function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.hypot(dx, dy) < tol) return; moved = true; place(ox + dx, oy + dy); });
     b.addEventListener("pointerup", function () { down = false; if (moved) { try { localStorage.setItem(key, JSON.stringify({ x: b.offsetLeft, y: b.offsetTop })); } catch (x) {} } });
     b.addEventListener("click", function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
     addEventListener("resize", function () { place(b.offsetLeft, b.offsetTop); });
