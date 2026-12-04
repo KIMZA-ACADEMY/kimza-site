@@ -2205,3 +2205,67 @@
     } catch (e) {}
   };
 })();
+
+// ----- teacher notices with an action button (popup on every visit until done/resolved) + payment status badge next to the student's name -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var here = (location.pathname.split("/").pop() || "").split("?")[0];
+  KZ.myNotices = async function () { try { var r = await KZ.sb.rpc("my_notices"); return r.data || []; } catch (e) { return []; } };
+  function later(id) { try { return sessionStorage.getItem("kz-nl-" + id) === "1"; } catch (e) { return false; } }
+  function go(url) { if (!url) return; if (/^https?:/i.test(url)) window.open(url, "_blank", "noopener"); else location.href = url; }
+  async function popups() {
+    if (!KZ.profile || KZ.profile.role !== "student") return;
+    var L = (await KZ.myNotices()).filter(function (n) { return n.popup && !later(n.id) && !(n.action_url && n.action_url.split("#")[0].split("?")[0] === here); });
+    var i = 0;
+    function next() {
+      var n = L[i++]; if (!n) return;
+      var ov = document.createElement("div"); ov.dir = "rtl";
+      ov.style.cssText = "position:fixed;inset:0;z-index:100005;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
+      ov.innerHTML = '<div role="dialog" style="max-width:460px;width:100%;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;padding:20px;line-height:1.8"><h2 style="margin:0 0 6px;font-size:1.25rem">📌 ' + KZ.esc(n.title) + '</h2>' + (n.body ? '<p style="white-space:pre-wrap;margin:0 0 12px">' + KZ.esc(n.body) + "</p>" : "") +
+        '<div class="btns" style="display:flex;gap:8px;flex-wrap:wrap">' + (n.action_url ? '<button class="btn btn-primary" type="button" data-a="go">' + KZ.esc(n.action_label || "انتقل الآن") + " ←</button>" : "") +
+        (n.allow_done ? '<button class="btn btn-ghost" type="button" data-a="done">✔ تم</button>' : "") +
+        (n.allow_later || !n.action_url ? '<button class="btn btn-ghost" type="button" data-a="later">' + (n.allow_later ? "ذكّرني لاحقاً" : "إغلاق") + "</button>" : "") + "</div></div>";
+      document.body.appendChild(ov);
+      ov.querySelectorAll("[data-a]").forEach(function (b) {
+        b.onclick = async function () {
+          var a = b.getAttribute("data-a");
+          if (a === "go") { try { sessionStorage.setItem("kz-nl-" + n.id, "1"); } catch (e) {} go(n.action_url); }
+          if (a === "done") { var r = await KZ.sb.rpc("notice_done", { p_id: n.id }); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } KZ.toast("شكراً ✅"); }
+          if (a === "later") { try { sessionStorage.setItem("kz-nl-" + n.id, "1"); } catch (e) {} }
+          ov.remove(); next();
+        };
+      });
+    }
+    next();
+  }
+  async function payBadge() {
+    try {
+      if (!KZ.profile || KZ.profile.role !== "student" || document.getElementById("kzPayBadge")) return;
+      if (KZ.on && !KZ.on("p_payments")) return;
+      var r = await KZ.sb.rpc("my_pay"); var me = (r.data || [])[0] || { pay_status: "unpaid" };
+      var who = document.querySelector("#appHeader .who"); if (!who) return;
+      var paid = me.pay_status === "paid", del = me.pay_status === "delayed";
+      var a = document.createElement("a"); a.id = "kzPayBadge"; a.href = "payments.html";
+      a.textContent = paid ? "✅ تم الدفع" : del ? "⏳ مؤجَّل" : "⚠️ لم يتم الدفع";
+      a.title = paid ? "اشتراكك مدفوع" : "اضغط للدفع وإرسال الإيصال";
+      a.style.cssText = "margin-inline:6px;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:800;text-decoration:none;white-space:nowrap;" + (paid ? "background:#2e7d32;color:#fff" : del ? "background:#D4AF37;color:#0B1F44" : "background:#c62828;color:#fff");
+      who.insertAdjacentElement("afterend", a);
+    } catch (e) {}
+  }
+  // dashboard card listing what the teacher asks for
+  KZ.noticesCard = async function (host) {
+    try {
+      if (!host || !KZ.profile || KZ.profile.role !== "student") return;
+      var L = await KZ.myNotices(); if (!L.length) return;
+      var c = document.createElement("div"); c.className = "tile"; c.id = "kzNotCard"; c.style.cssText = "margin-top:14px;border:2px solid #c62828";
+      c.innerHTML = '<strong style="font-size:1.1rem">📌 مطلوب منك</strong>' + L.map(function (n) { return '<div class="row" style="align-items:center;gap:8px"><div style="flex:1"><strong>' + KZ.esc(n.title) + "</strong>" + (n.body ? '<div class="muted" style="font-size:.88rem">' + KZ.esc(n.body.slice(0, 160)) + "</div>" : "") + "</div>" + (n.action_url ? '<a class="btn btn-primary sm" href="' + KZ.esc(n.action_url) + '">' + KZ.esc(n.action_label || "انتقل") + "</a>" : "") + "</div>"; }).join("");
+      host.insertAdjacentElement("afterend", c);
+    } catch (e) {}
+  };
+  var orig = KZ.shell;
+  KZ.shell = function () {
+    orig.apply(this, arguments);
+    setTimeout(function () { payBadge(); popups(); }, 1200);
+    if (/dashboard/.test(here)) { var t = 0, iv = setInterval(function () { var h = document.querySelector(".dhero"); if (h || ++t > 30) { clearInterval(iv); if (h && !document.getElementById("kzNotCard")) KZ.noticesCard(document.getElementById("kzDaily") || h); } }, 500); }
+  };
+})();
