@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx8c0m28">
-<link rel="stylesheet" href="app.css?v=mx8c0m28">
+<link rel="stylesheet" href="site.css?v=mx8ykvjk">
+<link rel="stylesheet" href="app.css?v=mx8ykvjk">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx8c0m28"></script>
-<script src="portal-i18n.js?v=mx8c0m28"></script>
-<script src="quran-data.js?v=mx8c0m28"></script>
+<script src="app.js?v=mx8ykvjk"></script>
+<script src="portal-i18n.js?v=mx8ykvjk"></script>
+<script src="quran-data.js?v=mx8ykvjk"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -231,6 +231,7 @@
       '<label>الصفحة <input id="rdP" type="number" min="1" max="604" value="' + readerPage + '" style="width:86px"></label>' +
       '<label>السورة <select id="rdS" data-nosearch><option value="">—</option>' + QD.surahs.map(function (s, i) { return '<option value="' + s[2] + '">' + (i + 1) + ". " + esc(s[0]) + "</option>"; }).join("") + "</select></label>" +
       '<label>الجزء <select id="rdJ" data-nosearch><option value="">—</option>' + QD.juz.map(function (p, i) { return '<option value="' + p + '">' + (i + 1) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="qz-share" style="font-size:.85rem"><input type="checkbox" id="rdSw"' + (swipeOn() ? " checked" : "") + '> 👆 التقليب باللمس</label>' +
       '<button type="button" class="btn btn-ghost sm" id="rdFs">⛶ ملء الشاشة</button></div>' +
       '<div id="rdBox"></div>';
     v.innerHTML = h;
@@ -238,7 +239,9 @@
     document.getElementById("rdP").onchange = function () { show(+this.value || 1); };
     document.getElementById("rdS").onchange = function () { if (this.value) show(+this.value); };
     document.getElementById("rdJ").onchange = function () { if (this.value) show(+this.value); };
-    document.getElementById("rdFs").onclick = function () { var b = document.getElementById("rdBox"); try { (b.requestFullscreen || b.webkitRequestFullscreen).call(b); } catch (e) {} };
+    document.getElementById("rdFs").onclick = function () { var b = document.getElementById("rdBox"); try { if (document.fullscreenElement) document.exitFullscreen(); else (b.requestFullscreen || b.webkitRequestFullscreen).call(b); } catch (e) {} };
+    document.getElementById("rdSw").onchange = function () { try { localStorage.setItem("kz-q-swipe", this.checked ? "1" : "0"); } catch (e) {} KZ.toast(this.checked ? "التقليب باللمس يعمل (اسحب بقوة لليمين أو اليسار)." : "التقليب بالأزرار فقط."); };
+    document.addEventListener("fullscreenchange", function () { applyZoom(); });
     function show(p) {
       p = Math.max(1, Math.min(604, p)); readerPage = p;
       var box = document.getElementById("rdBox"); document.getElementById("rdP").value = p;
@@ -246,22 +249,52 @@
       var sh = sheetOf(p, m), sp = sheetPages(sh, m), have = sh <= (m.uploaded || 0);
       var hl = readerHL && m.per_sheet <= 1 && Math.floor(readerHL[0] / 4) + 1 === p ? readerHL : null;
       var band = hl ? '<div class="qz-band" style="top:' + (6 + (hl[0] % 4) * 22) + "%;height:" + (Math.min(4, hl[1] - (p - 1) * 4) - hl[0] % 4) * 22 + '%"></div>' : "";
-      box.innerHTML = '<div class="qz-pagebar"><button type="button" class="btn btn-ghost sm" id="rdPrev" aria-label="الصفحة السابقة">→ السابقة</button><div style="text-align:center"><strong>' + esc(pageLabel(p)) + "</strong>" + (m.per_sheet > 1 ? '<div class="muted" style="font-size:.85rem">هذه الصورة تضم الصفحات ' + sp[0] + "–" + sp[1] + "</div>" : "") + '<div class="muted" style="font-size:.85rem">الحزب ' + hizbOf(p) + '</div></div><button type="button" class="btn btn-ghost sm" id="rdNext" aria-label="الصفحة التالية">التالية ←</button></div>' +
-        (have ? '<div class="qz-page">' + band + '<img id="rdImg" alt="صفحة ' + p + ' من المصحف" src="' + imgUrl(m, sh) + '"></div>' : '<div class="warnbox">صفحات هذا المصحف لم تُرفع كاملة بعد (' + (m.uploaded || 0) + " من " + m.sheets + ").</div>") +
+      box.innerHTML = '<div class="qz-pagebar"><button type="button" class="btn btn-ghost sm" id="rdPrev" aria-label="الصفحة السابقة">→ السابقة</button><div style="text-align:center"><strong>' + esc(pageLabel(p)) + "</strong>" + (m.per_sheet > 1 ? '<div class="muted" style="font-size:.85rem">هذه الصورة تضم الصفحات ' + sp[0] + "–" + sp[1] + "</div>" : "") + '<div class="muted" style="font-size:.85rem">الحزب ' + hizbOf(p) + '</div><div class="qz-zbtn" style="justify-content:center"><button type="button" class="btn btn-ghost sm" id="rdZo" aria-label="تصغير">−</button><span id="rdZv">100%</span><button type="button" class="btn btn-ghost sm" id="rdZi" aria-label="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rdFs2" aria-label="ملء الشاشة">⛶</button></div></div><button type="button" class="btn btn-ghost sm" id="rdNext" aria-label="الصفحة التالية">التالية ←</button></div>' +
+        (have ? '<div class="qz-zwrap" id="rdWrap"><div class="qz-page" id="rdPage">' + band + '<img id="rdImg" alt="صفحة ' + p + ' من المصحف" src="' + imgUrl(m, sh) + '"></div></div>' : '<div class="warnbox">صفحات هذا المصحف لم تُرفع كاملة بعد (' + (m.uploaded || 0) + " من " + m.sheets + ").</div>") +
         (hl ? '<p class="muted" style="text-align:center;font-size:.85rem">الشريط الذهبي يقرّب موضع المقطع في الصفحة (تقريبي).</p>' : "") +
         repBox(p);
       document.getElementById("rdPrev").onclick = function () { show(m.per_sheet > 1 ? sp[0] - 1 : p - 1); };
       document.getElementById("rdNext").onclick = function () { show(m.per_sheet > 1 ? sp[1] + 1 : p + 1); };
       bindReps(box);
+      document.getElementById("rdZi").onclick = function () { setZoom(qZoom + 0.25); };
+      document.getElementById("rdZo").onclick = function () { setZoom(qZoom - 0.25); };
+      document.getElementById("rdFs2").onclick = function () { document.getElementById("rdFs").click(); };
       var img = document.getElementById("rdImg");
       if (img) {
         img.onerror = function () { img.replaceWith(Object.assign(document.createElement("div"), { className: "warnbox", textContent: "تعذر تحميل الصفحة. تأكد من الاتصال." })); };
-        var x0 = null; img.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-        img.addEventListener("touchend", function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { if (dx > 0) document.getElementById("rdNext").click(); else document.getElementById("rdPrev").click(); } });
+        applyZoom(); bindTouch(document.getElementById("rdWrap"), function () { document.getElementById("rdNext").click(); }, function () { document.getElementById("rdPrev").click(); });
         var nx = sheetOf(Math.min(604, sp[1] + 1), m); if (nx <= (m.uploaded || 0)) { var pre = new Image(); pre.src = imgUrl(m, nx); }
       }
     }
     show(readerPage);
+  }
+  // reader zoom (buttons + two-finger pinch, also in fullscreen) and optional, less sensitive swipe
+  var qZoom = 1; try { qZoom = Math.max(1, Math.min(4, +localStorage.getItem("kz-q-zoom") || 1)); } catch (e) {}
+  function swipeOn() { try { return localStorage.getItem("kz-q-swipe") === "1"; } catch (e) { return false; } }
+  function applyZoom() {
+    var pg = document.getElementById("rdPage"), zv = document.getElementById("rdZv");
+    if (zv) zv.textContent = Math.round(qZoom * 100) + "%";
+    if (!pg) return;
+    var wrap = document.getElementById("rdWrap"), base = Math.min(900, (wrap || document.body).clientWidth, document.fullscreenElement ? Math.max(260, innerHeight * 0.68) : 1e9);
+    if (qZoom <= 1.001) { pg.style.width = ""; pg.style.maxWidth = ""; } else { pg.style.maxWidth = "none"; pg.style.width = Math.round(base * qZoom) + "px"; }
+  }
+  function setZoom(z) { qZoom = Math.max(1, Math.min(4, Math.round(z * 100) / 100)); try { localStorage.setItem("kz-q-zoom", qZoom); } catch (e) {} applyZoom(); }
+  function bindTouch(el, next, prev) {
+    if (!el) return;
+    var st = null, pinch = null;
+    el.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) { var a = e.touches[0], b = e.touches[1]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: qZoom }; st = null; }
+      else if (e.touches.length === 1 && !pinch) st = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    }, { passive: true });
+    el.addEventListener("touchmove", function (e) {
+      if (pinch && e.touches.length === 2) { e.preventDefault(); var a = e.touches[0], b = e.touches[1], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); qZoom = Math.max(1, Math.min(4, pinch.z * d / pinch.d)); applyZoom(); }
+    }, { passive: false });
+    el.addEventListener("touchend", function (e) {
+      if (pinch) { if (e.touches.length < 2) { setZoom(qZoom); pinch = null; } return; }
+      if (!st || !swipeOn() || qZoom > 1.05) { st = null; return; }
+      var t = e.changedTouches[0], dx = t.clientX - st.x, dy = t.clientY - st.y, dt = Date.now() - st.t; st = null;
+      if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 2.5 && dt < 700) { if (dx > 0) next(); else prev(); }
+    });
   }
   function repBox(p) { return '<div class="qz-rep"><span>🔁 كم مرة كررتَ صفحة ' + p + ' اليوم؟</span><button type="button" class="btn btn-ghost sm" data-rp="' + p + '" data-d="-1" aria-label="أنقص">−</button><strong data-rn="' + p + '">' + (reps[p] || 0) + '</strong><button type="button" class="btn btn-primary sm" data-rp="' + p + '" data-d="1">+1 كررتها</button></div>'; }
   function bindReps(root) {
@@ -692,6 +725,8 @@
       ".qz-pagebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}",
       ".qz-page{position:relative;max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#fff}",
       ".qz-page img{display:block;width:100%;height:auto}#rdBox:fullscreen{background:#111;overflow:auto;padding:10px}#rdBox:fullscreen .qz-page{max-width:min(100%,calc(100vh*0.68))}",
+      ".qz-zwrap{overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border-radius:12px}#rdBox:fullscreen .qz-zwrap{max-height:calc(100vh - 110px)}",
+      ".qz-zbtn{display:flex;align-items:center;gap:4px}.qz-zbtn span{min-width:44px;text-align:center;font-size:.85rem}",
       ".qz-band{position:absolute;left:3%;right:3%;border:3px solid var(--gold);border-radius:10px;background:rgba(212,175,55,.12);pointer-events:none}",
       ".qz-rep{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;padding:8px;border:1px dashed var(--line);border-radius:12px}.qz-rep strong{min-width:2ch;text-align:center;font-size:1.2rem}",
       ".qz-card{margin-top:10px}.qz-rate{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.qz-rate.done{opacity:.75}",

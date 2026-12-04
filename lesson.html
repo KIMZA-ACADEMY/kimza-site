@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx6tls1w">
-<link rel="stylesheet" href="app.css?v=mx6tls1w">
+<link rel="stylesheet" href="site.css?v=mx8ykvjk">
+<link rel="stylesheet" href="app.css?v=mx8ykvjk">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx6tls1w"></script>
-<script src="portal-i18n.js?v=mx6tls1w"></script>
+<script src="app.js?v=mx8ykvjk"></script>
+<script src="portal-i18n.js?v=mx8ykvjk"></script>
 
 <script>
 (async function () {
@@ -473,7 +473,49 @@
   }
   document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-t")); }); });
   show(first);
-  var qt = /[?&]tab=(w+)/.exec(location.search); if (qt && document.querySelector('.tabs button[data-t="' + qt[1] + '"]')) show(qt[1]);
+  var qt = /[?&]tab=(\w+)/.exec(location.search); if (qt && document.querySelector('.tabs button[data-t="' + qt[1] + '"]')) show(qt[1]);
+
+  // teacher: add a word to this lesson while explaining (it becomes a card for the students whose lesson words are open)
+  if (IS_T) {
+    var aw = document.createElement("button"); aw.type = "button"; aw.id = "kzAddWord"; aw.textContent = "➕ كلمة";
+    aw.title = "أضف كلمة جديدة لكلمات هذا الدرس (تصل لبطاقات مراجعة الطلاب)";
+    aw.style.cssText = "position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:905;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:999px;padding:10px 18px;font:700 15px Tajawal,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer";
+    document.body.appendChild(aw);
+    aw.onclick = function () {
+      var old = document.getElementById("kzAwD"); if (old) { old.remove(); return; }
+      var d = document.createElement("div"); d.id = "kzAwD";
+      d.style.cssText = "position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:906;width:min(440px,94vw);background:var(--surface);color:var(--text);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45)";
+      d.innerHTML = '<div class="row" style="border:0;padding:0"><strong>➕ كلمة جديدة لـ ' + esc(L.level + " · الدرس " + L.num) + '</strong><button type="button" class="btn btn-ghost sm" id="awX">✕</button></div>' +
+        '<div class="form"><label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awL" title="اقترح المعنى والمثال">✨ اقترح</button></div>' +
+        '<label for="awA">المعنى بالعربية</label><input id="awA" dir="rtl">' +
+        '<label for="awX1">مثال بالإنجليزية (اختياري)</label><input id="awX1" dir="ltr"><label for="awX2">ترجمة المثال (اختياري)</label><input id="awX2" dir="rtl">' +
+        '<div class="btns"><button type="button" class="btn btn-primary" id="awS">💾 أضف للدرس</button><span class="muted" id="awM"></span></div>' +
+        '<p class="muted" style="font-size:.8rem;margin:6px 0 0">تصل الكلمة لبطاقات المراجعة عند الطلاب الذين فُتحت لهم كلمات هذا الدرس، كبطاقة جديدة في وردهم.</p></div>';
+      document.body.appendChild(d);
+      var g = function (s) { return document.getElementById(s); }; g("awE").focus();
+      g("awX").onclick = function () { d.remove(); };
+      async function suggest() {
+        var w = g("awE").value.trim(); if (!w || !KZ.wordLookup) return;
+        g("awM").textContent = "جارٍ البحث...";
+        try { var o = await KZ.wordLookup(w); if (!g("awA").value) g("awA").value = o.ar || ""; if (!g("awX1").value) g("awX1").value = o.ex || ""; if (!g("awX2").value) g("awX2").value = o.exAr || ""; g("awM").textContent = o.ar ? "راجع الاقتراح وعدّله إن لزم." : "لم أجد اقتراحاً، اكتبه بنفسك."; } catch (e) { g("awM").textContent = ""; }
+      }
+      g("awL").onclick = suggest;
+      g("awE").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); suggest(); } });
+      g("awS").onclick = async function () {
+        var en = g("awE").value.trim(), ar = g("awA").value.trim();
+        if (!en) { g("awM").textContent = "اكتب الكلمة."; return; } if (!ar) { g("awM").textContent = "اكتب المعنى بالعربية."; return; }
+        var ex = await sb.from("flashcards").select("id").eq("level", L.level).eq("lesson_num", L.num).ilike("english", en).limit(1);
+        if (ex.data && ex.data.length) { g("awM").textContent = "هذه الكلمة موجودة في الدرس من قبل."; return; }
+        this.disabled = true;
+        var r = await sb.from("flashcards").insert({ level: L.level, lesson_num: L.num, english: en, arabic: ar, example_en: g("awX1").value.trim() || null, example_ar: g("awX2").value.trim() || null });
+        this.disabled = false;
+        if (r.error) { g("awM").textContent = "تعذر الحفظ: " + r.error.message; return; }
+        KZ.toast("أُضيفت «" + en + "» إلى كلمات الدرس ✔");
+        ["awE", "awA", "awX1", "awX2"].forEach(function (k) { g(k).value = ""; }); g("awM").textContent = "أضف كلمة أخرى أو أغلق."; g("awE").focus();
+        var cur = document.querySelector('.tabs button[aria-selected="true"]'); if (cur && cur.getAttribute("data-t") === "words") show("words");
+      };
+    };
+  }
 })();
 
 </script>

@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx8cu5hs">
-<link rel="stylesheet" href="app.css?v=mx8cu5hs">
+<link rel="stylesheet" href="site.css?v=mx8ykvjk">
+<link rel="stylesheet" href="app.css?v=mx8ykvjk">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx8cu5hs"></script>
-<script src="portal-i18n.js?v=mx8cu5hs"></script>
+<script src="app.js?v=mx8ykvjk"></script>
+<script src="portal-i18n.js?v=mx8ykvjk"></script>
 
 <script>
 (async function () {
@@ -234,7 +234,7 @@
       '<button type="button" class="btn btn-ghost sm" id="rZo" title="تصغير">−</button><button type="button" class="btn btn-ghost sm" id="rZi" title="تكبير">+</button>' +
       '<span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" data-tool="pen" title="قلم">✏️</button><button type="button" class="btn btn-ghost sm" data-tool="hl" title="تظليل">🖍</button><button type="button" class="btn btn-ghost sm" data-tool="eraser" title="ممحاة">🧽</button>' +
       '<span id="rCols">' + COLORS.map(function (c) { return '<button type="button" class="lb-col" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>'; }).join("") + '</span><button type="button" class="btn btn-ghost sm" id="rUn" title="تراجع">↩</button>' +
-      '<span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" id="rBm" title="علامة على هذه الصفحة">🔖</button><button type="button" class="btn btn-ghost sm" id="rNt" title="ملاحظة على هذه الصفحة">📝</button><button type="button" class="btn btn-ghost sm" id="rLs" title="علاماتي وملاحظاتي">📑</button><button type="button" class="btn btn-ghost sm" id="rDl" title="حفظ الصفحة صورةً مع رسوماتي">⬇</button><button type="button" class="btn btn-ghost sm" id="rFs" title="ملء الشاشة">⛶</button></div></div>' +
+      '<span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" id="rBm" title="علامة على هذه الصفحة">🔖</button><button type="button" class="btn btn-ghost sm" id="rNt" title="ملاحظة على هذه الصفحة">📝</button><button type="button" class="btn btn-ghost sm" id="rLs" title="علاماتي وملاحظاتي">📑</button><button type="button" class="btn btn-ghost sm" id="rDl" title="حفظ الصفحة صورةً مع رسوماتي">⬇</button><button type="button" class="btn btn-ghost sm" id="rSw" title="التقليب باللمس (يعمل أو يتوقف)">👆</button><button type="button" class="btn btn-ghost sm" id="rFs" title="ملء الشاشة">⛶</button></div></div>' +
       '<div class="lb-stage" id="rSt"><div class="lb-pg" id="rPgBox"><canvas id="rC"></canvas><canvas id="rI" class="lb-ink"></canvas></div></div><div class="lb-side" id="rSide" hidden></div><div class="lb-status muted" id="rStat">جارٍ فتح الكتاب...</div>';
     var $ = function (s) { return el.querySelector(s); };
     var cv = $("#rC"), ink = $("#rI"), ictx = ink.getContext("2d"), stage = $("#rSt");
@@ -325,9 +325,26 @@
       s.querySelectorAll("[data-dm]").forEach(function (b) { b.onclick = async function () { var mid = +b.getAttribute("data-dm"); await sb.from("lib_marks").delete().eq("id", mid); marks = marks.filter(function (m) { return m.id !== mid; }); markState(); side(); }; });
     }
     $("#rLs").onclick = function () { var s = $("#rSide"); s.hidden = !s.hidden; if (!s.hidden) side(); };
-    var x0 = null;
-    stage.addEventListener("touchstart", function (e) { if (st.tool !== "none" || e.touches.length !== 1) return; x0 = e.touches[0].clientX; }, { passive: true });
-    stage.addEventListener("touchend", function (e) { if (x0 === null || st.zoom > 1) { x0 = null; return; } var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) { if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); } });
+    // swipe is OFF by default (too sensitive); two-finger pinch zooms, also in fullscreen
+    var swOn = function () { try { return localStorage.getItem("kz-lb-swipe") === "1"; } catch (e) { return false; } };
+    $("#rSw").classList.toggle("on", swOn());
+    $("#rSw").onclick = function () { var v = !swOn(); try { localStorage.setItem("kz-lb-swipe", v ? "1" : "0"); } catch (e) {} this.classList.toggle("on", v); KZ.toast(v ? "التقليب باللمس يعمل (اسحب بقوة)." : "التقليب بالأزرار فقط."); };
+    var t0 = null, pz = null, pg = $("#rPgBox");
+    stage.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) { var a = e.touches[0], b = e.touches[1]; pz = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: st.zoom, k: 1 }; t0 = null; return; }
+      if (st.tool !== "none" || e.touches.length !== 1 || pz) return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    }, { passive: true });
+    stage.addEventListener("touchmove", function (e) {
+      if (!pz || e.touches.length !== 2) return; e.preventDefault();
+      var a = e.touches[0], b = e.touches[1]; pz.k = Math.max(0.5 / pz.z, Math.min(3 / pz.z, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pz.d));
+      pg.style.transformOrigin = "top center"; pg.style.transform = "scale(" + pz.k + ")";
+    }, { passive: false });
+    stage.addEventListener("touchend", function (e) {
+      if (pz) { if (e.touches.length < 2) { var z = Math.max(0.5, Math.min(3, Math.round(pz.z * pz.k * 4) / 4)); pz = null; pg.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } } return; }
+      if (!t0 || !swOn() || st.zoom > 1) { t0 = null; return; }
+      var t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
+      if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 2.5 && dt < 700) { if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); }
+    });
     el.addEventListener("keydown", function (e) { if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return; if (e.key === "ArrowLeft" || e.key === "PageDown") $("#rNext").click(); if (e.key === "ArrowRight" || e.key === "PageUp") $("#rPrev").click(); });
     el.tabIndex = -1; el.focus();
     var rz = null; window.addEventListener("resize", function () { if (!RD || RD.el !== el) return; clearTimeout(rz); rz = setTimeout(render, 250); });
@@ -531,7 +548,7 @@
       ".lb-rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.lb-rt{max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".lb-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-inline-start:auto}.lb-tools input{width:64px;padding:4px}.lb-tools .on{background:var(--gold);color:#111}.lb-sep{width:1px;height:24px;background:var(--line);margin:0 4px}",
       ".lb-col{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;cursor:pointer;padding:0;margin:0 1px}.lb-col.on{box-shadow:0 0 0 3px var(--gold)}",
-      ".lb-stage{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y pinch-zoom}.lb-pg{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}.lb-pg canvas{display:block}.lb-ink{position:absolute;inset:0;pointer-events:none;touch-action:none}",
+      ".lb-stage{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y}.lb-pg{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}.lb-pg canvas{display:block}.lb-ink{position:absolute;inset:0;pointer-events:none;touch-action:none}",
       ".lb-side{position:absolute;top:56px;bottom:30px;inset-inline-start:8px;width:min(340px,86vw);overflow:auto;background:var(--surface);border:2px solid var(--gold);border-radius:14px;padding:10px;z-index:2}.lb-mk{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.lb-mkb{flex:1;font-size:.9rem;white-space:pre-line}",
       ".lb-status{text-align:center;padding:4px;font-size:.85rem;background:var(--surface);border-top:1px solid var(--line)}.lb-audio{max-width:640px;margin:20px auto;width:calc(100% - 24px)}",
       "@media (max-width:640px){.lb-rt{max-width:14ch}.lb-mem{grid-template-columns:1fr 1fr 56px}}"

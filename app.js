@@ -954,6 +954,7 @@
     if (out.ar || out.ex) { cache[key] = out; save(); }
     return out;
   }
+  KZ.wordLookup = lookup; KZ.translateAr = tr;
   function pop(rect, w) {
     var old = document.getElementById("kzLk"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "kzLk"; d.setAttribute("role", "dialog");
@@ -1199,6 +1200,7 @@
       var h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:1.05rem">✅ قائمة مهامي</strong><button type="button" id="tdX" class="btn btn-ghost sm" aria-label="إغلاق">✕</button></div>' +
         '<div style="font-size:.8rem;opacity:.75;margin-bottom:8px">قائمة خاصة بك وحدك، لا يراها أحد غيرك.</div>' +
         (KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff") ? '<div style="background:rgba(212,175,55,.15);border-radius:10px;padding:8px;margin-bottom:8px"><strong>أجندة الحصة</strong><div class="btns" style="margin-top:6px"><button type="button" class="btn btn-primary sm" id="agAdd">📋 ضع أجندة الحصة في قائمتي</button><button type="button" class="btn btn-ghost sm" id="agReset">🔄 حصة جديدة (أزل كل العلامات)</button></div></div>' : "") +
+        (qt && qt.items.some(function (x) { return !x.done; }) ? '<div style="border:1px dashed #D4AF37;border-radius:10px;padding:8px;margin-bottom:8px"><strong>📖 من وردك اليوم</strong> <span style="font-size:.8rem;opacity:.75">(' + qt.done + " / " + qt.total + ")</span>" + qt.items.filter(function (x) { return !x.done; }).map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0"><span>⬜ ' + esc(x.t) + '</span><a class="btn btn-ghost sm" style="flex:none" href="' + x.link + '">افتح</a></div>'; }).join("") + "</div>" : "") +
         '<form id="tdF" style="display:flex;gap:6px;margin-bottom:8px"><input id="tdI" maxlength="300" placeholder="اكتب شيئاً تريد فعله..." style="flex:1;min-width:0"><button class="btn btn-primary sm" type="submit">إضافة</button></form>';
       if (!items.length) h += '<div style="font-size:.9rem;margin:6px 0 4px">أمثلة لما يمكنك كتابته (اضغط مثالاً لتضعه في الخانة):</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + EX.map(function (t) { return '<button type="button" class="btn btn-ghost sm" data-ex="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>";
       h += '<div id="tdL">' + items.map(function (it, i) {
@@ -1236,7 +1238,11 @@
       place();
       var cl = panel.querySelector("#tdClr"); if (cl) cl.onclick = async function () { var ids = items.filter(function (x) { return x.done; }).map(function (x) { return x.id; }); items = items.filter(function (x) { return !x.done; }); count(); draw(); await sb.from("todos").delete().in("id", ids); saveOrder(); };
     }
-    function toggle(on) { open = on === undefined ? !open : on; panel.hidden = !open; if (open) { place(); draw(); var i = panel.querySelector("#tdI"); if (i && innerWidth > 700) i.focus(); } }
+    var qt = null;
+    function toggle(on) {
+      open = on === undefined ? !open : on; panel.hidden = !open;
+      if (open) { place(); draw(); var i = panel.querySelector("#tdI"); if (i && innerWidth > 700) i.focus(); if (KZ.quranToday) KZ.quranToday().then(function (q) { qt = q; if (open && q) draw(); }); }
+    }
     b.addEventListener("click", function () { toggle(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) toggle(false); });
     window.addEventListener("resize", function () { if (open) place(); });
@@ -1459,6 +1465,32 @@
 (function () {
   var KZ = window.KZ; if (!KZ) return;
   function hr(h) { h = Number(h); return (h % 12 === 0 ? 12 : h % 12) + ":00 " + (h < 12 ? "صباحاً" : "مساءً"); }
+  // today's Quran wird (what the person chose in quran.html): used by the daily box and the to-do list
+  KZ.quranToday = async function () {
+    try {
+      if (!KZ.profile || (KZ.profile.role === "student" && KZ.on && !KZ.on("p_quran"))) return null;
+      var sb = KZ.sb, uid = KZ.user.id;
+      var s = (await sb.from("quran_settings").select("*").eq("user_id", uid).maybeSingle()).data;
+      if (!s || !s.started) return null;
+      var day = (await sb.rpc("quran_today")).data; if (!day) return null;
+      var logs = (await sb.from("quran_log").select("kind,done,amount").eq("user_id", uid).eq("day", day)).data || [], L = {};
+      logs.forEach(function (l) { L[l.kind] = l; });
+      var mem = s.mode === "memorize" || s.mode === "both", rd = s.mode === "read" || s.mode === "both", it = [];
+      var isDone = function (k) { return !!(L[k] && (L[k].done || L[k].amount > 0)); };
+      if (s.azkar) it.push({ k: "azkar_m", t: "🌅 أذكار الصباح", tab: "azkar" });
+      if (mem) {
+        var due = (await sb.from("quran_segments").select("id", { count: "exact", head: true }).eq("user_id", uid).lte("next_review", day)).count || 0;
+        if (due > 0 || isDone("review")) it.push({ k: "review", t: "🔁 راجع محفوظك (" + due + " مقطع)", tab: "memo" });
+        if (s.new_quarters > 0) it.push({ k: "new", t: "🧠 احفظ الجديد", tab: "memo" });
+      }
+      if (rd) { var n = Math.ceil(604 / Math.max(1, s.read_days)); it.push({ k: "read", t: "📖 اقرأ وردك: من صفحة " + s.read_pos + " إلى " + Math.min(604, s.read_pos + n - 1), tab: "mushaf" }); }
+      (Array.isArray(s.extras) ? s.extras : []).forEach(function (x) { it.push({ k: "x:" + x.id, t: "⭐ " + x.title, tab: "today" }); });
+      if (s.azkar) it.push({ k: "azkar_e", t: "🌙 أذكار المساء", tab: "azkar" });
+      if (s.duas) it.push({ k: "dua", t: "🤲 دعاء من السنة", tab: "duas" });
+      it.forEach(function (x) { x.done = isDone(x.k); x.link = "quran.html#" + x.tab; });
+      return { items: it, done: it.filter(function (x) { return x.done; }).length, total: it.length };
+    } catch (e) { return null; }
+  };
   KZ.dailyBox = async function (refresh) {
     try {
       if (!KZ.profile || KZ.profile.role !== "student" || (KZ.on && !KZ.on("w_daily"))) return;
@@ -1478,6 +1510,9 @@
           return '<div class="row" style="align-items:center;gap:10px;' + (x.done ? "opacity:.65" : "") + '"><div style="flex:1"><strong>' + x.icon + " " + x.t + '</strong><div class="muted" style="font-size:.88rem">' + esc(x.sub) + "</div></div>" +
             (x.done ? '<span class="badge ok">تمّ ✅</span>' + (ck[x.k] === true ? ' <button class="btn btn-ghost sm" data-dlu="' + x.k + '" type="button" title="إلغاء العلامة">↩</button>' : "") : '<a class="btn btn-ghost sm" href="' + x.link + '">' + x.lab + '</a> <button class="btn btn-primary sm" data-dl="' + x.k + '" type="button">أنجزتُها ✔</button>') + "</div>";
         }).join("") + (n === 3 ? '<p style="margin:8px 0 0">🎉 أنجزتَ كل مهام اليوم. أحسنت!</p>' : "");
+      var q = await KZ.quranToday();
+      if (q && q.total) c.innerHTML += '<div style="margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>📖 وردي من القرآن والأذكار (' + q.done + " / " + q.total + ')</strong><a class="btn btn-ghost sm" href="quran.html#today">افتح وردي</a></div>' +
+        q.items.map(function (x) { return '<div class="row" style="padding:6px 0;' + (x.done ? "opacity:.6" : "") + '"><span>' + esc(x.t) + "</span>" + (x.done ? '<span class="badge ok">تمّ ✅</span>' : '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a>') + "</div>"; }).join("") + "</div>";
       host.insertAdjacentElement("afterend", c);
       c.querySelectorAll("[data-dl]").forEach(function (b) { b.onclick = async function () { b.disabled = true; var x = await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dl"), p_done: true }); if (x.error) { KZ.toast("تعذر الحفظ.", true); b.disabled = false; return; } KZ.toast("أحسنت ✅"); try { KZ.confetti && KZ.confetti(); } catch (e) {} KZ.dailyBox(true); }; });
       c.querySelectorAll("[data-dlu]").forEach(function (b) { b.onclick = async function () { await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dlu"), p_done: false }); KZ.dailyBox(true); }; });
@@ -1572,5 +1607,131 @@
     });
     document.body.appendChild(b);
     KZ.dragFab(b, "kz-fab-timer", 60, function () { return Math.round(innerHeight * 0.42) + 104; });
+  };
+})();
+
+// ----- guided tour: explains only what this person can see (menu links, dashboard boxes, floating buttons) -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var S = [
+    // [selector, title, text, who: s=student t=teacher a=all]
+    [null, "👋 أهلاً بك في أكاديمية كيمزا", "هذه جولة قصيرة تعرّفك على كل ما تستطيع فعله هنا. تستطيع إعادتها في أي وقت من زر ❓ في الأعلى.", "a"],
+    ['a[href="dashboard.html"]', "🏠 الرئيسية", "هنا دروسك مرتبة بالأسابيع، ومهامك اليومية، وتقدّمك، وإنجازاتك.", "s"],
+    ["#kzDaily", "✅ مهامك اليومية", "كل يوم: حلّ الواجب، كرّر القصة، وراجع كلماتك. تتجدد كل يوم تلقائياً. واضغط «أنجزتُها» عندما تنتهي.", "s"],
+    ['a[href="review.html"]', "🔁 المراجعة", "بطاقات كلماتك اليومية. اقلب البطاقة، ثم اختر: نسيت، صعب، جيد، سهل. يعيد لك الموقع الكلمة في الوقت المناسب حتى لا تنساها.", "s"],
+    ['a[href="flashcards.html"]', "🃏 البطاقات", "كل كلمات دروسك مع الصورة والصوت والمثال، للمذاكرة الحرة.", "s"],
+    ['a[href="attendance.html"]', "📅 الحضور", "سجل حضورك وغيابك في الحصص.", "s"],
+    ['a[href="tasks.html"]', "📝 مهامي", "مهام الكتابة والتسجيل الصوتي التي يرسلها المعلم، مع درجتك وملاحظاته.", "s"],
+    ['a[href="messages.html"]', "💬 رسائلي", "تواصل مع معلمك مباشرة: اكتب أو أرسل رسالة صوتية. أي سؤال أو مشكلة؟ اكتبها هنا.", "s"],
+    ['a[href="skills.html"]', "✍️ الكتابة والمحادثة", "دروس ومواقف حقيقية تتدرب فيها على الكتابة والكلام.", "s"],
+    ['a[href="examprep.html"]', "🎓 IELTS / TOEFL", "دورة الاستعداد لاختبارات اللغة الدولية مع مصادر مجانية رسمية.", "s"],
+    ['a[href="exams.html"]', "⏱ الامتحانات", "امتحانات بوقت محدد. يبدأ العدّاد عند الضغط على «ابدأ» ويُحفظ ما تكتبه تلقائياً.", "s"],
+    ['a[href="friends.html"]', "🤝 أصدقائي", "أضف زملاءك ودردش معهم بخصوصية.", "s"],
+    ['a[href="speaking.html"]', "🗣 المحادثة", "احجز جلسة محادثة مع المعلم.", "s"],
+    ['a[href="certificates.html"]', "🏅 الشهادات", "شهاداتك عند إتمام المستويات، ويمكن التحقق منها برمز QR.", "s"],
+    ['a[href="schedule.html"]', "🗳 مواعيد الحصص", "صوّت على الأوقات التي تناسبك، وشاهد المواعيد النهائية.", "a"],
+    ['a[href="live.html"]', "🎥 الحصص المباشرة", "ادخل الحصة المباشرة من هنا في موعدها، وتصلك تذكيرات قبلها.", "a"],
+    ['a[href="payments.html"]', "💳 الدفع", "أرسل صورة إيصال الدفع ليؤكده المعلم، أو اطلب تأجيلاً.", "s"],
+    ['a[href="account.html"]', "👤 حسابي", "اطلب تغيير اسمك، وأضف رقم واتساب، وغيّر كلمة المرور إن سمح المعلم. ولحذف حسابك: اطلب ذلك من معلمك في «رسائلي».", "s"],
+    ['a[href="community.html"]', "🌍 المجتمع", "غرف دردشة لمستواك وللجميع. اختر لقبك وشخصيتك من «شخصيتي» أولاً.", "a"],
+    ['a[href="quran.html"]', "📖 القرآن والأذكار", "وردك اليومي: أذكار الصباح والمساء، حفظ القرآن ومراجعته، ورد القراءة، وأدعية من السنة.", "a"],
+    ['a[href="library.html"]', "📚 المكتبة والنوادي", "اقرأ الكتب داخل الموقع مع علامات وملاحظات، وانضم إلى نوادي القراءة، وشارك روابط مفيدة.", "a"],
+    ['a[href="admin.html"]', "🛠 لوحة المعلم", "كل أدوات الإدارة، مقسّمة إلى مجموعات.", "t"],
+    ['#agroups [data-g="0"]', "👥 الطلاب", "إضافة الطلاب (واحداً أو مجموعة بالأرقام)، القبول، الأداء، المجموعات، الحضور، المتابعة، ومعرفة من لم يدخل الموقع.", "t"],
+    ['#agroups [data-g="1"]', "📚 الدروس والاختبارات", "فتح الدروس والاختبارات للطلاب، النتائج، البحث في الدروس، الكلمات الإضافية، دورات المهارات.", "t"],
+    ['#agroups [data-g="2"]', "💬 التواصل والمهام", "المهام اليومية، الرسائل، الإعلانات، الاستبيانات، آراء الطلاب، الحجوزات، وطلبات الترقية.", "t"],
+    ['#agroups [data-g="3"]', "🎓 الشهادات والمدفوعات", "إصدار الشهادات، وتأكيد إيصالات الدفع وحالة كل طالب.", "t"],
+    ['#agroups [data-g="4"]', "🎨 الموقع والتصميم", "تصميم الصفحة العامة، النصوص، الألوان، والأهم «الميزات»: اختر ما يظهر للطلاب (للجميع أو لطالب معيّن).", "t"],
+    ['#agroups [data-g="5"]', "⚙️ الإعدادات", "الأجهزة المسموحة، المعلمون المساعدون وصلاحياتهم، ومراقبة المراسلات.", "t"],
+    ['a[href="account.html"]', "📝 طلبات الأسماء", "الطلاب الذين طلبوا تغيير أسمائهم.", "t"],
+    ["#lookBtn", "🎨 مظهري", "غيّر ألوان الموقع وحجم الخط كما تحب.", "a"],
+    ["#kzBell", "🔔 التنبيهات", "كل الجديد في مكان واحد: الرسائل، المهام، الاستفتاءات، والإعلانات.", "a"],
+    ["#kzTodo", "✅ قائمة مهامي", "قائمتك الخاصة لما تريد فعله، ويظهر فيها أيضاً ما بقي من وردك اليومي.", "a"],
+    ["#kzbFab", "🧑‍🏫 السبورة", "سبورة خاصة بك للكتابة والرسم، تُحفظ تلقائياً.", "a"],
+    ["#kzrFab", "🎙 المسجّل", "سجّل صوتك واستمع لنطقك. لا يُرفع التسجيل إلى أي مكان.", "a"],
+    ["#kzPen", "🖍 قلم الشاشة", "ارسم أو ظلّل فوق أي صفحة. اضغط الزر مرة ثانية لإخفاء أدواته.", "a"],
+    ["#kzTimFab", "⏱ المؤقّت", "مؤقّت وساعة إيقاف لتنظيم وقت مذاكرتك.", "a"],
+    ["#logoutBtn", "🚪 خروج", "لتسجيل الخروج من هذا الجهاز.", "a"],
+    [null, "🎉 هذا كل شيء!", "أي سؤال؟ اكتب لمعلمك في «رسائلي». وتستطيع إعادة هذه الجولة من زر ❓ في الأعلى متى شئت.", "s"],
+    [null, "🎉 هذا كل شيء!", "تستطيع إعادة الجولة من زر ❓. وما يظهر للطلاب في جولتهم يتبع «الميزات» التي تفعّلها لهم.", "t"]
+  ];
+  function role() { var r = KZ.profile && KZ.profile.role; return r === "teacher" || r === "staff" ? "t" : "s"; }
+  function visible(el) { if (!el) return false; var r = el.getBoundingClientRect(), cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && (r.width > 0 || r.height > 0); }
+  function steps() {
+    var me = role(), out = [], seen = {};
+    S.forEach(function (s) {
+      if (s[3] !== "a" && s[3] !== me) return;
+      if (!s[0]) { out.push({ el: null, t: s[1], d: s[2] }); return; }
+      var el = document.querySelector(s[0]); if (!visible(el)) return;
+      var key = s[0] + me; if (seen[key]) return; seen[key] = 1;
+      out.push({ el: el, t: s[1], d: s[2] });
+    });
+    return out;
+  }
+  var ov = null, ring = null, card = null, i = 0, list = [];
+  function end() { if (ov) ov.remove(); if (ring) ring.remove(); if (card) card.remove(); ov = ring = card = null; document.removeEventListener("keydown", key); window.removeEventListener("resize", place); }
+  function key(e) { if (e.key === "Escape") end(); if (e.key === "ArrowLeft") go(i + 1); if (e.key === "ArrowRight") go(i - 1); }
+  function place() {
+    var s = list[i]; if (!s || !card) return;
+    var W = Math.min(340, innerWidth - 24);
+    card.style.width = W + "px";
+    if (!s.el) { ring.style.display = "none"; ov.style.background = "rgba(0,0,0,.6)"; card.style.left = (innerWidth - W) / 2 + "px"; card.style.top = Math.max(16, innerHeight / 2 - card.offsetHeight / 2) + "px"; return; }
+    ov.style.background = "transparent"; ring.style.display = "block";
+    var r = s.el.getBoundingClientRect(), p = 6;
+    ring.style.left = (r.left - p) + "px"; ring.style.top = (r.top - p) + "px"; ring.style.width = (r.width + p * 2) + "px"; ring.style.height = (r.height + p * 2) + "px";
+    var ch = card.offsetHeight || 180, top = r.bottom + 14; if (top + ch > innerHeight - 10) top = Math.max(10, r.top - ch - 14);
+    var left = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2));
+    card.style.left = left + "px"; card.style.top = top + "px";
+  }
+  function go(n) {
+    if (n < 0) return; if (n >= list.length) { end(); try { localStorage.setItem("kz-tour-done-" + KZ.user.id, "1"); } catch (e) {} return; }
+    i = n; var s = list[i];
+    if (s.el) { try { s.el.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" }); } catch (e) { s.el.scrollIntoView(); } }
+    card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:1.05rem">' + KZ.esc(s.t) + '</strong><span style="font-size:.8rem;opacity:.7">' + (i + 1) + " / " + list.length + '</span></div><p style="margin:8px 0 12px;line-height:1.7">' + KZ.esc(s.d) + '</p><div style="display:flex;gap:6px;justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn btn-ghost sm" data-tq>إنهاء الجولة</button><span style="display:flex;gap:6px">' + (i ? '<button type="button" class="btn btn-ghost sm" data-tp>→ السابق</button>' : "") + '<button type="button" class="btn btn-primary sm" data-tn>' + (i === list.length - 1 ? "تمّ ✔" : "التالي ←") + "</button></span></div>";
+    card.querySelector("[data-tq]").onclick = end; card.querySelector("[data-tn]").onclick = function () { go(i + 1); };
+    var pb = card.querySelector("[data-tp]"); if (pb) pb.onclick = function () { go(i - 1); };
+    requestAnimationFrame(place); setTimeout(place, 350);
+  }
+  KZ.startTour = function () {
+    end(); list = steps(); if (!list.length) return;
+    ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:20000;background:transparent";
+    ring = document.createElement("div"); ring.style.cssText = "position:fixed;z-index:20001;border:3px solid #D4AF37;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none;transition:all .25s ease";
+    card = document.createElement("div"); card.setAttribute("role", "dialog"); card.setAttribute("dir", "rtl");
+    card.style.cssText = "position:fixed;z-index:20002;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:Tajawal,sans-serif;transition:top .25s ease,left .25s ease";
+    ov.onclick = function () { go(i + 1); };
+    document.body.appendChild(ov); document.body.appendChild(ring); document.body.appendChild(card);
+    document.addEventListener("keydown", key); window.addEventListener("resize", place);
+    go(0);
+  };
+  function ask() {
+    try {
+      if (!KZ.user) return;
+      var page = (location.pathname.split("/").pop() || "").replace(".html", "");
+      if (page !== "dashboard" && page !== "admin") return;
+      if (localStorage.getItem("kz-tour-never-" + KZ.user.id) || sessionStorage.getItem("kz-tour-asked")) return;
+      if (document.querySelector(".lb-modal,#kzOp,#kzPhone,[role=dialog][aria-modal=true]")) { setTimeout(ask, 4000); return; }
+      sessionStorage.setItem("kz-tour-asked", "1");
+      var first = !localStorage.getItem("kz-tour-done-" + KZ.user.id);
+      var b = document.createElement("div"); b.id = "kzTourAsk"; b.setAttribute("dir", "rtl");
+      b.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:19999;width:min(460px,94vw);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);font-family:Tajawal,sans-serif";
+      b.innerHTML = "<strong>" + (first ? "👋 أهلاً بك! هل تريد جولة سريعة تشرح لك الموقع؟" : "🧭 هل تريد جولة سريعة في الموقع؟") + '</strong><p style="margin:6px 0 10px;font-size:.9rem;opacity:.85">دقيقة واحدة تعرف فيها من أين تراجع، وتتواصل، وتدفع، وتغيّر بياناتك.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-primary sm" data-y>نعم، ابدأ الجولة</button><button type="button" class="btn btn-ghost sm" data-n>لا شكراً</button><button type="button" class="btn btn-ghost sm" data-never>لا تظهر مرة أخرى</button></div>';
+      document.body.appendChild(b);
+      b.querySelector("[data-y]").onclick = function () { b.remove(); KZ.startTour(); };
+      b.querySelector("[data-n]").onclick = function () { b.remove(); };
+      b.querySelector("[data-never]").onclick = function () { b.remove(); try { localStorage.setItem("kz-tour-never-" + KZ.user.id, "1"); } catch (e) {} KZ.toast("لن تظهر مرة أخرى. تستطيع فتح الجولة من زر ❓ في الأعلى."); };
+    } catch (e) {}
+  }
+  var orig = KZ.shell;
+  KZ.shell = function (active) {
+    orig(active);
+    try {
+      var nav = document.querySelector("#appHeader nav.links"), look = document.getElementById("lookBtn");
+      if (nav && !document.getElementById("tourBtn")) {
+        var t = document.createElement("button"); t.id = "tourBtn"; t.type = "button"; t.className = "btn btn-ghost sm"; t.textContent = "❓"; t.title = "دليل الموقع (جولة)"; t.setAttribute("aria-label", "دليل الموقع"); t.style.color = "var(--cream)";
+        t.onclick = function () { KZ.startTour(); };
+        if (look) look.insertAdjacentElement("afterend", t); else nav.appendChild(t);
+      }
+    } catch (e) {}
+    setTimeout(ask, 3500);
   };
 })();
