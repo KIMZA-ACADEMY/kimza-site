@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ألعاب الذهن والذاكرة · KIMZA Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
+<script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
+<link rel="stylesheet" href="site.css?v=mx99yzxy">
+<link rel="stylesheet" href="app.css?v=mx99yzxy">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1F44">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>(function(){var shown=false;function show(){if(shown||window.KZ)return;shown=true;var d=document.createElement("div");d.id="kzGuard";d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0B1F44;color:#fff;padding:12px 16px;text-align:center;font:15px/1.6 Tahoma,Arial,sans-serif";d.innerHTML='الصفحة لا تكتمل التحميل؟ قد يكون الاتصال ضعيفاً أو متصفحك قديماً. <a href="check.html" style="color:#D4AF37;font-weight:bold">اضغط هنا لاختبار الاتصال</a>';(document.body||document.documentElement).appendChild(d)}function hide(){var e=document.getElementById("kzGuard");if(e&&e.parentNode)e.parentNode.removeChild(e)}addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT")setTimeout(show,300)},true);setTimeout(function(){show();var i=setInterval(function(){if(window.KZ){hide();clearInterval(i)}},1000)},9000)})()</script>
+
+</head>
+<body class="app">
+<header class="app-nav" id="appHeader"></header>
+<main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
+<script src="supabase-lib.js"></script>
+<script src="config.js"></script>
+<script src="app.js?v=mx99yzxy"></script>
+<script src="portal-i18n.js?v=mx99yzxy"></script>
+
+<script>
+(async function () {
+  var prof = await KZ.requireAuth("any");
+  if (!prof) return;
+  KZ.shell("brain");
+  var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app");
+  var CSS = document.createElement("style");
+  CSS.textContent = [
+    ".bg-wrap{max-width:980px;margin:0 auto}.bg-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}",
+    ".bg-bar{flex:1;min-width:200px;height:14px;border-radius:99px;background:var(--line);overflow:hidden}.bg-bar i{display:block;height:100%;background:var(--gold);transition:width .4s}",
+    ".bg-cats{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}",
+    ".bg-card{cursor:pointer;text-align:start;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--surface);color:var(--text);transition:transform .15s,border-color .15s}.bg-card:hover{transform:translateY(-2px);border-color:var(--gold)}",
+    ".bg-card .ic{font-size:2rem}.bg-card h3{margin:6px 0 2px;font-size:1.05rem}.bg-card p{margin:0;font-size:.85rem;opacity:.8}.bg-card .best{margin-top:6px;font-size:.8rem;color:var(--link)}",
+    ".bg-stage{min-height:340px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px}",
+    ".bg-hud{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-weight:800;font-size:1.05rem}",
+    ".bg-btn{min-width:64px;min-height:56px;font-size:1.25rem;font-weight:800;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;padding:8px 14px}.bg-btn:hover{border-color:var(--gold)}",
+    ".bg-ok{background:#2e7d32!important;color:#fff!important;border-color:#2e7d32!important}.bg-no{background:#c62828!important;color:#fff!important;border-color:#c62828!important}",
+    ".bg-big{font-size:clamp(2rem,8vw,3.4rem);font-weight:800;text-align:center;line-height:1.2}",
+    ".bg-cells{display:grid;gap:8px}.bg-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;user-select:none}",
+    ".bg-cell.open{background:rgba(212,175,55,.18)}.bg-cell.gone{opacity:.25;cursor:default}",
+    ".bg-pad{width:110px;height:110px;border-radius:20px;border:0;cursor:pointer;opacity:.55;transition:opacity .1s,transform .1s}.bg-pad.on{opacity:1;transform:scale(1.06)}",
+    ".bg-peg{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;width:120px;height:170px;border-bottom:6px solid var(--text);cursor:pointer;padding-bottom:4px;gap:3px;position:relative}.bg-peg::before{content:'';position:absolute;bottom:0;width:6px;height:160px;background:var(--line);z-index:0}",
+    ".bg-disc{height:20px;border-radius:8px;z-index:1}.bg-peg.sel{outline:3px dashed var(--gold);outline-offset:4px}",
+    "@media (max-width:600px){.bg-pad{width:84px;height:84px}.bg-peg{width:92px}}"
+  ].join("\n");
+  document.head.appendChild(CSS);
+
+  var info = { target: 10, today: 0, week: 0, best: {} };
+  async function loadInfo() { var r = await sb.rpc("my_brain"); if (r.data) info = Object.assign(info, r.data, { best: (r.data && r.data.best) || {} }); }
+
+  // ---------- time tracking: only while a game is open and the tab is visible ----------
+  var curGame = null, acc = 0, lastTick = 0, flushT = null;
+  setInterval(function () {
+    if (!curGame || document.hidden) { lastTick = 0; return; }
+    var now = Date.now(); if (lastTick) acc += Math.min(5, (now - lastTick) / 1000); lastTick = now;
+    var el = document.getElementById("bgToday"); if (el) el.textContent = mins(info.today + acc);
+  }, 1000);
+  function mins(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+  async function flush() { if (!curGame || acc < 1) return; var s = Math.round(acc); acc = 0; info.today += s; try { await sb.rpc("brain_add", { p_game: curGame, p_seconds: s, p_score: null }); } catch (e) {} }
+  setInterval(flush, 30000);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
+  window.addEventListener("pagehide", flush);
+  async function score(game, val, label) {
+    await flush();
+    try { await sb.rpc("brain_add", { p_game: game, p_seconds: 0, p_score: Math.round(val) }); } catch (e) {}
+    var b = info.best[game]; var rec = b == null || val > b; if (rec) info.best[game] = Math.round(val);
+    return (rec ? "🏆 رقم قياسي جديد! " : "") + (label || "");
+  }
+
+  // ---------- the games ----------
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var EMO = ["🍎", "🚗", "🐱", "⭐", "🎈", "📚", "⚽", "🌙", "🎵", "🍀", "🐟", "☕", "🌻", "🔑", "🎁", "🦋", "🍉", "✈️"];
+  var G = {};
+  function endScreen(st, msg, again) {
+    st.innerHTML = '<div class="bg-big">🎉</div><p style="font-size:1.2rem;text-align:center;white-space:pre-wrap">' + esc(msg) + '</p><div class="btns"><button class="btn btn-primary" type="button" id="bgAgain">🔁 مرة أخرى</button><button class="btn btn-ghost" type="button" id="bgBack">⬅ كل الألعاب</button></div>';
+    st.querySelector("#bgAgain").onclick = again; st.querySelector("#bgBack").onclick = home;
+  }
+  function timer(st, sec, onEnd) { var left = sec, el = st.querySelector("[data-t]"), iv = setInterval(function () { left--; if (el) el.textContent = left; if (left <= 0) { clearInterval(iv); onEnd(); } }, 1000); return function () { clearInterval(iv); }; }
+
+  // 1) memory pairs
+  G.memory = { ic: "🃏", t: "ذاكرة البطاقات", d: "اقلب البطاقات واعثر على الأزواج المتطابقة بأقل عدد من المحاولات.", cat: "mem", run: function (st) {
+    var n = 8, cards = shuffle(EMO.slice(0, n).concat(EMO.slice(0, n))), open = [], moves = 0, found = 0, t0 = Date.now();
+    st.innerHTML = '<div class="bg-hud"><span>المحاولات: <b data-m>0</b></span><span>الأزواج: <b data-f>0</b>/' + n + '</span></div><div class="bg-cells" style="grid-template-columns:repeat(4,minmax(56px,84px))">' + cards.map(function (c, i) { return '<div class="bg-cell" data-i="' + i + '">❔</div>'; }).join("") + "</div>";
+    st.querySelectorAll("[data-i]").forEach(function (el) { el.onclick = function () {
+      var i = +el.getAttribute("data-i"); if (el.classList.contains("open") || el.classList.contains("gone") || open.length === 2) return;
+      el.textContent = cards[i]; el.classList.add("open"); open.push(el);
+      if (open.length === 2) { moves++; st.querySelector("[data-m]").textContent = moves;
+        var a = open[0], b = open[1];
+        if (cards[+a.getAttribute("data-i")] === cards[+b.getAttribute("data-i")]) { setTimeout(function () { a.classList.add("gone"); b.classList.add("gone"); open = []; found++; st.querySelector("[data-f]").textContent = found; if (found === n) { var sec = Math.round((Date.now() - t0) / 1000); score("memory", Math.max(0, 1000 - moves * 15 - sec * 3), "").then(function (m) { endScreen(st, m + "أنهيتها في " + moves + " محاولة و" + sec + " ثانية.", function () { G.memory.run(st); }); }); } }, 350); }
+        else setTimeout(function () { a.textContent = b.textContent = "❔"; a.classList.remove("open"); b.classList.remove("open"); open = []; }, 800);
+      }
+    }; });
+  } };
+
+  // 2) simon sequence
+  G.simon = { ic: "🟥", t: "تسلسل الألوان", d: "شاهد الألوان تضيء، ثم أعدها بنفس الترتيب. التسلسل يطول كل مرة.", cat: "mem", run: function (st) {
+    var C = ["#e53935", "#1e88e5", "#43a047", "#fdd835"], seq = [], pos = 0, busy = true;
+    st.innerHTML = '<div class="bg-hud"><span>الطول: <b data-l>0</b></span></div><div style="display:grid;grid-template-columns:repeat(2,auto);gap:12px">' + C.map(function (c, i) { return '<button class="bg-pad" type="button" data-p="' + i + '" style="background:' + c + '" aria-label="لون ' + (i + 1) + '"></button>'; }).join("") + '</div><p class="muted" data-s>شاهد...</p>';
+    var pads = st.querySelectorAll("[data-p]");
+    function flash(i, cb) { pads[i].classList.add("on"); setTimeout(function () { pads[i].classList.remove("on"); setTimeout(cb, 180); }, 450); }
+    function play() { busy = true; st.querySelector("[data-s]").textContent = "شاهد..."; var k = 0; (function nx() { if (k >= seq.length) { busy = false; pos = 0; st.querySelector("[data-s]").textContent = "دورك! أعد التسلسل"; return; } flash(seq[k++], nx); })(); }
+    function next() { seq.push(rnd(4)); st.querySelector("[data-l]").textContent = seq.length; setTimeout(play, 500); }
+    pads.forEach(function (p) { p.onclick = function () { if (busy) return; var i = +p.getAttribute("data-p"); flash(i, function () {}); if (i !== seq[pos]) { busy = true; var L = seq.length - 1; score("simon", L, "").then(function (m) { endScreen(st, m + "وصلتَ إلى تسلسل من " + L + " ألوان.", function () { G.simon.run(st); }); }); return; } pos++; if (pos === seq.length) { busy = true; setTimeout(next, 400); } }; });
+    next();
+  } };
+
+  // 3) digit span
+  G.digits = { ic: "🔢", t: "تذكّر الأرقام", d: "يظهر رقم لثوانٍ ثم يختفي؛ اكتبه كما هو. يطول الرقم كلما نجحت.", cat: "mem", run: function (st) {
+    var len = 3;
+    function round() {
+      var num = ""; for (var i = 0; i < len; i++) num += (i === 0 ? 1 + rnd(9) : rnd(10));
+      st.innerHTML = '<div class="bg-hud"><span>الطول: ' + len + '</span></div><div class="bg-big" dir="ltr">' + num + '</div><p class="muted">احفظه...</p>';
+      setTimeout(function () {
+        st.innerHTML = '<div class="bg-hud"><span>الطول: ' + len + '</span></div><input id="bgD" inputmode="numeric" dir="ltr" autocomplete="off" style="font-size:2rem;text-align:center;max-width:320px"><button class="btn btn-primary" type="button" id="bgDo">تأكيد</button>';
+        var inp = st.querySelector("#bgD"); inp.focus();
+        function check() { var v = inp.value.replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/\D/g, ""); if (v === num) { len++; round(); } else { var L = len - 1; score("digits", L, "").then(function (m) { endScreen(st, m + "الرقم كان " + num + "\nأفضل طول تذكرته: " + L + " أرقام.", function () { G.digits.run(st); }); }); } }
+        st.querySelector("#bgDo").onclick = check; inp.onkeydown = function (e) { if (e.key === "Enter") check(); };
+      }, 900 + len * 450);
+    }
+    round();
+  } };
+
+  // 4) quick math
+  G.math = { ic: "➗", t: "حساب سريع", d: "أجب عن أكبر عدد من مسائل الحساب في 60 ثانية.", cat: "fast", run: function (st) {
+    var ok = 0, bad = 0, stop;
+    function q() { var t = rnd(4), a, b, r, s; if (t === 0) { a = 2 + rnd(40); b = 2 + rnd(40); r = a + b; s = a + " + " + b; } else if (t === 1) { a = 10 + rnd(60); b = 1 + rnd(a); r = a - b; s = a + " − " + b; } else if (t === 2) { a = 2 + rnd(11); b = 2 + rnd(11); r = a * b; s = a + " × " + b; } else { b = 2 + rnd(9); r = 2 + rnd(11); a = b * r; s = a + " ÷ " + b; }
+      var opts = shuffle([r, r + 1 + rnd(3), Math.max(0, r - 1 - rnd(3)), r + 10].filter(function (v, i, A) { return A.indexOf(v) === i; })).slice(0, 4); if (opts.indexOf(r) < 0) opts[0] = r; opts = shuffle(opts);
+      st.querySelector("[data-q]").textContent = s + " = ?"; var box = st.querySelector("[data-o]");
+      box.innerHTML = opts.map(function (o) { return '<button class="bg-btn" type="button">' + o + "</button>"; }).join("");
+      box.querySelectorAll("button").forEach(function (b2) { b2.onclick = function () { if (+b2.textContent === r) ok++; else bad++; st.querySelector("[data-k]").textContent = ok; q(); }; }); }
+    st.innerHTML = '<div class="bg-hud"><span>⏱ <b data-t>60</b></span><span>✅ <b data-k>0</b></span></div><div class="bg-big" dir="ltr" data-q></div><div class="btns" data-o style="justify-content:center"></div>';
+    q(); stop = timer(st, 60, function () { score("math", ok * 10 - bad * 5, "").then(function (m) { endScreen(st, m + "صحيح: " + ok + " · خطأ: " + bad, function () { G.math.run(st); }); }); });
+  } };
+
+  // 5) stroop
+  G.stroop = { ic: "🎨", t: "لون الكلمة", d: "اختر لون الحبر، لا الكلمة المكتوبة! يدرّب التركيز وكبح الاندفاع.", cat: "fast", run: function (st) {
+    var C = [["أحمر", "#e53935"], ["أزرق", "#1e88e5"], ["أخضر", "#43a047"], ["أصفر", "#f9a825"]], ok = 0, bad = 0;
+    st.innerHTML = '<div class="bg-hud"><span>⏱ <b data-t>45</b></span><span>✅ <b data-k>0</b></span><span>❌ <b data-x>0</b></span></div><div class="bg-big" data-w></div><p class="muted">ما لون الحبر؟</p><div class="btns" style="justify-content:center">' + C.map(function (c, i) { return '<button class="bg-btn" type="button" data-c="' + i + '">' + c[0] + "</button>"; }).join("") + "</div>";
+    var ink;
+    function q() { var w = rnd(4); ink = rnd(4); if (Math.random() < .75) while (ink === w) ink = rnd(4); var el = st.querySelector("[data-w]"); el.textContent = C[w][0]; el.style.color = C[ink][1]; }
+    st.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { if (+b.getAttribute("data-c") === ink) { ok++; st.querySelector("[data-k]").textContent = ok; } else { bad++; st.querySelector("[data-x]").textContent = bad; } q(); }; });
+    q(); timer(st, 45, function () { score("stroop", ok * 10 - bad * 10, "").then(function (m) { endScreen(st, m + "صحيح: " + ok + " · خطأ: " + bad, function () { G.stroop.run(st); }); }); });
+  } };
+
+  // 6) schulte table
+  G.schulte = { ic: "🎯", t: "جدول شولته", d: "اضغط الأرقام من 1 إلى 25 بالترتيب بأسرع ما يمكن. يقوّي الانتباه والرؤية المحيطية.", cat: "att", run: function (st) {
+    var nums = shuffle(Array.from({ length: 25 }, function (_, i) { return i + 1; })), next = 1, t0 = Date.now();
+    st.innerHTML = '<div class="bg-hud"><span>ابحث عن: <b data-n>1</b></span></div><div class="bg-cells" style="grid-template-columns:repeat(5,minmax(48px,70px))">' + nums.map(function (v) { return '<div class="bg-cell" data-v="' + v + '">' + v + "</div>"; }).join("") + "</div>";
+    st.querySelectorAll("[data-v]").forEach(function (el) { el.onclick = function () { if (+el.getAttribute("data-v") !== next) { el.classList.add("bg-no"); setTimeout(function () { el.classList.remove("bg-no"); }, 250); return; } el.classList.add("gone"); next++; st.querySelector("[data-n]").textContent = next; if (next > 25) { var sec = (Date.now() - t0) / 1000; score("schulte", Math.max(0, 1200 - sec * 10), "").then(function (m) { endScreen(st, m + "أنهيته في " + sec.toFixed(1) + " ثانية.", function () { G.schulte.run(st); }); }); } }; });
+  } };
+
+  // 7) number sequences (logic)
+  G.seq = { ic: "🧩", t: "أكمل المتتالية", d: "اكتشف القاعدة واختر الرقم التالي. 10 أسئلة تتصاعد صعوبتها.", cat: "logic", run: function (st) {
+    var k = 0, ok = 0;
+    function make(lv) {
+      var t = rnd(lv < 3 ? 2 : lv < 6 ? 4 : 6), a = 1 + rnd(9), d = 2 + rnd(6), s = [];
+      if (t === 0) for (var i = 0; i < 5; i++) s.push(a + i * d);
+      else if (t === 1) for (i = 0; i < 5; i++) s.push(a * 10 - i * d);
+      else if (t === 2) { var r = 2 + rnd(2); for (i = 0; i < 5; i++) s.push(a * Math.pow(r, i)); }
+      else if (t === 3) { s = [a, a + 1]; for (i = 2; i < 5; i++) s.push(s[i - 1] + s[i - 2]); }
+      else if (t === 4) for (i = 0; i < 5; i++) s.push((i + a) * (i + a));
+      else { for (i = 0; i < 5; i++) s.push(i % 2 ? s[i - 1] * 2 : (i ? s[i - 1] + d : a)); }
+      return { show: s.slice(0, 4), ans: s[4] };
+    }
+    function q() {
+      if (k >= 10) { score("seq", ok * 100, "").then(function (m) { endScreen(st, m + "صحيح: " + ok + " من 10", function () { G.seq.run(st); }); }); return; }
+      var p = make(k), opts = shuffle([p.ans, p.ans + 1 + rnd(4), p.ans - 1 - rnd(4), p.ans + 2 * (1 + rnd(5))].filter(function (v, i, A) { return A.indexOf(v) === i; }));
+      st.innerHTML = '<div class="bg-hud"><span>السؤال ' + (k + 1) + ' / 10</span><span>✅ ' + ok + '</span></div><div class="bg-big" dir="ltr">' + p.show.join(" ، ") + " ، ?</div><div class=\"btns\" style=\"justify-content:center\">" + opts.map(function (o) { return '<button class="bg-btn" type="button">' + o + "</button>"; }).join("") + "</div>";
+      st.querySelectorAll(".bg-btn").forEach(function (b) { b.onclick = function () { var good = +b.textContent === p.ans; b.classList.add(good ? "bg-ok" : "bg-no"); if (good) ok++; k++; setTimeout(q, 450); }; });
+    }
+    q();
+  } };
+
+  // 8) odd one out
+  G.odd = { ic: "👀", t: "الشكل المختلف", d: "ابحث عن الرمز المختلف بين المتشابهين. تكبر الشبكة كلما تقدّمت.", cat: "att", run: function (st) {
+    var P = [["😀", "😃"], ["🌕", "🌖"], ["⬛", "◼️"], ["🐶", "🐱"], ["🍏", "🍎"], ["6", "9"], ["b", "d"], ["🔵", "🟦"], ["ع", "غ"], ["M", "N"]], lv = 0, ok = 0;
+    st.innerHTML = '<div class="bg-hud"><span>⏱ <b data-t>45</b></span><span>✅ <b data-k>0</b></span></div><div data-g></div>';
+    function q() { var n = Math.min(8, 3 + Math.floor(lv / 2)), p = P[rnd(P.length)], odd = rnd(n * n), g = st.querySelector("[data-g]");
+      g.innerHTML = '<div class="bg-cells" style="grid-template-columns:repeat(' + n + ',minmax(30px,56px))">' + Array.from({ length: n * n }, function (_, i) { return '<div class="bg-cell" data-i="' + i + '" style="font-size:' + (n > 6 ? 1.1 : 1.5) + 'rem">' + (i === odd ? p[1] : p[0]) + "</div>"; }).join("") + "</div>";
+      g.querySelectorAll("[data-i]").forEach(function (c) { c.onclick = function () { if (+c.getAttribute("data-i") === odd) { ok++; lv++; st.querySelector("[data-k]").textContent = ok; q(); } else { c.classList.add("bg-no"); } }; }); }
+    q(); timer(st, 45, function () { score("odd", ok * 10, "").then(function (m) { endScreen(st, m + "وجدتَ " + ok + " مرة.", function () { G.odd.run(st); }); }); });
+  } };
+
+  // 9) English word scramble
+  var WORDS = ["apple", "house", "water", "happy", "school", "friend", "mother", "family", "teacher", "kitchen", "morning", "window", "orange", "travel", "garden", "market", "doctor", "summer", "winter", "yellow", "flower", "people", "money", "letter", "number", "answer", "listen", "speak", "write", "dinner", "coffee", "office", "picture", "question", "weather", "holiday", "village", "country", "student", "library"];
+  G.scramble = { ic: "🔤", t: "رتّب الحروف (إنجليزي)", d: "رتّب الحروف لتكوّن كلمة إنجليزية صحيحة. ذاكرة + إنجليزي معاً.", cat: "logic", run: function (st) {
+    var ok = 0, skip = 0;
+    st.innerHTML = '<div class="bg-hud"><span>⏱ <b data-t>75</b></span><span>✅ <b data-k>0</b></span></div><div class="bg-big" dir="ltr" data-w style="letter-spacing:.3em"></div><input id="bgW" dir="ltr" autocomplete="off" style="font-size:1.6rem;text-align:center;max-width:300px"><div class="btns"><button class="btn btn-primary" type="button" id="bgWo">تأكيد</button><button class="btn btn-ghost" type="button" id="bgWs">تخطَّ</button></div><p class="muted" data-h></p>';
+    var w; function q() { w = WORDS[rnd(WORDS.length)]; var s = w; while (s === w) s = shuffle(w.split("")).join(""); st.querySelector("[data-w]").textContent = s.toUpperCase(); st.querySelector("[data-h]").textContent = "تبدأ بحرف: " + w[0].toUpperCase(); var i = st.querySelector("#bgW"); i.value = ""; i.focus(); }
+    function check() { var v = st.querySelector("#bgW").value.trim().toLowerCase(); if (v === w) { ok++; st.querySelector("[data-k]").textContent = ok; q(); } else st.querySelector("#bgW").classList.add("bg-no"), setTimeout(function () { st.querySelector("#bgW") && st.querySelector("#bgW").classList.remove("bg-no"); }, 300); }
+    st.querySelector("#bgWo").onclick = check; st.querySelector("#bgW").onkeydown = function (e) { if (e.key === "Enter") check(); };
+    st.querySelector("#bgWs").onclick = function () { skip++; q(); };
+    q(); timer(st, 75, function () { score("scramble", ok * 20 - skip * 5, "").then(function (m) { endScreen(st, m + "كلمات صحيحة: " + ok, function () { G.scramble.run(st); }); }); });
+  } };
+
+  // 10) mini sudoku 4x4
+  G.sudoku = { ic: "🔲", t: "سودوكو صغير", d: "املأ الشبكة 4×4 بالأرقام 1–4 بحيث لا يتكرر رقم في صف أو عمود أو مربع.", cat: "logic", run: function (st) {
+    var base = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]], map = shuffle([1, 2, 3, 4]);
+    var rows = shuffle([0, 1]).concat(shuffle([2, 3])); if (Math.random() < .5) rows = rows.slice(2).concat(rows.slice(0, 2));
+    var sol = rows.map(function (r) { return base[r].map(function (v) { return map[v - 1]; }); });
+    if (Math.random() < .5) sol = sol[0].map(function (_, c) { return sol.map(function (r) { return r[c]; }); });
+    var grid = sol.map(function (r) { return r.slice(); }), holes = shuffle(Array.from({ length: 16 }, function (_, i) { return i; })).slice(0, 9);
+    holes.forEach(function (h) { grid[Math.floor(h / 4)][h % 4] = 0; });
+    var t0 = Date.now(), errs = 0;
+    st.innerHTML = '<p class="muted">اضغط خانة فارغة لتغيير رقمها.</p><div class="bg-cells" style="grid-template-columns:repeat(4,64px)">' + grid.map(function (r, ri) { return r.map(function (v, ci) { var bd = (ci === 1 ? "border-inline-end:4px solid var(--text);" : "") + (ri === 1 ? "border-bottom:4px solid var(--text);" : ""); return '<div class="bg-cell" data-r="' + ri + '" data-c="' + ci + '" style="' + bd + (v ? "background:rgba(212,175,55,.18);cursor:default" : "") + '">' + (v || "") + "</div>"; }).join(""); }).join("") + '</div><button class="btn btn-primary" type="button" id="bgSk">تحقّق</button><p data-m></p>';
+    st.querySelectorAll("[data-r]").forEach(function (el) { var r = +el.getAttribute("data-r"), c = +el.getAttribute("data-c"); if (grid[r][c]) return; el.onclick = function () { var v = (+el.textContent || 0) % 4 + 1; el.textContent = v; el.classList.remove("bg-no"); }; });
+    st.querySelector("#bgSk").onclick = function () { var bad = 0; st.querySelectorAll("[data-r]").forEach(function (el) { var r = +el.getAttribute("data-r"), c = +el.getAttribute("data-c"); if (+el.textContent !== sol[r][c]) { bad++; if (el.textContent) el.classList.add("bg-no"); } }); if (!bad) { var sec = Math.round((Date.now() - t0) / 1000); score("sudoku", Math.max(0, 600 - sec * 3 - errs * 40), "").then(function (m) { endScreen(st, m + "حللتها في " + sec + " ثانية.", function () { G.sudoku.run(st); }); }); } else { errs++; st.querySelector("[data-m]").textContent = "ليست صحيحة بعد. الخانات الحمراء خاطئة."; } };
+  } };
+
+  // 11) tower of Hanoi (planning)
+  G.hanoi = { ic: "🗼", t: "برج هانوي", d: "انقل كل الأقراص إلى العمود الأخير؛ قرص واحد في كل مرة، ولا تضع كبيراً على صغير. يدرّب التخطيط.", cat: "logic", run: function (st) {
+    var n = 4, P = [[], [], []], sel = null, moves = 0; for (var i = n; i >= 1; i--) P[0].push(i);
+    var COL = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5"];
+    function draw() {
+      st.innerHTML = '<div class="bg-hud"><span>الحركات: ' + moves + '</span><span>الأقل ممكن: ' + (Math.pow(2, n) - 1) + '</span></div><div style="display:flex;gap:10px;justify-content:center">' + P.map(function (p, pi) { return '<div class="bg-peg' + (sel === pi ? " sel" : "") + '" data-p="' + pi + '">' + p.map(function (d) { return '<div class="bg-disc" style="width:' + (24 + d * 18) + 'px;background:' + COL[d - 1] + '"></div>'; }).join("") + "</div>"; }).join("") + '</div><p class="muted">اضغط عموداً لتأخذ القرص العلوي، ثم عموداً آخر لتضعه.</p>';
+      st.querySelectorAll("[data-p]").forEach(function (el) { el.onclick = function () { var pi = +el.getAttribute("data-p"); if (sel === null) { if (P[pi].length) sel = pi; } else { if (pi !== sel) { var d = P[sel][P[sel].length - 1], top = P[pi][P[pi].length - 1]; if (!top || top > d) { P[pi].push(P[sel].pop()); moves++; } } sel = null; } draw(); if (P[2].length === n) { score("hanoi", Math.max(0, 500 - (moves - 15) * 20), "").then(function (m) { endScreen(st, m + "أنهيتها في " + moves + " حركة (الأقل 15).", function () { G.hanoi.run(st); }); }); } }; });
+    }
+    draw();
+  } };
+
+  // 12) bigger or smaller (quick decisions)
+  G.compare = { ic: "⚖️", t: "أيهما أكبر؟", d: "قارن بسرعة بين قيمتين واختر الأكبر. يدرّب اتخاذ القرار السريع.", cat: "fast", run: function (st) {
+    var ok = 0, bad = 0;
+    function ex() { var t = rnd(3), a, b; if (t === 0) { a = 2 + rnd(20); b = 2 + rnd(20); return [a + "×" + b, a * b]; } if (t === 1) { a = 10 + rnd(90); b = 10 + rnd(90); return [a + "+" + b, a + b]; } a = 1 + rnd(9); b = 2 + rnd(9); return [a + "/" + b, a / b]; }
+    st.innerHTML = '<div class="bg-hud"><span>⏱ <b data-t>45</b></span><span>✅ <b data-k>0</b></span></div><div class="btns" data-o style="justify-content:center;gap:20px"></div><p class="muted">اضغط الأكبر</p>';
+    function q() { var x = ex(), y = ex(); while (Math.abs(x[1] - y[1]) < 1e-9) y = ex(); var box = st.querySelector("[data-o]"); box.innerHTML = [x, y].map(function (e, i) { return '<button class="bg-btn" type="button" dir="ltr" style="min-width:120px;font-size:1.6rem" data-i="' + i + '">' + e[0] + "</button>"; }).join(""); box.querySelectorAll("button").forEach(function (b2) { b2.onclick = function () { var i = +b2.getAttribute("data-i"); if ((i === 0 ? x[1] > y[1] : y[1] > x[1])) ok++; else bad++; st.querySelector("[data-k]").textContent = ok; q(); }; }); }
+    q(); timer(st, 45, function () { score("compare", ok * 10 - bad * 10, "").then(function (m) { endScreen(st, m + "صحيح: " + ok + " · خطأ: " + bad, function () { G.compare.run(st); }); }); });
+  } };
+
+  // 13) reaction time
+  G.react = { ic: "⚡", t: "سرعة رد الفعل", d: "انتظر حتى يتحول المربع للأخضر ثم اضغط فوراً. 5 محاولات.", cat: "fast", run: function (st) {
+    var times = [], state = "wait", t0 = 0, to = null;
+    st.innerHTML = '<div class="bg-hud"><span>المحاولة <b data-k>1</b>/5</span></div><div data-b style="width:min(320px,80vw);height:200px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;cursor:pointer;user-select:none;color:#fff"></div>';
+    var box = st.querySelector("[data-b]");
+    function arm() { state = "wait"; box.style.background = "#c62828"; box.textContent = "انتظر الأخضر..."; to = setTimeout(function () { state = "go"; t0 = performance.now(); box.style.background = "#2e7d32"; box.textContent = "اضغط الآن!"; }, 1200 + rnd(2500)); }
+    box.onclick = function () {
+      if (state === "wait") { clearTimeout(to); box.textContent = "مبكر جداً! 😅"; state = "x"; setTimeout(arm, 900); return; }
+      if (state !== "go") return;
+      times.push(Math.round(performance.now() - t0)); state = "x"; box.style.background = "#1e88e5"; box.textContent = times[times.length - 1] + " ms";
+      if (times.length >= 5) { var avg = Math.round(times.reduce(function (a, b) { return a + b; }, 0) / 5); setTimeout(function () { score("react", Math.max(0, 1000 - avg), "").then(function (m) { endScreen(st, m + "متوسط رد فعلك: " + avg + " ميلي ثانية.", function () { G.react.run(st); }); }); }, 700); }
+      else { st.querySelector("[data-k]").textContent = times.length + 1; setTimeout(arm, 900); }
+    };
+    arm();
+  } };
+
+  // ---------- screens ----------
+  var CATS = [["all", "الكل"], ["mem", "🧠 الذاكرة"], ["att", "👀 الانتباه"], ["logic", "🧩 المنطق والتخطيط"], ["fast", "⚡ القرار السريع"]], cat = "all";
+  function head() {
+    var pct = Math.min(100, Math.round(info.today / 60 / Math.max(1, info.target) * 100));
+    return '<div class="tile"><div class="bg-top"><div><h1 style="margin:0">🧠 ألعاب الذهن والذاكرة</h1><div class="muted">هدفك اليوم: ' + info.target + ' دقائق · لعبت: <b id="bgToday">' + mins(info.today) + '</b> · هذا الأسبوع: ' + Math.round(info.week / 60) + ' د</div></div><div class="bg-bar"><i style="width:' + pct + '%"></i></div>' + (pct >= 100 ? '<span class="badge ok">✅ أنجزت هدف اليوم</span>' : "") + "</div></div>";
+  }
+  function home() {
+    flush(); curGame = null;
+    app.innerHTML = '<div class="bg-wrap">' + head() + '<div class="bg-cats">' + CATS.map(function (c) { return '<button type="button" class="btn sm ' + (c[0] === cat ? "btn-primary" : "btn-ghost") + '" data-cat="' + c[0] + '">' + c[1] + "</button>"; }).join("") + '</div><div class="bg-grid">' +
+      Object.keys(G).filter(function (k) { return cat === "all" || G[k].cat === cat; }).map(function (k) { var g = G[k]; return '<button type="button" class="bg-card" data-g="' + k + '"><div class="ic">' + g.ic + "</div><h3>" + esc(g.t) + "</h3><p>" + esc(g.d) + "</p>" + (info.best[k] != null ? '<div class="best">🏆 أفضل نتيجة: ' + info.best[k] + "</div>" : "") + "</button>"; }).join("") + "</div></div>";
+    app.querySelectorAll("[data-cat]").forEach(function (b) { b.onclick = function () { cat = b.getAttribute("data-cat"); home(); }; });
+    app.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-g")); }; });
+    try { history.replaceState(null, "", "#"); } catch (e) {}
+  }
+  function open(k) {
+    var g = G[k]; if (!g) return home();
+    curGame = k; acc = 0; lastTick = 0;
+    app.innerHTML = '<div class="bg-wrap">' + head() + '<div class="tile" style="margin-top:12px"><div class="row" style="border:0;padding:0"><h2 style="margin:0">' + g.ic + " " + esc(g.t) + '</h2><button class="btn btn-ghost sm" type="button" id="bgHome">⬅ كل الألعاب</button></div><p class="muted">' + esc(g.d) + '</p><div class="bg-stage" id="bgStage"></div></div></div>';
+    app.querySelector("#bgHome").onclick = home;
+    try { history.replaceState(null, "", "#" + k); } catch (e) {}
+    g.run(app.querySelector("#bgStage"));
+  }
+  await loadInfo();
+  var h0 = (location.hash || "").slice(1); if (G[h0]) open(h0); else home();
+})();
+
+</script>
+</body>
+</html>

@@ -72,7 +72,7 @@
     } catch (e) {}
     if (prof.role === "student") {
       var page = (location.pathname.split("/").pop() || "").replace(".html", "");
-      var PAGE_FEATURE = { review: "review", flashcards: "flashcards", attendance: "attendance", speaking: "speaking", certificates: "certificates", lesson: "lessons", test: "tests", friends: "friends", tasks: "p_tasks", messages: "p_messages", skills: "p_skills", examprep: "exam_prep", exams: "p_exams", schedule: "p_schedule", live: "p_live", payments: "p_payments", account: "p_account", community: "p_community", quran: "p_quran", library: "p_library" };
+      var PAGE_FEATURE = { review: "review", flashcards: "flashcards", attendance: "attendance", speaking: "speaking", certificates: "certificates", lesson: "lessons", test: "tests", friends: "friends", tasks: "p_tasks", messages: "p_messages", skills: "p_skills", examprep: "exam_prep", exams: "p_exams", schedule: "p_schedule", live: "p_live", payments: "p_payments", account: "p_account", community: "p_community", quran: "p_quran", library: "p_library", brain: "p_brain" };
       var key = !KZ.on("portal") ? "portal" : PAGE_FEATURE[page];
       if (key && !KZ.on(key)) {
         shell("");
@@ -88,10 +88,10 @@
   function shell(active) {
     var prof = KZ.profile;
     var isT = prof && (prof.role === "teacher" || prof.role === "staff");
-    var FOFF = { "review.html": "review", "flashcards.html": "flashcards", "attendance.html": "attendance", "speaking.html": "speaking", "certificates.html": "certificates", "tasks.html": "p_tasks", "messages.html": "p_messages", "skills.html": "p_skills", "examprep.html": "exam_prep", "exams.html": "p_exams", "friends.html": "friends", "schedule.html": "p_schedule", "live.html": "p_live", "payments.html": "p_payments", "account.html": "p_account", "community.html": "p_community", "quran.html": "p_quran", "library.html": "p_library" };
+    var FOFF = { "review.html": "review", "flashcards.html": "flashcards", "attendance.html": "attendance", "speaking.html": "speaking", "certificates.html": "certificates", "tasks.html": "p_tasks", "messages.html": "p_messages", "skills.html": "p_skills", "examprep.html": "exam_prep", "exams.html": "p_exams", "friends.html": "friends", "schedule.html": "p_schedule", "live.html": "p_live", "payments.html": "p_payments", "account.html": "p_account", "community.html": "p_community", "quran.html": "p_quran", "library.html": "p_library", "brain.html": "p_brain" };
     var links = prof && prof.role === "staff" ? [["admin.html", "لوحة المعلم", "admin"]] : isT
-      ? [["admin.html", "لوحة المعلم", "admin"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["account.html", "طلبات الأسماء", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"]]
-      :[["dashboard.html", "الرئيسية", "home"], ["review.html", "المراجعة", "review"], ["flashcards.html", "البطاقات", "cards"], ["attendance.html", "الحضور", "att"], ["tasks.html", "مهامي", "tasks"], ["messages.html", "رسائلي", "messages"], ["skills.html", "الكتابة والمحادثة", "skills"], ["examprep.html", "IELTS / TOEFL", "examprep"], ["exams.html", "الامتحانات", "exams"], ["friends.html", "أصدقائي", "friends"], ["speaking.html", "المحادثة", "speak"], ["certificates.html", "الشهادات", "cert"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["payments.html", "الدفع", "payments"], ["account.html", "حسابي", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"]].filter(function (l) { return !FOFF[l[0]] || KZ.on(FOFF[l[0]]); });
+      ? [["admin.html", "لوحة المعلم", "admin"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["account.html", "طلبات الأسماء", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"]]
+      :[["dashboard.html", "الرئيسية", "home"], ["review.html", "المراجعة", "review"], ["flashcards.html", "البطاقات", "cards"], ["attendance.html", "الحضور", "att"], ["tasks.html", "مهامي", "tasks"], ["messages.html", "رسائلي", "messages"], ["skills.html", "الكتابة والمحادثة", "skills"], ["examprep.html", "IELTS / TOEFL", "examprep"], ["exams.html", "الامتحانات", "exams"], ["friends.html", "أصدقائي", "friends"], ["speaking.html", "المحادثة", "speak"], ["certificates.html", "الشهادات", "cert"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["payments.html", "الدفع", "payments"], ["account.html", "حسابي", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"]].filter(function (l) { return !FOFF[l[0]] || KZ.on(FOFF[l[0]]); });
     var h = '<div class="wrap"><a href="' + (isT ? "admin.html" : "dashboard.html") + '"><img src="kimza-logo-gold.png" alt="KIMZA Academy"></a>' + '' +
       '<nav class="links" aria-label="Main">' + links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' aria-current="page"' : "") + ">" + l[1] + "</a>"; }).join("") +
       '<button class="btn btn-ghost sm" id="lookBtn" type="button" title="مظهري" aria-label="مظهري" style="color:var(--cream)">🎨</button>' + '<span class="who">' + esc(prof ? prof.full_name : "") + '</span><button class="btn btn-ghost sm" id="logoutBtn" type="button" style="color:var(--cream)">خروج</button></nav></div>';
@@ -1288,6 +1288,7 @@
       panel.querySelectorAll("[data-dn]").forEach(function (x) { x.onclick = function () { move(x.getAttribute("data-dn"), 1); }; });
       panel.querySelectorAll("[data-rm]").forEach(function (x) { x.onclick = async function () { var id = x.getAttribute("data-rm"); items = items.filter(function (i) { return String(i.id) !== id; }); count(); draw(); await sb.from("todos").delete().eq("id", id); saveOrder(); }; });
       place();
+      if (KZ._brainFill) KZ._brainFill(panel);
       var cl = panel.querySelector("#tdClr"); if (cl) cl.onclick = async function () { var ids = items.filter(function (x) { return x.done; }).map(function (x) { return x.id; }); items = items.filter(function (x) { return !x.done; }); count(); draw(); await sb.from("todos").delete().in("id", ids); saveOrder(); };
     }
     var qt = null, rt = null;
@@ -2003,6 +2004,7 @@
     ["🌅 الأذكار (الصباح والمساء والنوم…)", "quran.html#azkar", "اذكار الصباح المساء النوم الاستيقاظ بعد الصلاه تسبيح azkar", "a", "quran.html"],
     ["🤲 الأدعية", "quran.html#duas", "ادعيه دعاء duas", "a", "quran.html"],
     ["🧠 الحفظ والمراجعة (القرآن)", "quran.html#memo", "حفظ القران مراجعه المحفوظ تسميع", "a", "quran.html"],
+    ["🧠 ألعاب الذهن والذاكرة", "brain.html", "العاب لعبه ذهن ذاكره الغاز لغز تفكير منطق تركيز سودوكو brain games", "a", "brain.html"],
     ["📚 المكتبة والنوادي", "library.html", "مكتبه كتاب كتب نادي قراءه library books", "a", "library.html"],
     ["🎯 IELTS / TOEFL", "examprep.html", "ايلتس توفل ielts toefl", "s", "examprep.html"],
     ["🧑‍🏫 لوحة المعلم", "admin.html#students", "لوحه المعلم الادمن admin", "t"],
@@ -2294,4 +2296,31 @@
     };
     ov.querySelector("#kzCbO").onclick = async function () { try { await KZ.sb.auth.signOut(); } catch (e) {} location.replace("login.html"); };
   };
+})();
+
+// ----- brain games: today's minutes vs target (to-do panel + student daily box) -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  KZ.brainToday = async function () {
+    try {
+      if (!KZ.profile || (KZ.profile.role === "student" && KZ.on && !KZ.on("p_brain"))) return null;
+      var r = await KZ.sb.rpc("my_brain"); if (r.error || !r.data || !r.data.target) return null;
+      return { min: Math.floor((r.data.today || 0) / 60), target: r.data.target, done: (r.data.today || 0) >= r.data.target * 60 };
+    } catch (e) { return null; }
+  };
+  function html(b) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0"><span>' + (b.done ? "✅" : "🧠") + " ألعاب الذهن: " + b.min + " / " + b.target + ' دقيقة</span>' + (b.done ? "" : '<a class="btn btn-ghost sm" href="brain.html">العب</a>') + "</div>"; }
+  var tries = 0, iv = setInterval(function () {
+    var d = document.getElementById("kzDaily");
+    if (d && !document.getElementById("kzBrainD")) { clearInterval(iv); KZ.brainToday().then(function (b) { if (!b || document.getElementById("kzBrainD")) return; var x = document.createElement("div"); x.id = "kzBrainD"; x.style.cssText = "margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:6px"; x.innerHTML = html(b); d.appendChild(x); }); }
+    else if (++tries > 40) clearInterval(iv);
+  }, 500);
+  var cache = null;
+  KZ._brainFill = function (p) { if (!cache || p.querySelector("#kzBrainT")) return; var x = document.createElement("div"); x.id = "kzBrainT"; x.style.cssText = "border:1px dashed var(--line,#ccc);border-radius:10px;padding:4px 8px;margin-bottom:8px"; x.innerHTML = html(cache); var f = p.querySelector("#tdF"); if (f) f.insertAdjacentElement("beforebegin", x); };
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("#kzTodo")) KZ.brainToday().then(function (b) { cache = b; var p = document.getElementById("kzTodoP"); if (p && !p.hidden) KZ._brainFill(p); });
+  }, true);
+  if (false) document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest("#kzTodo")) return;
+    setTimeout(function () { var p = document.getElementById("kzTodoP"); if (!p || p.hidden || p.querySelector("#kzBrainT")) return; KZ.brainToday().then(function (b) { if (!b || p.querySelector("#kzBrainT")) return; var x = document.createElement("div"); x.id = "kzBrainT"; x.style.cssText = "border:1px dashed var(--line,#ccc);border-radius:10px;padding:4px 8px;margin-bottom:8px"; x.innerHTML = html(b); var f = p.querySelector("#tdF"); if (f) f.insertAdjacentElement("beforebegin", x); }); }, 900);
+  }, true);
 })();

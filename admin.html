@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx99p8vs">
-<link rel="stylesheet" href="app.css?v=mx99p8vs">
+<link rel="stylesheet" href="site.css?v=mx99yzxy">
+<link rel="stylesheet" href="app.css?v=mx99yzxy">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx99p8vs"></script>
-<script src="portal-i18n.js?v=mx99p8vs"></script>
-<script src="i18n.js?v=mx99p8vs"></script>
+<script src="app.js?v=mx99yzxy"></script>
+<script src="portal-i18n.js?v=mx99yzxy"></script>
+<script src="i18n.js?v=mx99yzxy"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -78,14 +78,14 @@
   var GROUPS = [
     ["👥", "الطلاب", ["activity", "perf", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
-    ["💬", "التواصل والمهام", ["notices", "dtasks", "daily", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
+    ["💬", "التواصل والمهام", ["notices", "dtasks", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
     ["🎨", "الموقع والتصميم", ["placetext", "designer", "texts", "courses", "themes", "features"]],
     ["⚙️", "الإعدادات", ["settings", "devices", "staff", "audit"]]
   ];
   var TNAME = {}; TABS.forEach(function (t) { TNAME[t[0]] = t[1]; });
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
-  TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
+  TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
   TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.audit = "🕵️ مراقبة المراسلات";
@@ -2658,6 +2658,24 @@
       for (var i = 0; i < rows2.length; i += 20) { var r3 = await sb.from("direct_messages").insert(rows2.slice(i, i + 20)); if (r3.error) bad++; }
       KZ.toast(bad ? "تعذر إرسال بعض الرسائل" : "أُرسلت ✅", !!bad);
     };
+  };
+
+  // ================= Brain games: daily minutes target + who played =================
+  VIEWS.brain = async function () {
+    var st = (await sb.from("teacher_settings").select("value").eq("key", "brain_minutes").maybeSingle()).data;
+    var def = st ? +st.value || 0 : 10;
+    var on = (await sb.from("site_features").select("enabled").eq("key", "p_brain").maybeSingle()).data;
+    var r = await sb.rpc("teacher_brain"), L = r.data || [];
+    var ov = {}; ((await sb.from("brain_targets").select("user_id,minutes")).data || []).forEach(function (x) { ov[x.user_id] = x.minutes; });
+    var h = '<div class="tile" style="border:2px solid var(--gold)"><h2 style="margin-top:0">🧠 ألعاب الذهن والذاكرة</h2><p class="muted">13 لعبة للذاكرة والانتباه والمنطق والقرار السريع. تظهر للطالب في مهامه اليومية مع الهدف بالدقائق. تفتح لك الصفحة دائماً من القائمة.</p>' +
+      '<div class="btns" style="align-items:center"><span>الصفحة للطلاب: <strong>' + (on && on.enabled ? "✅ ظاهرة" : "🚫 مخفية") + '</strong></span><button class="btn btn-ghost sm" type="button" id="brOn">' + (on && on.enabled ? "🙈 إخفاؤها عن الطلاب" : "👁 إظهارها لكل الطلاب") + '</button></div>' +
+      '<div class="btns" style="align-items:center;margin-top:8px"><label>الهدف اليومي لكل الطلاب (دقائق) <input id="brD" type="number" min="0" max="120" value="' + def + '" style="width:80px"></label><button class="btn btn-primary sm" type="button" id="brS">💾 حفظ</button><a class="btn btn-ghost sm" href="brain.html">🎮 جرّب الألعاب</a></div></div>';
+    h += '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">الطلاب</h3><p class="muted">اكتب دقائق مختلفة لطالب معيّن (فارغ = الهدف العام).</p><div class="tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>المستوى</th><th>اليوم</th><th>هذا الأسبوع</th><th>هدفه</th></tr></thead><tbody>' +
+      L.map(function (s) { var t = Math.floor(s.today / 60); return "<tr><td>" + esc(s.full_name) + "</td><td>" + esc(s.level || "") + '</td><td><span class="badge ' + (t >= s.target ? "ok" : t ? "gold" : "bad") + '">' + t + " / " + s.target + " د</span></td><td>" + Math.round(s.week / 60) + ' د</td><td><input type="number" min="0" max="120" data-bt="' + s.id + '" value="' + (ov[s.id] != null ? ov[s.id] : "") + '" placeholder="' + def + '" style="width:70px"></td></tr>'; }).join("") + "</tbody></table></div></div>";
+    view.innerHTML = h;
+    $("brS").onclick = async function () { var r2 = await sb.rpc("teacher_set_brain", { p_minutes: +$("brD").value || 0 }); KZ.toast(r2.error ? "تعذر الحفظ" : "حُفظ ✅", !!r2.error); VIEWS.brain(); };
+    $("brOn").onclick = async function () { var r2 = await sb.from("site_features").update({ enabled: !(on && on.enabled) }).eq("key", "p_brain"); KZ.toast(r2.error ? "تعذر التغيير" : "تم ✅", !!r2.error); VIEWS.brain(); };
+    view.querySelectorAll("[data-bt]").forEach(function (i) { i.onchange = async function () { var u = i.getAttribute("data-bt"), v = i.value.trim(); var r2 = v === "" ? await sb.from("brain_targets").delete().eq("user_id", u) : await sb.from("brain_targets").upsert({ user_id: u, minutes: Math.max(0, Math.min(120, +v)) }); KZ.toast(r2.error ? "تعذر الحفظ" : "حُفظ ✅", !!r2.error); }; });
   };
 
   if (!IS_OWNER) {
