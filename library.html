@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>المكتبة والنوادي · KIMZA Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
+<script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
+<link rel="stylesheet" href="site.css?v=mx8cu5hs">
+<link rel="stylesheet" href="app.css?v=mx8cu5hs">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1F44">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>(function(){var shown=false;function show(){if(shown||window.KZ)return;shown=true;var d=document.createElement("div");d.id="kzGuard";d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0B1F44;color:#fff;padding:12px 16px;text-align:center;font:15px/1.6 Tahoma,Arial,sans-serif";d.innerHTML='الصفحة لا تكتمل التحميل؟ قد يكون الاتصال ضعيفاً أو متصفحك قديماً. <a href="check.html" style="color:#D4AF37;font-weight:bold">اضغط هنا لاختبار الاتصال</a>';(document.body||document.documentElement).appendChild(d)}function hide(){var e=document.getElementById("kzGuard");if(e&&e.parentNode)e.parentNode.removeChild(e)}addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT")setTimeout(show,300)},true);setTimeout(function(){show();var i=setInterval(function(){if(window.KZ){hide();clearInterval(i)}},1000)},9000)})()</script>
+
+</head>
+<body class="app">
+<header class="app-nav" id="appHeader"></header>
+<main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
+<script src="supabase-lib.js"></script>
+<script src="config.js"></script>
+<script src="app.js?v=mx8cu5hs"></script>
+<script src="portal-i18n.js?v=mx8cu5hs"></script>
+
+<script>
+(async function () {
+  var prof = await KZ.requireAuth();
+  if (!prof) return;
+  KZ.shell("library");
+  var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app"), uid = KZ.user.id;
+  var isT = prof.role === "teacher";
+  var canUpload = isT || KZ.on("lib_upload");
+  var KIND = { pdf: "📕", audio: "🎧", link: "🔗" };
+  var LT = { video: ["🎬", "فيديو"], podcast: ["🎙", "بودكاست"], article: ["📰", "مقال"], audio: ["🎧", "كتاب صوتي"], book: ["📘", "كتاب"], course: ["🎓", "دورة"], other: ["✨", "أخرى"] };
+  var CK = { book: ["📘", "كتاب"], article: ["📰", "مقالات"], audio: ["🎧", "كتاب صوتي"], video: ["🎬", "فيديو"], podcast: ["🎙", "بودكاست"], other: ["✨", "أخرى"] };
+  var sections = [], tab = "books";
+  injectCss();
+
+  async function loadSections() { sections = ((await sb.from("lib_sections").select("*").order("pos")).data || []); }
+  function secName(id) { var s = sections.filter(function (x) { return x.id === id; })[0]; return s ? s.name : ""; }
+  function secOptions(sel, all) { return (all ? '<option value="">كل الأقسام</option>' : '<option value="">— بدون قسم —</option>') + sections.filter(function (s) { return s.active || isT; }).map(function (s) { return '<option value="' + s.id + '"' + (s.id === sel ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join(""); }
+  function fmtD(d) { try { return new Date(d).toLocaleDateString("ar", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } }
+  function mb(n) { return n ? (Math.round(n / 104857.6) / 10) + " MB" : ""; }
+  function ytId(u) { var m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : null; }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function modal(html, onReady) {
+    var bg = document.createElement("div"); bg.className = "lb-modal"; bg.innerHTML = '<div class="lb-box" role="dialog" aria-modal="true">' + html + "</div>";
+    document.body.appendChild(bg); var close = function () { bg.remove(); };
+    bg.addEventListener("click", function (e) { if (e.target === bg) close(); });
+    bg.querySelectorAll("[data-x]").forEach(function (b) { b.onclick = close; });
+    if (onReady) onReady(bg.querySelector(".lb-box"), close);
+    return close;
+  }
+
+  // ---------- frame ----------
+  var TABS = [["books", "📚 المكتبة"], ["shelf", "🗂 رفّي"], ["clubs", "👥 النوادي"], ["links", "🔗 مكتبة الروابط"]];
+  if (isT) TABS.push(["admin", "🛠 إدارة"]);
+  function frame() {
+    app.innerHTML = '<div class="lb" dir="rtl" lang="ar"><h1 style="margin:0 0 4px">📚 المكتبة والنوادي</h1><p class="muted" style="margin:0">اقرأ كتبك في مكان واحد، وانضم إلى نوادي القراءة، وشارك ما يفيد غيرك.</p>' +
+      '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="false">' + t[1] + "</button>"; }).join("") + '</div><div id="lbv"></div></div>';
+    app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { location.hash = b.getAttribute("data-t"); }; });
+  }
+  function route() {
+    var h = (location.hash || "#books").slice(1), m;
+    if ((m = /^read=(\d+)/.exec(h))) return openReader(+m[1]);
+    if ((m = /^club=(\d+)/.exec(h))) { setTab("clubs"); return vClub(+m[1]); }
+    if (!TABS.some(function (t) { return t[0] === h; })) h = "books";
+    setTab(h);
+    ({ books: vBooks, shelf: vShelf, clubs: vClubs, links: vLinks, admin: vAdmin })[h]();
+  }
+  function setTab(t) {
+    tab = t; closeReader();
+    app.querySelectorAll("[data-t]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === t)); });
+  }
+  function view() { return document.getElementById("lbv"); }
+
+  // ---------- 1) shared library ----------
+  async function vBooks() {
+    var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+    var r = await Promise.all([
+      sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at").in("kind", ["pdf", "audio"]).eq("status", "approved").in("visibility", ["shared", "club"]).order("created_at", { ascending: false }).range(0, 999),
+      sb.from("lib_progress").select("item_id,page,pages,pos").eq("user_id", uid)
+    ]);
+    var items = r[0].data || [], prog = {}; (r[1].data || []).forEach(function (p) { prog[p.item_id] = p; });
+    v.innerHTML = '<div class="lb-bar"><input id="bkQ" placeholder="🔎 ابحث بعنوان أو مؤلف" style="flex:1;min-width:180px"><select id="bkS" data-nosearch>' + secOptions(null, true) + '</select><button type="button" class="btn btn-ghost" id="bkReq">📝 اطلب كتاباً</button></div><div id="bkL" class="lb-grid"></div>';
+    function draw() {
+      var q = document.getElementById("bkQ").value.trim().toLowerCase(), s = +document.getElementById("bkS").value || null;
+      var list = items.filter(function (i) { return (!s || i.section_id === s) && (!q || (i.title + " " + (i.author || "")).toLowerCase().indexOf(q) >= 0); });
+      document.getElementById("bkL").innerHTML = list.length ? list.map(function (i) { return bookCard(i, prog[i.id]); }).join("") : '<p class="muted">لا كتب هنا بعد. اطلب من المعلم إضافة كتاب تريده.</p>';
+      bindCards(document.getElementById("bkL"));
+    }
+    document.getElementById("bkQ").oninput = draw; document.getElementById("bkS").onchange = draw; draw();
+    document.getElementById("bkReq").onclick = requestForm;
+  }
+  function pct(i, p) { if (!p) return 0; if (i.kind === "audio") return 0; var n = p.pages || i.pages; return n ? Math.min(100, Math.round(p.page * 100 / n)) : 0; }
+  function bookCard(i, p) {
+    var pc = pct(i, p);
+    return '<div class="tile lb-card"><div class="lb-cov">' + (KIND[i.kind] || "📕") + '</div><div class="lb-cb"><strong>' + esc(i.title) + "</strong>" + (i.author ? '<div class="muted">' + esc(i.author) + "</div>" : "") +
+      '<div class="muted" style="font-size:.8rem">' + esc(secName(i.section_id)) + (i.pages ? " · " + i.pages + " صفحة" : "") + (i.visibility === "private" ? " · 🔒 خاص بك" : i.visibility === "club" ? " · 👥 لنادٍ" : "") + "</div>" +
+      (i.description ? '<p class="lb-desc">' + esc(i.description) + "</p>" : "") +
+      (p ? '<div class="lb-bar2"><i style="width:' + pc + '%"></i></div><div class="muted" style="font-size:.8rem">' + (i.kind === "audio" ? "توقفتَ عند " + Math.floor((p.pos || 0) / 60) + " دقيقة" : "توقفتَ عند صفحة " + p.page + (pc ? " (" + pc + "%)" : "")) + "</div>" : "") +
+      '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" data-read="' + i.id + '">' + (p ? "▶ أكمل" : i.kind === "audio" ? "🎧 استمع" : "📖 اقرأ") + "</button></div></div></div>";
+  }
+  function bindCards(root) { root.querySelectorAll("[data-read]").forEach(function (b) { b.onclick = function () { location.hash = "read=" + b.getAttribute("data-read"); }; }); }
+  function requestForm() {
+    modal('<h2 style="margin-top:0">📝 اطلب كتاباً</h2><p class="muted">اكتب اسم الكتاب الذي تريد قراءته، وسيضيفه المعلم إلى المكتبة إن أمكن.</p><div class="form"><label>اسم الكتاب</label><input id="rqT" maxlength="200"><label>المؤلف (اختياري)</label><input id="rqA" maxlength="120"><label>ملاحظة (اختياري)</label><textarea id="rqN" rows="2" maxlength="1000" placeholder="مثلاً: نريد قراءته في نادٍ مع زملائي"></textarea><label class="lb-ck"><input type="checkbox" id="rqC"> نريده لنادي قراءة</label><div class="btns"><button type="button" class="btn btn-primary" id="rqS">إرسال الطلب</button><button type="button" class="btn btn-ghost" data-x>إلغاء</button></div></div>', function (box, close) {
+      box.querySelector("#rqS").onclick = async function () {
+        var t = box.querySelector("#rqT").value.trim(); if (t.length < 2) { KZ.toast("اكتب اسم الكتاب", true); return; }
+        var r = await sb.from("lib_requests").insert({ user_id: uid, title: t, author: box.querySelector("#rqA").value.trim() || null, note: box.querySelector("#rqN").value.trim() || null, for_club: box.querySelector("#rqC").checked });
+        if (r.error) { KZ.toast(/row-level/.test(r.error.message) ? "لديك 5 طلبات قيد الانتظار. انتظر ردّ المعلم." : "تعذر الإرسال", true); return; }
+        close(); KZ.toast("وصل طلبك للمعلم ✔");
+      };
+    });
+  }
+
+  // ---------- 2) my shelf ----------
+  async function vShelf() {
+    var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+    var r = await Promise.all([
+      sb.from("lib_progress").select("item_id,page,pages,pos,updated_at").eq("user_id", uid).order("updated_at", { ascending: false }),
+      sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,file_path").eq("owner", uid).in("kind", ["pdf", "audio"]).order("created_at", { ascending: false }),
+      sb.from("lib_marks").select("id,item_id,page,kind,body,created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(300),
+      sb.from("lib_requests").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(20)
+    ]);
+    var prog = r[0].data || [], mine = r[1].data || [], marks = r[2].data || [], reqs = r[3].data || [];
+    var ids = Array.from(new Set(prog.map(function (p) { return p.item_id; }).concat(marks.map(function (m) { return m.item_id; }))));
+    var items = {}; mine.forEach(function (i) { items[i.id] = i; });
+    if (ids.length) ((await sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility").in("id", ids)).data || []).forEach(function (i) { items[i.id] = i; });
+    var pm = {}; prog.forEach(function (p) { pm[p.item_id] = p; });
+    var h = "<h2>📖 أكمل القراءة</h2>" + (prog.length ? '<div class="lb-grid">' + prog.filter(function (p) { return items[p.item_id]; }).map(function (p) { return bookCard(items[p.item_id], p); }).join("") + "</div>" : '<p class="muted">لم تبدأ قراءة كتاب بعد. افتح كتاباً من «المكتبة».</p>');
+    h += '<h2>🔒 كتبي الخاصة</h2><p class="muted" style="margin-top:0">كتب ترفعها لنفسك فقط، لا يراها غيرك.</p>';
+    if (canUpload) h += '<div class="tile">' + uploadForm("my", true) + "</div>";
+    else h += '<p class="muted">رفع الكتب الخاصة غير مفعّل لحسابك. يمكنك أن تطلب من المعلم إضافة كتاب إلى المكتبة.</p>';
+    h += mine.filter(function (i) { return i.visibility === "private"; }).length ? '<div class="lb-grid" style="margin-top:10px">' + mine.filter(function (i) { return i.visibility === "private"; }).map(function (i) { return bookCard(i, pm[i.id]).replace("</div></div></div>", '<button type="button" class="btn btn-ghost sm" data-del="' + i.id + '">🗑 حذف</button></div></div></div>'); }).join("") + "</div>" : "";
+    h += '<h2>🔖 علاماتي وملاحظاتي</h2>' + (marks.length ? '<div class="tile">' + marks.map(function (m) { var it = items[m.item_id]; return '<div class="row"><div><strong>' + (m.kind === "note" ? "📝 " : "🔖 ") + esc(it ? it.title : "كتاب") + "</strong> · " + (it && it.kind === "audio" ? "الدقيقة " + Math.floor(m.page / 60) : "صفحة " + m.page) + (m.body ? '<div class="muted">' + esc(m.body) + "</div>" : "") + '</div><button type="button" class="btn btn-ghost sm" data-go="' + m.item_id + ":" + m.page + '">افتح</button></div>'; }).join("") + "</div>" : '<p class="muted">لا علامات بعد. ضع علامة 🔖 أو ملاحظة 📝 أثناء القراءة.</p>');
+    if (reqs.length) h += '<h2>📝 طلباتي</h2><div class="tile">' + reqs.map(function (q) { return '<div class="row"><span>' + esc(q.title) + (q.author ? " — " + esc(q.author) : "") + '</span><span><span class="badge ' + (q.status === "done" ? "ok" : q.status === "rejected" ? "bad" : "gold") + '">' + { pending: "بانتظار المعلم", done: "أُضيف ✔", rejected: "لم يُقبل" }[q.status] + "</span>" + (q.teacher_note ? ' <span class="muted">' + esc(q.teacher_note) + "</span>" : "") + "</span></div>"; }).join("") + "</div>";
+    v.innerHTML = h; bindCards(v);
+    if (canUpload) bindUpload(v, "my", true, vShelf);
+    v.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-go").split(":"); sessionStorage.setItem("lb-goto", a[1]); location.hash = "read=" + a[0]; }; });
+    v.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { deleteItem(+b.getAttribute("data-del"), mine, vShelf); }; });
+  }
+  async function deleteItem(id, list, after) {
+    var it = list.filter(function (x) { return x.id === id; })[0];
+    if (!confirm("حذف «" + (it ? it.title : "") + "» نهائياً؟ تُحذف علاماتك وملاحظاتك ورسوماتك عليه أيضاً.")) return;
+    if (it && it.file_path) { try { await KZ.removeObjects("library", [it.file_path]); } catch (e) {} }
+    var r = await sb.from("lib_items").delete().eq("id", id); if (r.error) { KZ.toast("تعذر الحذف: " + r.error.message, true); return; }
+    KZ.toast("حُذف"); after();
+  }
+
+  // upload form (teacher: shared/private/club; student: private only)
+  function uploadForm(px, privateOnly) {
+    return '<div class="form"><h3 style="margin:0">⬆ رفع كتاب ' + (privateOnly ? "لرفّك" : "") + '</h3><div class="grid2"><div><label>الملف (PDF أو ملف صوتي، حتى 50 MB)</label><input type="file" id="' + px + 'F" accept="application/pdf,audio/*"></div><div><label>العنوان</label><input id="' + px + 'T" maxlength="200"></div></div>' +
+      '<div class="grid2"><div><label>المؤلف</label><input id="' + px + 'A" maxlength="120"></div><div><label>القسم</label><select id="' + px + 'S" data-nosearch>' + secOptions(null) + "</select></div></div>" +
+      '<label>وصف قصير (اختياري)</label><textarea id="' + px + 'D" rows="2" maxlength="2000"></textarea>' +
+      (privateOnly ? "" : '<label>من يراه؟</label><select id="' + px + 'V"><option value="shared">كل الطلاب (المكتبة العامة)</option><option value="private">أنا فقط (رفّي الخاص)</option><option value="club">أعضاء النادي الذي يقرؤه فقط</option></select>') +
+      '<div class="lb-bar2" style="margin-top:8px"><i id="' + px + 'P" style="width:0"></i></div><div class="btns"><button type="button" class="btn btn-primary" id="' + px + 'U">⬆ ارفع</button><span class="muted" id="' + px + 'M"></span></div></div>';
+  }
+  function bindUpload(root, px, privateOnly, after) {
+    var g = function (s) { return root.querySelector("#" + px + s); };
+    g("F").onchange = function () { var f = this.files[0]; if (f && !g("T").value) g("T").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "); };
+    g("U").onclick = async function () {
+      var f = g("F").files[0], t = g("T").value.trim(), msg = g("M");
+      if (!f) { msg.textContent = "اختر الملف"; return; } if (!t) { msg.textContent = "اكتب العنوان"; return; }
+      if (f.size > 50 * 1048576) { msg.textContent = "الملف أكبر من 50 MB. صغّره أولاً (مثلاً بأداة ضغط PDF) ثم ارفعه."; return; }
+      var isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name), isAud = /^audio\//.test(f.type);
+      if (!isPdf && !isAud) { msg.textContent = "الملف يجب أن يكون PDF أو صوتاً."; return; }
+      this.disabled = true; msg.textContent = "جارٍ التجهيز...";
+      try {
+        var pages = null;
+        if (isPdf) { try { var pdfjs = await pdfLib(); var d = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise; pages = d.numPages; d.destroy(); } catch (e) {} }
+        var path = (isT ? "t" : uid) + "/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7) + (isPdf ? ".pdf" : "." + ((f.name.split(".").pop() || "mp3").toLowerCase()));
+        msg.textContent = "جارٍ الرفع... لا تغلق الصفحة"; g("P").style.width = "35%";
+        var up = await sb.storage.from("library").upload(path, f, { contentType: isPdf ? "application/pdf" : f.type, cacheControl: "31536000" });
+        if (up.error) throw new Error(up.error.message);
+        g("P").style.width = "85%";
+        var vis = privateOnly ? "private" : g("V").value;
+        var ins = await sb.from("lib_items").insert({ owner: uid, kind: isPdf ? "pdf" : "audio", title: t, author: g("A").value.trim() || null, section_id: +g("S").value || null, description: g("D").value.trim() || null, file_path: path, file_size: f.size, pages: pages, visibility: vis, status: "approved" });
+        if (ins.error) { await KZ.removeObjects("library", [path]); throw new Error(ins.error.message); }
+        g("P").style.width = "100%"; KZ.toast("رُفع «" + t + "» ✔"); after();
+      } catch (e) { msg.textContent = "تعذر الرفع: " + e.message; this.disabled = false; }
+    };
+  }
+  var _pdf = null;
+  async function pdfLib() { if (_pdf) return _pdf; await KZ.loadScript("pdf.min.js"); _pdf = window.pdfjsLib; _pdf.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js"; return _pdf; }
+
+  // ---------- 3) reader (PDF with bookmarks, notes and drawing; audio with resume) ----------
+  var RD = null;
+  function closeReader() { if (!RD) return; try { RD.save && RD.save(true); } catch (e) {} if (RD.el) RD.el.remove(); document.body.classList.remove("lb-reading"); RD = null; }
+  async function openReader(id) {
+    closeReader();
+    var r = await sb.from("lib_items").select("*").eq("id", id).maybeSingle(), it = r.data;
+    if (!it) { KZ.toast("هذا الكتاب غير متاح لك.", true); location.hash = "books"; return; }
+    var pr = ((await sb.from("lib_progress").select("*").eq("user_id", uid).eq("item_id", id).maybeSingle()).data) || { page: 1, pos: 0 };
+    var su = await sb.storage.from("library").createSignedUrl(it.file_path, 4 * 3600);
+    if (su.error || !su.data) { KZ.toast("تعذر فتح الملف.", true); location.hash = "books"; return; }
+    var el = document.createElement("div"); el.className = "lb-reader"; el.setAttribute("dir", "rtl");
+    document.body.appendChild(el); document.body.classList.add("lb-reading");
+    RD = { el: el, it: it };
+    var marks = (await sb.from("lib_marks").select("*").eq("user_id", uid).eq("item_id", id).order("page")).data || [];
+    var goto = sessionStorage.getItem("lb-goto"); sessionStorage.removeItem("lb-goto");
+    var clubIds = ((await sb.from("clubs").select("id").eq("item_id", id)).data || []).map(function (c) { return c.id; });
+    if (it.kind === "audio") return audioReader(el, it, su.data.signedUrl, pr, marks, goto, clubIds);
+    pdfReader(el, it, su.data.signedUrl, pr, marks, goto, clubIds);
+  }
+  function syncClubs(clubIds, page) { if (!clubIds.length) return; sb.from("club_members").update({ page: page, updated_at: new Date().toISOString() }).eq("user_id", uid).in("club_id", clubIds).then(function () {}); }
+
+  async function audioReader(el, it, url, pr, marks, goto, clubIds) {
+    el.innerHTML = '<div class="lb-rtop"><button type="button" class="btn btn-ghost sm" id="rX">✕ إغلاق</button><strong class="lb-rt">' + esc(it.title) + '</strong><span></span></div><div class="lb-audio tile"><div style="font-size:3rem;text-align:center">🎧</div><audio id="rA" controls preload="metadata" src="' + url + '" style="width:100%"></audio>' +
+      '<div class="btns" style="justify-content:center;margin-top:10px"><button type="button" class="btn btn-ghost sm" data-sk="-15">⏪ 15 ث</button><button type="button" class="btn btn-ghost sm" data-sk="15">15 ث ⏩</button><select id="rSp" data-nosearch><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button type="button" class="btn btn-ghost sm" id="rBm">🔖 علامة هنا</button><button type="button" class="btn btn-ghost sm" id="rNt">📝 ملاحظة هنا</button></div><div id="rMk"></div></div>';
+    var a = el.querySelector("#rA"), last = 0;
+    a.addEventListener("loadedmetadata", function () { var t = goto ? +goto : pr.pos || 0; if (t > 0 && t < a.duration) a.currentTime = t; });
+    var save = function (force) { var t = Math.floor(a.currentTime || 0); if (!force && Math.abs(t - last) < 10) return; last = t; sb.from("lib_progress").upsert({ user_id: uid, item_id: it.id, page: Math.max(1, Math.floor(t / 60) + 1), pos: t, pages: Math.ceil((a.duration || 0) / 60) || null, updated_at: new Date().toISOString() }).then(function () {}); };
+    RD.save = save; a.addEventListener("timeupdate", function () { save(false); }); a.addEventListener("pause", function () { save(true); });
+    el.querySelectorAll("[data-sk]").forEach(function (b) { b.onclick = function () { a.currentTime = Math.max(0, a.currentTime + +b.getAttribute("data-sk")); }; });
+    el.querySelector("#rSp").onchange = function () { a.playbackRate = +this.value; };
+    el.querySelector("#rX").onclick = function () { history.back(); };
+    var fmt = function (s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    function drawMarks() { el.querySelector("#rMk").innerHTML = marks.length ? '<h3>🔖 علاماتي</h3>' + marks.map(function (m) { return '<div class="row"><span>' + (m.kind === "note" ? "📝" : "🔖") + " " + fmt(m.page) + (m.body ? " · " + esc(m.body) : "") + '</span><span><button type="button" class="btn btn-ghost sm" data-j="' + m.page + '">▶</button><button type="button" class="btn btn-ghost sm" data-dm="' + m.id + '">🗑</button></span></div>'; }).join("") : ""; el.querySelectorAll("[data-j]").forEach(function (b) { b.onclick = function () { a.currentTime = +b.getAttribute("data-j"); a.play(); }; }); el.querySelectorAll("[data-dm]").forEach(function (b) { b.onclick = async function () { var mid = +b.getAttribute("data-dm"); await sb.from("lib_marks").delete().eq("id", mid); marks = marks.filter(function (m) { return m.id !== mid; }); drawMarks(); }; }); }
+    async function addMark(kind) { var body = null; if (kind === "note") { body = prompt("اكتب ملاحظتك:"); if (!body) return; } var r = await sb.from("lib_marks").insert({ user_id: uid, item_id: it.id, page: Math.floor(a.currentTime), kind: kind, body: body }).select("*").single(); if (r.data) { marks.push(r.data); marks.sort(function (x, y) { return x.page - y.page; }); drawMarks(); KZ.toast("حُفظ ✔"); } }
+    el.querySelector("#rBm").onclick = function () { addMark("bookmark"); }; el.querySelector("#rNt").onclick = function () { addMark("note"); };
+    drawMarks(); syncClubs(clubIds, Math.max(1, Math.floor((pr.pos || 0) / 60)));
+  }
+
+  async function pdfReader(el, it, url, pr, marks, goto, clubIds) {
+    var COLORS = ["#e53935", "#1e88e5", "#43a047", "#111111", "#fdd835", "#8e24aa"];
+    var st = { page: Math.max(1, +(goto || pr.page || 1)), n: it.pages || 0, zoom: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
+    el.innerHTML = '<div class="lb-rtop"><button type="button" class="btn btn-ghost sm" id="rX">✕</button><strong class="lb-rt">' + esc(it.title) + '</strong>' +
+      '<div class="lb-tools"><button type="button" class="btn btn-ghost sm" id="rPrev" title="الصفحة السابقة">→</button><input id="rPg" type="number" min="1" value="' + st.page + '"><span id="rN" class="muted"></span><button type="button" class="btn btn-ghost sm" id="rNext" title="الصفحة التالية">←</button>' +
+      '<button type="button" class="btn btn-ghost sm" id="rZo" title="تصغير">−</button><button type="button" class="btn btn-ghost sm" id="rZi" title="تكبير">+</button>' +
+      '<span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" data-tool="pen" title="قلم">✏️</button><button type="button" class="btn btn-ghost sm" data-tool="hl" title="تظليل">🖍</button><button type="button" class="btn btn-ghost sm" data-tool="eraser" title="ممحاة">🧽</button>' +
+      '<span id="rCols">' + COLORS.map(function (c) { return '<button type="button" class="lb-col" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>'; }).join("") + '</span><button type="button" class="btn btn-ghost sm" id="rUn" title="تراجع">↩</button>' +
+      '<span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" id="rBm" title="علامة على هذه الصفحة">🔖</button><button type="button" class="btn btn-ghost sm" id="rNt" title="ملاحظة على هذه الصفحة">📝</button><button type="button" class="btn btn-ghost sm" id="rLs" title="علاماتي وملاحظاتي">📑</button><button type="button" class="btn btn-ghost sm" id="rDl" title="حفظ الصفحة صورةً مع رسوماتي">⬇</button><button type="button" class="btn btn-ghost sm" id="rFs" title="ملء الشاشة">⛶</button></div></div>' +
+      '<div class="lb-stage" id="rSt"><div class="lb-pg" id="rPgBox"><canvas id="rC"></canvas><canvas id="rI" class="lb-ink"></canvas></div></div><div class="lb-side" id="rSide" hidden></div><div class="lb-status muted" id="rStat">جارٍ فتح الكتاب...</div>';
+    var $ = function (s) { return el.querySelector(s); };
+    var cv = $("#rC"), ink = $("#rI"), ictx = ink.getContext("2d"), stage = $("#rSt");
+    $("#rX").onclick = function () { history.back(); };
+    try {
+      var pdfjs = await pdfLib();
+      st.doc = await pdfjs.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: true }).promise;
+    } catch (e) { $("#rStat").textContent = "تعذر فتح الكتاب: " + (e.message || e); return; }
+    st.n = st.doc.numPages; $("#rN").textContent = "/ " + st.n; $("#rPg").max = st.n;
+    if (!it.pages && it.owner === uid) sb.from("lib_items").update({ pages: st.n }).eq("id", it.id).then(function () {});
+    ((await sb.from("lib_ink").select("page,strokes").eq("user_id", uid).eq("item_id", it.id)).data || []).forEach(function (r) { st.ink[r.page] = r.strokes || []; });
+
+    async function render() {
+      if (st.rendering) { st.again = true; return; } st.rendering = true;
+      st.page = Math.max(1, Math.min(st.n, st.page)); $("#rPg").value = st.page;
+      var pg = await st.doc.getPage(st.page), vp1 = pg.getViewport({ scale: 1 });
+      var W = Math.min(stage.clientWidth - 16, 1100) * st.zoom, sc = W / vp1.width, dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: sc * dpr });
+      cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.style.width = W + "px"; cv.style.height = (vp.height / dpr) + "px";
+      ink.width = cv.width; ink.height = cv.height; ink.style.width = cv.style.width; ink.style.height = cv.style.height;
+      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      drawInk(); markState();
+      $("#rStat").textContent = "صفحة " + st.page + " من " + st.n + " · " + Math.round(st.page * 100 / st.n) + "%";
+      st.rendering = false; save(false);
+      if (st.again) { st.again = false; render(); }
+    }
+    function drawInk() {
+      ictx.clearRect(0, 0, ink.width, ink.height);
+      (st.ink[st.page] || []).forEach(function (s) { paint(s); });
+      if (st.cur) paint(st.cur);
+    }
+    function paint(s) {
+      if (!s.p.length) return;
+      ictx.save(); ictx.globalAlpha = s.t === "h" ? 0.35 : 1; ictx.strokeStyle = s.c; ictx.lineCap = s.t === "h" ? "butt" : "round"; ictx.lineJoin = "round"; ictx.lineWidth = s.w / 1000 * ink.width;
+      ictx.beginPath(); ictx.moveTo(s.p[0][0] * ink.width, s.p[0][1] * ink.height);
+      for (var i = 1; i < s.p.length; i++) ictx.lineTo(s.p[i][0] * ink.width, s.p[i][1] * ink.height);
+      if (s.p.length === 1) ictx.lineTo(s.p[0][0] * ink.width + 0.1, s.p[0][1] * ink.height);
+      ictx.stroke(); ictx.restore();
+    }
+    function pt(e) { var r = ink.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1000) / 1000, Math.round((e.clientY - r.top) / r.height * 1000) / 1000]; }
+    var pid = null;
+    ink.addEventListener("pointerdown", function (e) {
+      if (st.tool === "none" || !e.isPrimary) return; e.preventDefault(); pid = e.pointerId; try { ink.setPointerCapture(pid); } catch (x) {}
+      if (st.tool === "eraser") { erase(pt(e)); return; }
+      st.cur = { t: st.tool === "hl" ? "h" : "p", c: st.color, w: st.tool === "hl" ? 18 : st.size, p: [pt(e)] }; drawInk();
+    });
+    ink.addEventListener("pointermove", function (e) { if (e.pointerId !== pid) return; e.preventDefault(); if (st.tool === "eraser") { erase(pt(e)); return; } if (st.cur) { st.cur.p.push(pt(e)); drawInk(); } });
+    var up = function (e) { if (e.pointerId !== pid) return; pid = null; if (st.cur) { (st.ink[st.page] = st.ink[st.page] || []).push(st.cur); st.cur = null; st.dirty[st.page] = 1; drawInk(); saveInk(); } };
+    ink.addEventListener("pointerup", up); ink.addEventListener("pointercancel", up);
+    function erase(p) { var a = st.ink[st.page] || [], n = a.length; st.ink[st.page] = a.filter(function (s) { return !s.p.some(function (q) { return Math.abs(q[0] - p[0]) < 0.02 && Math.abs(q[1] - p[1]) < 0.02; }); }); if (st.ink[st.page].length !== n) { st.dirty[st.page] = 1; drawInk(); saveInk(); } }
+    var inkT = null;
+    function saveInk() { clearTimeout(inkT); inkT = setTimeout(flushInk, 900); }
+    async function flushInk() { var ps = Object.keys(st.dirty); st.dirty = {}; for (var i = 0; i < ps.length; i++) { var p = +ps[i], s = st.ink[p] || []; if (s.length) await sb.from("lib_ink").upsert({ user_id: uid, item_id: it.id, page: p, strokes: s, updated_at: new Date().toISOString() }); else await sb.from("lib_ink").delete().eq("user_id", uid).eq("item_id", it.id).eq("page", p); } }
+    var lastSaved = 0;
+    function save(force) { if (!force && st.page === lastSaved) return; lastSaved = st.page; sb.from("lib_progress").upsert({ user_id: uid, item_id: it.id, page: st.page, pages: st.n, updated_at: new Date().toISOString() }).then(function () {}); syncClubs(clubIds, st.page); if (force) flushInk(); }
+    RD.save = save;
+    function setTool(t) { st.tool = st.tool === t ? "none" : t; ink.style.pointerEvents = st.tool === "none" ? "none" : "auto"; ink.style.cursor = st.tool === "eraser" ? "cell" : st.tool === "none" ? "default" : "crosshair"; el.querySelectorAll("[data-tool]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tool") === st.tool); }); }
+    el.querySelectorAll("[data-tool]").forEach(function (b) { b.onclick = function () { setTool(b.getAttribute("data-tool")); }; });
+    el.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { st.color = b.getAttribute("data-c"); el.querySelectorAll("[data-c]").forEach(function (x) { x.classList.toggle("on", x === b); }); if (st.tool === "none" || st.tool === "eraser") setTool("pen"); }; });
+    el.querySelector("[data-c]").classList.add("on");
+    $("#rUn").onclick = function () { var a = st.ink[st.page]; if (a && a.length) { a.pop(); st.dirty[st.page] = 1; drawInk(); saveInk(); } };
+    $("#rPrev").onclick = function () { if (st.page > 1) { st.page--; render(); } };
+    $("#rNext").onclick = function () { if (st.page < st.n) { st.page++; render(); } };
+    $("#rPg").onchange = function () { st.page = +this.value || 1; render(); };
+    $("#rZi").onclick = function () { st.zoom = Math.min(3, st.zoom + 0.25); render(); };
+    $("#rZo").onclick = function () { st.zoom = Math.max(0.5, st.zoom - 0.25); render(); };
+    $("#rFs").onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {} };
+    $("#rDl").onclick = function () { var c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; var x = c.getContext("2d"); x.drawImage(cv, 0, 0); x.drawImage(ink, 0, 0); c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = it.title.slice(0, 40) + " - ص" + st.page + ".png"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, "image/png"); };
+    function markState() { var on = marks.some(function (m) { return m.page === st.page && m.kind === "bookmark"; }); $("#rBm").classList.toggle("on", on); }
+    $("#rBm").onclick = async function () {
+      var ex = marks.filter(function (m) { return m.page === st.page && m.kind === "bookmark"; })[0];
+      if (ex) { await sb.from("lib_marks").delete().eq("id", ex.id); marks = marks.filter(function (m) { return m !== ex; }); KZ.toast("أُزيلت العلامة"); }
+      else { var r = await sb.from("lib_marks").insert({ user_id: uid, item_id: it.id, page: st.page, kind: "bookmark" }).select("*").single(); if (r.data) { marks.push(r.data); KZ.toast("🔖 وُضعت علامة على صفحة " + st.page); } }
+      markState(); if (!$("#rSide").hidden) side();
+    };
+    $("#rNt").onclick = function () {
+      modal('<h3 style="margin-top:0">📝 ملاحظة على صفحة ' + st.page + '</h3><textarea id="ntB" rows="5" maxlength="3000" style="width:100%"></textarea><div class="btns"><button type="button" class="btn btn-primary" id="ntS">حفظ</button><button type="button" class="btn btn-ghost" data-x>إلغاء</button></div>', function (box, close) {
+        box.querySelector("#ntB").focus();
+        box.querySelector("#ntS").onclick = async function () { var b = box.querySelector("#ntB").value.trim(); if (!b) return; var r = await sb.from("lib_marks").insert({ user_id: uid, item_id: it.id, page: st.page, kind: "note", body: b }).select("*").single(); if (r.data) { marks.push(r.data); close(); KZ.toast("حُفظت الملاحظة ✔"); if (!$("#rSide").hidden) side(); } };
+      });
+    };
+    function side() {
+      var s = $("#rSide"); marks.sort(function (a, b) { return a.page - b.page; });
+      s.innerHTML = '<div class="row" style="border:0"><strong>📑 علاماتي وملاحظاتي</strong><button type="button" class="btn btn-ghost sm" id="sdX">✕</button></div>' + (marks.length ? marks.map(function (m) { return '<div class="lb-mk"><button type="button" class="btn btn-ghost sm" data-j="' + m.page + '">' + (m.kind === "note" ? "📝" : "🔖") + " ص " + m.page + "</button>" + (m.body ? '<div class="lb-mkb">' + esc(m.body) + "</div>" : "") + '<button type="button" class="btn btn-ghost sm" data-dm="' + m.id + '" aria-label="حذف">🗑</button></div>'; }).join("") : '<p class="muted">لا علامات بعد.</p>') +
+        (Object.keys(st.ink).filter(function (p) { return (st.ink[p] || []).length; }).length ? '<p class="muted">✏️ صفحات فيها رسوماتك: ' + Object.keys(st.ink).filter(function (p) { return (st.ink[p] || []).length; }).map(function (p) { return '<a href="#" data-jp="' + p + '">' + p + "</a>"; }).join("، ") + "</p>" : "");
+      s.querySelector("#sdX").onclick = function () { s.hidden = true; };
+      s.querySelectorAll("[data-j]").forEach(function (b) { b.onclick = function () { st.page = +b.getAttribute("data-j"); render(); }; });
+      s.querySelectorAll("[data-jp]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); st.page = +b.getAttribute("data-jp"); render(); }; });
+      s.querySelectorAll("[data-dm]").forEach(function (b) { b.onclick = async function () { var mid = +b.getAttribute("data-dm"); await sb.from("lib_marks").delete().eq("id", mid); marks = marks.filter(function (m) { return m.id !== mid; }); markState(); side(); }; });
+    }
+    $("#rLs").onclick = function () { var s = $("#rSide"); s.hidden = !s.hidden; if (!s.hidden) side(); };
+    var x0 = null;
+    stage.addEventListener("touchstart", function (e) { if (st.tool !== "none" || e.touches.length !== 1) return; x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener("touchend", function (e) { if (x0 === null || st.zoom > 1) { x0 = null; return; } var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) { if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); } });
+    el.addEventListener("keydown", function (e) { if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return; if (e.key === "ArrowLeft" || e.key === "PageDown") $("#rNext").click(); if (e.key === "ArrowRight" || e.key === "PageUp") $("#rPrev").click(); });
+    el.tabIndex = -1; el.focus();
+    var rz = null; window.addEventListener("resize", function () { if (!RD || RD.el !== el) return; clearTimeout(rz); rz = setTimeout(render, 250); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && RD && RD.el === el) save(true); });
+    await render();
+  }
+
+  // ---------- 4) clubs ----------
+  async function vClubs() {
+    var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+    var r = await Promise.all([sb.from("clubs").select("*").order("created_at", { ascending: false }).range(0, 499), sb.rpc("club_counts")]);
+    var clubs = r[0].data || [], cnt = {}; (r[1].data || []).forEach(function (c) { cnt[c.club_id] = c; });
+    var mine = clubs.filter(function (c) { return cnt[c.id] && cnt[c.id].me; }), open = clubs.filter(function (c) { return c.status === "approved" && !(cnt[c.id] && cnt[c.id].me); }), pend = clubs.filter(function (c) { return c.status === "pending" && c.created_by === uid; });
+    var card = function (c) {
+      var n = cnt[c.id] ? cnt[c.id].members : 0, k = CK[c.kind] || CK.other;
+      return '<div class="tile lb-club"><div class="row" style="border:0;padding:0"><strong>' + k[0] + " " + esc(c.title) + '</strong><span class="badge' + (c.status === "approved" ? " ok" : c.status === "closed" ? "" : " gold") + '">' + { approved: "مفتوح", pending: "بانتظار موافقة المعلم", closed: "انتهى", rejected: "لم يُقبل" }[c.status] + "</span></div>" +
+        (c.description ? '<p class="lb-desc">' + esc(c.description) + "</p>" : "") + '<div class="muted" style="font-size:.85rem">' + k[1] + (c.schedule ? " · 🗓 " + esc(c.schedule) : "") + (c.start_date ? " · من " + fmtD(c.start_date) : "") + (c.end_date ? " إلى " + fmtD(c.end_date) : "") + " · 👥 " + n + "/" + c.max_members + "</div>" +
+        '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" data-club="' + c.id + '">ادخل النادي</button></div></div>';
+    };
+    v.innerHTML = '<div class="lb-bar"><button type="button" class="btn btn-primary" id="clNew">➕ اقترح نادي قراءة</button><span class="muted">اقرؤوا كتاباً أو مقالاً أو استمعوا لبودكاست معاً، وحدّدوا موعداً وهدفاً.</span></div>' +
+      (pend.length ? "<h2>⏳ اقتراحاتي بانتظار المعلم</h2>" + pend.map(card).join("") : "") +
+      "<h2>👥 نواديّ</h2>" + (mine.length ? mine.map(card).join("") : '<p class="muted">لم تنضم إلى نادٍ بعد.</p>') +
+      "<h2>🌱 نوادٍ مفتوحة للانضمام</h2>" + (open.length ? open.map(card).join("") : '<p class="muted">لا نوادي مفتوحة الآن. كن أول من يقترح نادياً!</p>');
+    v.querySelectorAll("[data-club]").forEach(function (b) { b.onclick = function () { location.hash = "club=" + b.getAttribute("data-club"); }; });
+    document.getElementById("clNew").onclick = function () { clubForm(null); };
+  }
+  async function clubForm(c) {
+    var books = (await sb.from("lib_items").select("id,title,pages,kind").in("kind", ["pdf", "audio"]).order("title").range(0, 999)).data || [];
+    var k = c ? c.kind : "book", d0 = c && c.start_date || today(), d1 = c && c.end_date || "";
+    modal('<h2 style="margin-top:0">' + (c ? "✏️ تعديل النادي" : "➕ نادي قراءة جديد") + '</h2><div class="form">' +
+      '<label>اسم النادي</label><input id="cfT" maxlength="120" value="' + esc(c ? c.title : "") + '" placeholder="مثلاً: نادي قراءة «The Alchemist»">' +
+      '<div class="grid2"><div><label>النوع</label><select id="cfK">' + Object.keys(CK).map(function (x) { return '<option value="' + x + '"' + (x === k ? " selected" : "") + ">" + CK[x][0] + " " + CK[x][1] + "</option>"; }).join("") + '</select></div><div><label>الكتاب من المكتبة</label><select id="cfB" data-nosearch><option value="">— ليس من المكتبة —</option>' + books.map(function (b) { return '<option value="' + b.id + '" data-p="' + (b.pages || "") + '"' + (c && c.item_id === b.id ? " selected" : "") + ">" + (KIND[b.kind] || "") + " " + esc(b.title) + "</option>"; }).join("") + "</select></div></div>" +
+      '<label>أو رابط المادة (مقال، فيديو، بودكاست...)</label><input id="cfU" dir="ltr" placeholder="https://" value="' + esc(c && c.url || "") + '">' +
+      '<label>عن ماذا هذا النادي؟</label><textarea id="cfD" rows="3" maxlength="3000">' + esc(c && c.description || "") + "</textarea>" +
+      '<div class="grid2"><div><label>يبدأ</label><input id="cfS" type="date" value="' + d0 + '"></div><div><label>ننهيه بحلول (اختياري)</label><input id="cfE" type="date" value="' + d1 + '"></div></div>' +
+      '<div class="grid2"><div><label>عدد الصفحات (للهدف اليومي)</label><input id="cfP" type="number" min="1" value="' + (c && c.pages_total || "") + '"></div><div><label>الحد الأقصى للأعضاء</label><input id="cfM" type="number" min="2" max="500" value="' + (c ? c.max_members : 30) + '"></div></div>' +
+      '<label>متى نجتمع؟</label><input id="cfW" maxlength="300" value="' + esc(c && c.schedule || "") + '" placeholder="مثلاً: كل ثلاثاء 8 مساءً بتوقيت اليمن">' +
+      '<label>مكان اللقاء</label><select id="cfMt"><option value="room">غرفة الأكاديمية (رابط فيديو يُنشأ تلقائياً)</option><option value="link">رابط Zoom أو Google Meet أكتبه</option><option value="none">بدون لقاء مباشر (نقاش مكتوب فقط)</option></select><input id="cfL" dir="ltr" placeholder="https://zoom.us/j/..." style="margin-top:6px" hidden>' +
+      (isT || c ? "" : '<p class="muted">سيظهر النادي للجميع بعد موافقة المعلم.</p>') +
+      '<div class="btns"><button type="button" class="btn btn-primary" id="cfSv">' + (c ? "حفظ" : isT ? "إنشاء النادي" : "إرسال الاقتراح") + '</button><button type="button" class="btn btn-ghost" data-x>إلغاء</button></div></div>', function (box, close) {
+      var g = function (s) { return box.querySelector("#" + s); };
+      if (c && c.meet_url) { g("cfMt").value = /meet\.ffmuc\.net\/KIMZA/i.test(c.meet_url) ? "room" : "link"; g("cfL").value = c.meet_url; }
+      else if (c) g("cfMt").value = "none";
+      var sh = function () { g("cfL").hidden = g("cfMt").value !== "link"; }; g("cfMt").onchange = sh; sh();
+      g("cfB").onchange = function () { var o = this.selectedOptions[0]; if (o && o.getAttribute("data-p") && !g("cfP").value) g("cfP").value = o.getAttribute("data-p"); if (o && o.value && !g("cfT").value) g("cfT").value = "نادي قراءة: " + o.textContent.replace(/^\S+\s/, ""); };
+      g("cfSv").onclick = async function () {
+        var t = g("cfT").value.trim(); if (t.length < 2) { KZ.toast("اكتب اسم النادي", true); return; }
+        var u = g("cfU").value.trim(); if (u && !/^https?:\/\//i.test(u)) { KZ.toast("الرابط يجب أن يبدأ بـ https://", true); return; }
+        var mt = g("cfMt").value, ml = mt === "link" ? g("cfL").value.trim() : mt === "room" ? (c && /meet\.ffmuc/.test(c.meet_url || "") ? c.meet_url : "https://meet.ffmuc.net/KIMZA-Club-" + Math.random().toString(36).slice(2, 10)) : null;
+        if (mt === "link" && !/^https?:\/\//i.test(ml || "")) { KZ.toast("اكتب رابط اللقاء كاملاً", true); return; }
+        var row = { title: t, kind: g("cfK").value, item_id: +g("cfB").value || null, url: u || null, description: g("cfD").value.trim() || null, start_date: g("cfS").value || null, end_date: g("cfE").value || null, pages_total: +g("cfP").value || null, max_members: Math.max(2, Math.min(500, +g("cfM").value || 30)), schedule: g("cfW").value.trim() || null, meet_url: ml };
+        this.disabled = true;
+        var r = c ? await sb.from("clubs").update(row).eq("id", c.id).select("*").single() : await sb.from("clubs").insert(Object.assign({ created_by: uid, status: isT ? "approved" : "pending" }, row)).select("*").single();
+        if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); this.disabled = false; return; }
+        if (!c && isT) await sb.rpc("club_join", { p_club: r.data.id });
+        close(); KZ.toast(c ? "حُفظ ✔" : isT ? "أُنشئ النادي ✔" : "أُرسل اقتراحك للمعلم ✔"); location.hash = "club=" + r.data.id; route();
+      };
+    });
+  }
+  async function vClub(id) {
+    var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+    var c = (await sb.from("clubs").select("*").eq("id", id).maybeSingle()).data;
+    if (!c) { v.innerHTML = '<div class="warnbox">هذا النادي غير موجود أو غير متاح.</div>'; return; }
+    var people = (await sb.rpc("club_people", { p_club: id })).data || [], me = people.filter(function (p) { return p.me; })[0];
+    var item = c.item_id ? (await sb.from("lib_items").select("id,title,kind,pages").eq("id", c.item_id).maybeSingle()).data : null;
+    var owner = c.created_by === uid, canEdit = isT || owner, k = CK[c.kind] || CK.other, total = c.pages_total || (item && item.pages) || null;
+    var target = null;
+    if (total && c.start_date && c.end_date) { var D = Math.max(1, (new Date(c.end_date) - new Date(c.start_date)) / 86400000 + 1), done = Math.min(D, Math.max(0, (new Date(today()) - new Date(c.start_date)) / 86400000 + 1)); target = Math.min(total, Math.ceil(total * done / D)); }
+    var h = '<p><a href="#clubs">→ كل النوادي</a></p><div class="tile"><div class="row" style="border:0;padding:0"><h2 style="margin:0">' + k[0] + " " + esc(c.title) + '</h2><span class="badge' + (c.status === "approved" ? " ok" : " gold") + '">' + { approved: "مفتوح", pending: "بانتظار موافقة المعلم", closed: "انتهى", rejected: "لم يُقبل" }[c.status] + "</span></div>" +
+      (c.description ? '<p style="white-space:pre-line">' + esc(c.description) + "</p>" : "") +
+      '<div class="muted">' + k[1] + (c.schedule ? " · 🗓 " + esc(c.schedule) : "") + (c.start_date ? " · من " + fmtD(c.start_date) : "") + (c.end_date ? " إلى " + fmtD(c.end_date) : "") + (total ? " · " + total + " صفحة" : "") + "</div>" +
+      (c.teacher_note && (owner || isT) ? '<div class="infobox">💬 المعلم: ' + esc(c.teacher_note) + "</div>" : "") +
+      (target && c.status === "approved" ? '<div class="infobox">🎯 لنلتزم بالموعد: الهدف أن يصل الجميع اليوم إلى صفحة <strong>' + target + "</strong> من " + total + ".</div>" : "") +
+      '<div class="btns" style="margin-top:10px">' +
+      (me ? "" : c.status === "approved" ? '<button type="button" class="btn btn-primary" id="cJoin">➕ انضم إلى النادي</button>' : "") +
+      (item && (me || isT) ? '<button type="button" class="btn btn-primary" id="cRead">' + (item.kind === "audio" ? "🎧 استمع" : "📖 افتح الكتاب") + "</button>" : "") +
+      (c.url && (me || isT) ? '<a class="btn btn-ghost" href="' + esc(c.url) + '" target="_blank" rel="noopener">🔗 افتح المادة</a>' : "") +
+      (c.meet_url && (me || isT) && c.status === "approved" ? '<a class="btn btn-ghost" href="' + esc(c.meet_url) + '" target="_blank" rel="noopener">🎥 ادخل اللقاء</a>' : "") +
+      (canEdit ? '<button type="button" class="btn btn-ghost" id="cEdit">✏️ تعديل</button>' : "") +
+      ((canEdit || (me && me.role === "host")) && c.status === "approved" ? '<button type="button" class="btn btn-ghost" id="cClose">🏁 إنهاء النادي</button>' : "") +
+      (me && me.role !== "host" ? '<button type="button" class="btn btn-ghost" id="cLeave">مغادرة النادي</button>' : "") + "</div></div>";
+    if (me) h += '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">📍 تقدّمي</h3><div class="lb-bar"><label>وصلتُ إلى صفحة <input id="cPg" type="number" min="0" value="' + me.page + '" style="width:90px"></label><label class="lb-ck"><input type="checkbox" id="cDone"' + (me.done ? " checked" : "") + '> أنهيتُ القراءة</label><button type="button" class="btn btn-ghost sm" id="cSave">حفظ</button></div>' + (item ? '<p class="muted" style="margin:6px 0 0">تتحدّث صفحتك تلقائياً عندما تقرأ الكتاب داخل الموقع.</p>' : "") + "</div>";
+    h += '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">👥 الأعضاء (' + people.length + "/" + c.max_members + ")</h3>" + (people.length ? people.map(function (p) { var pc = total ? Math.min(100, Math.round(p.page * 100 / total)) : 0; return '<div class="lb-mem"><span>' + esc(p.name) + (p.role === "host" ? " 👑" : "") + (p.me ? " (أنت)" : "") + (p.done ? " ✅" : "") + '</span><div class="lb-bar2"><i style="width:' + (p.done ? 100 : pc) + '%"></i></div><span class="muted">' + (p.done ? "أنهى" : p.page ? "ص " + p.page : "لم يبدأ") + "</span></div>"; }).join("") : '<p class="muted">لا أعضاء بعد.</p>') + "</div>";
+    if (me || isT) h += '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">💬 النقاش</h3>' + (c.status === "approved" ? '<div class="form"><textarea id="cMsg" rows="3" maxlength="2000" placeholder="شارك فكرة أو سؤالاً أو اقتباساً أعجبك..."></textarea><div class="lb-bar"><label>عن صفحة (اختياري) <input id="cMsgP" type="number" min="1" style="width:90px"></label><button type="button" class="btn btn-primary sm" id="cSend">إرسال</button></div></div>' : "") + '<div id="cFeed"><p class="muted">جارٍ التحميل...</p></div></div>';
+    else if (c.status === "approved") h += '<p class="muted" style="margin-top:12px">انضم إلى النادي لترى النقاش وتشارك فيه.</p>';
+    v.innerHTML = h;
+    var g = function (s) { return document.getElementById(s); };
+    if (g("cJoin")) g("cJoin").onclick = async function () { var r = await sb.rpc("club_join", { p_club: id }); if (r.error) { KZ.toast(/full/.test(r.error.message) ? "النادي ممتلئ." : "تعذر الانضمام", true); return; } KZ.toast("أهلاً بك في النادي 🌱"); vClub(id); };
+    if (g("cRead")) g("cRead").onclick = function () { location.hash = "read=" + item.id; };
+    if (g("cEdit")) g("cEdit").onclick = function () { clubForm(c); };
+    if (g("cClose")) g("cClose").onclick = async function () { if (!confirm("إنهاء النادي؟ يبقى النقاش محفوظاً لكنه يتوقف.")) return; await sb.from("clubs").update({ status: "closed" }).eq("id", id); vClub(id); };
+    if (g("cLeave")) g("cLeave").onclick = async function () { if (!confirm("مغادرة النادي؟")) return; await sb.from("club_members").delete().eq("club_id", id).eq("user_id", uid); vClub(id); };
+    if (g("cSave")) g("cSave").onclick = async function () { var r = await sb.from("club_members").update({ page: Math.max(0, +g("cPg").value || 0), done: g("cDone").checked, updated_at: new Date().toISOString() }).eq("club_id", id).eq("user_id", uid); if (r.error) { KZ.toast("تعذر الحفظ", true); return; } KZ.toast("حُفظ ✔"); vClub(id); };
+    if (g("cFeed")) feed(id);
+    if (g("cSend")) g("cSend").onclick = async function () { var b = g("cMsg").value.trim(); if (!b) return; this.disabled = true; var r = await sb.from("club_posts").insert({ club_id: id, user_id: uid, body: b, page: +g("cMsgP").value || null }); this.disabled = false; if (r.error) { KZ.toast("تعذر الإرسال", true); return; } g("cMsg").value = ""; g("cMsgP").value = ""; feed(id); };
+  }
+  async function feed(id) {
+    var box = document.getElementById("cFeed"); if (!box) return;
+    var rows = (await sb.rpc("club_feed", { p_club: id })).data || [];
+    box.innerHTML = rows.length ? rows.map(function (p) { return '<div class="lb-post' + (p.mine ? " mine" : "") + '"><div class="row" style="border:0;padding:0"><strong>' + esc(p.name) + '</strong><span class="muted" style="font-size:.8rem">' + (p.page ? "📄 ص " + p.page + " · " : "") + esc(fmtD(p.created_at)) + ((p.mine || isT) ? ' <button type="button" class="btn btn-ghost sm" data-dp="' + p.id + '" aria-label="حذف">🗑</button>' : "") + '</span></div><p style="margin:4px 0 0;white-space:pre-line">' + esc(p.body) + "</p></div>"; }).join("") : '<p class="muted">لا نقاش بعد. ابدأ أنت!</p>';
+    box.querySelectorAll("[data-dp]").forEach(function (b) { b.onclick = async function () { if (!confirm("حذف هذه المشاركة؟")) return; await sb.from("club_posts").delete().eq("id", +b.getAttribute("data-dp")); feed(id); }; });
+  }
+
+  // ---------- 5) link library ----------
+  async function vLinks() {
+    var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+    var r = await Promise.all([
+      sb.from("lib_items").select("id,title,description,url,link_type,section_id,created_at,owner,status,teacher_note").eq("kind", "link").order("created_at", { ascending: false }).range(0, 999)
+    ]);
+    var all = r[0].data || [], links = all.filter(function (l) { return l.status === "approved"; }), mine = all.filter(function (l) { return l.owner === uid && l.status !== "approved"; });
+    var names = {}; if (links.length) ((await sb.rpc("lib_sharers", { p_ids: links.map(function (l) { return l.id; }) })).data || []).forEach(function (x) { names[x.id] = x.name; });
+    v.innerHTML = '<div class="lb-bar"><button type="button" class="btn btn-primary" id="lkNew">➕ شارك رابطاً مفيداً</button><input id="lkQ" placeholder="🔎 ابحث" style="flex:1;min-width:150px"><select id="lkT" data-nosearch><option value="">كل الأنواع</option>' + Object.keys(LT).map(function (k) { return '<option value="' + k + '">' + LT[k][0] + " " + LT[k][1] + "</option>"; }).join("") + '</select><select id="lkS" data-nosearch>' + secOptions(null, true) + "</select></div>" +
+      (mine.length ? '<div class="tile"><strong>روابطي المرسلة</strong>' + mine.map(function (l) { return '<div class="row"><span>' + esc(l.title) + '</span><span class="badge ' + (l.status === "rejected" ? "bad" : "gold") + '">' + (l.status === "rejected" ? "لم يُقبل" : "بانتظار المعلم") + "</span>" + (l.teacher_note ? '<span class="muted">' + esc(l.teacher_note) + "</span>" : "") + "</div>"; }).join("") + "</div>" : "") +
+      '<div id="lkL" class="lb-grid"></div>';
+    function draw() {
+      var q = document.getElementById("lkQ").value.trim().toLowerCase(), t = document.getElementById("lkT").value, s = +document.getElementById("lkS").value || null;
+      var list = links.filter(function (l) { return (!t || l.link_type === t) && (!s || l.section_id === s) && (!q || (l.title + " " + (l.description || "")).toLowerCase().indexOf(q) >= 0); });
+      document.getElementById("lkL").innerHTML = list.length ? list.map(function (l) {
+        var yt = ytId(l.url), ty = LT[l.link_type] || LT.other;
+        return '<div class="tile lb-link">' + (yt ? '<button type="button" class="lb-yt" data-yt="' + yt + '" aria-label="تشغيل"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg"><span>▶</span></button>' : '<div class="lb-cov">' + ty[0] + "</div>") +
+          '<div class="lb-cb"><strong>' + esc(l.title) + '</strong><div class="muted" style="font-size:.8rem">' + ty[1] + (l.section_id ? " · " + esc(secName(l.section_id)) : "") + (names[l.id] ? " · شاركه: " + esc(names[l.id]) : "") + "</div>" + (l.description ? '<p class="lb-desc">' + esc(l.description) + "</p>" : "") +
+          '<div class="btns"><a class="btn btn-primary sm" href="' + esc(l.url) + '" target="_blank" rel="noopener">افتح الرابط ↗</a>' + (isT || l.owner === uid ? '<button type="button" class="btn btn-ghost sm" data-dl="' + l.id + '">🗑</button>' : "") + "</div></div></div>";
+      }).join("") : '<p class="muted">لا روابط هنا بعد. شارك أول رابط مفيد!</p>';
+      document.querySelectorAll("[data-yt]").forEach(function (b) { b.onclick = function () { var f = document.createElement("iframe"); f.src = "https://www.youtube-nocookie.com/embed/" + b.getAttribute("data-yt") + "?autoplay=1"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true; f.className = "lb-ytf"; b.replaceWith(f); }; });
+      document.querySelectorAll("[data-dl]").forEach(function (b) { b.onclick = async function () { if (!confirm("حذف هذا الرابط؟")) return; await sb.from("lib_items").delete().eq("id", +b.getAttribute("data-dl")); vLinks(); }; });
+    }
+    ["lkQ", "lkT", "lkS"].forEach(function (x) { document.getElementById(x).oninput = draw; document.getElementById(x).onchange = draw; }); draw();
+    document.getElementById("lkNew").onclick = linkForm;
+  }
+  function linkForm() {
+    modal('<h2 style="margin-top:0">➕ شارك رابطاً مفيداً</h2><p class="muted">فيديو، بودكاست، مقال، كتاب صوتي، دورة... أي شيء يفيد في التعلّم والتطوّر. ' + (isT ? "" : "يظهر للجميع بعد موافقة المعلم.") + '</p><div class="form"><label>الرابط</label><input id="lfU" dir="ltr" placeholder="https://www.youtube.com/watch?v=..."><label>العنوان</label><input id="lfT" maxlength="200"><div class="grid2"><div><label>النوع</label><select id="lfK">' + Object.keys(LT).map(function (k) { return '<option value="' + k + '">' + LT[k][0] + " " + LT[k][1] + "</option>"; }).join("") + '</select></div><div><label>القسم</label><select id="lfS" data-nosearch>' + secOptions(null) + '</select></div></div><label>لماذا هو مفيد؟ (اختياري)</label><textarea id="lfD" rows="3" maxlength="2000"></textarea><div class="btns"><button type="button" class="btn btn-primary" id="lfSv">' + (isT ? "نشر" : "إرسال للمعلم") + '</button><button type="button" class="btn btn-ghost" data-x>إلغاء</button></div></div>', function (box, close) {
+      var g = function (s) { return box.querySelector("#" + s); };
+      g("lfU").oninput = function () { if (ytId(this.value)) g("lfK").value = "video"; else if (/spotify|podcast|anchor\.fm|soundcloud/i.test(this.value)) g("lfK").value = "podcast"; };
+      g("lfSv").onclick = async function () {
+        var u = g("lfU").value.trim(), t = g("lfT").value.trim();
+        if (!/^https?:\/\/\S+\.\S+/i.test(u)) { KZ.toast("اكتب رابطاً صحيحاً يبدأ بـ https://", true); return; } if (!t) { KZ.toast("اكتب عنواناً", true); return; }
+        var r = await sb.from("lib_items").insert({ owner: uid, kind: "link", title: t, url: u, link_type: g("lfK").value, section_id: +g("lfS").value || null, description: g("lfD").value.trim() || null, visibility: "shared", status: isT ? "approved" : "pending" });
+        if (r.error) { KZ.toast("تعذر الإرسال: " + r.error.message, true); return; }
+        close(); KZ.toast(isT ? "نُشر ✔" : "شكراً! وصل رابطك للمعلم ✔"); vLinks();
+      };
+    });
+  }
+
+  // ---------- 6) teacher ----------
+  async function vAdmin() {
+    if (!isT) return;
+    var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+    var r = await Promise.all([
+      sb.from("lib_items").select("*").order("created_at", { ascending: false }).range(0, 1999),
+      sb.from("clubs").select("*").order("created_at", { ascending: false }).range(0, 499),
+      sb.from("lib_requests").select("*").order("created_at", { ascending: false }).limit(200),
+      sb.from("profiles").select("id,full_name")
+    ]);
+    var items = r[0].data || [], clubs = r[1].data || [], reqs = r[2].data || [], who = {}; (r[3].data || []).forEach(function (p) { who[p.id] = p.full_name; });
+    var pl = items.filter(function (i) { return i.kind === "link" && i.status === "pending"; }), pc = clubs.filter(function (c) { return c.status === "pending"; }), pr = reqs.filter(function (q) { return q.status === "pending"; });
+    var files = items.filter(function (i) { return i.kind !== "link"; }), used = files.reduce(function (t, i) { return t + (i.file_size || 0); }, 0);
+    var h = '<div class="tile">' + uploadForm("ad", false) + "</div>" +
+      '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🔗 روابط بانتظار الموافقة (' + pl.length + ")</h3>" + (pl.length ? pl.map(function (l) { return '<div class="row" data-li="' + l.id + '"><div><strong>' + esc(l.title) + '</strong> <span class="muted">' + esc((LT[l.link_type] || LT.other)[1]) + " · من " + esc(who[l.owner] || "") + '</span><div><a href="' + esc(l.url) + '" target="_blank" rel="noopener" dir="ltr">' + esc(l.url.slice(0, 80)) + "</a></div>" + (l.description ? '<div class="muted">' + esc(l.description) + "</div>" : "") + '</div><div class="btns"><button type="button" class="btn btn-primary sm" data-ok>✅ نشر</button><button type="button" class="btn btn-ghost sm" data-no>رفض</button></div></div>'; }).join("") : '<p class="muted">لا شيء.</p>') + "</div>" +
+      '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">👥 نوادٍ بانتظار الموافقة (' + pc.length + ")</h3>" + (pc.length ? pc.map(function (c) { return '<div class="row" data-ci="' + c.id + '"><div><strong>' + esc(c.title) + '</strong> <span class="muted">من ' + esc(who[c.created_by] || "") + (c.schedule ? " · " + esc(c.schedule) : "") + "</span>" + (c.description ? '<div class="muted">' + esc(c.description) + "</div>" : "") + '</div><div class="btns"><button type="button" class="btn btn-primary sm" data-ok>✅ موافقة</button><button type="button" class="btn btn-ghost sm" data-no>رفض</button><a class="btn btn-ghost sm" href="#club=' + c.id + '">عرض</a></div></div>'; }).join("") : '<p class="muted">لا شيء.</p>') + "</div>" +
+      '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">📝 طلبات الكتب (' + pr.length + ")</h3>" + (reqs.length ? reqs.slice(0, 60).map(function (q) { return '<div class="row" data-ri="' + q.id + '"><div><strong>' + esc(q.title) + "</strong>" + (q.author ? " — " + esc(q.author) : "") + (q.for_club ? " 👥" : "") + ' <span class="muted">من ' + esc(who[q.user_id] || "") + "</span>" + (q.note ? '<div class="muted">' + esc(q.note) + "</div>" : "") + "</div>" + (q.status === "pending" ? '<div class="btns"><button type="button" class="btn btn-primary sm" data-ok>✔ أُضيف</button><button type="button" class="btn btn-ghost sm" data-no>رفض</button></div>' : '<span class="badge ' + (q.status === "done" ? "ok" : "bad") + '">' + (q.status === "done" ? "أُضيف" : "رُفض") + "</span>") + "</div>"; }).join("") : '<p class="muted">لا طلبات.</p>') + "</div>" +
+      '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">📚 كل الكتب والملفات (' + files.length + " · " + mb(used) + ' من مساحة التخزين)</h3><p class="muted" style="margin-top:0">المساحة المجانية الكلية 1 GB لكل الموقع (المصاحف وحدها نحو 125 MB). احذف ما لا تحتاجه.</p>' + files.map(function (i) { return '<div class="row" data-fi="' + i.id + '"><div><strong>' + (KIND[i.kind] || "") + " " + esc(i.title) + '</strong> <span class="muted">' + mb(i.file_size) + " · " + { shared: "للجميع", private: "خاص بـ " + esc(who[i.owner] || ""), club: "للنادي" }[i.visibility] + '</span></div><div class="btns"><select data-vis data-nosearch><option value="shared"' + (i.visibility === "shared" ? " selected" : "") + '>للجميع</option><option value="private"' + (i.visibility === "private" ? " selected" : "") + '>خاص</option><option value="club"' + (i.visibility === "club" ? " selected" : "") + '>للنادي</option></select><select data-sec data-nosearch>' + secOptions(i.section_id) + '</select><button type="button" class="btn btn-ghost sm" data-del>🗑</button></div></div>'; }).join("") + "</div>" +
+      '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">👥 كل النوادي</h3>' + (clubs.length ? clubs.map(function (c) { return '<div class="row" data-cx="' + c.id + '"><span><a href="#club=' + c.id + '">' + esc(c.title) + '</a> <span class="muted">' + c.status + '</span></span><button type="button" class="btn btn-ghost sm" data-del>🗑 حذف</button></div>'; }).join("") : '<p class="muted">لا نوادي.</p>') + "</div>" +
+      '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🗂 الأقسام</h3>' + sections.map(function (s) { return '<div class="row" data-si="' + s.id + '"><input data-n value="' + esc(s.name) + '" style="flex:1"><input data-p type="number" value="' + s.pos + '" style="width:70px"><label class="lb-ck"><input type="checkbox" data-a' + (s.active ? " checked" : "") + '> ظاهر</label><button type="button" class="btn btn-ghost sm" data-sv>حفظ</button></div>'; }).join("") + '<div class="lb-bar"><input id="nsN" placeholder="قسم جديد"><button type="button" class="btn btn-ghost sm" id="nsA">إضافة</button></div></div>';
+    v.innerHTML = h;
+    bindUpload(v, "ad", false, vAdmin);
+    var note = function (t) { return prompt(t) || null; };
+    v.querySelectorAll("[data-li]").forEach(function (row) { var id = +row.getAttribute("data-li");
+      row.querySelector("[data-ok]").onclick = async function () { await sb.from("lib_items").update({ status: "approved" }).eq("id", id); KZ.toast("نُشر ✔"); vAdmin(); };
+      row.querySelector("[data-no]").onclick = async function () { await sb.from("lib_items").update({ status: "rejected", teacher_note: note("سبب الرفض (اختياري، يراه الطالب):") }).eq("id", id); vAdmin(); }; });
+    v.querySelectorAll("[data-ci]").forEach(function (row) { var id = +row.getAttribute("data-ci"), c = clubs.filter(function (x) { return x.id === id; })[0];
+      row.querySelector("[data-ok]").onclick = async function () { var r = await sb.from("clubs").update({ status: "approved", teacher_note: note("رسالة للطالب (اختياري):") }).eq("id", id); if (r.error) { KZ.toast(r.error.message, true); return; } KZ.toast("وافقت على النادي ✔"); vAdmin(); };
+      row.querySelector("[data-no]").onclick = async function () { await sb.from("clubs").update({ status: "rejected", teacher_note: note("سبب الرفض (اختياري):") }).eq("id", id); vAdmin(); }; });
+    v.querySelectorAll("[data-ri]").forEach(function (row) { var id = +row.getAttribute("data-ri"), ok = row.querySelector("[data-ok]"), no = row.querySelector("[data-no]");
+      if (ok) ok.onclick = async function () { await sb.from("lib_requests").update({ status: "done", teacher_note: note("ملاحظة للطالب (اختياري):") }).eq("id", id); vAdmin(); };
+      if (no) no.onclick = async function () { await sb.from("lib_requests").update({ status: "rejected", teacher_note: note("السبب (اختياري):") }).eq("id", id); vAdmin(); }; });
+    v.querySelectorAll("[data-fi]").forEach(function (row) { var id = +row.getAttribute("data-fi");
+      row.querySelector("[data-vis]").onchange = async function () { await sb.from("lib_items").update({ visibility: this.value }).eq("id", id); KZ.toast("حُفظ"); };
+      row.querySelector("[data-sec]").onchange = async function () { await sb.from("lib_items").update({ section_id: +this.value || null }).eq("id", id); KZ.toast("حُفظ"); };
+      row.querySelector("[data-del]").onclick = function () { deleteItem(id, files, vAdmin); }; });
+    v.querySelectorAll("[data-cx]").forEach(function (row) { var id = +row.getAttribute("data-cx");
+      row.querySelector("[data-del]").onclick = async function () { if (!confirm("حذف النادي ونقاشه نهائياً؟")) return; await sb.from("clubs").delete().eq("id", id); vAdmin(); }; });
+    v.querySelectorAll("[data-si]").forEach(function (row) { var id = +row.getAttribute("data-si");
+      row.querySelector("[data-sv]").onclick = async function () { await sb.from("lib_sections").update({ name: row.querySelector("[data-n]").value.trim(), pos: +row.querySelector("[data-p]").value || 0, active: row.querySelector("[data-a]").checked }).eq("id", id); await loadSections(); KZ.toast("حُفظ"); }; });
+    document.getElementById("nsA").onclick = async function () { var n = document.getElementById("nsN").value.trim(); if (!n) return; await sb.from("lib_sections").insert({ name: n, pos: sections.length + 1 }); await loadSections(); vAdmin(); };
+  }
+
+  function injectCss() {
+    var st = document.createElement("style");
+    st.textContent = [
+      ".lb-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}",
+      ".lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}",
+      ".lb-card,.lb-link{display:flex;gap:12px;align-items:flex-start}.lb-cov{width:58px;height:78px;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--navy),#1d3a73);display:grid;place-items:center;font-size:1.9rem;border:1px solid var(--gold)}",
+      ".lb-cb{flex:1;min-width:0}.lb-desc{margin:6px 0;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}",
+      ".lb-bar2{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px;flex:1}.lb-bar2 i{display:block;height:100%;background:var(--gold)}",
+      ".lb-link{flex-direction:column}.lb-yt{position:relative;padding:0;border:0;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer;background:#000}.lb-yt img{width:100%;height:100%;object-fit:cover}.lb-yt span{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;color:#fff;text-shadow:0 2px 10px #000}.lb-ytf{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}",
+      ".lb-club{margin-top:10px}.lb-mem{display:grid;grid-template-columns:minmax(120px,1fr) 2fr 70px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}",
+      ".lb-post{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.lb-post.mine{border-color:var(--gold)}",
+      ".lb-ck{display:flex;align-items:center;gap:6px;font-weight:600}.lb-ck input{width:18px;height:18px;margin:0}",
+      ".lb-modal{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}.lb-box{background:var(--surface);color:var(--text);border:2px solid var(--gold);border-radius:16px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}",
+      "body.lb-reading{overflow:hidden}.lb-reader{position:fixed;inset:0;z-index:1100;background:var(--bg,#f4f1e8);display:flex;flex-direction:column;outline:none}",
+      ".lb-rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.lb-rt{max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".lb-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-inline-start:auto}.lb-tools input{width:64px;padding:4px}.lb-tools .on{background:var(--gold);color:#111}.lb-sep{width:1px;height:24px;background:var(--line);margin:0 4px}",
+      ".lb-col{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;cursor:pointer;padding:0;margin:0 1px}.lb-col.on{box-shadow:0 0 0 3px var(--gold)}",
+      ".lb-stage{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y pinch-zoom}.lb-pg{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}.lb-pg canvas{display:block}.lb-ink{position:absolute;inset:0;pointer-events:none;touch-action:none}",
+      ".lb-side{position:absolute;top:56px;bottom:30px;inset-inline-start:8px;width:min(340px,86vw);overflow:auto;background:var(--surface);border:2px solid var(--gold);border-radius:14px;padding:10px;z-index:2}.lb-mk{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.lb-mkb{flex:1;font-size:.9rem;white-space:pre-line}",
+      ".lb-status{text-align:center;padding:4px;font-size:.85rem;background:var(--surface);border-top:1px solid var(--line)}.lb-audio{max-width:640px;margin:20px auto;width:calc(100% - 24px)}",
+      "@media (max-width:640px){.lb-rt{max-width:14ch}.lb-mem{grid-template-columns:1fr 1fr 56px}}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+
+  await loadSections();
+  frame();
+  window.addEventListener("hashchange", route);
+  route();
+})();
+
+</script>
+</body>
+</html>
