@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx9008p6">
-<link rel="stylesheet" href="app.css?v=mx9008p6">
+<link rel="stylesheet" href="site.css?v=mx91psu3">
+<link rel="stylesheet" href="app.css?v=mx91psu3">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx9008p6"></script>
-<script src="portal-i18n.js?v=mx9008p6"></script>
-<script src="quran-data.js?v=mx9008p6"></script>
+<script src="app.js?v=mx91psu3"></script>
+<script src="portal-i18n.js?v=mx91psu3"></script>
+<script src="quran-data.js?v=mx91psu3"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -836,6 +836,14 @@
     var mid = /[&]m=([^&]+)/.exec(h0); if (mid) { var want = decodeURIComponent(mid[1]); if (mushafs.some(function (x) { return x.id === want; })) S.mushaf_id = want; }
   } else if (TABS.some(function (t) { return t[0] === h0; })) tab = h0;
   frame(); go(tab, opt0);
+  // links inside this page that only change the hash (e.g. «افتح» on a routine) must also open the mushaf
+  window.addEventListener("hashchange", function () {
+    var h = (location.hash || "").slice(1), m2 = /^mushaf=(d+|bm)/.exec(h);
+    if (m2) {
+      var mid2 = /[&]m=([^&]+)/.exec(h); if (mid2) { var w2 = decodeURIComponent(mid2[1]); if (mushafs.some(function (x) { return x.id === w2; })) S.mushaf_id = w2; }
+      go("mushaf", { page: m2[1] === "bm" ? S.read_pos : Math.max(1, Math.min(604, +m2[1])) });
+    } else if (TABS.some(function (t) { return t[0] === h; }) && h !== tab) go(h);
+  });
 })();
 
 </script>
