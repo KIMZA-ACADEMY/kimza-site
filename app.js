@@ -2127,3 +2127,81 @@
   }
   if (document.body) early(); else document.addEventListener("DOMContentLoaded", early);
 })();
+
+// ----- teacher class tools on a lesson page: 📋 roll call for the lesson's level (saved to attendance at once) and 🎲 random pick among today's present students -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  KZ.classTools = async function (level) {
+    try {
+      if (!level || !KZ.profile || KZ.profile.role !== "teacher" || document.getElementById("kzAttFab")) return;
+      var sb = KZ.sb, esc = KZ.esc;
+      var d = new Date(), day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      var studs = [], att = {}, loaded = false;
+      function norm(s) { return String(s || "").toLowerCase().replace(/[ً-ْ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); }
+      async function load() {
+        var r = await sb.from("profiles").select("id,full_name,username,level,completed_levels").eq("role", "student").eq("status", "active").order("full_name");
+        studs = (r.data || []).filter(function (p) { return p.level === level || (p.completed_levels || []).indexOf(level) >= 0; });
+        att = {};
+        if (studs.length) { var a = await sb.from("attendance").select("user_id,status").eq("session_date", day).in("user_id", studs.map(function (p) { return p.id; })); (a.data || []).forEach(function (x) { att[x.user_id] = x.status; }); }
+        loaded = true;
+      }
+      function present() { return studs.filter(function (p) { return att[p.id] === "present" || att[p.id] === "late"; }); }
+      function fab(id, icon, title, key, dy) {
+        var b = document.createElement("button"); b.id = id; b.type = "button"; b.textContent = icon; b.title = title; b.setAttribute("aria-label", title);
+        b.style.cssText = "position:fixed;z-index:903;width:48px;height:48px;font-size:22px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0";
+        document.body.appendChild(b);
+        KZ.dragFab(b, key, Math.max(8, innerWidth - 60), function () { return Math.round(innerHeight * 0.42) + dy; });
+        return b;
+      }
+      var fa = fab("kzAttFab", "📋", "تحضير طلاب " + level, "kz-fab-att", 0);
+      var fr = fab("kzRndFab", "🎲", "اختيار طالب عشوائي من الحاضرين", "kz-fab-rnd", 60);
+      // roll call panel
+      var panel = null;
+      async function openAtt() {
+        if (panel) { panel.remove(); panel = null; return; }
+        panel = document.createElement("div"); panel.dir = "rtl"; panel.setAttribute("role", "dialog");
+        panel.style.cssText = "position:fixed;z-index:100003;top:60px;left:50%;transform:translateX(-50%);width:min(460px,94vw);max-height:80vh;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.45);padding:14px";
+        panel.innerHTML = '<p class="muted" style="margin:0">جارٍ تحميل طلاب ' + level + "...</p>";
+        document.body.appendChild(panel);
+        await load(); draw("");
+      }
+      function draw(q) {
+        if (!panel) return;
+        var nq = norm(q), list = studs.filter(function (p) { return !nq || norm(p.full_name + " " + (p.username || "")).indexOf(nq) >= 0; });
+        var n = present().length;
+        panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:1.1rem">📋 تحضير ' + level + '</strong><span class="muted" style="font-size:.85rem">' + day + '</span><button type="button" class="btn btn-ghost sm" id="atX" aria-label="إغلاق">✕</button></div>' +
+          '<div style="margin:6px 0"><strong id="atN">حاضر ' + n + " من " + studs.length + '</strong> <span class="muted" style="font-size:.85rem">· يُحفظ تلقائياً عند كل اختيار</span></div>' +
+          '<input id="atQ" type="search" placeholder="🔎 ابحث بالاسم..." value="' + esc(q) + '" style="width:100%;margin-bottom:6px">' +
+          '<div id="atL" style="overflow:auto;flex:1;min-height:80px">' + (list.length ? list.map(function (p) {
+            var s = att[p.id], on = s === "present" || s === "late";
+            return '<label style="display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line,#ddd);font-weight:600;cursor:pointer"><input type="checkbox" data-at="' + p.id + '"' + (on ? " checked" : "") + ' style="width:22px;height:22px;margin:0;flex:none"><span style="flex:1">' + esc(p.full_name) + '</span>' + (s === "absent" ? '<span class="badge bad">غائب</span>' : on ? '<span class="badge ok">حاضر</span>' : "") + "</label>";
+          }).join("") : '<p class="muted">' + (studs.length ? "لا نتائج." : "لا يوجد طلاب نشطون في هذا المستوى.") + "</p>") + "</div>" +
+          '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-ghost sm" id="atAll">✅ الكل حاضر</button><button type="button" class="btn btn-primary sm" id="atRest">💾 إنهاء: سجّل الباقين غائبين</button></div>';
+        panel.querySelector("#atX").onclick = function () { panel.remove(); panel = null; };
+        var qi = panel.querySelector("#atQ"); qi.oninput = function () { var v = qi.value, pos = qi.selectionStart; draw(v); var n2 = panel && panel.querySelector("#atQ"); if (n2) { n2.focus(); try { n2.setSelectionRange(pos, pos); } catch (e) {} } };
+        panel.querySelectorAll("[data-at]").forEach(function (c) { c.onchange = async function () { var uid = c.getAttribute("data-at"), st = c.checked ? "present" : "absent"; var r = await sb.from("attendance").upsert({ user_id: uid, session_date: day, status: st, marked_by: KZ.user.id }, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); c.checked = !c.checked; return; } att[uid] = st; draw(panel.querySelector("#atQ").value); }; });
+        panel.querySelector("#atAll").onclick = async function () { var rows = studs.filter(function (p) { return att[p.id] !== "present"; }).map(function (p) { return { user_id: p.id, session_date: day, status: "present", marked_by: KZ.user.id }; }); if (!rows.length) return; var r = await sb.from("attendance").upsert(rows, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } rows.forEach(function (x) { att[x.user_id] = "present"; }); draw(""); };
+        panel.querySelector("#atRest").onclick = async function () { var rows = studs.filter(function (p) { return !att[p.id]; }).map(function (p) { return { user_id: p.id, session_date: day, status: "absent", marked_by: KZ.user.id }; }); if (rows.length) { var r = await sb.from("attendance").upsert(rows, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } rows.forEach(function (x) { att[x.user_id] = "absent"; }); } KZ.toast("حُفظ الحضور ✅ حاضر " + present().length + " من " + studs.length); panel.remove(); panel = null; };
+      }
+      fa.addEventListener("click", openAtt);
+      // random pick: present students only, no repeats until everyone had a turn
+      var pk = "kz-rnd-" + level + "-" + day;
+      fr.addEventListener("click", async function () {
+        if (!loaded) await load(); else { var a = await sb.from("attendance").select("user_id,status").eq("session_date", day).in("user_id", studs.map(function (p) { return p.id; })); att = {}; (a.data || []).forEach(function (x) { att[x.user_id] = x.status; }); }
+        var pool = present();
+        if (!pool.length) { KZ.toast("حضّر الطلاب أولاً من زر 📋 (يُختار فقط من الحاضرين).", true); return; }
+        var used = []; try { used = JSON.parse(localStorage.getItem(pk) || "[]"); } catch (e) {}
+        var left = pool.filter(function (p) { return used.indexOf(p.id) < 0; }); if (!left.length) { used = []; left = pool; }
+        var p = left[Math.floor(Math.random() * left.length)]; used.push(p.id); try { localStorage.setItem(pk, JSON.stringify(used)); } catch (e) {}
+        var old = document.getElementById("kzRndShow"); if (old) old.remove();
+        var o = document.createElement("div"); o.id = "kzRndShow"; o.dir = "rtl";
+        o.style.cssText = "position:fixed;inset:0;z-index:100004;display:flex;align-items:center;justify-content:center;background:rgba(11,31,68,.55);cursor:pointer";
+        o.innerHTML = '<div style="background:#0B1F44;color:#F8F4E9;border:3px solid #D4AF37;border-radius:24px;padding:28px 40px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:90vw"><div style="font-size:2.2rem">🎲</div><div style="font-size:clamp(2rem,7vw,4rem);font-weight:800;line-height:1.3">' + esc(p.full_name) + '</div><div style="opacity:.75;margin-top:6px;font-size:.95rem">' + "الدور " + (pool.length - left.length + 1) + " من " + pool.length + " (الحاضرون)</div></div>";
+        document.body.appendChild(o);
+        try { KZ.confetti && KZ.confetti(); } catch (e) {}
+        o.onclick = function () { o.remove(); };
+        setTimeout(function () { if (o.parentNode) o.remove(); }, 5000);
+      });
+    } catch (e) {}
+  };
+})();
