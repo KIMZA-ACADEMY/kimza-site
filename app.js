@@ -1374,7 +1374,17 @@
       if (!stripOpen) { sub.hidden = true; subOpen = ""; }
       if (stripOpen) { if (mode === "off") setMode("draw"); buildStrip(); }
     }
-    b.addEventListener("click", function () { toggle(); });
+    // toggle on finger/stylus lift: some phones and the Android app never send a "click" after a touch on a draggable button
+    var tx = 0, ty = 0, tDown = false, lastTap = 0;
+    b.addEventListener("pointerdown", function (e) { tDown = true; tx = e.clientX; ty = e.clientY; });
+    b.addEventListener("pointerup", function (e) {
+      if (!tDown) return; tDown = false;
+      if (e.pointerType === "mouse") return;
+      if (Math.hypot(e.clientX - tx, e.clientY - ty) >= 14) return;
+      lastTap = Date.now(); toggle();
+    });
+    b.addEventListener("pointercancel", function () { tDown = false; });
+    b.addEventListener("click", function () { if (Date.now() - lastTap < 700) return; toggle(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "draw") setMode("view"); });
     // close sub-panel when clicking outside
     document.addEventListener("pointerdown", function (e) {
