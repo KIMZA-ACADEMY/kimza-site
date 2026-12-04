@@ -457,7 +457,9 @@
       var canPush = "Notification" in window && Notification.permission === "default";
       panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🔔 الإشعارات</strong><button type="button" data-x style="border:0;background:none;font-size:20px;cursor:pointer;color:inherit">✕</button></div>' +
         (items.length ? items.map(function (x, i) { return '<div style="display:flex;gap:4px;align-items:center;margin-bottom:6px"><a href="' + x.href + '" data-i="' + i + '" style="flex:1;display:flex;gap:8px;align-items:center;padding:10px;border-radius:10px;background:rgba(212,175,55,.14);color:inherit;text-decoration:none"><span style="font-size:1.2rem">' + x.icon + '</span><span>' + KZ.esc(x.text) + "</span></a>" + '<button type="button" data-d="' + i + '" title="إخفاء هذا الإشعار" aria-label="إخفاء هذا الإشعار" style="border:0;background:none;cursor:pointer;color:inherit;font-size:18px;padding:6px;opacity:.7">✕</button>' + "</div>"; }).join("") : '<p style="margin:8px 0;opacity:.75">لا توجد إشعارات جديدة 🎉</p>') +
-        (canPush ? '<button type="button" data-push style="margin-top:6px;width:100%;padding:9px;border-radius:10px;border:1px solid #D4AF37;background:none;color:inherit;cursor:pointer">تفعيل تنبيهات الجهاز أيضاً</button>' : "");
+        (canPush ? '<button type="button" data-push style="margin-top:6px;width:100%;padding:9px;border-radius:10px;border:1px solid #D4AF37;background:none;color:inherit;cursor:pointer">🔔 فعّل تنبيهات الجهاز (تصلك حتى والتطبيق مغلق)</button>' : "") +
+        ("Notification" in window && Notification.permission === "granted" ? '<button type="button" data-ptest style="margin-top:6px;width:100%;padding:9px;border-radius:10px;border:1px solid #D4AF37;background:none;color:inherit;cursor:pointer">📲 أرسل لي إشعاراً تجريبياً</button>' : "") +
+        ("Notification" in window && Notification.permission === "denied" ? '<div style="margin-top:8px;font-size:.85rem;opacity:.85;line-height:1.6">🔕 التنبيهات مقفلة على هذا الجهاز. لتفعيلها: ' + KZ.esc(KZ.pushHelp()) + "</div>" : "");
       panel.querySelector("[data-x]").onclick = function () { panel.remove(); panel = null; };
       panel.querySelectorAll("[data-i]").forEach(function (a) { a.addEventListener("click", function () { try { localStorage.setItem(seenKey, new Date().toISOString()); } catch (e) {} }); });
       panel.querySelectorAll("[data-d]").forEach(function (d) { d.addEventListener("click", function () {
@@ -465,7 +467,9 @@
         try { var m = JSON.parse(localStorage.getItem("kz-bell-dis-" + uid) || "{}"); m[it.key] = raw; localStorage.setItem("kz-bell-dis-" + uid, JSON.stringify(m)); } catch (e) {}
         load(); }); });
       var pb = panel.querySelector("[data-push]");
-      if (pb) pb.onclick = async function () { try { await Notification.requestPermission(); } catch (e) {} if (Notification.permission === "granted") { var ok = await KZ.pushSubscribe(); KZ.toast(ok ? "تم تفعيل التنبيهات 🔔" : "تم التفعيل (تعمل والتطبيق مفتوح)."); } draw(); };
+      if (pb) pb.onclick = async function () { await KZ.pushEnable(); draw(); };
+      var pt = panel.querySelector("[data-ptest]");
+      if (pt) pt.onclick = async function () { await KZ.pushSubscribe(true); KZ.pushTest(); };
     }
     b.addEventListener("click", function () {
       if (panel) { panel.remove(); panel = null; return; }
@@ -692,19 +696,59 @@
   };
   // Web Push: register this device so the server can notify even when the app is closed
   function b64(u) { var p = "=".repeat((4 - u.length % 4) % 4), s = (u + p).replace(/-/g, "+").replace(/_/g, "/"), r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
-  KZ.pushSubscribe = async function () {
+  KZ.pushSubscribe = async function (force) {
     try {
       var key = window.KIMZA_SUPABASE && window.KIMZA_SUPABASE.vapidPublic;
       if (!key || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window) || Notification.permission !== "granted") return false;
       var reg = await navigator.serviceWorker.ready;
       var sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
-      var j = sub.toJSON(), mark = "kz-push-" + (KZ.user ? KZ.user.id : "");
-      if (localStorage.getItem(mark) === j.endpoint) return true;
+      // re-register once a day: the server removes dead devices, and this brings a working one back
+      var j = sub.toJSON(), mark = "kz-push-" + (KZ.user ? KZ.user.id : ""), val = j.endpoint + "|" + new Date().toISOString().slice(0, 10);
+      if (!force && localStorage.getItem(mark) === val) return true;
       var r = await sb.rpc("save_push_sub", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
-      if (!r.error) { try { localStorage.setItem(mark, j.endpoint); } catch (e) {} return true; }
+      if (!r.error) { try { localStorage.setItem(mark, val); } catch (e) {} return true; }
     } catch (e) {}
     return false;
+  };
+  KZ.pushSupported = function () { return "Notification" in window && "serviceWorker" in navigator && "PushManager" in window; };
+  KZ.isIOS = function () { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); };
+  KZ.pushHelp = function () {
+    if (KZ.isIOS()) return "على الآيفون: أضف الموقع إلى الشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية) وافتحه من هناك، ثم فعّل التنبيهات.";
+    if (/Android/i.test(navigator.userAgent)) return "على الأندرويد: إعدادات الجوال ← التطبيقات ← Chrome (أو تطبيق كيمزا) ← الإشعارات ← سماح. ثم اضغط على القفل 🔒 بجانب رابط الموقع ← الأذونات ← الإشعارات ← سماح.";
+    return "اضغط على القفل 🔒 بجانب رابط الموقع في أعلى المتصفح ← الإشعارات ← سماح، ثم حدّث الصفحة.";
+  };
+  KZ.pushTest = async function () {
+    var r = await sb.rpc("push_test");
+    if (r.error) { KZ.toast("تعذر الإرسال: " + r.error.message, true); return; }
+    KZ.toast(r.data > 0 ? "أرسلنا إشعاراً تجريبياً الآن 📲 إن لم يصلك خلال دقيقة، أغلق الموقع وافتحه ثم جرّب مرة أخرى." : "هذا الجهاز غير مسجّل بعد. فعّل التنبيهات أولاً.");
+  };
+  KZ.pushEnable = async function () {
+    if (!KZ.pushSupported()) { KZ.toast(KZ.isIOS() ? KZ.pushHelp() : "هذا المتصفح لا يدعم التنبيهات. جرّب Chrome أو تطبيق الأكاديمية.", true); return false; }
+    try { await Notification.requestPermission(); } catch (e) {}
+    if (Notification.permission !== "granted") { KZ.toast(Notification.permission === "denied" ? "التنبيهات مقفلة. " + KZ.pushHelp() : "لم تُفعَّل التنبيهات.", true); return false; }
+    var ok = await KZ.pushSubscribe(true);
+    if (ok) { KZ.toast("تم تفعيل التنبيهات 🔔 سنرسل لك إشعاراً تجريبياً الآن."); setTimeout(KZ.pushTest, 1200); } else KZ.toast("تعذر تسجيل هذا الجهاز. حدّث الصفحة وجرّب مرة أخرى.", true);
+    return ok;
+  };
+  // a clear one-time invitation (per session) on the home page / teacher panel when notifications are not decided yet
+  KZ.pushAsk = function () {
+    try {
+      if (!KZ.user || !("Notification" in window) || Notification.permission !== "default") return;
+      var page = (location.pathname.split("/").pop() || "").replace(".html", "");
+      if (page !== "dashboard" && page !== "admin") return;
+      if (sessionStorage.getItem("kz-push-asked") || localStorage.getItem("kz-push-never-" + KZ.user.id)) return;
+      if (document.getElementById("kzTourAsk") || document.querySelector("[role=dialog][dir=rtl]")) { setTimeout(KZ.pushAsk, 6000); return; }
+      sessionStorage.setItem("kz-push-asked", "1");
+      var t = KZ.profile && KZ.profile.role !== "student";
+      var c = document.createElement("div"); c.id = "kzPushAsk"; c.setAttribute("dir", "rtl");
+      c.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:19998;width:min(460px,94vw);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);font-family:Tajawal,sans-serif";
+      c.innerHTML = "<strong>🔔 فعّل التنبيهات على هذا الجهاز</strong><p style=\"margin:6px 0 10px;font-size:.9rem;opacity:.85\">" + (t ? "يصلك إشعار على جوالك فور وصول رسالة طالب، أو طالب جديد، أو إيصال دفع، أو أي طلب ينتظرك — حتى والموقع مغلق." : "يصلك إشعار على جوالك عند رسالة من معلمك، أو مهمة جديدة، أو امتحان، أو موعد حصة — حتى والموقع مغلق.") + (KZ.isIOS() && !navigator.standalone ? " (على الآيفون: أضف الموقع إلى الشاشة الرئيسية أولاً.)" : "") + '</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-primary sm" data-y>🔔 فعّل الآن</button><button type="button" class="btn btn-ghost sm" data-n>لاحقاً</button><button type="button" class="btn btn-ghost sm" data-never>لا أريد</button></div>';
+      document.body.appendChild(c);
+      c.querySelector("[data-y]").onclick = function () { c.remove(); KZ.pushEnable(); };
+      c.querySelector("[data-n]").onclick = function () { c.remove(); };
+      c.querySelector("[data-never]").onclick = function () { c.remove(); try { localStorage.setItem("kz-push-never-" + KZ.user.id, "1"); } catch (e) {} KZ.toast("تستطيع تفعيلها لاحقاً من زر الجرس 🔔."); };
+    } catch (e) {}
   };
   KZ.track = function () {
     if (KZ._tracking) return; KZ._tracking = true;
@@ -1120,13 +1164,15 @@
       var ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
       function chips(q) {
         var opts = q.type === "yesno" ? ["نعم", "لا"] : q.type === "rating" ? ["1", "2", "3", "4", "5"] : (q.options || []);
-        return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px">' + opts.map(function (o) { return '<button type="button" class="btn btn-ghost sm" data-q="' + q.id + '" data-v="' + KZ.esc(o) + '">' + KZ.esc(o) + "</button>"; }).join("") + "</div>";
+        return (q.type === "multi" ? '<div class="muted" style="font-size:.85rem">يمكنك اختيار أكثر من إجابة</div>' : "") + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px">' + opts.map(function (o) { return '<button type="button" class="btn btn-ghost sm" data-q="' + q.id + '" data-v="' + KZ.esc(o) + '"' + (q.type === "multi" ? ' data-multi="1"' : "") + ">" + (q.type === "rating" ? KZ.esc(o) + " ⭐" : KZ.esc(o)) + "</button>"; }).join("") + "</div>";
       }
       ov.innerHTML = '<div style="max-width:560px;width:100%;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;padding:20px;line-height:1.7" role="dialog"><h2 style="margin:0 0 4px">📋 ' + KZ.esc(s.title) + "</h2>" + (s.intro ? '<p class="muted" style="margin:0 0 12px">' + KZ.esc(s.intro) + "</p>" : "") +
         qs.map(function (q) { return "<strong>" + KZ.esc(q.q) + "</strong>" + (q.type === "text" ? '<textarea data-t="' + q.id + '" rows="2" maxlength="600" style="width:100%;margin:6px 0 14px"></textarea>' : chips(q)); }).join("") +
         '<div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="csGo" type="button">إرسال</button><button class="btn btn-ghost" id="csLater" type="button">لاحقاً</button> <span id="csMsg" class="muted"></span></div></div>';
       document.body.appendChild(ov);
-      ov.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-q"); ans[k] = b.getAttribute("data-v"); ov.querySelectorAll('[data-q="' + k + '"]').forEach(function (x) { x.className = "btn btn-ghost sm"; }); b.className = "btn btn-primary sm"; }; });
+      ov.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-q"), v = b.getAttribute("data-v");
+        if (b.getAttribute("data-multi")) { var cur = ans[k] ? String(ans[k]).split("، ") : [], i = cur.indexOf(v); if (i >= 0) cur.splice(i, 1); else cur.push(v); if (cur.length) ans[k] = cur.join("، "); else delete ans[k]; b.className = i >= 0 ? "btn btn-ghost sm" : "btn btn-primary sm"; return; }
+        ans[k] = v; ov.querySelectorAll('[data-q="' + k + '"]').forEach(function (x) { x.className = "btn btn-ghost sm"; }); b.className = "btn btn-primary sm"; };});
       ov.querySelector("#csLater").onclick = function () { sk[s.id] = 1; try { sessionStorage.setItem("kz-sv-skip", JSON.stringify(sk)); } catch (e) {} ov.remove(); };
       ov.querySelector("#csGo").onclick = async function () {
         ov.querySelectorAll("[data-t]").forEach(function (t) { if (t.value.trim()) ans[t.getAttribute("data-t")] = t.value.trim(); });
@@ -1733,5 +1779,6 @@
       }
     } catch (e) {}
     setTimeout(ask, 3500);
+    setTimeout(function () { if (KZ.pushAsk) KZ.pushAsk(); }, 9000);
   };
 })();

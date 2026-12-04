@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx8d53ej">
-<link rel="stylesheet" href="app.css?v=mx8d53ej">
+<link rel="stylesheet" href="site.css?v=mx8z4jgf">
+<link rel="stylesheet" href="app.css?v=mx8z4jgf">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx8d53ej"></script>
-<script src="portal-i18n.js?v=mx8d53ej"></script>
-<script src="i18n.js?v=mx8d53ej"></script>
+<script src="app.js?v=mx8z4jgf"></script>
+<script src="portal-i18n.js?v=mx8z4jgf"></script>
+<script src="i18n.js?v=mx8z4jgf"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2327,59 +2327,125 @@
     var nm = await nameMap();
     var sv = (await sb.from("surveys").select("*").order("id", { ascending: false })).data || [];
     var tg = (await sb.from("survey_targets").select("survey_id,user_id").limit(20000)).data || [];
-    var an = (await sb.from("survey_answers").select("survey_id,user_id,answers").limit(20000)).data || [];
+    var an = (await sb.from("survey_answers").select("survey_id,user_id,answers,created_at").limit(20000)).data || [];
     var groups = (await sb.from("student_groups").select("id,name").order("name")).data || [];
-    function parseQs(txt) {
-      return String(txt || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean).map(function (l, i) {
-        var p = l.split("|"), q = p[0].trim(), rest = (p[1] || "").trim(), o;
-        if (!rest || /^(نص|كتابة|text)$/i.test(rest)) o = { type: "text" };
-        else if (/^(تقييم|rating)$/i.test(rest)) o = { type: "rating" };
-        else if (/^(نعم\s*[\/،]?\s*لا|yesno)$/i.test(rest)) o = { type: "yesno" };
-        else o = { type: "choice", options: rest.split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean) };
-        o.id = "q" + (i + 1); o.q = q; return o;
-      });
-    }
-    var h = '<h2 style="margin-top:0">📋 الاستبيانات</h2><p class="muted">أنشئ استبياناً بأسئلتك ثم أرسله متى شئت لمجموعة أو مستوى أو طلاب محدّدين أو طالب واحد. يصل الطالب إشعار ويظهر له الاستبيان عند دخوله.</p>' +
-      '<div class="tile form"><h3 style="margin-top:0">استبيان جديد</h3><div><label for="svT">العنوان</label><input id="svT" maxlength="120"></div><div><label for="svI">مقدمة قصيرة (اختياري)</label><input id="svI" maxlength="300"></div>' +
-      '<div><label for="svQ">الأسئلة (سؤال في كل سطر)</label><textarea id="svQ" rows="6" placeholder="كيف وجدتَ الحصة؟ | ممتازة، جيدة، متوسطة، ضعيفة&#10;قيّم وضوح الشرح | تقييم&#10;هل تريد حصصاً إضافية؟ | نعم/لا&#10;ما اقتراحاتك؟ | نص"></textarea><div class="muted" style="font-size:.85rem">بعد الخط | اكتب: خيارات مفصولة بفاصلة، أو «تقييم» (1-5)، أو «نعم/لا»، أو «نص» (إجابة مكتوبة). بدون خط = إجابة مكتوبة.</div></div>' +
-      '<div class="btns"><button class="btn btn-primary" id="svAdd" type="button">حفظ الاستبيان</button></div></div>';
+    var TYPES = [["choice", "اختيار واحد"], ["multi", "اختيار متعدد"], ["rating", "تقييم من 1 إلى 5"], ["yesno", "نعم / لا"], ["text", "إجابة مكتوبة"]];
+    var C = function (q, t, o) { return { q: q, type: t, options: o || [] }; };
+    var TPL = [
+      ["😊 رضا الطلاب عن الدروس", "رأيك يساعدنا نحسّن الدروس لك.", [C("كيف وجدت دروس هذا الأسبوع؟", "choice", ["ممتازة", "جيدة", "متوسطة", "صعبة"]), C("قيّم وضوح الشرح", "rating"), C("هل سرعة الدرس مناسبة لك؟", "choice", ["بطيئة", "مناسبة", "سريعة"]), C("ما أكثر شيء أعجبك؟", "text"), C("ما الذي تريد أن نحسّنه؟", "text")]],
+      ["🗓 الأوقات المناسبة للحصص", "اختر الأوقات التي تناسبك لنرتّب المواعيد.", [C("ما الأيام المناسبة لك؟", "multi", ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]), C("ما الفترة المناسبة؟", "multi", ["الصباح", "الظهر", "العصر", "المغرب", "الليل"]), C("هل تفضّل حصصاً أطول أم أكثر عدداً؟", "choice", ["أطول", "أكثر عدداً", "لا فرق"])]],
+      ["👨‍🏫 تقييم المعلم والشرح", "تقييمك سري ويساعد المعلم على التطوير.", [C("قيّم المعلم بشكل عام", "rating"), C("هل يجيب المعلم عن أسئلتك بوضوح؟", "choice", ["دائماً", "غالباً", "أحياناً", "نادراً"]), C("هل تشعر بالراحة في المشاركة أثناء الحصة؟", "yesno"), C("نصيحة للمعلم", "text")]],
+      ["🎯 ماذا تريد أن تتعلّم؟", "ساعدنا نختار المواضيع القادمة.", [C("ما المهارة التي تريد التركيز عليها؟", "multi", ["المحادثة", "الاستماع", "القراءة", "الكتابة", "القواعد", "المفردات", "النطق"]), C("ما هدفك من تعلّم الإنجليزية؟", "choice", ["الدراسة", "العمل", "السفر", "اختبار IELTS أو TOEFL", "هواية"]), C("موضوع تحب أن نتحدث عنه", "text")]],
+      ["📝 قبل الامتحان", "لنتأكد أنك مستعد.", [C("هل تشعر أنك مستعد للامتحان؟", "choice", ["مستعد جداً", "مستعد", "قليلاً", "غير مستعد"]), C("ما الجزء الأصعب عليك؟", "multi", ["الكلمات", "القواعد", "القصة", "الاستماع", "الكتابة"]), C("هل تريد حصة مراجعة إضافية؟", "yesno")]],
+      ["🏁 نهاية المستوى", "شكراً لأنك أكملت المستوى! رأيك مهم لنا.", [C("قيّم المستوى بشكل عام", "rating"), C("كم تحسّنت إنجليزيتك في هذا المستوى؟", "choice", ["كثيراً", "متوسط", "قليلاً"]), C("هل ستكمل المستوى التالي؟", "choice", ["نعم بالتأكيد", "ربما", "لا"]), C("هل تنصح أصدقاءك بالأكاديمية؟", "yesno"), C("كلمة أخيرة لنا", "text")]],
+      ["📱 تجربة الموقع والتطبيق", "ساعدنا نجعل الموقع أسهل لك.", [C("هل الموقع سهل الاستخدام؟", "rating"), C("من أين تستخدم الموقع غالباً؟", "choice", ["الجوال (المتصفح)", "تطبيق الأندرويد", "الكمبيوتر"]), C("ما الأقسام التي تستخدمها أكثر؟", "multi", ["المراجعة", "الدروس والقصة", "الواجب", "المجتمع", "الرسائل", "القرآن والأذكار", "المكتبة"]), C("هل واجهت مشكلة؟ صفها", "text")]],
+      ["💳 الدفع والاشتراك", "لنسهّل عليك الدفع.", [C("ما طريقة الدفع الأسهل لك؟", "choice", ["تحويل بنكي", "محفظة إلكترونية", "حوالة", "نقداً"]), C("هل يناسبك موعد الدفع الحالي؟", "yesno"), C("ملاحظاتك عن الدفع", "text")]],
+      ["✍️ استبيان فارغ", "", [C("", "choice", ["", ""])]]
+    ];
+    var draft = null, editId = null;
+    var h = '<h2 style="margin-top:0">📋 الاستبيانات</h2><p class="muted">اختر قالباً جاهزاً أو ابدأ من الصفر، عدّل الأسئلة بالأزرار، ثم احفظ وأرسل. يصل الطلاب إشعار ويظهر لهم الاستبيان عند دخولهم.</p>' +
+      '<div class="tile"><h3 style="margin-top:0">✨ ابدأ من قالب</h3><div class="btns" id="svTpl">' + TPL.map(function (t, i) { return '<button type="button" class="btn btn-ghost sm" data-tpl="' + i + '">' + esc(t[0]) + "</button>"; }).join("") + '</div><div id="svB"></div></div>';
     h += sv.map(function (s) {
       var sent = tg.filter(function (x) { return x.survey_id === s.id; }).length, got = an.filter(function (x) { return x.survey_id === s.id; }).length;
-      return '<div class="tile" style="margin-top:12px" data-sv="' + s.id + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(s.title) + '</strong> ' + (s.closed ? '<span class="badge">مغلق</span>' : "") + '<div class="muted">' + (s.questions || []).length + " أسئلة · أُرسل إلى " + sent + " · أجاب " + got + '</div></div><div class="btns">' +
-        '<button class="btn btn-primary sm" data-send="' + s.id + '" type="button">📤 إرسال</button><button class="btn btn-ghost sm" data-res="' + s.id + '" type="button">📊 النتائج</button><button class="btn btn-ghost sm" data-cl="' + s.id + '" type="button">' + (s.closed ? "فتح" : "إغلاق") + '</button><button class="btn danger sm" data-dl="' + s.id + '" type="button">حذف</button></div></div><div data-box="' + s.id + '"></div></div>';
-    }).join("");
+      return '<div class="tile" style="margin-top:12px" data-sv="' + s.id + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(s.title) + "</strong> " + (s.closed ? '<span class="badge">مغلق</span>' : '<span class="badge ok">مفتوح</span>') + (s.anonymous ? ' <span class="badge">بدون أسماء</span>' : "") + '<div class="muted">' + (s.questions || []).length + " أسئلة · أُرسل إلى " + sent + " · أجاب " + got + (sent ? " (" + Math.round(got * 100 / sent) + "%)" : "") + '</div></div><div class="btns">' +
+        '<button class="btn btn-primary sm" data-send="' + s.id + '" type="button">📤 إرسال</button><button class="btn btn-ghost sm" data-res="' + s.id + '" type="button">📊 النتائج</button><button class="btn btn-ghost sm" data-ed="' + s.id + '" type="button">✏️ تعديل</button><button class="btn btn-ghost sm" data-cp="' + s.id + '" type="button">📄 نسخة</button><button class="btn btn-ghost sm" data-cl="' + s.id + '" type="button">' + (s.closed ? "فتح" : "إغلاق") + '</button><button class="btn danger sm" data-dl="' + s.id + '" type="button">حذف</button></div></div><div data-box="' + s.id + '"></div></div>';
+    }).join("") || '<p class="muted" style="margin-top:12px">لا استبيانات بعد. ابدأ بقالب من الأعلى.</p>';
     view.innerHTML = h;
-    $("svAdd").addEventListener("click", async function () {
-      var t = $("svT").value.trim(), qs = parseQs($("svQ").value); if (!t || !qs.length) { KZ.toast("اكتب العنوان وسؤالاً واحداً على الأقل.", true); return; }
-      var r = await sb.from("surveys").insert({ title: t, intro: $("svI").value.trim() || null, questions: qs }); KZ.toast(r.error ? "تعذر الحفظ." : "حُفظ ✅", !!r.error); if (!r.error) VIEWS.surveys();
-    });
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    function startDraft(d, id) { draft = d; editId = id || null; drawB(); var b = $("svB"); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    view.querySelectorAll("[data-tpl]").forEach(function (b) { b.onclick = function () { var t = TPL[+b.getAttribute("data-tpl")]; startDraft({ title: t[0].replace(/^\S+\s/, "").replace("استبيان فارغ", ""), intro: t[1], anonymous: false, questions: clone(t[2]) }); }; });
+    function drawB() {
+      var b = $("svB"); if (!draft) { b.innerHTML = ""; return; }
+      b.innerHTML = '<div class="form" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">' + (editId ? '<div class="infobox">تعدّل استبياناً محفوظاً. إن كان فيه إجابات، فتغيير الأسئلة قد يربك النتائج القديمة.</div>' : "") +
+        '<div class="grid2"><div><label>العنوان</label><input id="sbT" maxlength="120" value="' + esc(draft.title) + '" placeholder="مثلاً: رأيك في دروس الأسبوع"></div><div><label>مقدمة قصيرة (اختياري)</label><input id="sbI" maxlength="300" value="' + esc(draft.intro || "") + '"></div></div>' +
+        '<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sbA" style="width:18px;height:18px"' + (draft.anonymous ? " checked" : "") + '> بدون أسماء (لا تظهر لي أسماء من أجابوا في النتائج)</label>' +
+        draft.questions.map(function (q, i) {
+          var opts = q.type === "choice" || q.type === "multi";
+          return '<div class="tile" style="margin-top:10px;padding:12px" data-qi="' + i + '"><div class="row" style="border:0;padding:0"><strong>سؤال ' + (i + 1) + '</strong><span class="btns"><button type="button" class="btn btn-ghost sm" data-up="' + i + '"' + (i ? "" : " disabled") + ' aria-label="للأعلى">▲</button><button type="button" class="btn btn-ghost sm" data-dn="' + i + '"' + (i < draft.questions.length - 1 ? "" : " disabled") + ' aria-label="للأسفل">▼</button><button type="button" class="btn btn-ghost sm" data-dq="' + i + '" aria-label="حذف السؤال">🗑</button></span></div>' +
+            '<input data-qq="' + i + '" value="' + esc(q.q) + '" placeholder="اكتب السؤال هنا" maxlength="300" style="margin-top:6px">' +
+            '<select data-qt="' + i + '" data-nosearch style="margin-top:6px">' + TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === q.type ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select>" +
+            (opts ? '<div style="margin-top:6px">' + (q.options || []).map(function (o, j) { return '<div style="display:flex;gap:6px;margin-top:4px"><input data-qo="' + i + ":" + j + '" value="' + esc(o) + '" placeholder="خيار ' + (j + 1) + '" maxlength="80" style="flex:1"><button type="button" class="btn btn-ghost sm" data-do="' + i + ":" + j + '" aria-label="حذف الخيار">✕</button></div>'; }).join("") + '<button type="button" class="btn btn-ghost sm" data-ao="' + i + '" style="margin-top:6px">+ خيار</button></div>' : '<div class="muted" style="font-size:.85rem;margin-top:4px">' + (q.type === "rating" ? "يختار الطالب من 1 إلى 5" : q.type === "yesno" ? "يختار الطالب: نعم أو لا" : "يكتب الطالب إجابته بنفسه") + "</div>") + "</div>";
+        }).join("") +
+        '<div class="btns" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="sbQ">+ سؤال جديد</button></div>' +
+        '<div class="btns" style="margin-top:12px"><button type="button" class="btn btn-primary" id="sbS">💾 حفظ</button><button type="button" class="btn btn-primary" id="sbSS">💾 حفظ ثم إرسال</button><button type="button" class="btn btn-ghost" id="sbP">👁 معاينة</button><button type="button" class="btn btn-ghost" id="sbX">إلغاء</button></div><div id="sbPv"></div></div>';
+      var sync = function () { draft.title = $("sbT").value; draft.intro = $("sbI").value; draft.anonymous = $("sbA").checked; b.querySelectorAll("[data-qq]").forEach(function (x) { draft.questions[+x.getAttribute("data-qq")].q = x.value; }); b.querySelectorAll("[data-qo]").forEach(function (x) { var a = x.getAttribute("data-qo").split(":"); draft.questions[+a[0]].options[+a[1]] = x.value; }); };
+      b.querySelectorAll("input,select").forEach(function (x) { x.addEventListener("input", sync); });
+      b.querySelectorAll("[data-qt]").forEach(function (x) { x.onchange = function () { sync(); var q = draft.questions[+x.getAttribute("data-qt")]; q.type = x.value; if ((q.type === "choice" || q.type === "multi") && (!q.options || q.options.length < 2)) q.options = (q.options || []).concat(["", ""]).slice(0, Math.max(2, (q.options || []).length)); drawB(); }; });
+      b.querySelectorAll("[data-ao]").forEach(function (x) { x.onclick = function () { sync(); var q = draft.questions[+x.getAttribute("data-ao")]; if (q.options.length >= 12) { KZ.toast("الحد 12 خياراً."); return; } q.options.push(""); drawB(); var ins = b.querySelectorAll('[data-qo^="' + x.getAttribute("data-ao") + ':"]'); if (ins.length) ins[ins.length - 1].focus(); }; });
+      b.querySelectorAll("[data-do]").forEach(function (x) { x.onclick = function () { sync(); var a = x.getAttribute("data-do").split(":"); draft.questions[+a[0]].options.splice(+a[1], 1); drawB(); }; });
+      b.querySelectorAll("[data-dq]").forEach(function (x) { x.onclick = function () { sync(); draft.questions.splice(+x.getAttribute("data-dq"), 1); if (!draft.questions.length) draft.questions.push(C("", "choice", ["", ""])); drawB(); }; });
+      b.querySelectorAll("[data-up]").forEach(function (x) { x.onclick = function () { sync(); var i = +x.getAttribute("data-up"), q = draft.questions; var t = q[i]; q[i] = q[i - 1]; q[i - 1] = t; drawB(); }; });
+      b.querySelectorAll("[data-dn]").forEach(function (x) { x.onclick = function () { sync(); var i = +x.getAttribute("data-dn"), q = draft.questions; var t = q[i]; q[i] = q[i + 1]; q[i + 1] = t; drawB(); }; });
+      $("sbQ").onclick = function () { sync(); if (draft.questions.length >= 25) { KZ.toast("الحد 25 سؤالاً."); return; } draft.questions.push(C("", "choice", ["", ""])); drawB(); var all = b.querySelectorAll("[data-qq]"); all[all.length - 1].focus(); };
+      $("sbX").onclick = function () { draft = null; editId = null; drawB(); };
+      $("sbP").onclick = function () { sync(); var pv = $("sbPv"), qs = clean(); pv.innerHTML = '<div class="tile" style="margin-top:10px;border:2px dashed var(--gold)"><strong>👁 هكذا يراه الطالب: ' + esc(draft.title) + "</strong>" + (draft.intro ? '<p class="muted">' + esc(draft.intro) + "</p>" : "") + qs.map(function (q) { var o = q.type === "rating" ? ["1", "2", "3", "4", "5"] : q.type === "yesno" ? ["نعم", "لا"] : q.options; return '<p style="margin:10px 0 4px"><strong>' + esc(q.q) + (q.type === "multi" ? " <span class=\"muted\">(يمكن اختيار أكثر من واحد)</span>" : "") + "</strong></p>" + (q.type === "text" ? '<textarea rows="2" disabled style="width:100%"></textarea>' : '<div class="btns">' + o.map(function (x) { return '<span class="btn btn-ghost sm">' + esc(x) + "</span>"; }).join("") + "</div>"); }).join("") + "</div>"; };
+      function clean() { return draft.questions.map(function (q, i) { var o = { id: "q" + (i + 1), q: String(q.q || "").trim(), type: q.type }; if (q.type === "choice" || q.type === "multi") o.options = (q.options || []).map(function (x) { return String(x || "").trim(); }).filter(Boolean); return o; }).filter(function (q) { return q.q; }); }
+      async function save(thenSend) {
+        sync(); var t = draft.title.trim(), qs = clean();
+        if (!t) { KZ.toast("اكتب عنوان الاستبيان.", true); $("sbT").focus(); return; }
+        if (!qs.length) { KZ.toast("اكتب سؤالاً واحداً على الأقل.", true); return; }
+        var bad = qs.filter(function (q) { return (q.type === "choice" || q.type === "multi") && q.options.length < 2; })[0];
+        if (bad) { KZ.toast("السؤال «" + bad.q.slice(0, 30) + "» يحتاج خيارين على الأقل.", true); return; }
+        var row = { title: t, intro: (draft.intro || "").trim() || null, anonymous: !!draft.anonymous, questions: qs };
+        var r = editId ? await sb.from("surveys").update(row).eq("id", editId).select("id").single() : await sb.from("surveys").insert(row).select("id").single();
+        if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return; }
+        KZ.toast("حُفظ الاستبيان ✅"); var id = r.data.id; draft = null; editId = null;
+        await VIEWS.surveys(); if (thenSend) { var sb2 = view.querySelector('[data-send="' + id + '"]'); if (sb2) { sb2.click(); sb2.scrollIntoView({ behavior: "smooth", block: "center" }); } }
+      }
+      $("sbS").onclick = function () { save(false); }; $("sbSS").onclick = function () { save(true); };
+    }
+    var byId = function (id) { return sv.filter(function (x) { return x.id === id; })[0]; };
+    var fromSaved = function (s) { return { title: s.title, intro: s.intro || "", anonymous: !!s.anonymous, questions: (s.questions || []).map(function (q) { return { q: q.q, type: q.type, options: (q.options || []).slice() }; }) }; };
+    view.querySelectorAll("[data-ed]").forEach(function (b) { b.onclick = function () { var s = byId(+b.getAttribute("data-ed")); startDraft(fromSaved(s), s.id); }; });
+    view.querySelectorAll("[data-cp]").forEach(function (b) { b.onclick = function () { var d = fromSaved(byId(+b.getAttribute("data-cp"))); d.title = d.title + " (نسخة)"; startDraft(d); }; });
     view.querySelectorAll("[data-cl]").forEach(function (b) { b.addEventListener("click", async function () { var id = b.getAttribute("data-cl"), s = sv.filter(function (x) { return String(x.id) === id; })[0]; await sb.from("surveys").update({ closed: !s.closed }).eq("id", id); VIEWS.surveys(); }); });
     view.querySelectorAll("[data-dl]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("حذف الاستبيان وكل إجاباته؟")) return; await sb.from("surveys").delete().eq("id", b.getAttribute("data-dl")); VIEWS.surveys(); }); });
     view.querySelectorAll("[data-send]").forEach(function (b) { b.addEventListener("click", function () {
-      var id = Number(b.getAttribute("data-send")), box = view.querySelector('[data-box="' + id + '"]');
-      box.innerHTML = '<div class="form" style="margin-top:10px"><div class="grid2"><div><label>إلى من؟</label><select id="sa' + id + '" data-nosearch><option value="all">كل الطلاب النشطين</option>' + LEVELS.map(function (l) { return '<option value="L:' + l + '">مستوى ' + l + "</option>"; }).join("") + groups.map(function (g) { return '<option value="G:' + g.id + '">مجموعة: ' + esc(g.name) + "</option>"; }).join("") + '<option value="U">طلاب محدّدون (أرقام أو أسماء مستخدمين)</option></select></div><div><label>الأرقام / أسماء المستخدمين (سطر لكل طالب)</label><textarea id="su' + id + '" rows="3" dir="ltr"></textarea></div></div><div class="btns"><button class="btn btn-primary" id="sg' + id + '" type="button">إرسال الآن</button></div></div>';
-      document.getElementById("sg" + id).addEventListener("click", async function () {
-        var a = document.getElementById("sa" + id).value, ids = [], act = nm.list.filter(function (p) { return p.status === "active"; });
+      var id = Number(b.getAttribute("data-send")), box = view.querySelector('[data-box="' + id + '"]'), act = nm.list.filter(function (p) { return p.status === "active"; }), pick = {};
+      var already = {}; tg.filter(function (x) { return x.survey_id === id; }).forEach(function (x) { already[x.user_id] = 1; });
+      box.innerHTML = '<div class="form" style="margin-top:10px"><label>إلى من؟</label><select id="sa' + id + '" data-nosearch><option value="all">كل الطلاب النشطين (' + act.length + ")</option>" + LEVELS.map(function (l) { return '<option value="L:' + l + '">مستوى ' + l + "</option>"; }).join("") + groups.map(function (g) { return '<option value="G:' + g.id + '">مجموعة: ' + esc(g.name) + "</option>"; }).join("") + '<option value="pick">أختار الطلاب بنفسي</option></select>' +
+        '<div id="sp' + id + '" hidden style="margin-top:8px"><input id="sq' + id + '" placeholder="🔎 ابحث بالاسم أو الرقم" autocomplete="off"><div class="btns" style="margin:6px 0"><button type="button" class="btn btn-ghost sm" id="sx' + id + '">تحديد الظاهرين</button><button type="button" class="btn btn-ghost sm" id="sz' + id + '">إلغاء التحديد</button><span class="muted" id="sn' + id + '"></span></div><div id="sl' + id + '" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px"></div></div>' +
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="sk' + id + '" checked style="width:18px;height:18px"> تخطّي من أُرسل لهم من قبل</label><div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="sg' + id + '" type="button">📤 أرسل الآن</button></div></div>';
+      var G = function (k) { return document.getElementById(k + id); };
+      var drawP = function () { var q = G("sq").value.trim().toLowerCase(); var l = act.filter(function (p) { return !q || ((p.full_name || "") + " " + (p.username || "")).toLowerCase().indexOf(q) >= 0; }); G("sl").innerHTML = l.map(function (p) { return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-pk="' + p.id + '"' + (pick[p.id] ? " checked" : "") + ' style="width:18px;height:18px">' + esc(p.full_name) + ' <span class="muted en">' + esc(p.username || "") + " · " + esc(p.level || "") + "</span>" + (already[p.id] ? ' <span class="badge">أُرسل</span>' : "") + "</label>"; }).join("") || '<p class="muted">لا نتائج</p>'; G("sl").querySelectorAll("[data-pk]").forEach(function (c) { c.onchange = function () { if (c.checked) pick[c.getAttribute("data-pk")] = 1; else delete pick[c.getAttribute("data-pk")]; G("sn").textContent = "المحدّد: " + Object.keys(pick).length; }; }); G("sn").textContent = "المحدّد: " + Object.keys(pick).length; return l; };
+      G("sa").onchange = function () { G("sp").hidden = this.value !== "pick"; if (this.value === "pick") drawP(); };
+      G("sq").oninput = drawP;
+      G("sx").onclick = function () { drawP().forEach(function (p) { pick[p.id] = 1; }); drawP(); };
+      G("sz").onclick = function () { pick = {}; drawP(); };
+      G("sg").addEventListener("click", async function () {
+        var a = G("sa").value, ids = [];
         if (a === "all") ids = act.map(function (p) { return p.id; });
         else if (a.indexOf("L:") === 0) ids = act.filter(function (p) { return p.level === a.slice(2) || (p.completed_levels || []).indexOf(a.slice(2)) >= 0; }).map(function (p) { return p.id; });
         else if (a.indexOf("G:") === 0) ids = ((await sb.from("group_members").select("user_id").eq("group_id", a.slice(2))).data || []).map(function (x) { return x.user_id; });
-        else { var wants = document.getElementById("su" + id).value.split(/\n|,/).map(function (x) { return x.trim().replace(/^\+?967/, "").toLowerCase(); }).filter(Boolean); ids = act.filter(function (p) { var u = String(p.username || "").toLowerCase().replace(/^\+?967/, ""); return wants.indexOf(u) >= 0; }).map(function (p) { return p.id; }); }
-        if (!ids.length) { KZ.toast("لا طلاب مطابقون.", true); return; }
-        if (!confirm("إرسال الاستبيان إلى " + ids.length + " طالباً؟")) return;
-        var r = await sb.rpc("teacher_send_survey", { p_survey: id, p_users: ids }); KZ.toast(r.error ? "تعذر الإرسال." : "أُرسل إلى " + ids.length + " ✅", !!r.error); if (!r.error) VIEWS.surveys();
+        else ids = Object.keys(pick);
+        if (G("sk").checked) ids = ids.filter(function (u) { return !already[u]; });
+        if (!ids.length) { KZ.toast(a === "pick" ? "حدّد طالباً واحداً على الأقل." : "لا طلاب جدد لهذا الاختيار.", true); return; }
+        if (!confirm("إرسال الاستبيان إلى " + ids.length + " طالباً؟ يصلهم إشعار على أجهزتهم.")) return;
+        this.disabled = true;
+        var r = await sb.rpc("teacher_send_survey", { p_survey: id, p_users: ids }); KZ.toast(r.error ? "تعذر الإرسال." : "أُرسل إلى " + ids.length + " ✅", !!r.error); if (!r.error) VIEWS.surveys(); else this.disabled = false;
       });
     }); });
     view.querySelectorAll("[data-res]").forEach(function (b) { b.addEventListener("click", function () {
-      var id = Number(b.getAttribute("data-res")), s = sv.filter(function (x) { return x.id === id; })[0], box = view.querySelector('[data-box="' + id + '"]'), rows = an.filter(function (x) { return x.survey_id === id; });
+      var id = Number(b.getAttribute("data-res")), s = byId(id), box = view.querySelector('[data-box="' + id + '"]'), rows = an.filter(function (x) { return x.survey_id === id; });
       var done = {}; rows.forEach(function (x) { done[x.user_id] = 1; });
       var waiting = tg.filter(function (x) { return x.survey_id === id && !done[x.user_id]; }).map(function (x) { return (nm.map[x.user_id] || {}).full_name || "؟"; });
-      var out = '<div style="margin-top:10px">' + (s.questions || []).map(function (q) {
-        var vals = rows.map(function (r) { return r.answers && r.answers[q.id]; }).filter(function (v) { return v !== undefined && v !== ""; });
-        if (q.type === "text") return "<p><strong>" + esc(q.q) + "</strong></p>" + (vals.length ? vals.map(function (v) { return '<div class="muted" style="border-inline-start:3px solid var(--gold);padding:2px 8px;margin:4px 0">' + esc(v) + "</div>"; }).join("") : '<div class="muted">لا إجابات بعد</div>');
-        var c = {}; vals.forEach(function (v) { c[v] = (c[v] || 0) + 1; });
-        return "<p><strong>" + esc(q.q) + "</strong></p>" + (Object.keys(c).length ? Object.keys(c).sort(function (a, z) { return c[z] - c[a]; }).map(function (k) { return '<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="min-width:120px">' + esc(k) + '</span><i style="display:block;height:10px;border-radius:6px;background:var(--gold);width:' + Math.round(c[k] / vals.length * 200) + 'px"></i> ' + c[k] + "</div>"; }).join("") : '<div class="muted">لا إجابات بعد</div>');
+      var split = function (q, v) { return q.type === "multi" ? String(v).split("، ").filter(Boolean) : [String(v)]; };
+      var out = '<div style="margin-top:10px">' + (rows.length ? '<div class="btns"><button type="button" class="btn btn-ghost sm" id="csv' + id + '">⬇ تنزيل النتائج (Excel)</button></div>' : "") + (s.questions || []).map(function (q) {
+        var vals = rows.map(function (r) { return r.answers && r.answers[q.id]; }).filter(function (v) { return v !== undefined && v !== null && v !== ""; });
+        if (q.type === "text") return "<p><strong>" + esc(q.q) + "</strong></p>" + (vals.length ? rows.filter(function (r) { return r.answers && r.answers[q.id]; }).map(function (r) { return '<div class="muted" style="border-inline-start:3px solid var(--gold);padding:2px 8px;margin:4px 0">' + esc(r.answers[q.id]) + (s.anonymous ? "" : ' <span style="opacity:.7">— ' + esc((nm.map[r.user_id] || {}).full_name || "") + "</span>") + "</div>"; }).join("") : '<div class="muted">لا إجابات بعد</div>');
+        var c = {}, n = 0; vals.forEach(function (v) { split(q, v).forEach(function (x) { c[x] = (c[x] || 0) + 1; }); n++; });
+        var avg = q.type === "rating" && vals.length ? (vals.reduce(function (t, v) { return t + (+v || 0); }, 0) / vals.length).toFixed(1) : null;
+        return "<p><strong>" + esc(q.q) + "</strong>" + (avg ? ' <span class="badge gold">المتوسط ' + avg + " / 5 ⭐</span>" : "") + "</p>" + (Object.keys(c).length ? Object.keys(c).sort(function (a, z) { return c[z] - c[a]; }).map(function (k) { var pc = Math.round(c[k] * 100 / Math.max(1, n)); return '<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="min-width:120px">' + esc(k) + '</span><i style="display:block;height:10px;border-radius:6px;background:var(--gold);width:' + Math.max(2, pc * 2) + 'px"></i><span class="muted">' + c[k] + " (" + pc + "%)</span></div>"; }).join("") : '<div class="muted">لا إجابات بعد</div>');
       }).join("") + (waiting.length ? '<p class="muted">لم يجيبوا بعد (' + waiting.length + "): " + esc(waiting.join("، ")) + "</p>" : "") + "</div>";
       box.innerHTML = out;
+      var cb = document.getElementById("csv" + id);
+      if (cb) cb.onclick = function () {
+        var qs = s.questions || [], q2 = function (v) { v = String(v == null ? "" : v); return '"' + v.replace(/"/g, '""') + '"'; };
+        var lines = [[s.anonymous ? "#" : "الطالب", "التاريخ"].concat(qs.map(function (q) { return q.q; })).map(q2).join(",")];
+        rows.forEach(function (r, i) { lines.push([s.anonymous ? i + 1 : (nm.map[r.user_id] || {}).full_name || "", KZ.fmtDate(r.created_at)].concat(qs.map(function (q) { return (r.answers || {})[q.id] || ""; })).map(q2).join(",")); });
+        var bl = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = (s.title || "survey").slice(0, 40) + ".csv"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      };
     }); });
   };
 
