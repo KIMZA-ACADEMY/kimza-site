@@ -1264,7 +1264,7 @@
     var ctx = cv.getContext("2d");
     // compact vertical strip (column of icon buttons, no large popup)
     var strip = document.createElement("div"); strip.id = "kzPenP"; strip.hidden = true;
-    strip.style.cssText = "position:fixed;z-index:902;display:flex;flex-direction:column;gap:6px;align-items:center;background:rgba(11,31,68,.92);border:2px solid #D4AF37;border-radius:28px;padding:8px 6px;box-shadow:0 8px 28px rgba(0,0,0,.45)";
+    strip.style.cssText = "position:fixed;z-index:902;display:none;flex-direction:column;gap:6px;align-items:center;background:rgba(11,31,68,.92);border:2px solid #D4AF37;border-radius:28px;padding:8px 6px;box-shadow:0 8px 28px rgba(0,0,0,.45)";
     // sub-panel for colour / thickness (appears beside the strip)
     var sub = document.createElement("div"); sub.id = "kzPenSub"; sub.hidden = true;
     sub.style.cssText = "position:fixed;z-index:903;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:160px";
@@ -1370,7 +1370,7 @@
       }
     }
     function toggle(on) {
-      stripOpen = on === undefined ? !stripOpen : on; strip.hidden = !stripOpen;
+      stripOpen = on === undefined ? !stripOpen : on; strip.hidden = !stripOpen; strip.style.display = stripOpen ? "flex" : "none";
       if (!stripOpen) { sub.hidden = true; subOpen = ""; }
       if (stripOpen) { if (mode === "off") setMode("draw"); buildStrip(); }
     }
