@@ -90,11 +90,33 @@
     [/^تحميل الحزمة \((.+)\)$/, "Download the deck ($1)"], [/^(\d+) دقيقة\.$/, "$1 minutes."], [/^المدة: (\d+) دقيقة/, "Duration: $1 minutes"]
   ];
   var origText = new WeakMap(), origAttr = new WeakMap();
-  function tr(s) {
-    var t = s.trim(); if (!t) return null;
-    if (DICT[t]) return DICT[t];
-    for (var i = 0; i < PATTERNS.length; i++) if (PATTERNS[i][0].test(t)) return t.replace(PATTERNS[i][0], PATTERNS[i][1]);
+  var AR = /[؀-ۿ]/;
+  var RUN = /[؀-ۿ«(][؀-ۿ\s،؛؟!.:«»()\-–—ـ\/]*/g;
+  function big() { return window.KZ_I18N_EN || {}; }
+  function look(k) {
+    var B = big(); k = k.replace(/\s+/g, " ").trim(); if (!k) return null;
+    if (DICT[k]) return DICT[k]; if (B[k]) return B[k];
+    var core = k.replace(/^[\s«(:،\-–—\/]+|[\s(،:\-–—\/]+$/g, "").trim();
+    if (/\)$/.test(core) && core.indexOf("(") < 0) core = core.replace(/\)+$/, "").trim();
+    if (/»$/.test(core) && core.indexOf("«") < 0) core = core.replace(/»+$/, "").trim();
+    if (/^«/.test(core) && core.indexOf("»") < 0) core = core.replace(/^«+/, "").trim();
+    if (core !== k && (DICT[core] || B[core])) return k.replace(core, DICT[core] || B[core]);
+    var noDot = core.replace(/[.!؟?]+$/, ""); if (noDot !== core && (DICT[noDot] || B[noDot])) return k.replace(noDot, DICT[noDot] || B[noDot]);
     return null;
+  }
+  function tr(s) {
+    var t = s.trim(); if (!t || !AR.test(t)) return null;
+    if (DICT[t]) return DICT[t];
+    var B = big(); if (B[t]) return B[t];
+    for (var i = 0; i < PATTERNS.length; i++) if (PATTERNS[i][0].test(t)) return t.replace(PATTERNS[i][0], PATTERNS[i][1]);
+    // translate each Arabic piece of a mixed text (e.g. "حاضر 3 من 7" -> "Present 3 of 7")
+    var changed = false, out = t.replace(RUN, function (run) { var r = look(run);
+      if (r === null) { // try sentence by sentence / part by part
+        var parts = run.split(/((?:[.!؟?])\s+|\s*[()،:؛]\s*)/), any = false;
+        r = parts.map(function (p) { if (!/[؀-ۿ]/.test(p)) return p; var x = look(p); if (x === null) return p; any = true; var l = p.match(/^\s*/)[0], tr2 = p.match(/\s*$/)[0]; return l + x + tr2; }).join("");
+        if (!any) return run;
+      } changed = true; var lead = run.match(/^\s*/)[0], trail = run.match(/\s*$/)[0]; return lead + r + trail; });
+    return changed ? out.replace(/،/g, ",").replace(/؟/g, "?").replace(/؛/g, ";") : null;
   }
   function walk(node, toEn) {
     if (!node) return;
@@ -116,7 +138,36 @@
     for (var c = node.firstChild; c; c = c.nextSibling) walk(c, toEn);
   }
   var obs = null, busy = false;
+  var loading = false;
+  function loadBig(cb) {
+    if (window.KZ_I18N_EN) return cb();
+    if (loading) return; loading = true;
+    var src = (document.querySelector('script[src*="portal-i18n.js"]') || {}).src || "";
+    var sc = document.createElement("script"); sc.src = src ? src.replace(/portal-i18n\.js[^/]*$/, "i18n-en.js?v=2") : "i18n-en.js";
+    sc.onload = function () { loading = false; cb(); }; sc.onerror = function () { loading = false; cb(); };
+    document.head.appendChild(sc);
+  }
+  var _alert = window.alert, _confirm = window.confirm, _prompt = window.prompt;
+  window.alert = function (m) { return _alert.call(window, get("kimza-lang") === "en" ? (tr(String(m)) || m) : m); };
+  window.confirm = function (m) { return _confirm.call(window, get("kimza-lang") === "en" ? (tr(String(m)) || m) : m); };
+  window.prompt = function (m, d) { return _prompt.call(window, get("kimza-lang") === "en" ? (tr(String(m)) || m) : m, d); };
+  // dates and times: when English is on, Arabic locales ("ar", "ar-SA-u-ca-islamic"...) format in English
+  function enOn() { return get("kimza-lang") === "en"; }
+  function fixLoc(l) { if (!enOn()) return l; if (typeof l === "string" && /^ar/i.test(l)) return l.replace(/^ar(-[A-Za-z]{2})?/i, "en-GB"); return l; }
+  ["toLocaleString", "toLocaleDateString", "toLocaleTimeString"].forEach(function (m) {
+    var f = Date.prototype[m]; Date.prototype[m] = function (l, o) { return f.call(this, fixLoc(l), o); };
+  });
+  try {
+    var DTF = Intl.DateTimeFormat;
+    var W = function (l, o) { return new DTF(fixLoc(l), o); }; W.prototype = DTF.prototype; W.supportedLocalesOf = DTF.supportedLocalesOf;
+    Intl.DateTimeFormat = W;
+  } catch (e) {}
+  // the tab title is rewritten by the notification counter: keep it English
+  setInterval(function () { if (enOn() && AR.test(document.title)) { var t2 = tr(document.title); if (t2) document.title = t2; } }, 1500);
+  var origTitle = null;
   function apply(lang) {
+    if (lang === "en" && !window.KZ_I18N_EN) { loadBig(function () { apply("en"); }); }
+    if (lang === "en") { if (origTitle === null) origTitle = document.title; var tt = tr(document.title); if (tt) document.title = tt; } else if (origTitle !== null) { document.title = origTitle; origTitle = null; }
     root.setAttribute("lang", lang); root.setAttribute("dir", lang === "en" ? "ltr" : "rtl");
     if (obs) { obs.disconnect(); obs = null; }
     busy = true; walk(document.body, lang === "en"); busy = false;

@@ -1559,7 +1559,7 @@
         { k: "anki", icon: "🃏", t: "راجع كلمات AnkiDroid", sub: "افتح تطبيق AnkiDroid وراجع بطاقات اليوم (أو صفحة المراجعة هنا)", done: ck.anki === true, link: "review.html", lab: "مراجعة الموقع", manual: true }
       ], n = T.filter(function (x) { return x.done; }).length, esc = KZ.esc;
       var c = document.createElement("div"); c.id = "kzDaily"; c.className = "tile"; c.style.cssText = "margin-top:14px;border:2px solid #D4AF37";
-      c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:1.1rem">✅ مهامك الإلزامية اليوم (' + n + " / 3)</strong><span class=\"muted\" style=\"font-size:.85rem\">تتجدد كل يوم الساعة " + hr(d.reset_hour) + " (بتوقيت اليمن)</span></div>" +
+      c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:1.1rem">✅ مهامك الإلزامية اليوم (' + n + " / 3)</strong><span class=\"muted\" style=\"font-size:.85rem\">تتجدد كل يوم الساعة " + hr(d.reset_hour) + " (بتوقيت مكة المكرمة)</span></div>" +
         '<div style="height:8px;background:var(--line,#ddd);border-radius:6px;margin:8px 0"><i style="display:block;height:8px;border-radius:6px;background:#D4AF37;width:' + Math.round(n / 3 * 100) + '%"></i></div>' +
         T.map(function (x) {
           return '<div class="row" style="align-items:center;gap:10px;' + (x.done ? "opacity:.65" : "") + '"><div style="flex:1"><strong>' + x.icon + " " + x.t + '</strong><div class="muted" style="font-size:.88rem">' + esc(x.sub) + "</div></div>" +
