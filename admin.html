@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx8z4jgf">
-<link rel="stylesheet" href="app.css?v=mx8z4jgf">
+<link rel="stylesheet" href="site.css?v=mx8z98mn">
+<link rel="stylesheet" href="app.css?v=mx8z98mn">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx8z4jgf"></script>
-<script src="portal-i18n.js?v=mx8z4jgf"></script>
-<script src="i18n.js?v=mx8z4jgf"></script>
+<script src="app.js?v=mx8z98mn"></script>
+<script src="portal-i18n.js?v=mx8z98mn"></script>
+<script src="i18n.js?v=mx8z98mn"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2344,7 +2344,7 @@
     ];
     var draft = null, editId = null;
     var h = '<h2 style="margin-top:0">📋 الاستبيانات</h2><p class="muted">اختر قالباً جاهزاً أو ابدأ من الصفر، عدّل الأسئلة بالأزرار، ثم احفظ وأرسل. يصل الطلاب إشعار ويظهر لهم الاستبيان عند دخولهم.</p>' +
-      '<div class="tile"><h3 style="margin-top:0">✨ ابدأ من قالب</h3><div class="btns" id="svTpl">' + TPL.map(function (t, i) { return '<button type="button" class="btn btn-ghost sm" data-tpl="' + i + '">' + esc(t[0]) + "</button>"; }).join("") + '</div><div id="svB"></div></div>';
+      '<div class="tile"><h3 style="margin-top:0">✨ ابدأ من قالب</h3><div class="btns" id="svTpl" data-kzl-skip>' + TPL.map(function (t, i) { return '<button type="button" class="btn btn-ghost sm" data-tpl="' + i + '">' + esc(t[0]) + "</button>"; }).join("") + '</div><div id="svB"></div></div>';
     h += sv.map(function (s) {
       var sent = tg.filter(function (x) { return x.survey_id === s.id; }).length, got = an.filter(function (x) { return x.survey_id === s.id; }).length;
       return '<div class="tile" style="margin-top:12px" data-sv="' + s.id + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(s.title) + "</strong> " + (s.closed ? '<span class="badge">مغلق</span>' : '<span class="badge ok">مفتوح</span>') + (s.anonymous ? ' <span class="badge">بدون أسماء</span>' : "") + '<div class="muted">' + (s.questions || []).length + " أسئلة · أُرسل إلى " + sent + " · أجاب " + got + (sent ? " (" + Math.round(got * 100 / sent) + "%)" : "") + '</div></div><div class="btns">' +
