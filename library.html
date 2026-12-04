@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx8ykvjk">
-<link rel="stylesheet" href="app.css?v=mx8ykvjk">
+<link rel="stylesheet" href="site.css?v=mx92b1ry">
+<link rel="stylesheet" href="app.css?v=mx92b1ry">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx8ykvjk"></script>
-<script src="portal-i18n.js?v=mx8ykvjk"></script>
+<script src="app.js?v=mx92b1ry"></script>
+<script src="portal-i18n.js?v=mx92b1ry"></script>
 
 <script>
 (async function () {
@@ -345,7 +345,26 @@
       var t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
       if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 2.5 && dt < 700) { if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); }
     });
-    el.addEventListener("keydown", function (e) { if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return; if (e.key === "ArrowLeft" || e.key === "PageDown") $("#rNext").click(); if (e.key === "ArrowRight" || e.key === "PageUp") $("#rPrev").click(); });
+    // keyboard (works wherever the focus is while this reader is open) and trackpad pinch / Ctrl+mouse wheel zoom
+    var onKey = function (e) {
+      if (!RD || RD.el !== el) { document.removeEventListener("keydown", onKey); return; }
+      var tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT" || (e.target && e.target.isContentEditable)) return;
+      if (e.key === "ArrowLeft" || e.key === "PageDown") { e.preventDefault(); $("#rNext").click(); }
+      else if (e.key === "ArrowRight" || e.key === "PageUp") { e.preventDefault(); $("#rPrev").click(); }
+      else if ((e.key === "+" || e.key === "=") && !e.ctrlKey) { e.preventDefault(); $("#rZi").click(); }
+      else if (e.key === "-" && !e.ctrlKey) { e.preventDefault(); $("#rZo").click(); }
+      else if (e.key === "Home") { e.preventDefault(); st.page = 1; render(); }
+      else if (e.key === "End") { e.preventDefault(); st.page = st.n; render(); }
+    };
+    document.addEventListener("keydown", onKey);
+    var wz = null, wT = null;
+    stage.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey) return; e.preventDefault();
+      if (!wz) wz = { z: st.zoom, k: 1 };
+      wz.k = Math.max(0.5 / wz.z, Math.min(3 / wz.z, wz.k * Math.exp(-e.deltaY / 150)));
+      pg.style.transformOrigin = "top center"; pg.style.transform = "scale(" + wz.k + ")";
+      clearTimeout(wT); wT = setTimeout(function () { var z = Math.max(0.5, Math.min(3, Math.round(wz.z * wz.k * 10) / 10)); wz = null; pg.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } }, 220);
+    }, { passive: false });
     el.tabIndex = -1; el.focus();
     var rz = null; window.addEventListener("resize", function () { if (!RD || RD.el !== el) return; clearTimeout(rz); rz = setTimeout(render, 250); });
     document.addEventListener("visibilitychange", function () { if (document.hidden && RD && RD.el === el) save(true); });

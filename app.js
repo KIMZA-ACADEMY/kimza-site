@@ -1954,3 +1954,146 @@
   window.addEventListener("hashchange", function () { setTimeout(banner, 300); });
   var t = 0, iv = setInterval(function () { if (KZ.user) { clearInterval(iv); banner(); } else if (++t > 40) clearInterval(iv); }, 300);
 })();
+
+// ----- payment / bank details the teacher chose for this student (payments page, and the dashboard of a new waiting student) -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  KZ.payMethods = async function (box, opts) {
+    try {
+      if (!box) return;
+      var r = await KZ.sb.rpc("my_pay_methods"); var L = r.data || [];
+      if (r.error || !L.length) { box.innerHTML = ""; return; }
+      var esc = KZ.esc;
+      box.innerHTML = '<div class="tile" style="margin-top:14px;border:2px solid #D4AF37"><h2 style="margin-top:0">🏦 طريقة الدفع</h2><p class="muted" style="margin-top:0">حوّل المبلغ إلى أحد الحسابات التالية، ثم أرسل صورة الإيصال' + (/payments/.test(location.pathname) ? " من الأسفل." : ' من صفحة <a href="payments.html">الدفع</a>.') + "</p>" +
+        L.map(function (m, i) { return '<div class="tile" style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>' + esc(m.title) + '</strong><button type="button" class="btn btn-ghost sm" data-pmc="' + i + '">📋 نسخ</button></div><div style="white-space:pre-wrap;margin-top:6px;line-height:1.9" dir="auto">' + esc(m.details) + "</div></div>"; }).join("") + "</div>";
+      box.querySelectorAll("[data-pmc]").forEach(function (b) { b.onclick = async function () { var m = L[+b.getAttribute("data-pmc")]; try { await navigator.clipboard.writeText(m.title + " — " + m.details); KZ.toast("نُسخت ✅"); } catch (e) { KZ.toast("لم يتم النسخ. انسخ النص يدوياً.", true); } }; });
+    } catch (e) {}
+  };
+  // the dashboard of a waiting (pending) student
+  var tries = 0, iv = setInterval(function () { var b = document.getElementById("kzPayM"); if (b && !/payments/.test(location.pathname)) { clearInterval(iv); KZ.payMethods(b); } else if (++tries > 40) clearInterval(iv); }, 300);
+})();
+
+// ----- global search (🔎 in the top bar, Ctrl+K or "/"): pages, actions and lessons for students and the teacher -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  function norm(s) { return String(s || "").toLowerCase().replace(/[ً-ْٰـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/\s+/g, " ").trim(); }
+  var ORD = { "الاول": 1, "اول": 1, "الثاني": 2, "ثاني": 2, "الثالث": 3, "الرابع": 4, "الخامس": 5, "السادس": 6, "السابع": 7, "الثامن": 8, "التاسع": 9, "العاشر": 10 };
+  // [title, link, keywords, who: s=student t=teacher a=all, page that must be visible in the menu (optional)]
+  var P = [
+    ["🏠 لوحتي (الصفحة الرئيسية)", "dashboard.html", "الرئيسيه لوحتي البدايه home dashboard مهامي اليوم", "s"],
+    ["📚 دروسي", "dashboard.html#lessons", "دروس الدرس الدروس lessons lesson القصه الواجب", "s"],
+    ["✏️ تغيير اسمي", "account.html", "اسم الاسم تغيير الاسم تعديل الاسم اسمي name", "s"],
+    ["🔑 حسابي وكلمة المرور", "account.html", "حسابي كلمه المرور الباسورد password حساب رقم", "a"],
+    ["💳 الدفع وإرسال الإيصال", "payments.html", "دفع الدفع ادفع اشتراك ايصال تحويل بنك حساب بنكي فلوس مبلغ تاجيل payment pay", "s", "payments.html"],
+    ["🃏 مراجعة الكلمات (البطاقات)", "review.html", "مراجعه كلمات بطاقات انكي anki review cards حفظ الكلمات", "s", "review.html"],
+    ["💬 رسائلي مع المعلم", "messages.html", "رسائل رساله المعلم تواصل محادثه شكوى messages", "s", "messages.html"],
+    ["🤝 أصدقائي", "friends.html", "اصدقاء صديق friends", "s", "friends.html"],
+    ["👥 المجتمع والدردشة", "community.html", "مجتمع دردشه غرفه لقب شخصيتي ايموجي community chat", "a", "community.html"],
+    ["✅ مهامي", "tasks.html", "مهام مهمه tasks تسليم", "s", "tasks.html"],
+    ["✍️🎤 الكتابة والمحادثة", "skills.html", "كتابه محادثه مهارات skills writing speaking", "s", "skills.html"],
+    ["📝 الامتحانات", "exams.html", "امتحان امتحانات اختبار exams test", "s", "exams.html"],
+    ["🗳 مواعيد الحصص والتصويت", "schedule.html", "مواعيد موعد الحصص تصويت وقت الحصه schedule vote", "a", "schedule.html"],
+    ["🎥 الحصص المباشرة", "live.html", "حصه مباشره زوم رابط الحصه live zoom", "a", "live.html"],
+    ["🎓 شهاداتي", "certificates.html", "شهاده شهادات certificate", "s", "certificates.html"],
+    ["📅 حضوري", "attendance.html", "حضور غياب attendance", "s", "attendance.html"],
+    ["📖 القرآن: وردي اليوم", "quran.html#today", "قران ورد وردي اليوم حفظ مراجعه quran", "a", "quran.html"],
+    ["📖 المصحف (من حيث توقفت)", "quran.html#mushaf=bm", "مصحف قراءه تلاوه علامه mushaf", "a", "quran.html"],
+    ["🌅 الأذكار (الصباح والمساء والنوم…)", "quran.html#azkar", "اذكار الصباح المساء النوم الاستيقاظ بعد الصلاه تسبيح azkar", "a", "quran.html"],
+    ["🤲 الأدعية", "quran.html#duas", "ادعيه دعاء duas", "a", "quran.html"],
+    ["🧠 الحفظ والمراجعة (القرآن)", "quran.html#memo", "حفظ القران مراجعه المحفوظ تسميع", "a", "quran.html"],
+    ["📚 المكتبة والنوادي", "library.html", "مكتبه كتاب كتب نادي قراءه library books", "a", "library.html"],
+    ["🎯 IELTS / TOEFL", "examprep.html", "ايلتس توفل ielts toefl", "s", "examprep.html"],
+    ["🧑‍🏫 لوحة المعلم", "admin.html#students", "لوحه المعلم الادمن admin", "t"],
+    ["📝 طلبات تغيير الأسماء", "account.html", "طلبات الاسماء تغيير اسم الطلاب name requests", "t"]
+  ];
+  var T = [["perf", "📈 أداء الطلاب", "اداء"], ["students", "👥 الطلاب", "طالب اضافه طالب حسابات ارشفه قبول جدد"], ["applications", "📥 الطلبات", "طلبات انضمام"], ["groups", "👥 مجموعات الطلاب", "مجموعه"], ["attendance", "📅 الحضور", "حضور غياب"], ["follow", "🔎 متابعة الطلاب", "متابعه"],
+    ["lessons", "📚 الدروس (فتح وإغلاق)", "دروس فتح درس اغلاق صوت ملفات"], ["tests", "📝 الاختبارات", "اختبار"], ["results", "📊 النتائج", "نتائج درجات"], ["lsearch", "🔍 بحث الدروس", "بحث"], ["cardextra", "🃏 كلمات إضافية", "كلمات"], ["cardlayout", "🃏 شكل البطاقات", "بطاقات"],
+    ["skillcourse", "✍️🎤 دورتا الكتابة والمحادثة", "كتابه محادثه"], ["skillexams", "📝 امتحانات المهارات", "امتحان"], ["skillgrade", "✅ تصحيح التمارين", "تصحيح"], ["examprep", "🎯 IELTS / TOEFL", "ايلتس توفل"],
+    ["dtasks", "✅ مهام الطلاب اليومية", "مهام"], ["daily", "🗓 المهام الإلزامية", "الزاميه"], ["bookings", "📅 حجوزات المحادثة", "حجز"], ["events", "🔔 أحداث الطلاب", "كلمه المرور احداث"], ["surveys", "📋 الاستبيانات", "استبيان استطلاع"], ["opinions", "⭐ آراء الطلاب", "اراء رأي"],
+    ["feedback", "📝 تقييمات الدروس", "تقييم"], ["upgrades", "🚀 طلبات الترقية", "ترقيه"], ["leaderboard", "🏆 لوحة المتميزين", "متميزين"], ["messages", "💬 الرسائل", "رسائل"], ["news", "📣 الإعلانات", "اعلان"], ["tasks", "✍️ مهام الطلاب", "مهام"], ["speaking", "🎤 المحادثة", "محادثه"],
+    ["ideas", "💡 اقتراحات وتصويتات", "اقتراح"], ["fluency", "🔁 الطلاقة والجهد", "طلاقه تكرار"], ["friends", "🤝 الأصدقاء", "اصدقاء"], ["certs", "🎓 الشهادات", "شهاده"], ["payments", "💳 المدفوعات ومعلومات البنك", "دفع بنك حساب بنكي ايصال"],
+    ["designer", "🎨 تصميم الموقع", "تصميم"], ["texts", "🔤 النصوص", "نصوص"], ["courses", "📢 الدورات والإعلانات", "دورات"], ["themes", "🎨 الألوان والثيمات", "الوان"], ["features", "🔘 الميزات (إظهار وإخفاء)", "ميزات اظهار اخفاء"],
+    ["settings", "⚙️ المستويات", "مستويات اعدادات"], ["devices", "📱 الأجهزة المسموحة", "اجهزه"], ["staff", "👩‍🏫 المعلمون والصلاحيات", "معلم مساعد صلاحيات"], ["audit", "🕵️ مراقبة المراسلات", "مراقبه"]];
+  var lessons = null;
+  function role() { return KZ.profile ? KZ.profile.role : "student"; }
+  function visible(page) {
+    if (!page || role() !== "student") return true;
+    var a = document.querySelector('#appHeader a[href^="' + page + '"]'); if (!a) return false;
+    try { return getComputedStyle(a).display !== "none" && !a.hidden; } catch (e) { return true; }
+  }
+  function items() {
+    var r = role(), isT = r === "teacher" || r === "staff", out = [];
+    P.forEach(function (p) { if ((p[3] === "s" && isT) || (p[3] === "t" && !isT)) return; if (!visible(p[4])) return; out.push({ t: p[0], u: p[1], k: norm(p[0] + " " + p[2]) }); });
+    if (isT) T.forEach(function (x) { out.push({ t: x[1] + " (لوحة المعلم)", u: "admin.html#" + x[0], k: norm(x[1] + " " + x[2] + " " + x[0] + " لوحه المعلم") }); });
+    return out;
+  }
+  async function loadLessons() {
+    if (lessons) return lessons;
+    try { var r = await KZ.sb.from("lessons").select("id,level,num,title").order("level").order("num").range(0, 999); lessons = r.data || []; } catch (e) { lessons = []; }
+    return lessons;
+  }
+  function lessonHits(q) {
+    if (!lessons || !lessons.length) return [];
+    var lv = (q.match(/\b([abc][12])\b/i) || [])[1], n = (q.replace(/\b[abc][12]\b/ig, " ").match(/(\d{1,2})/) || [])[1], words = norm(q).split(" ");
+    if (!n) words.forEach(function (w) { if (ORD[w]) n = ORD[w]; });
+    var isLessonQ = /lesson|درس|الدرس|دروس|\bl\d/i.test(q) || lv;
+    if (!isLessonQ && !n) { var nq = norm(q); if (nq.length < 3) return []; return lessons.filter(function (l) { return norm(l.title).indexOf(nq) >= 0; }).slice(0, 5).map(fmt); }
+    return lessons.filter(function (l) { return (!lv || l.level.toLowerCase() === lv.toLowerCase()) && (!n || +l.num === +n); }).slice(0, 8).map(fmt);
+    function fmt(l) { return { t: "📘 " + l.level + " · الدرس " + l.num + (l.title ? " — " + l.title : ""), u: "lesson.html?id=" + encodeURIComponent(l.id), k: "" }; }
+  }
+  function search(q) {
+    var nq = norm(q), toks = nq.split(" ").filter(Boolean), res = [];
+    if (!toks.length) return items().slice(0, 10);
+    items().forEach(function (it) { var sc = 0; toks.forEach(function (t) { if (it.k.indexOf(t) >= 0) sc += t.length > 2 ? 2 : 1; }); if (sc) res.push([sc, it]); });
+    res.sort(function (a, b) { return b[0] - a[0]; });
+    return lessonHits(q).concat(res.map(function (x) { return x[1]; })).slice(0, 14);
+  }
+  var ov = null, sel = 0, cur = [];
+  KZ.openSearch = function () {
+    if (ov) { ov.querySelector("input").focus(); return; }
+    loadLessons().then(function () { if (ov) draw(); });
+    ov = document.createElement("div"); ov.id = "kzSearch";
+    ov.style.cssText = "position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:flex-start;padding:60px 12px 12px";
+    ov.innerHTML = '<div dir="rtl" role="dialog" aria-label="بحث في الموقع" style="width:min(620px,100%);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line,#ddd)"><span style="font-size:1.2rem">🔎</span><input id="kzSQ" type="search" autocomplete="off" placeholder="ابحث: تغيير الاسم، الدفع، A2 lesson 1، الأذكار..." style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:1.05rem;color:inherit;padding:6px 0"><button type="button" class="btn btn-ghost sm" id="kzSX" aria-label="إغلاق">✕</button></div><div id="kzSL" role="listbox" style="max-height:min(60vh,460px);overflow:auto;padding:6px"></div><div style="padding:6px 12px;font-size:.78rem;opacity:.7;border-top:1px solid var(--line,#ddd)">↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق · اختصار: Ctrl+K</div></div>';
+    document.body.appendChild(ov);
+    var inp = ov.querySelector("#kzSQ");
+    function close() { if (ov) { ov.remove(); ov = null; } }
+    function draw() {
+      if (!ov) return;
+      cur = search(inp.value); if (sel >= cur.length) sel = 0;
+      var L = ov.querySelector("#kzSL");
+      L.innerHTML = cur.length ? cur.map(function (it, i) { return '<a href="' + it.u + '" role="option" data-i="' + i + '" aria-selected="' + (i === sel) + '" style="display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit;' + (i === sel ? "background:rgba(212,175,55,.22);" : "") + '">' + KZ.esc(it.t) + "</a>"; }).join("") : '<p style="padding:10px;opacity:.75">لا نتائج. جرّب كلمة أخرى مثل: الدفع، الاسم، درس 3.</p>';
+      L.querySelectorAll("[data-i]").forEach(function (a) { a.onmouseenter = function () { sel = +a.getAttribute("data-i"); mark(); }; a.onclick = function () { go(+a.getAttribute("data-i")); return false; }; });
+    }
+    function mark() { ov.querySelectorAll("[data-i]").forEach(function (a, i) { a.setAttribute("aria-selected", String(i === sel)); a.style.background = i === sel ? "rgba(212,175,55,.22)" : ""; }); var a = ov.querySelector('[data-i="' + sel + '"]'); if (a) a.scrollIntoView({ block: "nearest" }); }
+    function go(i) { var it = cur[i]; if (!it) return; close(); var here = location.pathname.split("/").pop() || "index.html", tgt = it.u.split("#")[0].split("?")[0]; if (tgt === here && it.u.indexOf("#") >= 0 && it.u.indexOf("?") < 0) location.hash = it.u.split("#")[1]; else location.href = it.u; }
+    inp.addEventListener("input", function () { sel = 0; draw(); });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(cur.length - 1, sel + 1); mark(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
+      else if (e.key === "Enter") { e.preventDefault(); go(sel); }
+      else if (e.key === "Escape") { close(); }
+    });
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    ov.querySelector("#kzSX").onclick = close;
+    draw(); inp.focus();
+  };
+  document.addEventListener("keydown", function (e) {
+    if (!KZ.user) return;
+    var tg = e.target && e.target.tagName, typing = tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT" || (e.target && e.target.isContentEditable);
+    if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); KZ.openSearch(); }
+    else if (e.key === "/" && !typing && !ov) { e.preventDefault(); KZ.openSearch(); }
+  });
+  var orig = KZ.shell;
+  KZ.shell = function (active) {
+    orig.apply(this, arguments);
+    try {
+      var nav = document.querySelector("#appHeader nav.links");
+      if (nav && !document.getElementById("searchBtn")) {
+        var b = document.createElement("button"); b.id = "searchBtn"; b.type = "button"; b.className = "btn btn-ghost sm"; b.textContent = "🔎 بحث"; b.title = "ابحث في الموقع (Ctrl+K)"; b.setAttribute("aria-label", "بحث في الموقع"); b.style.color = "var(--cream)";
+        b.onclick = function () { KZ.openSearch(); };
+        var look = document.getElementById("lookBtn"); if (look) look.insertAdjacentElement("beforebegin", b); else nav.insertBefore(b, nav.firstChild);
+      }
+    } catch (e) {}
+  };
+})();

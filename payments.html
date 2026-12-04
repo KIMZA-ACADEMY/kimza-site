@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx0blcdj">
-<link rel="stylesheet" href="app.css?v=mx0blcdj">
+<link rel="stylesheet" href="site.css?v=mx92b1ry">
+<link rel="stylesheet" href="app.css?v=mx92b1ry">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx0blcdj"></script>
-<script src="portal-i18n.js?v=mx0blcdj"></script>
+<script src="app.js?v=mx92b1ry"></script>
+<script src="portal-i18n.js?v=mx92b1ry"></script>
 
 <script>
 (async function () {
@@ -45,7 +45,7 @@
       : me.pay_status === "delayed"
         ? '<div class="infobox" style="border-color:var(--gold)">⏳ <strong>تمت الموافقة على تأجيلك</strong>' + (me.delay_until ? " حتى " + esc(fmt(me.delay_until)) : "") + ". لا تنسَ الدفع في الموعد.</div>"
         : '<div class="warnbox">لم يُسجَّل دفع اشتراكك بعد. أرسل صورة الإيصال أدناه ليؤكدها المعلم.</div>';
-    var h = "<h1>💳 الدفع</h1>" + box +
+    var h = "<h1>💳 الدفع</h1>" + box + '<div id="kzPayM"></div>' +
       '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">📤 أرسلتُ المبلغ (إيصال)</h2><div class="form">' +
       '<div class="grid2"><div><label for="pyAmt">المبلغ</label><input id="pyAmt" type="number" min="0" step="any" inputmode="decimal"></div>' +
       '<div><label for="pyMon">الشهر الذي يغطيه (اختياري)</label><input id="pyMon" dir="ltr" placeholder="2026-12" maxlength="10"></div></div>' +
@@ -60,6 +60,7 @@
       return '<div class="tile" style="margin-top:8px"><div class="row" style="border:0;padding:0"><div><strong>' + (r.kind === "receipt" ? "إيصال" + (r.amount ? " — " + esc(r.amount) + " " + esc(r.currency) : "") : "طلب تأجيل إلى " + esc(fmt(r.promised_date))) + '</strong><div class="muted" style="font-size:.85rem">' + esc(fmt(r.created_at)) + "</div></div><span class=\"badge " + (r.status === "approved" ? "ok" : r.status === "rejected" ? "bad" : "gold") + '">' + ST[r.status] + "</span></div>" + (r.teacher_note ? '<p style="margin:6px 0 0">💬 ' + esc(r.teacher_note) + "</p>" : "") + "</div>";
     }).join("") : '<p class="muted">لا طلبات بعد.</p>');
     app.innerHTML = h;
+    KZ.payMethods(document.getElementById("kzPayM"));
     var blob = null;
     document.getElementById("pyImg").addEventListener("change", async function () {
       var f = this.files[0]; if (!f) return;

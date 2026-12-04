@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx8z98mn">
-<link rel="stylesheet" href="app.css?v=mx8z98mn">
+<link rel="stylesheet" href="site.css?v=mx92b1ry">
+<link rel="stylesheet" href="app.css?v=mx92b1ry">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx8z98mn"></script>
-<script src="portal-i18n.js?v=mx8z98mn"></script>
-<script src="i18n.js?v=mx8z98mn"></script>
+<script src="app.js?v=mx92b1ry"></script>
+<script src="portal-i18n.js?v=mx92b1ry"></script>
+<script src="i18n.js?v=mx92b1ry"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -812,7 +812,16 @@
     var stu = nm.list.filter(function (p) { return p.status === "active" || p.status === "graduated"; });
     var stt = '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">حالة الدفع لكل طالب</h2><div class="tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>الحالة</th><th>حتى</th><th></th></tr></thead><tbody>' +
       stu.map(function (p) { var s = PS[p.pay_status || "unpaid"] || PS.unpaid; return "<tr><td>" + esc(p.full_name) + '</td><td><span class="badge ' + s[1] + '">' + s[0] + "</span></td><td>" + esc(p.pay_status === "delayed" ? (p.delay_until || "") : (p.paid_until || "")) + '</td><td><select data-ps="' + p.id + '"><option value="">تغيير…</option><option value="paid">مدفوع (31 يوماً)</option><option value="unpaid">غير مدفوع</option></select></td></tr>'; }).join("") + "</tbody></table></div></div>";
-    var h = rq + stt + '<p class="muted" style="margin-top:18px">سجّل الدفعات بعد التحقق منها بنفسك. تفعيل حساب الطالب أو إيقافه يتم من تبويب الطلاب، ولا يتغير شيء تلقائياً.</p>' +
+    // bank / payment details shown to students (all, new, a level, a group, one student)
+    var pms = (await sb.from("pay_methods").select("*").order("sort").order("id")).data || [];
+    var grs = (await sb.from("student_groups").select("id,name").order("name")).data || [];
+    var AUD = { all: "كل الطلاب", "new": "الطلاب الجدد (المنتظرون أو آخر 3 أسابيع)", level: "مستوى", group: "مجموعة", user: "طالب معيّن" };
+    var audTxt = function (m) { if (m.audience === "level") return "مستوى " + (m.aud_value || ""); if (m.audience === "group") { var g = grs.filter(function (x) { return String(x.id) === m.aud_value; })[0]; return "مجموعة: " + (g ? g.name : "؟"); } if (m.audience === "user") { var u = nm.map[m.aud_value]; return "الطالب: " + (u ? u.full_name : "؟"); } return AUD[m.audience]; };
+    var pmH = '<div class="tile" style="margin-bottom:14px;border:2px solid var(--gold)"><h2 style="margin-top:0">🏦 معلومات الدفع البنكية</h2><p class="muted">اكتب الحساب البنكي أو طريقة التحويل، واختر من يراها. تظهر للطالب في صفحة «الدفع»، وللطالب الجديد المنتظر في لوحته.</p>' +
+      (pms.length ? pms.map(function (m) { return '<div class="tile" style="margin-top:8px' + (m.active ? "" : ";opacity:.55") + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(m.title) + '</strong> <span class="badge">' + esc(audTxt(m)) + "</span>" + (m.active ? "" : ' <span class="badge bad">مخفي</span>') + '<div style="white-space:pre-wrap;margin-top:4px">' + esc(m.details) + '</div></div><div class="btns"><button class="btn btn-ghost sm" type="button" data-pme="' + m.id + '">✏️</button><button class="btn btn-ghost sm" type="button" data-pmt="' + m.id + '">' + (m.active ? "🙈 إخفاء" : "👁 إظهار") + '</button><button class="btn danger sm" type="button" data-pmd="' + m.id + '">🗑</button></div></div></div>'; }).join("") : '<p class="muted">لم تُضف أي طريقة دفع بعد.</p>') +
+      '<form class="form" id="pmF" style="margin-top:10px"><input type="hidden" id="pmId"><div class="grid2"><div><label for="pmT">الاسم (مثال: بنك الكريمي، STC Pay)</label><input id="pmT" maxlength="120" required></div><div><label for="pmA">من يراها؟</label><select id="pmA" data-nosearch>' + Object.keys(AUD).map(function (k) { return '<option value="' + k + '">' + AUD[k] + "</option>"; }).join("") + '</select></div></div>' +
+      '<div id="pmVw"></div><div><label for="pmD">التفاصيل (اسم الحساب، رقم الحساب أو الآيبان، المبلغ، ملاحظات)</label><textarea id="pmD" rows="4" maxlength="2000" required></textarea></div><div class="btns"><button class="btn btn-primary" type="submit" id="pmS">➕ إضافة</button><button class="btn btn-ghost" type="button" id="pmC" hidden>إلغاء التعديل</button></div></form></div>';
+    var h = pmH + rq + stt + '<p class="muted" style="margin-top:18px">سجّل الدفعات بعد التحقق منها بنفسك. تفعيل حساب الطالب أو إيقافه يتم من تبويب الطلاب، ولا يتغير شيء تلقائياً.</p>' +
       '<form class="tile form" id="pf"><h3>تسجيل دفعة</h3><div><label for="pu">الطالب</label><select id="pu">' + opts(nm.list.map(function (p) { return [p.id, p.full_name]; })) + "</select></div>" +
       '<div><label for="pa">المبلغ</label><input id="pa" type="number" min="0" step="any" required></div>' +
       '<div><label for="pc">العملة</label><input id="pc" value="YER" maxlength="5" dir="ltr"></div>' +
@@ -827,6 +836,27 @@
     });
     h += "</tbody></table></div>";
     view.innerHTML = h;
+    (function () {
+      var vw = $("pmVw"), A = $("pmA");
+      function valBox(v) {
+        var t = A.value;
+        vw.innerHTML = t === "level" ? '<label for="pmV">المستوى</label><select id="pmV" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return '<option' + (v === l ? " selected" : "") + ">" + l + "</option>"; }).join("") + "</select>"
+          : t === "group" ? '<label for="pmV">المجموعة</label><select id="pmV">' + grs.map(function (g) { return '<option value="' + g.id + '"' + (v === String(g.id) ? " selected" : "") + ">" + esc(g.name) + "</option>"; }).join("") + "</select>"
+          : t === "user" ? '<label for="pmV">الطالب</label><select id="pmV">' + nm.list.filter(function (p) { return p.role !== "teacher"; }).map(function (p) { return '<option value="' + p.id + '"' + (v === p.id ? " selected" : "") + ">" + esc(p.full_name) + (p.status === "pending" ? " (جديد)" : "") + "</option>"; }).join("") + "</select>" : "";
+      }
+      A.onchange = function () { valBox(""); }; valBox("");
+      $("pmF").addEventListener("submit", async function (e) {
+        e.preventDefault(); var id = $("pmId").value, v = $("pmV");
+        var row = { title: $("pmT").value.trim(), details: $("pmD").value.trim(), audience: A.value, aud_value: v ? v.value : null };
+        if (!row.title || !row.details) return;
+        var r = id ? await sb.from("pay_methods").update(row).eq("id", id) : await sb.from("pay_methods").insert(Object.assign({ sort: pms.length }, row));
+        KZ.toast(r.error ? "تعذر الحفظ: " + r.error.message : "حُفظت ✅", !!r.error); if (!r.error) VIEWS.payments();
+      });
+      $("pmC").onclick = function () { VIEWS.payments(); };
+      view.querySelectorAll("[data-pme]").forEach(function (b) { b.onclick = function () { var m = pms.filter(function (x) { return String(x.id) === b.getAttribute("data-pme"); })[0]; $("pmId").value = m.id; $("pmT").value = m.title; $("pmD").value = m.details; A.value = m.audience; valBox(m.aud_value || ""); $("pmS").textContent = "💾 حفظ التعديل"; $("pmC").hidden = false; $("pmT").focus(); }; });
+      view.querySelectorAll("[data-pmt]").forEach(function (b) { b.onclick = async function () { var m = pms.filter(function (x) { return String(x.id) === b.getAttribute("data-pmt"); })[0]; await sb.from("pay_methods").update({ active: !m.active }).eq("id", m.id); VIEWS.payments(); }; });
+      view.querySelectorAll("[data-pmd]").forEach(function (b) { b.onclick = async function () { if (!confirm("حذف طريقة الدفع هذه؟")) return; await sb.from("pay_methods").delete().eq("id", b.getAttribute("data-pmd")); VIEWS.payments(); }; });
+    })();
     view.querySelectorAll("[data-vr]").forEach(function (b) { b.addEventListener("click", async function () {
       var box = view.querySelector('[data-rimg="' + b.getAttribute("data-vr") + '"]'); box.textContent = "جارٍ التحميل...";
       var r = await sb.storage.from("payment-receipts").createSignedUrl(b.getAttribute("data-vp"), 600);
