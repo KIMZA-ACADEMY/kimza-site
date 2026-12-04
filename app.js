@@ -1120,6 +1120,7 @@
   var _ra = KZ.requireAuth;
   KZ.requireAuth = async function (role) {
     var prof = await _ra.apply(KZ, arguments);
+    if (prof && prof.role === "student" && prof.status === "paused") { KZ.pausedScreen(prof); return null; }
     if (prof && prof.role === "student") {
       try { if (!localStorage.getItem("kz-since")) { var sn = await sb.rpc("server_now"); if (sn.data) localStorage.setItem("kz-since", sn.data); } } catch (e) {}
       var ok = await KZ.deviceGuard(); if (!ok) return null;
@@ -2267,5 +2268,30 @@
     orig.apply(this, arguments);
     setTimeout(function () { payBadge(); popups(); }, 1200);
     if (/dashboard/.test(here)) { var t = 0, iv = setInterval(function () { var h = document.querySelector(".dhero"); if (h || ++t > 30) { clearInterval(iv); if (h && !document.getElementById("kzNotCard")) KZ.noticesCard(document.getElementById("kzDaily") || h); } }, 500); }
+  };
+})();
+
+// ----- a paused student (no visit for N days, or paused by the teacher) cannot use the site until the teacher reactivates him -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  KZ.pausedScreen = function (prof) {
+    var ov = document.createElement("div"); ov.dir = "rtl";
+    ov.style.cssText = "position:fixed;inset:0;z-index:100010;background:var(--bg,#0B1F44);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
+    var inactive = prof.paused_reason === "inactive";
+    var sent = !!prof.comeback_note;
+    ov.innerHTML = '<div style="max-width:480px;width:100%;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;padding:22px;line-height:1.8"><h2 style="margin:0 0 8px">⏸ حسابك موقوف مؤقتاً</h2>' +
+      '<p>' + (inactive ? "تم إيقاف حسابك تلقائياً لأنك لم تدخل الموقع عدة أيام متتالية." : "أوقف المعلم حسابك مؤقتاً.") + ' تقدّمك كله محفوظ ولم يُحذف شيء.</p>' +
+      (sent ? '<div style="background:rgba(212,175,55,.15);border-radius:12px;padding:10px">✅ وصلت رسالتك للمعلم، وسيعيد تفعيل حسابك بعد مراجعتها. يمكنك تعديلها:</div>' : '<p>اكتب للمعلم سبب غيابك، وهل ما زلت مهتماً بالدراسة معنا؟</p>') +
+      '<textarea id="kzCbN" rows="4" maxlength="1000" style="width:100%;margin-top:8px" placeholder="مثال: كنت مسافراً، وأنا مستمر بإذن الله...">' + KZ.esc(prof.comeback_note || "") + '</textarea><p id="kzCbM" style="min-height:1.4em;margin:6px 0"></p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" id="kzCbS">إرسال للمعلم</button><button class="btn btn-ghost" type="button" id="kzCbO">تسجيل الخروج</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector("#kzCbS").onclick = async function () {
+      var t = ov.querySelector("#kzCbN").value.trim(), m = ov.querySelector("#kzCbM");
+      if (t.length < 3) { m.textContent = "اكتب بضع كلمات."; return; }
+      this.disabled = true; var r = await KZ.sb.rpc("student_comeback", { p_note: t });
+      if (r.error) { m.textContent = "تعذر الإرسال، حاول مرة أخرى."; this.disabled = false; return; }
+      m.textContent = "✅ وصلت رسالتك للمعلم. سنعيد تفعيل حسابك قريباً بإذن الله."; this.disabled = false;
+    };
+    ov.querySelector("#kzCbO").onclick = async function () { try { await KZ.sb.auth.signOut(); } catch (e) {} location.replace("login.html"); };
   };
 })();

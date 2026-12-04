@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx99jxu6">
-<link rel="stylesheet" href="app.css?v=mx99jxu6">
+<link rel="stylesheet" href="site.css?v=mx99p8vs">
+<link rel="stylesheet" href="app.css?v=mx99p8vs">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx99jxu6"></script>
-<script src="portal-i18n.js?v=mx99jxu6"></script>
-<script src="i18n.js?v=mx99jxu6"></script>
+<script src="app.js?v=mx99p8vs"></script>
+<script src="portal-i18n.js?v=mx99p8vs"></script>
+<script src="i18n.js?v=mx99p8vs"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -76,7 +76,7 @@
 
   // ----- shell: 6 groups, each with its own tabs -----
   var GROUPS = [
-    ["👥", "الطلاب", ["perf", "students", "applications", "groups", "attendance", "follow"]],
+    ["👥", "الطلاب", ["activity", "perf", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "daily", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
@@ -85,7 +85,7 @@
   ];
   var TNAME = {}; TABS.forEach(function (t) { TNAME[t[0]] = t[1]; });
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
-  TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
+  TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
   TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.audit = "🕵️ مراقبة المراسلات";
@@ -2597,6 +2597,66 @@
       var rows = [].map.call(view.querySelectorAll("[data-k]"), function (i) { return { key: i.getAttribute("data-k"), ar: i.value.trim(), updated_at: new Date().toISOString() }; });
       var r2 = await sb.from("site_texts").upsert(rows, { onConflict: "key" });
       KZ.toast(r2.error ? "تعذر الحفظ: " + r2.error.message : "حُفظ ✅", !!r2.error);
+    };
+  };
+
+  // ================= Activity: who is active, auto-pause after N days, quick actions =================
+  VIEWS.activity = async function () {
+    var st = (await sb.from("teacher_settings").select("value").eq("key", "inactive_days").maybeSingle()).data;
+    var days = st ? +st.value || 0 : 0;
+    var r = await sb.rpc("teacher_activity"), L = r.data || [];
+    var F = [["all", "الكل"], ["idle3", "😴 لم يدخل 3+ أيام"], ["paused", "⏸ موقوف"], ["back", "🙋 طلب العودة"], ["today", "🟢 نشط اليوم"], ["unpaid", "💳 لم يدفع"], ["pending", "🆕 جديد"]];
+    var cur = VIEWS._actF || "all", lv = VIEWS._actL || "";
+    function pass(s) {
+      if (lv && s.level !== lv) return false;
+      if (cur === "idle3") return s.status === "active" && s.days_idle >= 3;
+      if (cur === "paused") return s.status === "paused";
+      if (cur === "back") return s.status === "paused" && s.comeback_note;
+      if (cur === "today") return s.days_idle < 1;
+      if (cur === "unpaid") return s.status === "active" && s.pay_status !== "paid";
+      if (cur === "pending") return s.status === "pending";
+      return true;
+    }
+    var rows = L.filter(pass);
+    var cnt = function (k) { var o = cur; cur = k; var n = L.filter(pass).length; cur = o; return n; };
+    var h = '<div class="tile" style="border:2px solid var(--gold)"><h2 style="margin-top:0">😴 الإيقاف التلقائي لغير النشطين</h2><p class="muted">الطالب الذي لا يدخل الموقع هذا العدد من الأيام المتتالية يُوقف حسابه تلقائياً (كل ليلة)، ولا يستطيع الدخول حتى تعيد تفعيله. يرى رسالة يكتب فيها سبب غيابه. تقدّمه لا يُحذف. 0 = متوقف.</p>' +
+      '<div class="btns" style="align-items:center"><label>عدد الأيام <input id="acD" type="number" min="0" max="60" value="' + days + '" style="width:80px"></label><button class="btn btn-primary sm" type="button" id="acS">💾 حفظ</button><button class="btn btn-ghost sm" type="button" id="acRun">⏸ طبّق الآن</button><span class="muted" id="acPrev"></span></div></div>';
+    h += '<div class="tile" style="margin-top:12px"><div class="btns">' + F.map(function (f) { return '<button type="button" class="btn sm ' + (f[0] === cur ? "btn-primary" : "btn-ghost") + '" data-af="' + f[0] + '">' + f[1] + " (" + cnt(f[0]) + ")</button>"; }).join("") +
+      '<select id="acL" data-nosearch><option value="">كل المستويات</option>' + LEVELS.map(function (l) { return "<option" + (l === lv ? " selected" : "") + ">" + l + "</option>"; }).join("") + "</select></div>" +
+      '<div class="btns" style="margin-top:8px"><label style="font-weight:700"><input type="checkbox" id="acAll"> تحديد الكل</label><button class="btn btn-ghost sm" type="button" data-bulk="active">♻️ تفعيل المحدّدين</button><button class="btn btn-ghost sm" type="button" data-bulk="paused">⏸ إيقاف المحدّدين</button><button class="btn btn-ghost sm" type="button" data-bulk="stopped">📦 أرشفة المحدّدين</button><button class="btn btn-ghost sm" type="button" id="acMsg">💬 رسالة موحدة للمحدّدين</button></div>' +
+      '<div class="tablewrap" style="margin-top:8px" data-kzl-skip><table class="t"><thead><tr><th></th><th>الطالب</th><th>المستوى</th><th>آخر دخول</th><th>الحالة</th><th>الدفع</th><th>إجراء</th></tr></thead><tbody>' +
+      rows.map(function (s) {
+        var idle = s.days_idle == null ? "—" : s.days_idle < 1 ? "اليوم" : s.days_idle === 1 ? "أمس" : "قبل " + s.days_idle + " يوم";
+        var col = s.days_idle >= 4 ? "bad" : s.days_idle >= 2 ? "gold" : "ok";
+        var stt = s.status === "paused" ? '<span class="badge bad">⏸ ' + (s.paused_reason === "inactive" ? "عدم دخول" : "موقوف") + "</span>" : s.status === "pending" ? '<span class="badge">🆕 جديد</span>' : '<span class="badge ok">نشط</span>';
+        return '<tr><td><input type="checkbox" data-ac="' + s.id + '"></td><td><strong>' + esc(s.full_name) + '</strong> <span class="muted en">' + esc(s.username || "") + "</span>" + (s.comeback_note ? '<div style="font-size:.85rem;background:rgba(212,175,55,.15);border-radius:8px;padding:4px 8px;margin-top:4px">🙋 ' + esc(s.comeback_note) + "</div>" : "") + "</td><td>" + esc(s.level || "") + '</td><td><span class="badge ' + col + '">' + idle + "</span></td><td>" + stt + "</td><td>" + (s.pay_status === "paid" ? "✅" : s.pay_status === "delayed" ? "⏳" : "❌") + '</td><td class="btns">' +
+          (s.status === "paused" || s.status === "pending" ? '<button class="btn btn-primary sm" type="button" data-one="active" data-u="' + s.id + '">♻️ تفعيل</button>' : '<button class="btn btn-ghost sm" type="button" data-one="paused" data-u="' + s.id + '">⏸ إيقاف</button>') +
+          '<button class="btn btn-ghost sm" type="button" data-one="stopped" data-u="' + s.id + '">📦</button></td></tr>';
+      }).join("") + "</tbody></table></div></div>";
+    view.innerHTML = h;
+    view.querySelectorAll("[data-af]").forEach(function (b) { b.onclick = function () { VIEWS._actF = b.getAttribute("data-af"); VIEWS.activity(); }; });
+    $("acL").onchange = function () { VIEWS._actL = this.value; VIEWS.activity(); };
+    var preview = L.filter(function (s) { return s.status === "active" && days > 0 && s.days_idle >= days; }).length;
+    $("acPrev").textContent = days > 0 ? "سيتوقف الآن: " + preview + " طالب" : "الإيقاف التلقائي متوقف";
+    $("acS").onclick = async function () { var r2 = await sb.rpc("teacher_set_inactive_days", { p_days: +$("acD").value || 0 }); KZ.toast(r2.error ? "تعذر الحفظ" : "حُفظ ✅", !!r2.error); VIEWS.activity(); };
+    $("acRun").onclick = async function () { if (!days) { KZ.toast("اكتب عدد الأيام واحفظ أولاً.", true); return; } if (!confirm("إيقاف " + preview + " طالب لم يدخلوا منذ " + days + " أيام أو أكثر؟")) return; var r2 = await sb.rpc("teacher_run_inactive"); KZ.toast(r2.error ? "تعذر التطبيق" : "أُوقف " + r2.data + " طالب", !!r2.error); VIEWS.activity(); };
+    $("acAll").onchange = function () { var on = this.checked; view.querySelectorAll("[data-ac]").forEach(function (c) { c.checked = on; }); };
+    function picked() { return [].map.call(view.querySelectorAll("[data-ac]:checked"), function (c) { return c.getAttribute("data-ac"); }); }
+    async function setStatus(ids, stt) {
+      if (!ids.length) { KZ.toast("اختر طالباً أولاً.", true); return; }
+      if (stt === "stopped" && !confirm("أرشفة " + ids.length + " طالب؟ (لن يستطيعوا الدخول، وتقدّمهم محفوظ)")) return;
+      var patch = { status: stt }; if (stt === "active") { patch.paused_reason = null; patch.paused_at = null; patch.comeback_note = null; patch.comeback_at = null; } if (stt === "paused") { patch.paused_reason = "teacher"; patch.paused_at = new Date().toISOString(); }
+      var r2 = await sb.from("profiles").update(patch).in("id", ids);
+      KZ.toast(r2.error ? "تعذر التحديث: " + r2.error.message : "تم ✅ (" + ids.length + ")", !!r2.error); VIEWS.activity();
+    }
+    view.querySelectorAll("[data-bulk]").forEach(function (b) { b.onclick = function () { setStatus(picked(), b.getAttribute("data-bulk")); }; });
+    view.querySelectorAll("[data-one]").forEach(function (b) { b.onclick = function () { setStatus([b.getAttribute("data-u")], b.getAttribute("data-one")); }; });
+    $("acMsg").onclick = async function () {
+      var ids = picked(); if (!ids.length) { KZ.toast("اختر طالباً أولاً.", true); return; }
+      var t = prompt("اكتب الرسالة (تصل في «رسائلي» وإشعار على الجوال) إلى " + ids.length + " طالب:"); if (!t || !t.trim()) return;
+      var rows2 = ids.map(function (u) { return { student_id: u, from_teacher: true, kind: "chat", body: t.trim() }; }), bad = 0;
+      for (var i = 0; i < rows2.length; i += 20) { var r3 = await sb.from("direct_messages").insert(rows2.slice(i, i + 20)); if (r3.error) bad++; }
+      KZ.toast(bad ? "تعذر إرسال بعض الرسائل" : "أُرسلت ✅", !!bad);
     };
   };
 
