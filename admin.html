@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx99yzxy">
-<link rel="stylesheet" href="app.css?v=mx99yzxy">
+<link rel="stylesheet" href="site.css?v=mx9l5b4l">
+<link rel="stylesheet" href="app.css?v=mx9l5b4l">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx99yzxy"></script>
-<script src="portal-i18n.js?v=mx99yzxy"></script>
-<script src="i18n.js?v=mx99yzxy"></script>
+<script src="app.js?v=mx9l5b4l"></script>
+<script src="portal-i18n.js?v=mx9l5b4l"></script>
+<script src="i18n.js?v=mx9l5b4l"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -815,13 +815,24 @@
     // bank / payment details shown to students (all, new, a level, a group, one student)
     var pms = (await sb.from("pay_methods").select("*").order("sort").order("id")).data || [];
     var grs = (await sb.from("student_groups").select("id,name").order("name")).data || [];
-    var AUD = { all: "كل الطلاب", "new": "الطلاب الجدد (المنتظرون أو آخر 3 أسابيع)", level: "مستوى", group: "مجموعة", user: "طالب معيّن" };
+    var AUD = { all: "كل الطلاب", "new": "الطلاب الجدد فقط (لم يُقبلوا بعد)", level: "مستوى", group: "مجموعة", user: "طالب معيّن" };
+    var CCN = { "967": "🇾🇪 اليمن", "966": "🇸🇦 السعودية", "971": "🇦🇪 الإمارات", "965": "🇰🇼 الكويت", "968": "🇴🇲 عُمان", "974": "🇶🇦 قطر", "973": "🇧🇭 البحرين", "962": "🇯🇴 الأردن", "20": "🇪🇬 مصر", "249": "🇸🇩 السودان", "212": "🇲🇦 المغرب", "213": "🇩🇿 الجزائر", "216": "🇹🇳 تونس", "218": "🇱🇾 ليبيا", "964": "🇮🇶 العراق", "963": "🇸🇾 سوريا", "961": "🇱🇧 لبنان", "970": "🇵🇸 فلسطين", "252": "🇸🇴 الصومال", "90": "🇹🇷 تركيا", "44": "🇬🇧 بريطانيا", "1": "🇺🇸 أمريكا/كندا" };
+    var ccName = function (c) { return CCN[c] || ("+" + c); };
+    var extraTxt = function (m) { var a = []; if (m.join_from || m.join_to) a.push("📅 انضموا " + (m.join_from ? "من " + m.join_from : "") + (m.join_to ? " إلى " + m.join_to : "")); if (m.cc_mode !== "any" && (m.cc_list || []).length) a.push((m.cc_mode === "only" ? "🌍 فقط: " : "🌍 ما عدا: ") + m.cc_list.map(ccName).join("، ")); if (m.fallback) a.push("↩️ احتياطية: تظهر فقط لمن لا تنطبق عليه أي طريقة أخرى"); return a.map(function (x) { return ' <span class="badge gold">' + esc(x) + "</span>"; }).join(""); };
     var audTxt = function (m) { if (m.audience === "level") return "مستوى " + (m.aud_value || ""); if (m.audience === "group") { var g = grs.filter(function (x) { return String(x.id) === m.aud_value; })[0]; return "مجموعة: " + (g ? g.name : "؟"); } if (m.audience === "user") { var u = nm.map[m.aud_value]; return "الطالب: " + (u ? u.full_name : "؟"); } return AUD[m.audience]; };
     var pmH = '<div class="tile" style="margin-bottom:14px;border:2px solid var(--gold)"><h2 style="margin-top:0">🏦 معلومات الدفع البنكية</h2><p class="muted">اكتب الحساب البنكي أو طريقة التحويل، واختر من يراها. تظهر للطالب في صفحة «الدفع»، وللطالب الجديد المنتظر في لوحته.</p>' +
-      (pms.length ? pms.map(function (m) { return '<div class="tile" style="margin-top:8px' + (m.active ? "" : ";opacity:.55") + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(m.title) + '</strong> <span class="badge">' + esc(audTxt(m)) + "</span>" + (m.active ? "" : ' <span class="badge bad">مخفي</span>') + '<div style="white-space:pre-wrap;margin-top:4px">' + esc(m.details) + '</div></div><div class="btns"><button class="btn btn-ghost sm" type="button" data-pme="' + m.id + '">✏️</button><button class="btn btn-ghost sm" type="button" data-pmt="' + m.id + '">' + (m.active ? "🙈 إخفاء" : "👁 إظهار") + '</button><button class="btn danger sm" type="button" data-pmd="' + m.id + '">🗑</button></div></div></div>'; }).join("") : '<p class="muted">لم تُضف أي طريقة دفع بعد.</p>') +
+      (pms.length ? pms.map(function (m) { return '<div class="tile" style="margin-top:8px' + (m.active ? "" : ";opacity:.55") + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(m.title) + '</strong> <span class="badge">' + esc(audTxt(m)) + "</span>" + extraTxt(m) + (m.active ? "" : ' <span class="badge bad">مخفي</span>') + '<div style="white-space:pre-wrap;margin-top:4px">' + esc(m.details) + '</div></div><div class="btns"><button class="btn btn-ghost sm" type="button" data-pme="' + m.id + '">✏️</button><button class="btn btn-ghost sm" type="button" data-pmt="' + m.id + '">' + (m.active ? "🙈 إخفاء" : "👁 إظهار") + '</button><button class="btn danger sm" type="button" data-pmd="' + m.id + '">🗑</button></div></div></div>'; }).join("") : '<p class="muted">لم تُضف أي طريقة دفع بعد.</p>') +
       '<form class="form" id="pmF" style="margin-top:10px"><input type="hidden" id="pmId"><div class="grid2"><div><label for="pmT">الاسم (مثال: بنك الكريمي، STC Pay)</label><input id="pmT" maxlength="120" required></div><div><label for="pmA">من يراها؟</label><select id="pmA" data-nosearch>' + Object.keys(AUD).map(function (k) { return '<option value="' + k + '">' + AUD[k] + "</option>"; }).join("") + '</select></div></div>' +
-      '<div id="pmVw"></div><div><label for="pmD">التفاصيل (اسم الحساب، رقم الحساب أو الآيبان، المبلغ، ملاحظات)</label><textarea id="pmD" rows="4" maxlength="2000" required></textarea></div><div class="btns"><button class="btn btn-primary" type="submit" id="pmS">➕ إضافة</button><button class="btn btn-ghost" type="button" id="pmC" hidden>إلغاء التعديل</button></div></form></div>';
-    var h = pmH + rq + stt + '<p class="muted" style="margin-top:18px">سجّل الدفعات بعد التحقق منها بنفسك. تفعيل حساب الطالب أو إيقافه يتم من تبويب الطلاب، ولا يتغير شيء تلقائياً.</p>' +
+      '<div id="pmVw"></div><div class="grid2"><div><label for="pmJf">انضمّوا من تاريخ (اختياري)</label><input id="pmJf" type="date"></div><div><label for="pmJt">إلى تاريخ (اختياري)</label><input id="pmJt" type="date"></div></div>' +
+      '<div class="grid2"><div><label for="pmCm">دولة رقم الطالب</label><select id="pmCm" data-nosearch><option value="any">أي دولة</option><option value="only">فقط هذه الدول</option><option value="except">كل الدول ما عدا هذه</option></select></div><div id="pmCw"></div></div>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="pmFb" style="width:auto"> ↩️ طريقة احتياطية: تظهر فقط للطالب الذي لا تنطبق عليه أي طريقة أخرى</label><p class="muted" style="font-size:.85rem;margin:0 0 8px">كل الشروط معاً يجب أن تنطبق (من يراها + التاريخ + الدولة). التاريخ بتوقيت مكة، وهو تاريخ إنشاء حساب الطالب.</p>' +
+      '<div><label for="pmD">التفاصيل (اسم الحساب، رقم الحساب أو الآيبان، المبلغ، ملاحظات)</label><textarea id="pmD" rows="4" maxlength="2000" required></textarea></div><div class="btns"><button class="btn btn-primary" type="submit" id="pmS">➕ إضافة</button><button class="btn btn-ghost" type="button" id="pmC" hidden>إلغاء التعديل</button></div></form></div>';
+    var ccRows = []; try { ccRows = (await sb.rpc("teacher_student_cc")).data || []; } catch (e) {}
+    var ccMap = {}; ccRows.forEach(function (r) { ccMap[r.user_id] = r; });
+    var ccOpts = function (cur) { return '<option value="">تلقائي</option>' + Object.keys(CCN).map(function (c) { return '<option value="' + c + '"' + (cur === c ? " selected" : "") + ">" + CCN[c] + "</option>"; }).join(""); };
+    var ccH = '<details class="tile" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:800">🌍 دولة رقم كل طالب (تحدّد معلومات البنك التي يراها)</summary><p class="muted">تُعرف الدولة من مفتاح رقمه (مثل 967 أو 966). إن لم يكتب المفتاح: الرقم الذي يبدأ بـ 7 (9 أرقام) يُعدّ يمنياً، والذي يبدأ بـ 5 يُعدّ سعودياً. صحّح أي طالب من القائمة.</p><div class="tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>الرقم</th><th>الدولة</th><th>تغيير</th></tr></thead><tbody>' +
+      nm.list.filter(function (p) { return p.role !== "teacher" && p.status !== "stopped"; }).map(function (p) { var r = ccMap[p.id] || {}; return "<tr><td>" + esc(p.full_name) + '</td><td dir="ltr">' + esc(p.phone || p.username || "") + "</td><td>" + (r.cc ? esc(ccName(r.cc)) + (r.manual ? " ✍️" : "") : '<span class="badge bad">غير معروفة</span>') + '</td><td><select data-ccs="' + p.id + '" data-nosearch>' + ccOpts(r.manual ? r.cc : "") + "</select></td></tr>"; }).join("") + "</tbody></table></div></details>";
+    var h = pmH + ccH + rq + stt + '<p class="muted" style="margin-top:18px">سجّل الدفعات بعد التحقق منها بنفسك. تفعيل حساب الطالب أو إيقافه يتم من تبويب الطلاب، ولا يتغير شيء تلقائياً.</p>' +
       '<form class="tile form" id="pf"><h3>تسجيل دفعة</h3><div><label for="pu">الطالب</label><select id="pu">' + opts(nm.list.map(function (p) { return [p.id, p.full_name]; })) + "</select></div>" +
       '<div><label for="pa">المبلغ</label><input id="pa" type="number" min="0" step="any" required></div>' +
       '<div><label for="pc">العملة</label><input id="pc" value="YER" maxlength="5" dir="ltr"></div>' +
@@ -845,15 +856,20 @@
           : t === "user" ? '<label for="pmV">الطالب</label><select id="pmV">' + nm.list.filter(function (p) { return p.role !== "teacher"; }).map(function (p) { return '<option value="' + p.id + '"' + (v === p.id ? " selected" : "") + ">" + esc(p.full_name) + (p.status === "pending" ? " (جديد)" : "") + "</option>"; }).join("") + "</select>" : "";
       }
       A.onchange = function () { valBox(""); }; valBox("");
+      var CM = $("pmCm"), cw = $("pmCw");
+      function ccBox(list) { list = list || []; cw.innerHTML = CM.value === "any" ? "" : '<label>الدول</label><div style="display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto">' + Object.keys(CCN).map(function (c) { return '<label style="display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:.88rem"><input type="checkbox" data-cc="' + c + '" style="width:auto"' + (list.indexOf(c) >= 0 ? " checked" : "") + "> " + CCN[c] + "</label>"; }).join("") + "</div>"; }
+      CM.onchange = function () { ccBox([]); }; ccBox([]);
       $("pmF").addEventListener("submit", async function (e) {
         e.preventDefault(); var id = $("pmId").value, v = $("pmV");
-        var row = { title: $("pmT").value.trim(), details: $("pmD").value.trim(), audience: A.value, aud_value: v ? v.value : null };
+        var row = { title: $("pmT").value.trim(), details: $("pmD").value.trim(), audience: A.value, aud_value: v ? v.value : null, join_from: $("pmJf").value || null, join_to: $("pmJt").value || null, cc_mode: CM.value, cc_list: [].map.call(cw.querySelectorAll("[data-cc]:checked"), function (x) { return x.getAttribute("data-cc"); }), fallback: $("pmFb").checked };
+        if (row.cc_mode !== "any" && !row.cc_list.length) { KZ.toast("اختر دولة واحدة على الأقل", true); return; }
         if (!row.title || !row.details) return;
         var r = id ? await sb.from("pay_methods").update(row).eq("id", id) : await sb.from("pay_methods").insert(Object.assign({ sort: pms.length }, row));
         KZ.toast(r.error ? "تعذر الحفظ: " + r.error.message : "حُفظت ✅", !!r.error); if (!r.error) VIEWS.payments();
       });
       $("pmC").onclick = function () { VIEWS.payments(); };
-      view.querySelectorAll("[data-pme]").forEach(function (b) { b.onclick = function () { var m = pms.filter(function (x) { return String(x.id) === b.getAttribute("data-pme"); })[0]; $("pmId").value = m.id; $("pmT").value = m.title; $("pmD").value = m.details; A.value = m.audience; valBox(m.aud_value || ""); $("pmS").textContent = "💾 حفظ التعديل"; $("pmC").hidden = false; $("pmT").focus(); }; });
+      view.querySelectorAll("[data-ccs]").forEach(function (sel) { sel.onchange = async function () { var r = await sb.rpc("teacher_set_cc", { p_user: sel.getAttribute("data-ccs"), p_cc: sel.value || null }); KZ.toast(r.error ? "تعذر الحفظ: " + r.error.message : "حُفظت الدولة ✅", !!r.error); }; });
+      view.querySelectorAll("[data-pme]").forEach(function (b) { b.onclick = function () { var m = pms.filter(function (x) { return String(x.id) === b.getAttribute("data-pme"); })[0]; $("pmId").value = m.id; $("pmT").value = m.title; $("pmD").value = m.details; A.value = m.audience; valBox(m.aud_value || ""); $("pmJf").value = m.join_from || ""; $("pmJt").value = m.join_to || ""; CM.value = m.cc_mode || "any"; ccBox(m.cc_list || []); $("pmFb").checked = !!m.fallback; $("pmS").textContent = "💾 حفظ التعديل"; $("pmC").hidden = false; $("pmT").focus(); }; });
       view.querySelectorAll("[data-pmt]").forEach(function (b) { b.onclick = async function () { var m = pms.filter(function (x) { return String(x.id) === b.getAttribute("data-pmt"); })[0]; await sb.from("pay_methods").update({ active: !m.active }).eq("id", m.id); VIEWS.payments(); }; });
       view.querySelectorAll("[data-pmd]").forEach(function (b) { b.onclick = async function () { if (!confirm("حذف طريقة الدفع هذه؟")) return; await sb.from("pay_methods").delete().eq("id", b.getAttribute("data-pmd")); VIEWS.payments(); }; });
     })();

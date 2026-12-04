@@ -1767,18 +1767,23 @@
     try {
       if (!KZ.user) return;
       var page = (location.pathname.split("/").pop() || "").replace(".html", "");
-      if (page !== "dashboard" && page !== "admin") return;
-      if (localStorage.getItem("kz-tour-never-" + KZ.user.id) || sessionStorage.getItem("kz-tour-asked")) return;
+      var demo = !!(KZ.profile && KZ.profile.username === "demo");
+      var later = +(sessionStorage.getItem("kz-tour-later") || 0);
+      if (later) { if (Date.now() < later) { setTimeout(ask, Math.min(later - Date.now() + 500, 600000)); return; } }
+      else if (page !== "dashboard" && page !== "admin") return;
+      if ((!demo && localStorage.getItem("kz-tour-never-" + KZ.user.id)) || sessionStorage.getItem("kz-tour-asked")) return;
+      if (document.getElementById("kzTourAsk") || document.getElementById("kzTour")) return;
       if (document.querySelector(".lb-modal,#kzOp,#kzPhone,[role=dialog][aria-modal=true]")) { setTimeout(ask, 4000); return; }
-      sessionStorage.setItem("kz-tour-asked", "1");
+      sessionStorage.setItem("kz-tour-asked", "1"); sessionStorage.removeItem("kz-tour-later");
       var first = !localStorage.getItem("kz-tour-done-" + KZ.user.id);
       var b = document.createElement("div"); b.id = "kzTourAsk"; b.setAttribute("dir", "rtl");
       b.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:19999;width:min(460px,94vw);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);font-family:Tajawal,sans-serif";
-      b.innerHTML = "<strong>" + (first ? "👋 أهلاً بك! هل تريد جولة سريعة تشرح لك الموقع؟" : "🧭 هل تريد جولة سريعة في الموقع؟") + '</strong><p style="margin:6px 0 10px;font-size:.9rem;opacity:.85">دقيقة واحدة تعرف فيها من أين تراجع، وتتواصل، وتدفع، وتغيّر بياناتك.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-primary sm" data-y>نعم، ابدأ الجولة</button><button type="button" class="btn btn-ghost sm" data-n>لا شكراً</button><button type="button" class="btn btn-ghost sm" data-never>لا تظهر مرة أخرى</button></div>';
+      b.innerHTML = "<strong>" + (first ? "👋 أهلاً بك! هل تريد جولة سريعة تشرح لك الموقع؟" : "🧭 هل تريد جولة سريعة في الموقع؟") + '</strong><p style="margin:6px 0 10px;font-size:.9rem;opacity:.85">دقيقة واحدة تعرف فيها من أين تراجع، وتتواصل، وتدفع، وتغيّر بياناتك.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-primary sm" data-y>نعم، ابدأ الجولة</button><button type="button" class="btn btn-ghost sm" data-l>⏰ ذكّرني لاحقاً</button><button type="button" class="btn btn-ghost sm" data-n>لا شكراً</button>' + (demo ? "" : '<button type="button" class="btn btn-ghost sm" data-never>لا تظهر مرة أخرى</button>') + "</div>";
       document.body.appendChild(b);
       b.querySelector("[data-y]").onclick = function () { b.remove(); KZ.startTour(); };
       b.querySelector("[data-n]").onclick = function () { b.remove(); };
-      b.querySelector("[data-never]").onclick = function () { b.remove(); try { localStorage.setItem("kz-tour-never-" + KZ.user.id, "1"); } catch (e) {} KZ.toast("لن تظهر مرة أخرى. تستطيع فتح الجولة من زر ❓ في الأعلى."); };
+      b.querySelector("[data-l]").onclick = function () { b.remove(); try { sessionStorage.removeItem("kz-tour-asked"); sessionStorage.setItem("kz-tour-later", String(Date.now() + 10 * 60000)); } catch (e) {} setTimeout(ask, 10 * 60000 + 500); KZ.toast("سنذكّرك بعد 10 دقائق ⏰"); };
+      if (!demo) b.querySelector("[data-never]").onclick = function () { b.remove(); try { localStorage.setItem("kz-tour-never-" + KZ.user.id, "1"); } catch (e) {} KZ.toast("لن تظهر مرة أخرى. تستطيع فتح الجولة من زر ❓ في الأعلى."); };
     } catch (e) {}
   }
   var orig = KZ.shell;

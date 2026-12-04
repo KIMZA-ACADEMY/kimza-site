@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mx99qxtl">
+<link rel="stylesheet" href="site.css?v=mx9l5axq">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -115,13 +115,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mx99qxtl"></script>
+<script src="i18n.js?v=mx9l5axq"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mx99qxtl"></script>
-<script src="site.js?v=mx99qxtl"></script>
+<script src="site-config.js?v=mx9l5axq"></script>
+<script src="site.js?v=mx9l5axq"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="placement-data.js?v=mx99qxtl"></script>
+<script src="placement-data.js?v=mx9l5axq"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -276,6 +276,7 @@
     if (!res.error) await sb.from("applications").insert({ full_name: payload.full_name, phone: payload.contact, placement_level: r.level, current_level: r.level, status: "new" });
     // the person is registered at once as a PENDING student (number = username, shared temporary password); the teacher accepts or rejects
     try { await sb.rpc("register_from_placement", { p_name: payload.full_name, p_user: localNum(payload.contact), p_level: r.level }); } catch (e) {}
+    try { await sb.rpc("placement_phone", { p_user: localNum(payload.contact), p_phone: asciiDigits(payload.contact) }); } catch (e) {}
     $("ptSave").textContent = res.error ? T("js.notsaved") : "";
     try { await showPlace(r.level, payload.full_name, localNum(payload.contact)); } catch (e) {}
   }
