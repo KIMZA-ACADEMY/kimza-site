@@ -1247,6 +1247,8 @@
         '<div style="font-size:.8rem;opacity:.75;margin-bottom:8px">قائمة خاصة بك وحدك، لا يراها أحد غيرك.</div>' +
         (KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff") ? '<div style="background:rgba(212,175,55,.15);border-radius:10px;padding:8px;margin-bottom:8px"><strong>أجندة الحصة</strong><div class="btns" style="margin-top:6px"><button type="button" class="btn btn-primary sm" id="agAdd">📋 ضع أجندة الحصة في قائمتي</button><button type="button" class="btn btn-ghost sm" id="agReset">🔄 حصة جديدة (أزل كل العلامات)</button></div></div>' : "") +
         (qt && qt.items.some(function (x) { return !x.done; }) ? '<div style="border:1px dashed #D4AF37;border-radius:10px;padding:8px;margin-bottom:8px"><strong>📖 من وردك اليوم</strong> <span style="font-size:.8rem;opacity:.75">(' + qt.done + " / " + qt.total + ")</span>" + qt.items.filter(function (x) { return !x.done; }).map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0"><span>⬜ ' + esc(x.t) + '</span><a class="btn btn-ghost sm" style="flex:none" href="' + x.link + '">افتح</a></div>'; }).join("") + "</div>" : "") +
+        '<div style="border:1px dashed var(--line,#ccc);border-radius:10px;padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong>🔁 وِردي المتكرر اليوم</strong><button type="button" class="btn btn-ghost sm" id="rtOpen" style="flex:none">➕ / ✏️</button></div>' +
+        (rt && rt.items.length ? rt.items.map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;' + (x.done ? "opacity:.55" : "") + '"><label style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-weight:500"><input type="checkbox" data-rt="' + x.id + '"' + (x.done ? " checked" : "") + ' style="flex:none;width:20px;height:20px;margin:0"><span style="min-width:0;word-break:break-word' + (x.done ? ";text-decoration:line-through" : "") + '">' + esc(x.t) + (x.sub ? '<br><small style="opacity:.75">' + esc(x.sub) + "</small>" : "") + "</span></label>" + (x.link ? '<a class="btn btn-ghost sm" style="flex:none" href="' + x.link + '">افتح</a>' : "") + "</div>"; }).join("") : '<div style="font-size:.85rem;opacity:.75">' + (rt ? "لا شيء لليوم. أضف سورة أو صفحات كتاب تقرؤها بانتظام." : "جارٍ التحميل...") + "</div>") + "</div>" +
         '<form id="tdF" style="display:flex;gap:6px;margin-bottom:8px"><input id="tdI" maxlength="300" placeholder="اكتب شيئاً تريد فعله..." style="flex:1;min-width:0"><button class="btn btn-primary sm" type="submit">إضافة</button></form>';
       if (!items.length) h += '<div style="font-size:.9rem;margin:6px 0 4px">أمثلة لما يمكنك كتابته (اضغط مثالاً لتضعه في الخانة):</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + EX.map(function (t) { return '<button type="button" class="btn btn-ghost sm" data-ex="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>";
       h += '<div id="tdL">' + items.map(function (it, i) {
@@ -1256,6 +1258,8 @@
       if (items.some(function (x) { return x.done; })) h += '<div style="margin-top:8px"><button type="button" class="btn btn-ghost sm" id="tdClr">🧹 احذف المنجزة</button></div>';
       panel.innerHTML = h;
       panel.querySelector("#tdX").onclick = function () { toggle(false); };
+      var ro = panel.querySelector("#rtOpen"); if (ro) ro.onclick = function () { KZ.openRoutines(function () { KZ.routinesToday().then(function (r) { rt = r; if (open) draw(); }); }); };
+      panel.querySelectorAll("[data-rt]").forEach(function (c) { c.onchange = async function () { await KZ.routineMark(+c.getAttribute("data-rt"), c.checked); rt = await KZ.routinesToday(); draw(); }; });
       var ga = panel.querySelector("#agAdd"), gr = panel.querySelector("#agReset");
       if (ga) ga.onclick = async function () {
         if (items.some(function (x) { return /^📋 /.test(x.body); })) { KZ.toast("الأجندة موجودة في قائمتك. استعمل «حصة جديدة» لإعادة ضبطها."); return; }
@@ -1284,10 +1288,10 @@
       place();
       var cl = panel.querySelector("#tdClr"); if (cl) cl.onclick = async function () { var ids = items.filter(function (x) { return x.done; }).map(function (x) { return x.id; }); items = items.filter(function (x) { return !x.done; }); count(); draw(); await sb.from("todos").delete().in("id", ids); saveOrder(); };
     }
-    var qt = null;
+    var qt = null, rt = null;
     function toggle(on) {
       open = on === undefined ? !open : on; panel.hidden = !open;
-      if (open) { place(); draw(); var i = panel.querySelector("#tdI"); if (i && innerWidth > 700) i.focus(); if (KZ.quranToday) KZ.quranToday().then(function (q) { qt = q; if (open && q) draw(); }); }
+      if (open) { place(); draw(); var i = panel.querySelector("#tdI"); if (i && innerWidth > 700) i.focus(); if (KZ.quranToday) KZ.quranToday().then(function (q) { qt = q; if (open && q) draw(); }); if (KZ.routinesToday) KZ.routinesToday().then(function (r) { rt = r; if (open) draw(); }); }
     }
     b.addEventListener("click", function () { toggle(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) toggle(false); });
@@ -1521,7 +1525,9 @@
       var day = (await sb.rpc("quran_today")).data; if (!day) return null;
       var logs = (await sb.from("quran_log").select("kind,done,amount").eq("user_id", uid).eq("day", day)).data || [], L = {};
       logs.forEach(function (l) { L[l.kind] = l; });
-      var mem = s.mode === "memorize" || s.mode === "both", rd = s.mode === "read" || s.mode === "both", it = [];
+      var ss = null; try { ss = JSON.parse(localStorage.getItem("kz-q-sess-" + uid + "-" + day) || "null"); } catch (e) {}
+      var md = (ss && ss.mode) || s.mode, mem = md === "memorize" || md === "both", rd = md === "read" || md === "both", it = [];
+      var rpm = 2; try { rpm = Math.max(0.7, Math.min(8, +localStorage.getItem("kz-q-rpm-" + uid) || 2)); } catch (e) {}
       var isDone = function (k) { return !!(L[k] && (L[k].done || L[k].amount > 0)); };
       if (s.azkar) it.push({ k: "azkar_m", t: "🌅 أذكار الصباح", tab: "azkar" });
       if (mem) {
@@ -1529,7 +1535,7 @@
         if (due > 0 || isDone("review")) it.push({ k: "review", t: "🔁 راجع محفوظك (" + due + " مقطع)", tab: "memo" });
         if (s.new_quarters > 0) it.push({ k: "new", t: "🧠 احفظ الجديد", tab: "memo" });
       }
-      if (rd) { var n = Math.ceil(604 / Math.max(1, s.read_days)); it.push({ k: "read", t: "📖 اقرأ وردك: من صفحة " + s.read_pos + " إلى " + Math.min(604, s.read_pos + n - 1), tab: "mushaf" }); }
+      if (rd) { var n = ss ? Math.max(1, Math.floor((md === "read" ? ss.min * 0.9 : ss.min * 0.27) / rpm)) : Math.ceil(604 / Math.max(1, s.read_days)); it.push({ k: "read", t: "📖 اقرأ وردك: من صفحة " + s.read_pos + " (حيث توقفت) إلى " + Math.min(604, s.read_pos + n - 1), tab: "mushaf=bm" }); }
       (Array.isArray(s.extras) ? s.extras : []).forEach(function (x) { it.push({ k: "x:" + x.id, t: "⭐ " + x.title, tab: "today" }); });
       if (s.azkar) it.push({ k: "azkar_e", t: "🌙 أذكار المساء", tab: "azkar" });
       if (s.duas) it.push({ k: "dua", t: "🤲 دعاء من السنة", tab: "duas" });
@@ -1559,9 +1565,14 @@
       var q = await KZ.quranToday();
       if (q && q.total) c.innerHTML += '<div style="margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>📖 وردي من القرآن والأذكار (' + q.done + " / " + q.total + ')</strong><a class="btn btn-ghost sm" href="quran.html#today">افتح وردي</a></div>' +
         q.items.map(function (x) { return '<div class="row" style="padding:6px 0;' + (x.done ? "opacity:.6" : "") + '"><span>' + esc(x.t) + "</span>" + (x.done ? '<span class="badge ok">تمّ ✅</span>' : '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a>') + "</div>"; }).join("") + "</div>";
+      var rq = KZ.routinesToday ? await KZ.routinesToday() : null;
+      c.innerHTML += '<div style="margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>🔁 وِردي المتكرر' + (rq && rq.total ? " (" + rq.done + " / " + rq.total + ")" : "") + '</strong><button type="button" class="btn btn-ghost sm" id="kzRtMan">➕ أضف / عدّل</button></div>' +
+        (rq && rq.items.length ? rq.items.map(function (x) { return '<div class="row" style="padding:6px 0;' + (x.done ? "opacity:.6" : "") + '"><span>' + esc(x.t) + (x.sub ? ' <small class="muted">' + esc(x.sub) + "</small>" : "") + "</span>" + (x.done ? '<span class="badge ok">تمّ ✅</span>' : (x.link ? '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a> ' : "") + '<button class="btn btn-primary sm" type="button" data-rtd="' + x.id + '">أنجزتُها ✔</button>') + "</div>"; }).join("") : '<div class="muted" style="font-size:.88rem">أضف شيئاً تفعله بانتظام: سورة الكهف كل جمعة، أو 10 صفحات من كتاب كل يوم، ويظهر هنا في أيامه.</div>') + "</div>";
       host.insertAdjacentElement("afterend", c);
       c.querySelectorAll("[data-dl]").forEach(function (b) { b.onclick = async function () { b.disabled = true; var x = await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dl"), p_done: true }); if (x.error) { KZ.toast("تعذر الحفظ.", true); b.disabled = false; return; } KZ.toast("أحسنت ✅"); try { KZ.confetti && KZ.confetti(); } catch (e) {} KZ.dailyBox(true); }; });
       c.querySelectorAll("[data-dlu]").forEach(function (b) { b.onclick = async function () { await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dlu"), p_done: false }); KZ.dailyBox(true); }; });
+      var rm = c.querySelector("#kzRtMan"); if (rm) rm.onclick = function () { KZ.openRoutines(function () { KZ.dailyBox(true); }); };
+      c.querySelectorAll("[data-rtd]").forEach(function (b) { b.onclick = async function () { b.disabled = true; if (await KZ.routineMark(+b.getAttribute("data-rtd"), true)) KZ.dailyBox(true); else b.disabled = false; }; });
     } catch (e) {}
   };
 })();
@@ -1781,4 +1792,165 @@
     setTimeout(ask, 3500);
     setTimeout(function () { if (KZ.pushAsk) KZ.pushAsk(); }, 9000);
   };
+})();
+
+// ----- personal repeating routines: a surah / pages of the Quran, pages of a book, or any task, on chosen weekdays -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var dayCache = null;
+  KZ.routineDay = async function () { if (dayCache) return dayCache; var r = await KZ.sb.rpc("quran_today"); dayCache = r.data || new Date().toISOString().slice(0, 10); return dayCache; };
+  function wd(day) { return new Date(day + "T00:00:00Z").getUTCDay(); }
+  function daysTxt(d) { if (!d || !d.length || d.length === 7) return "كل يوم"; return d.slice().sort().map(function (x) { return DAYS[x]; }).join("، "); }
+  KZ.routineDaysTxt = daysTxt;
+  function canQuran() { return KZ.profile && (KZ.profile.role !== "student" || !KZ.on || KZ.on("p_quran")); }
+  function canBook() { return KZ.profile && (KZ.profile.role !== "student" || !KZ.on || KZ.on("p_library")); }
+  function linkOf(r) {
+    if (r.kind === "quran") return "quran.html#mushaf=" + (r.page_from || 1) + (r.mushaf_id ? "&m=" + encodeURIComponent(r.mushaf_id) : "") + "&r=" + r.id;
+    if (r.kind === "book" && r.item_id) return "library.html#read=" + r.item_id + "&r=" + r.id;
+    return null;
+  }
+  KZ.routinesToday = async function () {
+    try {
+      if (!KZ.user) return null;
+      var sb = KZ.sb, day = await KZ.routineDay(), w = wd(day);
+      var rs = ((await sb.from("routines").select("*").eq("user_id", KZ.user.id).eq("active", true).order("id")).data || []).filter(function (r) {
+        if (!(!r.days || !r.days.length || r.days.indexOf(w) >= 0)) return false;
+        if (r.kind === "quran" && !canQuran()) return false;
+        if (r.kind === "book" && !canBook()) return false;
+        return true;
+      });
+      if (!rs.length) return { day: day, items: [], done: 0, total: 0 };
+      var ids = rs.map(function (r) { return r.id; });
+      var dn = {}; ((await sb.from("routine_done").select("routine_id").eq("day", day).in("routine_id", ids)).data || []).forEach(function (x) { dn[x.routine_id] = 1; });
+      var books = rs.filter(function (r) { return r.kind === "book" && r.item_id; }).map(function (r) { return r.item_id; }), pg = {};
+      if (books.length) ((await sb.from("lib_progress").select("item_id,page").eq("user_id", KZ.user.id).in("item_id", books)).data || []).forEach(function (x) { pg[x.item_id] = x.page; });
+      var items = rs.map(function (r) {
+        var sub = r.kind === "quran" ? (r.page_from ? "ص " + r.page_from + (r.page_to && r.page_to !== r.page_from ? "–" + r.page_to : "") : "") : r.kind === "book" ? (r.pages ? r.pages + " صفحات" : "") + " · من ص " + (pg[r.item_id] || 1) + " (حيث توقفت)" : (r.note || "");
+        return { id: r.id, kind: r.kind, t: (r.kind === "quran" ? "📖 " : r.kind === "book" ? "📚 " : "✍️ ") + r.title, sub: sub, done: !!dn[r.id], link: linkOf(r) };
+      });
+      return { day: day, items: items, done: items.filter(function (x) { return x.done; }).length, total: items.length };
+    } catch (e) { return null; }
+  };
+  KZ.routineMark = async function (id, done) {
+    var day = await KZ.routineDay();
+    var r = done ? await KZ.sb.from("routine_done").upsert({ routine_id: id, day: day, user_id: KZ.user.id }, { ignoreDuplicates: true }) : await KZ.sb.from("routine_done").delete().eq("routine_id", id).eq("day", day);
+    if (r.error) { KZ.toast("تعذر الحفظ.", true); return false; }
+    if (done) { KZ.toast("أحسنت، تقبّل الله ✅"); try { KZ.confetti && KZ.confetti(); } catch (e) {} }
+    return true;
+  };
+
+  // manage dialog
+  KZ.openRoutines = async function (onChange) {
+    var sb = KZ.sb, esc = KZ.esc, QD = null, mush = [], books = [], list = [], edit = null;
+    if (canQuran()) { try { await KZ.loadScript("quran-data.js"); QD = window.QDATA; } catch (e) {} mush = (await sb.from("quran_mushafs").select("id,title,is_default,active").order("sort")).data || []; mush = mush.filter(function (m) { return m.active; }); }
+    if (canBook()) books = ((await sb.from("lib_items").select("id,title,kind,pages").in("kind", ["pdf", "audio"]).order("title").range(0, 499)).data || []);
+    var ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px";
+    ov.innerHTML = '<div dir="rtl" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;max-width:560px;width:100%;padding:16px;line-height:1.7"><div id="rtB"></div></div>';
+    document.body.appendChild(ov);
+    var B = ov.querySelector("#rtB");
+    function close() { ov.remove(); if (onChange) onChange(); }
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    function surahEnd(i) { if (i >= 113) return 604; var ns = QD.surahs[i + 1][2], st = QD.pages[ns - 1]; return (st[0] === i + 2 && st[1] === 1) ? ns - 1 : ns; }
+    async function load() { list = (await sb.from("routines").select("*").eq("user_id", KZ.user.id).order("id")).data || []; drawList(); }
+    function drawList() {
+      B.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:1.25rem">🔁 وِردي المتكرر</h2><button type="button" class="btn btn-ghost sm" id="rtX" aria-label="إغلاق">✕</button></div>' +
+        '<p class="muted" style="margin:6px 0 10px">أضف شيئاً تفعله بانتظام (سورة الكهف كل جمعة، 10 صفحات من كتاب كل يوم...). يظهر تلقائياً في قائمة مهامك في أيامه، وزر «افتح» يأخذك إلى مكانه بالضبط.</p>' +
+        '<button type="button" class="btn btn-primary" id="rtNew">➕ أضف وِرداً جديداً</button>' +
+        '<div style="margin-top:12px">' + (list.length ? list.map(function (r) {
+          return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#ddd);' + (r.active ? "" : "opacity:.55") + '"><div style="flex:1;min-width:0"><strong>' + (r.kind === "quran" ? "📖 " : r.kind === "book" ? "📚 " : "✍️ ") + esc(r.title) + '</strong><div class="muted" style="font-size:.85rem">' + esc(daysTxt(r.days)) + (r.active ? "" : " · متوقف") + '</div></div>' +
+            '<button type="button" class="btn btn-ghost sm" data-ed="' + r.id + '">✏️</button><button type="button" class="btn btn-ghost sm" data-pa="' + r.id + '">' + (r.active ? "⏸" : "▶") + '</button><button type="button" class="btn btn-ghost sm" data-rm="' + r.id + '" aria-label="حذف">🗑</button></div>';
+        }).join("") : '<p class="muted">لا يوجد وِرد متكرر بعد.</p>') + "</div>";
+      B.querySelector("#rtX").onclick = close;
+      B.querySelector("#rtNew").onclick = function () { edit = null; form(); };
+      B.querySelectorAll("[data-ed]").forEach(function (x) { x.onclick = function () { edit = list.filter(function (r) { return String(r.id) === x.getAttribute("data-ed"); })[0]; form(); }; });
+      B.querySelectorAll("[data-pa]").forEach(function (x) { x.onclick = async function () { var r = list.filter(function (y) { return String(y.id) === x.getAttribute("data-pa"); })[0]; await sb.from("routines").update({ active: !r.active }).eq("id", r.id); load(); }; });
+      B.querySelectorAll("[data-rm]").forEach(function (x) { x.onclick = async function () { if (!confirm("حذف هذا الوِرد؟")) return; await sb.from("routines").delete().eq("id", x.getAttribute("data-rm")); load(); }; });
+    }
+    function form() {
+      var r = edit || { kind: canQuran() ? "quran" : canBook() ? "book" : "custom", days: [], pages: 10 };
+      var kinds = [];
+      if (canQuran()) kinds.push(["quran", "📖 من القرآن"]);
+      if (canBook()) kinds.push(["book", "📚 من كتاب"]);
+      kinds.push(["custom", "✍️ مهمة أخرى"]);
+      var daily = !r.days || !r.days.length || r.days.length === 7;
+      B.innerHTML = '<h2 style="margin:0 0 8px;font-size:1.2rem">' + (edit ? "✏️ تعديل الوِرد" : "➕ وِرد متكرر جديد") + '</h2>' +
+        '<div class="form"><label>ما نوعه؟</label><div class="btns" id="rtK">' + kinds.map(function (k) { return '<button type="button" class="btn ' + (k[0] === r.kind ? "btn-primary" : "btn-ghost") + ' sm" data-k="' + k[0] + '">' + k[1] + "</button>"; }).join("") + '</div>' +
+        '<div id="rtF"></div>' +
+        '<label style="margin-top:8px">متى؟</label><div class="btns"><button type="button" class="btn sm ' + (daily ? "btn-primary" : "btn-ghost") + '" id="rtDaily">كل يوم</button><button type="button" class="btn sm btn-ghost" id="rtFri">الجمعة فقط</button></div>' +
+        '<div id="rtDays" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + DAYS.map(function (d, i) { var on = !daily && r.days.indexOf(i) >= 0; return '<label style="display:flex;align-items:center;gap:4px;border:1px solid var(--line,#ccc);border-radius:10px;padding:4px 8px;font-weight:600"><input type="checkbox" data-d="' + i + '"' + (on ? " checked" : "") + ' style="width:18px;height:18px;margin:0"> ' + d + "</label>"; }).join("") + '</div>' +
+        '<div class="muted" style="font-size:.85rem;margin-top:4px">لا تختر أي يوم = كل يوم.</div>' +
+        '<div class="btns" style="margin-top:12px"><button type="button" class="btn btn-primary" id="rtSave">💾 حفظ</button><button type="button" class="btn btn-ghost" id="rtBack">رجوع</button></div></div>';
+      var kind = r.kind;
+      function fields() {
+        var F = B.querySelector("#rtF"), h = "";
+        if (kind === "quran") {
+          if (!QD) { F.innerHTML = '<div class="warnbox">تعذر تحميل بيانات المصحف.</div>'; return; }
+          h += '<label>المصحف</label><select id="rtM" data-nosearch>' + mush.map(function (m) { return '<option value="' + esc(m.id) + '"' + ((r.mushaf_id ? r.mushaf_id === m.id : m.is_default) ? " selected" : "") + ">" + esc(m.title) + "</option>"; }).join("") + '</select>' +
+            '<label>السورة</label><select id="rtS" data-nosearch><option value="">— أو اختر صفحات بالأسفل —</option>' + QD.surahs.map(function (s, i) { return '<option value="' + i + '"' + (r.surah === i + 1 ? " selected" : "") + ">" + (i + 1) + ". " + esc(s[0]) + "</option>"; }).join("") + '</select>' +
+            '<div style="display:flex;gap:8px"><div style="flex:1"><label>من صفحة</label><input id="rtA" type="number" min="1" max="604" value="' + (r.page_from || "") + '"></div><div style="flex:1"><label>إلى صفحة</label><input id="rtZ" type="number" min="1" max="604" value="' + (r.page_to || "") + '"></div></div>';
+        } else if (kind === "book") {
+          h += books.length ? '<label>الكتاب (من مكتبتك ومكتبة الموقع)</label><select id="rtI">' + books.map(function (b) { return '<option value="' + b.id + '"' + (r.item_id === b.id ? " selected" : "") + ">" + (b.kind === "audio" ? "🎧 " : "📘 ") + esc(b.title) + "</option>"; }).join("") + '</select><label>كم صفحة كل مرة؟</label><input id="rtP" type="number" min="1" max="500" value="' + (r.pages || 10) + '">' : '<div class="infobox">لا توجد كتب متاحة لك في المكتبة بعد.</div>';
+        } else {
+          h += '<label>ما المهمة؟</label><input id="rtT" maxlength="160" value="' + esc(r.kind === "custom" ? r.title || "" : "") + '" placeholder="مثال: أستمع لحلقة بودكاست إنجليزي"><label>ملاحظة (اختياري)</label><input id="rtN" maxlength="300" value="' + esc(r.note || "") + '">';
+        }
+        F.innerHTML = h;
+        var S = B.querySelector("#rtS");
+        if (S) S.onchange = function () { if (this.value === "") return; var i = +this.value; B.querySelector("#rtA").value = QD.surahs[i][2]; B.querySelector("#rtZ").value = surahEnd(i); };
+      }
+      fields();
+      B.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () { kind = b.getAttribute("data-k"); B.querySelectorAll("[data-k]").forEach(function (x) { x.className = "btn sm " + (x === b ? "btn-primary" : "btn-ghost"); }); fields(); }; });
+      var cks = B.querySelectorAll("[data-d]"), dly = B.querySelector("#rtDaily");
+      function syncDaily() { var any = Array.prototype.some.call(cks, function (c) { return c.checked; }); dly.className = "btn sm " + (any ? "btn-ghost" : "btn-primary"); }
+      cks.forEach(function (c) { c.onchange = syncDaily; });
+      dly.onclick = function () { cks.forEach(function (c) { c.checked = false; }); syncDaily(); };
+      B.querySelector("#rtFri").onclick = function () { cks.forEach(function (c) { c.checked = c.getAttribute("data-d") === "5"; }); syncDaily(); };
+      B.querySelector("#rtBack").onclick = drawList;
+      B.querySelector("#rtSave").onclick = async function () {
+        var days = Array.prototype.filter.call(cks, function (c) { return c.checked; }).map(function (c) { return +c.getAttribute("data-d"); });
+        if (days.length === 7) days = [];
+        var row = { kind: kind, days: days, mushaf_id: null, surah: null, page_from: null, page_to: null, item_id: null, pages: null, note: null };
+        if (kind === "quran") {
+          var a = +B.querySelector("#rtA").value, z = +B.querySelector("#rtZ").value || a, si = B.querySelector("#rtS").value;
+          if (!a || a < 1 || a > 604 || z < a || z > 604) { KZ.toast("اختر سورة أو اكتب صفحات صحيحة (1–604).", true); return; }
+          row.mushaf_id = (B.querySelector("#rtM") || {}).value || null; row.page_from = a; row.page_to = z;
+          if (si !== "") { row.surah = +si + 1; row.title = "سورة " + QD.surahs[+si][0]; } else row.title = a === z ? "صفحة " + a + " من المصحف" : "الصفحات " + a + "–" + z + " من المصحف";
+        } else if (kind === "book") {
+          var I = B.querySelector("#rtI"); if (!I) { KZ.toast("لا يوجد كتاب لاختياره.", true); return; }
+          var bk = books.filter(function (b) { return String(b.id) === I.value; })[0], p = Math.max(1, Math.min(500, +B.querySelector("#rtP").value || 10));
+          row.item_id = bk.id; row.pages = p; row.title = bk.title + " — " + p + (p <= 10 ? " صفحات" : " صفحة");
+        } else {
+          var t = B.querySelector("#rtT").value.trim(); if (!t) { KZ.toast("اكتب المهمة.", true); return; }
+          row.title = t; row.note = B.querySelector("#rtN").value.trim() || null;
+        }
+        var res = edit ? await sb.from("routines").update(row).eq("id", edit.id) : await sb.from("routines").insert(row);
+        if (res.error) { KZ.toast(/too many/.test(res.error.message) ? "الحد الأقصى 30 وِرداً." : "تعذر الحفظ: " + res.error.message, true); return; }
+        KZ.toast("حُفظ ✅ سيظهر في قائمة مهامك في أيامه.");
+        load();
+      };
+    }
+    load();
+  };
+
+  // banner on the page a routine opened (quran.html#mushaf=..&r=ID, library.html#read=..&r=ID)
+  async function banner() {
+    var m = /[#&]r=(\d+)/.exec(location.hash || ""), old = document.getElementById("kzRtBan");
+    if (!m) { if (old) old.remove(); return; }
+    if (old && old.getAttribute("data-id") === m[1]) return;
+    if (old) old.remove();
+    if (!KZ.user) return;
+    var r = (await KZ.sb.from("routines").select("*").eq("id", m[1]).maybeSingle()).data; if (!r) return;
+    var day = await KZ.routineDay(), done = !!((await KZ.sb.from("routine_done").select("routine_id").eq("routine_id", r.id).eq("day", day)).data || []).length;
+    var b = document.createElement("div"); b.id = "kzRtBan"; b.setAttribute("data-id", r.id); b.dir = "rtl";
+    b.style.cssText = "position:fixed;z-index:100001;left:50%;transform:translateX(-50%);bottom:14px;width:min(520px,94vw);background:#0B1F44;color:#F8F4E9;border:2px solid #D4AF37;border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:Tajawal,sans-serif";
+    var sub = r.kind === "book" ? "اقرأ " + (r.pages || "") + " صفحات، والكتاب يحفظ مكانك تلقائياً." : r.kind === "quran" ? "ص " + r.page_from + (r.page_to !== r.page_from ? "–" + r.page_to : "") : "";
+    b.innerHTML = '<div style="flex:1;min-width:0"><strong>🔁 ' + KZ.esc(r.title) + '</strong><div style="font-size:.85rem;opacity:.85">' + KZ.esc(sub) + "</div></div>" +
+      (done ? '<span style="font-weight:700">تمّ اليوم ✅</span>' : '<button type="button" class="btn btn-primary sm" id="kzRtDone">أنجزتُها ✔</button>') + '<button type="button" class="btn btn-ghost sm" id="kzRtX" aria-label="إخفاء" style="color:#F8F4E9">✕</button>';
+    document.body.appendChild(b);
+    b.querySelector("#kzRtX").onclick = function () { b.remove(); };
+    var d = b.querySelector("#kzRtDone"); if (d) d.onclick = async function () { d.disabled = true; if (await KZ.routineMark(r.id, true)) { d.outerHTML = '<span style="font-weight:700">تمّ اليوم ✅</span>'; } else d.disabled = false; };
+  }
+  window.addEventListener("hashchange", function () { setTimeout(banner, 300); });
+  var t = 0, iv = setInterval(function () { if (KZ.user) { clearInterval(iv); banner(); } else if (++t > 40) clearInterval(iv); }, 300);
 })();

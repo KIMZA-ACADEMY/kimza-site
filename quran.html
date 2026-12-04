@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx8ykvjk">
-<link rel="stylesheet" href="app.css?v=mx8ykvjk">
+<link rel="stylesheet" href="site.css?v=mx9008p6">
+<link rel="stylesheet" href="app.css?v=mx9008p6">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx8ykvjk"></script>
-<script src="portal-i18n.js?v=mx8ykvjk"></script>
-<script src="quran-data.js?v=mx8ykvjk"></script>
+<script src="app.js?v=mx9008p6"></script>
+<script src="portal-i18n.js?v=mx9008p6"></script>
+<script src="quran-data.js?v=mx9008p6"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -82,6 +82,14 @@
   function addDays(d, n) { var x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
   function daysBetween(a, b) { return Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 86400000); }
   function daysTxt(n) { return n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? n + " أيام" : n + " يوماً"; }
+  // today's session: how many minutes the student has today and what he wants (read / memorize / both)
+  function sessKey() { return "kz-q-sess-" + uid + "-" + today; }
+  function sess() { try { return JSON.parse(localStorage.getItem(sessKey()) || "null"); } catch (e) { return null; } }
+  function setSess(o) { try { if (o) localStorage.setItem(sessKey(), JSON.stringify(o)); else localStorage.removeItem(sessKey()); } catch (e) {} }
+  function effMode() { var x = sess(); return (x && x.mode) || S.mode; }
+  function effMin() { var x = sess(); return (x && x.min) || S.daily_minutes; }
+  function rpm() { try { return Math.max(0.7, Math.min(8, +localStorage.getItem("kz-q-rpm-" + uid) || 2)); } catch (e) { return 2; } }
+  function setRpm(v) { try { localStorage.setItem("kz-q-rpm-" + uid, Math.round(v * 100) / 100); } catch (e) {} }
   function n1(x) { return (Math.round(x * 100) / 100).toString(); }
   function surahEnd(i) { if (i >= 113) return 604; var ns = QD.surahs[i + 1][2], st = QD.pages[ns - 1]; return (st[0] === i + 2 && st[1] === 1) ? ns - 1 : ns; }
   function surahsOn(p) { var o = []; for (var i = 0; i < 114; i++) { if (QD.surahs[i][2] <= p && surahEnd(i) >= p) o.push(QD.surahs[i][0]); } return o; }
@@ -114,27 +122,44 @@
   // ---------- the planner (pure: settings + segments + log -> today's plan) ----------
   function lastActive() { var d = null; logs.forEach(function (l) { if ((l.kind === "review" || l.kind === "new") && (l.amount > 0 || l.done) && l.day < today) d = l.day; }); return d; }
   function plan() {
-    var avail = Math.max(5, S.daily_minutes * 0.9), mem = S.mode === "memorize" || S.mode === "both";
+    var ss = sess(), MODE = effMode(), M = effMin();
+    var mem = MODE === "memorize" || MODE === "both", rdm = MODE === "read" || MODE === "both";
+    var memShare = MODE === "both" && ss ? 0.7 : 1;
+    var avail = Math.max(5, M * 0.9 * memShare);
     var due = segs.filter(function (s) { return s.next_review <= today; });
     var pri = function (s) { if (s.last_rating === "forgotten") return 0; if (s.next_review < today) return 1; if (s.last_rating === "weak") return 2; return isSabqi(s) ? 3 : 4; };
     due.sort(function (a, b) { return pri(a) - pri(b) || a.q_from - b.q_from; });
     var est = function (s) { return pagesOf(s) * S.min_review_page * (isSabqi(s) ? 1.25 : 1); };
+    // time already spent on today's reviews counts against today's time (fast, perfect reviews leave more time for new memorization)
+    var rl = logOf("review"), spent = rl ? rl.minutes || 0 : 0;
     var dueMin = due.reduce(function (t, s) { return t + est(s); }, 0), cum = 0, todo = [], later = [];
-    due.forEach(function (s) { if (cum + est(s) <= avail || !todo.length) { todo.push(s); cum += est(s); } else later.push(s); });
+    var room = Math.max(0, avail - spent);
+    due.forEach(function (s) { if (cum + est(s) <= room || !todo.length) { todo.push(s); cum += est(s); } else later.push(s); });
     var press = dueMin / avail, level = press < 0.5 ? "green" : press < 0.85 ? "yellow" : "red";
-    var la = lastActive(), gap = la ? daysBetween(la, today) : 0, why = "";
+    var la = lastActive(), gap = la ? daysBetween(la, today) : 0, why = "", bonus = 0;
     var want = mem ? S.new_quarters : 0;
     if (level === "yellow") { want = Math.ceil(want / 2); why = "المراجعات كثيرة اليوم، فخُفّض الحفظ الجديد."; }
     if (level === "red") { want = 0; why = "المراجعات متراكمة: الأولوية اليوم لتثبيت ما حفظته، وسيعود الحفظ الجديد تلقائياً."; }
     if (gap >= 2 && gap <= 3 && want) { want = Math.ceil(want / 2); why = "رجعت بعد غياب " + gap + " أيام، فخُفّض الحفظ الجديد قليلاً."; }
     if (gap >= 4) { want = 0; why = "رجعت بعد غياب " + gap + " أيام: نبدأ بالمراجعة لنستعيد المحفوظ، ثم يعود الجديد."; }
-    var fit = Math.floor(Math.max(0, avail - cum) / (S.min_new_page / 4)), nq = Math.max(0, Math.min(want, fit));
+    var rated = segs.filter(function (s) { return s.last_review === today && s.last_rating; });
+    if (mem && rated.length && !todo.length) {
+      var allTop = rated.every(function (s) { return s.last_rating === "mastered"; }), anyLost = rated.some(function (s) { return s.last_rating === "forgotten"; });
+      var estDone = rated.reduce(function (t, s) { return t + est(s); }, 0);
+      if (anyLost) { want = Math.ceil(want / 2); why = "نسيتَ مقطعاً في مراجعة اليوم، فخفّفنا الجديد لتثبيت القديم أولاً."; }
+      else if (allTop && want && level === "green") { bonus = Math.max(1, Math.ceil(want / 2)); if (spent && spent < estDone * 0.8) bonus = want; want += bonus; why = "👏 راجعتَ بإتقان" + (spent && spent < estDone * 0.8 ? " وبسرعة" : "") + "، فزدنا حفظك اليوم."; }
+    }
+    var fit = Math.floor(Math.max(0, avail - spent - cum) / (S.min_new_page / 4)), nq = Math.max(0, Math.min(want, fit));
     if (want && !nq && !why) why = "الوقت المتبقي بعد المراجعة لا يكفي لحفظ جديد اليوم.";
     var newLog = logOf("new"), doneNew = newLog ? Math.round(newLog.amount * 4) : 0;
     nq = Math.max(0, nq - doneNew);
     var newRuns = nq ? nextQuarters(nq) : [];
-    var rp = Math.ceil(604 / Math.max(1, S.read_days)), ra = S.read_pos, rb = Math.min(604, ra + rp - 1);
-    return { due: due, todo: todo, later: later, reviewMin: cum, dueMin: dueMin, level: level, gap: gap, why: why, nq: nq, newRuns: newRuns, newMin: nq * S.min_new_page / 4, read: [ra, rb], readMin: (rb - ra + 1) * 2, doneNew: doneNew, avail: avail };
+    var rp;
+    if (ss && rdm) rp = Math.max(1, Math.floor((MODE === "read" ? M * 0.9 : M * 0.9 * 0.3) / rpm()));
+    else rp = Math.ceil(604 / Math.max(1, S.read_days));
+    var rlg = logOf("read"), readToday = rlg ? rlg.amount || 0 : 0;
+    var ra = S.read_pos, rb = Math.min(604, ra + Math.max(1, rp - (ss ? Math.round(readToday) : 0)) - 1);
+    return { due: due, todo: todo, later: later, reviewMin: cum, spent: spent, dueMin: dueMin, level: level, gap: gap, why: why, bonus: bonus, nq: nq, newRuns: newRuns, newMin: nq * S.min_new_page / 4, read: [ra, rb], readMin: (rb - ra + 1) * rpm(), readToday: readToday, doneNew: doneNew, avail: avail, mem: mem, rd: rdm, mode: MODE, min: M, sess: ss };
   }
   function nextQuarters(n) { // the next n free quarters in the student's direction, grouped in contiguous runs
     var c = covered(), out = [], q = S.new_q, guard = 0;
@@ -158,7 +183,7 @@
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { go(b.getAttribute("data-t")); }; });
   }
   function go(t, opt) {
-    tab = t; try { history.replaceState(null, "", "#" + t); } catch (e) {}
+    tab = t; try { if (!(opt && opt.page && /[&]r=\d+/.test(location.hash))) history.replaceState(null, "", "#" + t); } catch (e) {}
     app.querySelectorAll("[data-t]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === t)); });
     var v = document.getElementById("qzv"); v.innerHTML = "";
     ({ today: vToday, mushaf: vMushaf, memo: vMemo, map: vMap, azkar: vAzkar, duas: vDuas, board: vBoard, settings: vSettings, admin: vAdmin })[t](v, opt || {});
@@ -172,7 +197,7 @@
       document.getElementById("qzStart").onclick = function () { go("settings", { wizard: true }); };
       return;
     }
-    var P = plan(), mem = S.mode === "memorize" || S.mode === "both", rd = S.mode === "read" || S.mode === "both";
+    var P = plan(), mem = P.mem, rd = P.rd;
     var items = [];
     var hr = new Date().getHours();
     if (S.azkar) items.push({ k: "azkar_m", ic: "🌅", t: "أذكار الصباح", d: "بعد الفجر حتى الضحى", go: function () { go("azkar", { kind: "morning" }); } });
@@ -182,7 +207,7 @@
       var nd = P.newRuns.length ? P.newRuns.map(function (r) { return qLabel(r[0], r[1]); }).join(" + ") + " · نحو " + Math.ceil(P.newMin) + " دقيقة" : (P.doneNew ? "أنجزت حفظ اليوم ✔" : (P.why || "لا حفظ جديد اليوم."));
       items.push({ k: "new", ic: "🧠", t: "احفظ الجديد", d: nd, go: function () { go("memo", { part: "new" }); }, doneIf: !!P.doneNew && !P.newRuns.length });
     }
-    if (rd) items.push({ k: "read", ic: "📖", t: "ورد القراءة", d: "من ص " + P.read[0] + " إلى ص " + P.read[1] + " (" + (P.read[1] - P.read[0] + 1) + " صفحات) · " + surahsOn(P.read[0])[0], go: function () { go("mushaf", { page: P.read[0] }); } });
+    if (rd) items.push({ k: "read", ic: "📖", t: "ورد القراءة", d: "من ص " + P.read[0] + " إلى ص " + P.read[1] + " (" + (P.read[1] - P.read[0] + 1) + " صفحات) · " + surahsOn(P.read[0])[0], go: function () { go("mushaf", { page: P.read[0], read: P.read }); } });
     S.extras.forEach(function (x) { items.push({ k: "x:" + x.id, ic: "⭐", t: x.title, d: x.page ? "ص " + x.page : "وردك الخاص", go: x.page ? function () { go("mushaf", { page: x.page }); } : null }); });
     if (S.azkar) items.push({ k: "azkar_e", ic: "🌙", t: "أذكار المساء", d: "بعد العصر حتى الليل", go: function () { go("azkar", { kind: "evening" }); } });
     if (S.duas) items.push({ k: "dua", ic: "🤲", t: "دعاء من السنة", d: "اختر دعاءً وادعُ به اليوم", go: function () { go("duas"); } });
@@ -190,7 +215,7 @@
     var done = items.filter(isDone).length, tot = items.length, pct = tot ? Math.round(done * 100 / tot) : 0;
     var totalMin = (mem ? Math.ceil(P.reviewMin + P.newMin) : 0) + (rd ? P.readMin : 0) + (S.azkar ? 20 : 0);
     var lv = { green: ["المراجعات تحت السيطرة", "#2e7d32"], yellow: ["مراجعات كثيرة اليوم", "#b8860b"], red: ["مراجعات متراكمة", "#c62828"] }[P.level];
-    var h = '<div class="qz-hero tile"><div class="qz-ring" style="--p:' + pct + '"><span>' + done + "/" + tot + '</span></div><div><h2 style="margin:0">وردي اليوم</h2><div class="muted">الخطة المقترحة: نحو ' + totalMin + " دقيقة" + (mem ? " (منها " + Math.ceil(P.reviewMin + P.newMin) + " للحفظ والمراجعة من " + S.daily_minutes + ")" : "") + "</div>" +
+    var h = sessCard(P) + '<div class="qz-hero tile"><div class="qz-ring" style="--p:' + pct + '"><span>' + done + "/" + tot + '</span></div><div><h2 style="margin:0">وردي اليوم</h2><div class="muted">الخطة المقترحة: نحو ' + totalMin + " دقيقة" + (mem ? " (منها " + Math.ceil(P.reviewMin + P.newMin) + " للحفظ والمراجعة من " + S.daily_minutes + ")" : "") + "</div>" +
       (mem && segs.length ? '<div style="margin-top:6px"><span class="badge" style="border-color:' + lv[1] + ";color:" + lv[1] + '">● ' + lv[0] + "</span></div>" : "") +
       (P.gap >= 2 ? '<div class="muted" style="margin-top:4px">مرحباً بعودتك 🤍</div>' : "") + "</div></div>";
     if (P.why && mem) h += '<div class="infobox">' + esc(P.why) + "</div>";
@@ -200,7 +225,16 @@
       return '<div class="qz-item' + (dn ? " done" : "") + '"><label class="qz-ck"><input type="checkbox" data-i="' + i + '"' + (dn ? " checked" : "") + (it.auto || it.doneIf ? " disabled" : "") + ' aria-label="تم"></label><span class="qz-ic">' + it.ic + '</span><div class="qz-it"><strong>' + esc(it.t) + '</strong><div class="muted">' + esc(it.d) + "</div></div>" + (it.go ? '<button type="button" class="btn btn-ghost sm" data-go="' + i + '">افتح</button>' : "") + "</div>";
     }).join("") + "</div>";
     if (pct === 100 && tot) h += '<div class="infobox" style="text-align:center;font-size:1.1rem">🎉 ما شاء الله! أتممت وردك كاملاً اليوم. تقبّل الله منك.</div>';
+    h += '<div id="qzRt"></div>';
     v.innerHTML = h;
+    bindSess(v);
+    if (KZ.routinesToday) KZ.routinesToday().then(function (rq) {
+      var box = document.getElementById("qzRt"); if (!box) return;
+      box.innerHTML = '<div class="tile" style="margin-top:12px"><div class="row" style="border:0;padding:0"><strong>🔁 وِردي المتكرر اليوم</strong><button type="button" class="btn btn-ghost sm" id="qzRtM">➕ أضف / عدّل (مثل: الكهف كل جمعة)</button></div>' +
+        (rq && rq.items.length ? rq.items.map(function (x) { return '<div class="qz-item' + (x.done ? " done" : "") + '"><label class="qz-ck"><input type="checkbox" data-rq="' + x.id + '"' + (x.done ? " checked" : "") + ' aria-label="تم"></label><div class="qz-it"><strong>' + esc(x.t) + '</strong><div class="muted">' + esc(x.sub) + "</div></div>" + (x.link ? '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a>' : "") + "</div>"; }).join("") : '<p class="muted" style="margin:6px 0 0">لا شيء لليوم.</p>') + "</div>";
+      document.getElementById("qzRtM").onclick = function () { KZ.openRoutines(function () { vToday(v); }); };
+      box.querySelectorAll("[data-rq]").forEach(function (c) { c.onchange = async function () { await KZ.routineMark(+c.getAttribute("data-rq"), c.checked); vToday(v); }; });
+    });
     var pg = document.getElementById("qzPriorGo"); if (pg) pg.onclick = function (e) { e.preventDefault(); go("memo", { part: "prior" }); };
     v.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { items[+b.getAttribute("data-go")].go(); }; });
     v.querySelectorAll("input[data-i]").forEach(function (c) {
@@ -213,6 +247,29 @@
       };
     });
   }
+  function sessCard(P) {
+    var ss = P.sess, MINS = [10, 15, 20, 30, 45, 60, 90];
+    var MD = [["read", "📖 أقرأ / أتلو فقط"], ["memorize", "🧠 أحفظ وأراجع"], ["both", "📖🧠 الاثنان"]];
+    if (ss && !sessOpen) {
+      var parts = [];
+      if (P.mem) { if (P.todo.length) parts.push("🔁 مراجعة نحو " + Math.ceil(P.reviewMin) + " د"); if (P.newRuns.length) parts.push("🧠 حفظ " + quarterText(P.nq) + " (نحو " + Math.ceil(P.newMin) + " د)"); }
+      if (P.rd) parts.push("📖 قراءة من ص " + P.read[0] + " إلى ص " + P.read[1]);
+      return '<div class="tile qz-sess"><div class="row" style="border:0;padding:0"><div><strong>⏱ اليوم: ' + ss.min + " دقيقة · " + esc(MD.filter(function (m) { return m[0] === ss.mode; })[0][1]) + '</strong><div class="muted">' + esc(parts.join(" + ") || "أنجزتَ ما خُطّط لوقتك اليوم ✔") + '</div></div><button type="button" class="btn btn-ghost sm" id="qsEdit">✏️ غيّر</button></div></div>';
+    }
+    return '<div class="tile qz-sess"><h3 style="margin:0 0 6px">⏱ كم دقيقة عندك اليوم للقرآن؟</h3><div class="qz-chips">' + MINS.map(function (m) { return '<button type="button" class="btn sm ' + ((ss ? ss.min : 0) === m ? "btn-primary" : "btn-ghost") + '" data-qm="' + m + '">' + m + " د</button>"; }).join("") + '<input id="qsMin" type="number" min="5" max="300" placeholder="أخرى" style="width:80px" value="' + (ss && MINS.indexOf(ss.min) < 0 ? ss.min : "") + '"></div>' +
+      '<h3 style="margin:10px 0 6px">وماذا تريد اليوم؟</h3><div class="qz-chips">' + MD.map(function (m) { return '<button type="button" class="btn sm ' + ((ss ? ss.mode : "") === m[0] ? "btn-primary" : "btn-ghost") + '" data-qd="' + m[0] + '">' + m[1] + "</button>"; }).join("") + '</div>' +
+      '<p class="muted" style="margin:8px 0 0">اختر الوقت ثم النوع، ونقسم وقتك تلقائياً: المراجعة أولاً ثم الحفظ الجديد، والقراءة تبدأ من حيث توقفت. إن راجعتَ بإتقان وبسرعة يزيد حفظك اليوم.</p></div>';
+  }
+  var sessOpen = false;
+  function bindSess(v) {
+    var e = document.getElementById("qsEdit"); if (e) e.onclick = function () { sessOpen = true; vToday(v); };
+    var cur = sess() || {};
+    var apply = function () { if (cur.min && cur.mode) { setSess(cur); sessOpen = false; KZ.toast("رتّبنا وردك على " + cur.min + " دقيقة ✔"); vToday(v); } else { setSess(null); try { localStorage.setItem(sessKey() + "-p", JSON.stringify(cur)); } catch (x) {} vToday(v); } };
+    try { var pend = JSON.parse(localStorage.getItem(sessKey() + "-p") || "null"); if (pend && !sess()) cur = pend; } catch (x) {}
+    v.querySelectorAll("[data-qm]").forEach(function (b) { if (cur.min === +b.getAttribute("data-qm")) b.className = "btn sm btn-primary"; b.onclick = function () { cur.min = +b.getAttribute("data-qm"); apply(); }; });
+    v.querySelectorAll("[data-qd]").forEach(function (b) { if (cur.mode === b.getAttribute("data-qd")) b.className = "btn sm btn-primary"; b.onclick = function () { cur.mode = b.getAttribute("data-qd"); apply(); }; });
+    var mi = document.getElementById("qsMin"); if (mi) mi.onchange = function () { var n = Math.round(+mi.value); if (n >= 5 && n <= 300) { cur.min = n; apply(); } };
+  }
   async function readDone(nPages) {
     var np = S.read_pos + nPages, kh = S.khatmas, msg = "تقبّل الله منك ✔";
     if (np > 604) { np = 1; kh++; msg = "🎉 مبارك! أتممت ختمة كاملة. تقبّل الله منك."; if (KZ.confetti) KZ.confetti(); }
@@ -222,8 +279,10 @@
   }
 
   // ---------- 2) mushaf reader ----------
+  var readSess = null;
   function vMushaf(v, opt) {
     if (opt.page) readerPage = opt.page;
+    readSess = opt.read ? { t0: Date.now(), from: S.read_pos, to: opt.read[1] } : null;
     readerHL = opt.hl || null;
     var m = mushaf();
     var h = '<div class="qz-rbar tile">' +
@@ -252,7 +311,10 @@
       box.innerHTML = '<div class="qz-pagebar"><button type="button" class="btn btn-ghost sm" id="rdPrev" aria-label="الصفحة السابقة">→ السابقة</button><div style="text-align:center"><strong>' + esc(pageLabel(p)) + "</strong>" + (m.per_sheet > 1 ? '<div class="muted" style="font-size:.85rem">هذه الصورة تضم الصفحات ' + sp[0] + "–" + sp[1] + "</div>" : "") + '<div class="muted" style="font-size:.85rem">الحزب ' + hizbOf(p) + '</div><div class="qz-zbtn" style="justify-content:center"><button type="button" class="btn btn-ghost sm" id="rdZo" aria-label="تصغير">−</button><span id="rdZv">100%</span><button type="button" class="btn btn-ghost sm" id="rdZi" aria-label="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rdFs2" aria-label="ملء الشاشة">⛶</button></div></div><button type="button" class="btn btn-ghost sm" id="rdNext" aria-label="الصفحة التالية">التالية ←</button></div>' +
         (have ? '<div class="qz-zwrap" id="rdWrap"><div class="qz-page" id="rdPage">' + band + '<img id="rdImg" alt="صفحة ' + p + ' من المصحف" src="' + imgUrl(m, sh) + '"></div></div>' : '<div class="warnbox">صفحات هذا المصحف لم تُرفع كاملة بعد (' + (m.uploaded || 0) + " من " + m.sheets + ").</div>") +
         (hl ? '<p class="muted" style="text-align:center;font-size:.85rem">الشريط الذهبي يقرّب موضع المقطع في الصفحة (تقريبي).</p>' : "") +
+        '<div class="qz-bm"><span>🔖 علامة القراءة: ص <strong>' + S.read_pos + '</strong>' + (readSess ? " · هدفك اليوم حتى ص " + readSess.to : "") + '</span><div class="btns"><button type="button" class="btn btn-primary sm" id="rdBm">🔖 توقفتُ عند هذه الصفحة</button>' + (p !== S.read_pos ? '<button type="button" class="btn btn-ghost sm" id="rdGoBm">↩ اذهب لعلامتي</button>' : "") + "</div></div>" +
         repBox(p);
+      document.getElementById("rdBm").onclick = function () { setBookmark(p); };
+      var gb = document.getElementById("rdGoBm"); if (gb) gb.onclick = function () { show(S.read_pos); };
       document.getElementById("rdPrev").onclick = function () { show(m.per_sheet > 1 ? sp[0] - 1 : p - 1); };
       document.getElementById("rdNext").onclick = function () { show(m.per_sheet > 1 ? sp[1] + 1 : p + 1); };
       bindReps(box);
@@ -267,6 +329,18 @@
       }
     }
     show(readerPage);
+  }
+  async function setBookmark(p) {
+    var from = S.read_pos, read = p >= from ? p - from + 1 : 0, np = p + 1, kh = S.khatmas, msg;
+    if (np > 604) { np = 1; kh++; msg = "🎉 مبارك! أتممت ختمة كاملة. تقبّل الله منك."; if (KZ.confetti) KZ.confetti(); }
+    var mins = readSess ? (Date.now() - readSess.t0) / 60000 : read * rpm();
+    if (readSess && read > 0 && mins > 0.5 && mins / read < 15) setRpm(rpm() * 0.7 + (mins / read) * 0.3);
+    if (!(await saveSettings({ read_pos: np, khatmas: kh }))) return;
+    var target = readSess ? readSess.to : S.read_pos;
+    if (read > 0) await mark("read", p >= target || !readSess, read, Math.round(mins * 10) / 10, true);
+    readSess = readSess ? { t0: Date.now(), from: np, to: readSess.to } : null;
+    KZ.toast(msg || (read > 0 ? "🔖 وُضعت العلامة. قرأتَ " + read + (read === 1 ? " صفحة" : " صفحات") + "، وستبدأ المرة القادمة من ص " + np + ". تقبّل الله." : "🔖 ستبدأ المرة القادمة من ص " + np + "."));
+    var v = document.getElementById("qzv"); if (v && tab === "mushaf") vMushaf(v, { page: p });
   }
   // reader zoom (buttons + two-finger pinch, also in fullscreen) and optional, less sensitive swipe
   var qZoom = 1; try { qZoom = Math.max(1, Math.min(4, +localStorage.getItem("kz-q-zoom") || 1)); } catch (e) {}
@@ -351,14 +425,18 @@
         if (t0[ci] && mins > 0.3 && mins < 60 * pagesOf(s)) { var per = mins / pagesOf(s); S.min_review_page = Math.max(1, Math.min(60, S.min_review_page * 0.8 + per * 0.2)); }
         var left = plan().todo.length;
         await mark("review", left === 0, pagesOf(s), mins, true);
-        if (left === 0) { await saveSettings({}); KZ.toast("🎉 أتممت مراجعة اليوم. بارك الله فيك."); }
+        if (left === 0) {
+          await saveSettings({}); KZ.toast("🎉 أتممت مراجعة اليوم. بارك الله فيك.");
+          var P2 = plan();
+          if (P2.newRuns.length) { var nb = document.createElement("div"); nb.className = "infobox"; nb.innerHTML = (P2.bonus ? esc(P2.why) + "<br>" : "") + "بقي لك اليوم حفظ جديد: <strong>" + esc(P2.newRuns.map(function (r) { return qLabel(r[0], r[1]); }).join(" + ")) + '</strong> (نحو ' + Math.ceil(P2.newMin) + ' دقيقة). <button type="button" class="btn btn-primary sm" id="rvToNew">🧠 انتقل للحفظ</button>'; w.prepend(nb); document.getElementById("rvToNew").onclick = function () { vMemo(w.parentNode, { part: "new" }); }; }
+        }
       };
     });
   }
   function nextDue() { var d = segs.map(function (s) { return s.next_review; }).sort()[0]; if (!d) return "—"; var n = daysBetween(today, d); return n <= 0 ? "اليوم" : n === 1 ? "غداً" : "بعد " + daysTxt(n); }
 
   function mNew(w) {
-    var mem = S.mode === "memorize" || S.mode === "both";
+    var mem = effMode() === "memorize" || effMode() === "both";
     if (!mem) { w.innerHTML = '<div class="infobox">وضعك الحالي لا يشمل الحفظ. غيّره من «إعداداتي».</div>'; return; }
     var P = plan();
     var target = P.newRuns;
@@ -742,6 +820,8 @@
       ".qz-zk{margin-top:10px;cursor:pointer;user-select:none;transition:transform .1s}.qz-zk:active{transform:scale(.99)}.qz-zk.done{opacity:.55;border-color:#2e7d32}",
       ".qz-zt{display:block;color:var(--link);margin-bottom:4px}.qz-zb{font-family:'Amiri','Noto Naskh Arabic',Tajawal,serif;font-size:1.25rem;line-height:2.1;margin:4px 0}",
       ".qz-zf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem}.qz-zc{font-size:1.1rem}.qz-zc b{color:var(--link);font-size:1.3rem}",
+      ".qz-sess{margin-bottom:12px;border:2px solid var(--gold)}.qz-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}",
+      ".qz-bm{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:8px 10px;border:1px dashed var(--gold);border-radius:12px}",
       ".qz-share{display:flex;align-items:center;gap:8px;font-weight:600}.qz-share input{width:20px;height:20px;margin:0}",
       "@media (max-width:640px){.qz-srow{grid-template-columns:110px 1fr 40px}.qz-cell{width:12px;height:16px}}"
     ].join("\n");
@@ -750,8 +830,12 @@
 
   // ---------- start ----------
   await loadAll();
-  var h0 = (location.hash || "").slice(1); if (TABS.some(function (t) { return t[0] === h0; })) tab = h0;
-  frame(); go(tab);
+  var h0 = (location.hash || "").slice(1), opt0 = {}, mm = /^mushaf=(\d+|bm)/.exec(h0);
+  if (mm) {
+    tab = "mushaf"; opt0.page = mm[1] === "bm" ? S.read_pos : Math.max(1, Math.min(604, +mm[1]));
+    var mid = /[&]m=([^&]+)/.exec(h0); if (mid) { var want = decodeURIComponent(mid[1]); if (mushafs.some(function (x) { return x.id === want; })) S.mushaf_id = want; }
+  } else if (TABS.some(function (t) { return t[0] === h0; })) tab = h0;
+  frame(); go(tab, opt0);
 })();
 
 </script>
