@@ -62,6 +62,7 @@
     if (role === "student" && prof.role === "staff") { location.replace("admin.html"); return null; }
     if (prof.role === "student" && prof.status === "stopped") { await sb.auth.signOut(); alert("تم إيقاف حسابك. تقدّمك محفوظ بالكامل، وسيعيد المعلم تفعيل حسابك متى أردتَ العودة. تواصل مع المعلم."); location.replace("login.html"); return null; }
     KZ.profile = prof; KZ.user = session.user;
+    try { localStorage.setItem("kz-prof-lite", JSON.stringify({ id: prof.id, role: prof.role, level: prof.level, status: prof.status, full_name: prof.full_name })); } catch (e) {}
     try { KZ.loadTheme(); } catch (e) {}
     KZ.features = {};
     try {
@@ -2096,4 +2097,33 @@
       }
     } catch (e) {}
   };
+})();
+
+// ----- show the floating buttons (bell, whiteboard, recorder, to-do, pen, timer) at once on every page,
+//       from the login saved on this device, instead of waiting for the full login check (slow on phones) -----
+(function () {
+  var KZ = window.KZ; if (!KZ || !KZ.sb) return;
+  if (/(login|reset|verify|check)\.html/.test(location.pathname)) return;
+  function mountAll() {
+    try { KZ.mountBellButton(); } catch (e) {}
+    try { KZ.mountBoardButton(); } catch (e) {}
+    try { KZ.mountRecorderButton(); } catch (e) {}
+    try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {}
+    try { KZ.mountPenButton && KZ.mountPenButton(); } catch (e) {}
+    try { KZ.mountTimerButton && KZ.mountTimerButton(); } catch (e) {}
+  }
+  async function early() {
+    try {
+      if (KZ.user && KZ.profile) return;
+      var lite = null; try { lite = JSON.parse(localStorage.getItem("kz-prof-lite") || "null"); } catch (e) {}
+      if (!lite || !lite.id) return;
+      var s = await KZ.sb.auth.getSession(), u = s && s.data && s.data.session && s.data.session.user;
+      if (!u || u.id !== lite.id || (KZ.user && KZ.profile)) return;
+      if (lite.role === "student" && lite.status === "stopped") return;
+      if (!KZ.user) KZ.user = u;
+      if (!KZ.profile) KZ.profile = lite;
+      mountAll();
+    } catch (e) {}
+  }
+  if (document.body) early(); else document.addEventListener("DOMContentLoaded", early);
 })();
