@@ -1257,7 +1257,7 @@
       var h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:1.05rem">✅ قائمة مهامي</strong><button type="button" id="tdX" class="btn btn-ghost sm" aria-label="إغلاق">✕</button></div>' +
         '<div style="font-size:.8rem;opacity:.75;margin-bottom:8px">قائمة خاصة بك وحدك، لا يراها أحد غيرك.</div>' +
         (KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff") ? '<div style="background:rgba(212,175,55,.15);border-radius:10px;padding:8px;margin-bottom:8px"><strong>أجندة الحصة</strong><div class="btns" style="margin-top:6px"><button type="button" class="btn btn-primary sm" id="agAdd">📋 ضع أجندة الحصة في قائمتي</button><button type="button" class="btn btn-ghost sm" id="agReset">🔄 حصة جديدة (أزل كل العلامات)</button></div></div>' : "") +
-        (qt && qt.items.some(function (x) { return !x.done; }) ? '<div style="border:1px dashed #D4AF37;border-radius:10px;padding:8px;margin-bottom:8px"><strong>📖 من وردك اليوم</strong> <span style="font-size:.8rem;opacity:.75">(' + qt.done + " / " + qt.total + ")</span>" + qt.items.filter(function (x) { return !x.done; }).map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0"><span>⬜ ' + esc(x.t) + '</span><a class="btn btn-ghost sm" style="flex:none" href="' + x.link + '">افتح</a></div>'; }).join("") + "</div>" : "") +
+        (qt && qt.items.length ? '<div style="border:1px dashed #D4AF37;border-radius:10px;padding:8px;margin-bottom:8px"><strong>📖 من وردك اليوم</strong> <span style="font-size:.8rem;opacity:.75">(' + qt.done + " / " + qt.total + ")</span>" + qt.items.map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;' + (x.done ? "opacity:.55" : "") + '"><label style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:500;cursor:pointer"><input type="checkbox" data-qk="' + esc(x.k) + '"' + (x.done ? " checked" : "") + ' style="flex:none;width:22px;height:22px;margin:0;cursor:pointer"><span style="min-width:0;word-break:break-word' + (x.done ? ";text-decoration:line-through" : "") + '">' + esc(x.t) + '</span></label><a class="btn btn-ghost sm" style="flex:none" href="' + x.link + '">افتح</a></div>'; }).join("") + "</div>" : "") +
         '<div style="border:1px dashed var(--line,#ccc);border-radius:10px;padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong>🔁 وِردي المتكرر اليوم</strong><button type="button" class="btn btn-ghost sm" id="rtOpen" style="flex:none">➕ / ✏️</button></div>' +
         (rt && rt.items.length ? rt.items.map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;' + (x.done ? "opacity:.55" : "") + '"><label style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-weight:500"><input type="checkbox" data-rt="' + x.id + '"' + (x.done ? " checked" : "") + ' style="flex:none;width:20px;height:20px;margin:0"><span style="min-width:0;word-break:break-word' + (x.done ? ";text-decoration:line-through" : "") + '">' + esc(x.t) + (x.sub ? '<br><small style="opacity:.75">' + esc(x.sub) + "</small>" : "") + "</span></label>" + (x.link ? '<a class="btn btn-ghost sm" style="flex:none" href="' + x.link + '">افتح</a>' : "") + "</div>"; }).join("") : '<div style="font-size:.85rem;opacity:.75">' + (rt ? "لا شيء لليوم. أضف سورة أو صفحات كتاب تقرؤها بانتظام." : "جارٍ التحميل...") + "</div>") + "</div>" +
         '<form id="tdF" style="display:flex;gap:6px;margin-bottom:8px"><input id="tdI" maxlength="300" placeholder="اكتب شيئاً تريد فعله..." style="flex:1;min-width:0"><button class="btn btn-primary sm" type="submit">إضافة</button></form>';
@@ -1270,6 +1270,7 @@
       panel.innerHTML = h;
       panel.querySelector("#tdX").onclick = function () { toggle(false); };
       var ro = panel.querySelector("#rtOpen"); if (ro) ro.onclick = function () { KZ.openRoutines(function () { KZ.routinesToday().then(function (r) { rt = r; if (open) draw(); }); }); };
+      panel.querySelectorAll("[data-qk]").forEach(function (c) { c.onchange = async function () { c.disabled = true; var ok = await KZ.quranMark(c.getAttribute("data-qk"), c.checked); if (!ok) { c.checked = !c.checked; c.disabled = false; return; } qt = await KZ.quranToday(); draw(); }; });
       panel.querySelectorAll("[data-rt]").forEach(function (c) { c.onchange = async function () { await KZ.routineMark(+c.getAttribute("data-rt"), c.checked); rt = await KZ.routinesToday(); draw(); }; });
       var ga = panel.querySelector("#agAdd"), gr = panel.querySelector("#agReset");
       if (ga) ga.onclick = async function () {
@@ -1520,6 +1521,15 @@
   var KZ = window.KZ; if (!KZ) return;
   function hr(h) { h = Number(h); return (h % 12 === 0 ? 12 : h % 12) + ":00 " + (h < 12 ? "صباحاً" : "مساءً"); }
   // today's Quran wird (what the person chose in quran.html): used by the daily box and the to-do list
+  // tick / untick one item of today's Quran portion (unticking clears that item's record for today)
+  KZ.quranMark = async function (kind, done) {
+    try {
+      var r = done ? await KZ.sb.rpc("quran_mark", { p_kind: kind, p_done: true, p_amount: 0, p_minutes: 0, p_add: true })
+                   : await KZ.sb.rpc("quran_mark", { p_kind: kind, p_done: false, p_amount: 0, p_minutes: 0, p_add: false });
+      if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return false; }
+      if (done) KZ.toast("أحسنت ✅ تقبّل الله"); return true;
+    } catch (e) { KZ.toast("تعذر الحفظ.", true); return false; }
+  };
   KZ.quranToday = async function () {
     try {
       if (!KZ.profile || (KZ.profile.role === "student" && KZ.on && !KZ.on("p_quran"))) return null;
@@ -1568,13 +1578,14 @@
         }).join("") + (n === 3 ? '<p style="margin:8px 0 0">🎉 أنجزتَ كل مهام اليوم. أحسنت!</p>' : "");
       var q = await KZ.quranToday();
       if (q && q.total) c.innerHTML += '<div style="margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>📖 وردي من القرآن والأذكار (' + q.done + " / " + q.total + ')</strong><a class="btn btn-ghost sm" href="quran.html#today">افتح وردي</a></div>' +
-        q.items.map(function (x) { return '<div class="row" style="padding:6px 0;' + (x.done ? "opacity:.6" : "") + '"><span>' + esc(x.t) + "</span>" + (x.done ? '<span class="badge ok">تمّ ✅</span>' : '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a>') + "</div>"; }).join("") + "</div>";
+        q.items.map(function (x) { return '<div class="row" style="padding:6px 0;' + (x.done ? "opacity:.6" : "") + '"><span>' + esc(x.t) + "</span>" + (x.done ? '<span class="badge ok">تمّ ✅</span> <button class="btn btn-ghost sm" type="button" data-qu="' + esc(x.k) + '" title="إلغاء العلامة">↩</button>' : '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a> <button class="btn btn-primary sm" type="button" data-qd="' + esc(x.k) + '">أنجزتُها ✔</button>') + "</div>"; }).join("") + "</div>";
       var rq = KZ.routinesToday ? await KZ.routinesToday() : null;
       c.innerHTML += '<div style="margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>🔁 وِردي المتكرر' + (rq && rq.total ? " (" + rq.done + " / " + rq.total + ")" : "") + '</strong><button type="button" class="btn btn-ghost sm" id="kzRtMan">➕ أضف / عدّل</button></div>' +
         (rq && rq.items.length ? rq.items.map(function (x) { return '<div class="row" style="padding:6px 0;' + (x.done ? "opacity:.6" : "") + '"><span>' + esc(x.t) + (x.sub ? ' <small class="muted">' + esc(x.sub) + "</small>" : "") + "</span>" + (x.done ? '<span class="badge ok">تمّ ✅</span>' : (x.link ? '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a> ' : "") + '<button class="btn btn-primary sm" type="button" data-rtd="' + x.id + '">أنجزتُها ✔</button>') + "</div>"; }).join("") : '<div class="muted" style="font-size:.88rem">أضف شيئاً تفعله بانتظام: سورة الكهف كل جمعة، أو 10 صفحات من كتاب كل يوم، ويظهر هنا في أيامه.</div>') + "</div>";
       host.insertAdjacentElement("afterend", c);
       c.querySelectorAll("[data-dl]").forEach(function (b) { b.onclick = async function () { b.disabled = true; var x = await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dl"), p_done: true }); if (x.error) { KZ.toast("تعذر الحفظ.", true); b.disabled = false; return; } KZ.toast("أحسنت ✅"); try { KZ.confetti && KZ.confetti(); } catch (e) {} KZ.dailyBox(true); }; });
       c.querySelectorAll("[data-dlu]").forEach(function (b) { b.onclick = async function () { await KZ.sb.rpc("set_daily", { p_key: b.getAttribute("data-dlu"), p_done: false }); KZ.dailyBox(true); }; });
+      c.querySelectorAll("[data-qd],[data-qu]").forEach(function (b) { b.onclick = async function () { b.disabled = true; var on = b.hasAttribute("data-qd"); if (await KZ.quranMark(b.getAttribute(on ? "data-qd" : "data-qu"), on)) KZ.dailyBox(true); else b.disabled = false; }; });
       var rm = c.querySelector("#kzRtMan"); if (rm) rm.onclick = function () { KZ.openRoutines(function () { KZ.dailyBox(true); }); };
       c.querySelectorAll("[data-rtd]").forEach(function (b) { b.onclick = async function () { b.disabled = true; if (await KZ.routineMark(+b.getAttribute("data-rtd"), true)) KZ.dailyBox(true); else b.disabled = false; }; });
     } catch (e) {}
