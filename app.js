@@ -216,8 +216,17 @@
     b.style.touchAction = "none";
     b.addEventListener("pointerdown", function (e) { down = true; moved = false; tol = e.pointerType === "mouse" ? 6 : 14; sx = e.clientX; sy = e.clientY; ox = b.offsetLeft; oy = b.offsetTop; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
     b.addEventListener("pointermove", function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.hypot(dx, dy) < tol) return; moved = true; place(ox + dx, oy + dy); });
-    b.addEventListener("pointerup", function () { down = false; if (moved) { try { localStorage.setItem(key, JSON.stringify({ x: b.offsetLeft, y: b.offsetTop })); } catch (x) {} } });
-    b.addEventListener("click", function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+    // a finger/stylus tap opens the button itself: some phones and the Android app never send "click" after a touch on a draggable button
+    b.addEventListener("pointerup", function (e) {
+      var was = down; down = false;
+      if (moved) { try { localStorage.setItem(key, JSON.stringify({ x: b.offsetLeft, y: b.offsetTop })); } catch (x) {} return; }
+      if (was && e.pointerType !== "mouse") { b._kzTap = Date.now(); b.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); }
+    });
+    b.addEventListener("pointercancel", function () { down = false; });
+    b.addEventListener("click", function (e) {
+      if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; return; }
+      if (e.isTrusted && b._kzTap && Date.now() - b._kzTap < 800) { e.stopImmediatePropagation(); e.preventDefault(); } // the phone's own late click after our tap
+    }, true);
     addEventListener("resize", function () { place(b.offsetLeft, b.offsetTop); });
   };
   KZ.mountRecorderButton = function () {
@@ -1435,14 +1444,6 @@
     }
     // toggle on finger/stylus lift: some phones and the Android app never send a "click" after a touch on a draggable button
     var tx = 0, ty = 0, tDown = false, lastTap = 0;
-    b.addEventListener("pointerdown", function (e) { tDown = true; tx = e.clientX; ty = e.clientY; });
-    b.addEventListener("pointerup", function (e) {
-      if (!tDown) return; tDown = false;
-      if (e.pointerType === "mouse") return;
-      if (Math.hypot(e.clientX - tx, e.clientY - ty) >= 14) return;
-      lastTap = Date.now(); toggle();
-    });
-    b.addEventListener("pointercancel", function () { tDown = false; });
     b.addEventListener("click", function () { if (Date.now() - lastTap < 700) return; toggle(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "draw") setMode("view"); });
     // close sub-panel when clicking outside
@@ -2353,4 +2354,50 @@
     if (!e.target.closest || !e.target.closest("#kzTodo")) return;
     setTimeout(function () { var p = document.getElementById("kzTodoP"); if (!p || p.hidden || p.querySelector("#kzBrainT")) return; KZ.brainToday().then(function (b) { if (!b || p.querySelector("#kzBrainT")) return; var x = document.createElement("div"); x.id = "kzBrainT"; x.style.cssText = "border:1px dashed var(--line,#ccc);border-radius:10px;padding:4px 8px;margin-bottom:8px"; x.innerHTML = html(b); var f = p.querySelector("#tdF"); if (f) f.insertAdjacentElement("beforebegin", x); }); }, 900);
   }, true);
+})();
+
+// ----- full screen: (1) floating buttons follow any element shown full screen; (2) app-wide full screen that hides the phone's status and navigation bars and comes back on every page -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var FS_KEY = "kz-fs-on";
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fabs() { return [].filter.call(document.body.children, function (el) { if (!/^kz/.test(el.id || "") || el.tagName === "SCRIPT" || el.tagName === "STYLE") return false; return getComputedStyle(el).position === "fixed"; }); }
+  function follow() {
+    var host = fsEl();
+    if (host && host !== document.documentElement && host !== document.body && host.tagName !== "IFRAME" && host.tagName !== "VIDEO" && host.tagName !== "CANVAS") {
+      fabs().forEach(function (el) { if (el.parentNode !== host && !el.contains(host)) { el.setAttribute("data-kz-fsmoved", "1"); host.appendChild(el); } });
+    } else {
+      document.querySelectorAll("[data-kz-fsmoved]").forEach(function (el) { el.removeAttribute("data-kz-fsmoved"); document.body.appendChild(el); });
+    }
+  }
+  document.addEventListener("fullscreenchange", follow); document.addEventListener("webkitfullscreenchange", follow);
+
+  function wantOn() { try { return localStorage.getItem(FS_KEY) === "1"; } catch (e) { return false; } }
+  function setWant(v) { try { if (v) localStorage.setItem(FS_KEY, "1"); else localStorage.removeItem(FS_KEY); } catch (e) {} }
+  function enter() {
+    var d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!rq || fsEl()) return Promise.resolve();
+    try { var p = rq.call(d, { navigationUI: "hide" }); return p && p.catch ? p.catch(function () {}) : Promise.resolve(); } catch (e) { return Promise.resolve(); }
+  }
+  function exit() { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex && fsEl()) try { ex.call(document); } catch (e) {} }
+  KZ.appFullscreen = function (on) { if (on === undefined) on = !wantOn(); setWant(on); if (on) enter(); else exit(); paint(); };
+  // browsers end full screen when a new page opens; it returns on the first touch/click of the new page
+  function rearm() {
+    if (!wantOn() || fsEl()) return;
+    var once = function () { document.removeEventListener("pointerup", once, true); document.removeEventListener("keydown", once, true); if (wantOn()) enter(); };
+    document.addEventListener("pointerup", once, true); document.addEventListener("keydown", once, true);
+  }
+  function paint() { var b = document.getElementById("kzFsBtn"); if (b) { var on = wantOn(); b.textContent = on ? "🗗" : "⛶"; b.title = on ? "الخروج من ملء الشاشة" : "ملء الشاشة (يخفي أزرار الهاتف والساعة والبطارية)"; b.setAttribute("aria-label", b.title); } }
+  function addBtn() {
+    var d = document.documentElement; if (!(d.requestFullscreen || d.webkitRequestFullscreen)) return true;
+    var nav = document.querySelector("#appHeader nav.links"); if (!nav) return false;
+    if (document.getElementById("kzFsBtn")) return true;
+    var b = document.createElement("button"); b.id = "kzFsBtn"; b.type = "button"; b.className = "btn btn-ghost sm"; b.style.color = "var(--cream)";
+    b.onclick = function () { KZ.appFullscreen(); };
+    var after = document.getElementById("tourBtn") || document.getElementById("lookBtn");
+    if (after) after.insertAdjacentElement("afterend", b); else nav.appendChild(b);
+    paint(); return true;
+  }
+  var tries = 0, iv = setInterval(function () { if (addBtn() || ++tries > 40) clearInterval(iv); }, 300);
+  rearm();
 })();
