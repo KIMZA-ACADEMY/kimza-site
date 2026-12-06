@@ -1612,6 +1612,38 @@
   function fmtUp(ms) { return fmt(Math.floor(ms / 1000) * 1000); }
   function beep(freq) { try { var ac = new (window.AudioContext || window.webkitAudioContext)(); var osc = ac.createOscillator(); var g = ac.createGain(); g.gain.value = .25; osc.connect(g); g.connect(ac.destination); osc.frequency.value = freq || 880; osc.start(); setTimeout(function () { osc.stop(); ac.close(); }, 450); } catch (e) {} try { navigator.vibrate && navigator.vibrate(300); } catch (e) {} }
 
+  // ---- timer ring sounds: the teacher picks the sound of every ring and a different one for the LAST ring ----
+  var SND_BASE = "https://jikdsdlhzbflnubsebhv.supabase.co/storage/v1/object/public/card-media/kzsfx-";
+  var SNDS = [["beep", "🔔 صفّارة بسيطة"], ["chime", "🎐 جرس ناعم"], ["notify", "🔊 تنبيه (بينغ)"], ["pop", "🫧 فقاعة"], ["click", "🖱 نقرة"], ["shing", "✨ لمعة"], ["good", "✅ إجابة صحيحة"], ["bad", "❌ خطأ"], ["horn", "📯 بوق"], ["drum", "🥁 طبول"], ["cheer", "🎉 هتاف"], ["applause", "👏 تصفيق"], ["win", "🏆 فوز"]];
+  var SKEY = "kz-timer-sounds";
+  function sndCfg() { var c = {}; try { c = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) {} return { ring: c.ring || "chime", last: c.last || "win", vol: c.vol == null ? 0.8 : c.vol }; }
+  function sndSave(c) { try { localStorage.setItem(SKEY, JSON.stringify(c)); } catch (e) {} }
+  function playSnd(name, vol) {
+    if (name === "beep") { beep(880); return; }
+    try { var a = new Audio(SND_BASE + name + ".mp3"); a.volume = Math.max(0, Math.min(1, vol == null ? sndCfg().vol : vol)); var p = a.play(); if (p && p.catch) p.catch(function () { beep(880); }); } catch (e) { beep(880); }
+  }
+  function ring(isLast) {
+    var c = sndCfg();
+    if (isLast) { playSnd(c.last, c.vol); if (c.last === c.ring) setTimeout(function () { playSnd("applause", c.vol); }, 700); } // never sounds like the other rings
+    else playSnd(c.ring, c.vol);
+    try { if (navigator.vibrate) navigator.vibrate(isLast ? [300, 120, 300, 120, 500] : [250]); } catch (e) {}
+  }
+  function soundBox() {
+    var c = sndCfg(), opt = function (v) { return SNDS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join(""); };
+    return '<details id="kzTimSnd" style="margin-top:10px;border-top:1px solid rgba(255,255,255,.2);padding-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:.9rem">🔔 أصوات التنبيه</summary>' +
+      '<label style="display:block;font-size:.8rem;margin-top:6px">عند انتهاء كل وقت</label><div style="display:flex;gap:6px"><select id="kzSndRing" data-nosearch style="flex:1;min-width:0">' + opt(c.ring) + '</select><button type="button" class="btn btn-ghost sm" id="kzSndRingT" title="جرّب">▶</button></div>' +
+      '<label style="display:block;font-size:.8rem;margin-top:6px">عند انتهاء <strong>آخر</strong> وقت (يختلف عن البقية)</label><div style="display:flex;gap:6px"><select id="kzSndLast" data-nosearch style="flex:1;min-width:0">' + opt(c.last) + '</select><button type="button" class="btn btn-ghost sm" id="kzSndLastT" title="جرّب">▶</button></div>' +
+      '<label style="display:block;font-size:.8rem;margin-top:6px">مستوى الصوت</label><input type="range" id="kzSndVol" min="0.1" max="1" step="0.05" value="' + c.vol + '" style="width:100%">' +
+      '<div id="kzSndWarn" style="font-size:.75rem;color:#FFC93C;margin-top:4px;display:' + (c.ring === c.last ? "block" : "none") + '">اخترتَ الصوت نفسه للاثنين، سيُضاف تصفيق في آخر وقت ليتميّز.</div></details>';
+  }
+  function bindSound(panel) {
+    var q = function (id) { return panel.querySelector(id); }; if (!q("#kzSndRing")) return;
+    function chg() { var c = { ring: q("#kzSndRing").value, last: q("#kzSndLast").value, vol: +q("#kzSndVol").value }; sndSave(c); q("#kzSndWarn").style.display = c.ring === c.last ? "block" : "none"; }
+    q("#kzSndRing").onchange = chg; q("#kzSndLast").onchange = chg; q("#kzSndVol").oninput = chg;
+    q("#kzSndRingT").onclick = function () { playSnd(q("#kzSndRing").value, +q("#kzSndVol").value); };
+    q("#kzSndLastT").onclick = function () { var c = sndCfg(); ring(true); void c; };
+  }
+
   KZ.mountTimerButton = function () {
     if (document.getElementById("kzTimFab")) return;
     var b = document.createElement("button"); b.id = "kzTimFab"; b.type = "button";
@@ -1632,7 +1664,7 @@
         if (w.done) { s.mode = "done"; s.running = false; s.acc = total(s); }
         save(s);
         if (fresh || document.visibilityState === "visible") {
-          beep(w.done ? 1100 : 880);
+          ring(w.done);
           if (KZ.toast) KZ.toast(w.done ? "⏱ انتهى الوقت!" : "⏱ انتهى الوقت " + passed + " — بدأ الوقت " + (passed + 1));
         }
       }
@@ -1659,6 +1691,7 @@
         return;
       }
       lastHtmlMode = sig;
+      var sndWasOpen = !!(panel.querySelector("#kzTimSnd") && panel.querySelector("#kzTimSnd").open);
       var h = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><strong style="flex:1">⏱ المؤقت</strong><button type="button" id="kzTimX" title="إخفاء (المؤقت يستمر)" style="border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer">✕</button></div>';
       if (w && s.queue.length > 1) h += '<div style="font-size:.78rem;text-align:center;color:rgba(255,255,255,.7);margin-bottom:2px">الوقت ' + (w.idx + 1) + " من " + s.queue.length + " — " + s.queue.map(function (x) { return x % 60 === 0 ? x / 60 : (x / 60).toFixed(1); }).join(" + ") + " دقيقة</div>";
       h += '<div id="kzTimDisp" style="font-size:2.3rem;font-weight:800;text-align:center;letter-spacing:2px;margin:4px 0;font-family:monospace;direction:ltr">' + disp + "</div>";
@@ -1668,8 +1701,9 @@
       if (s.mode === "idle") h += '<button type="button" class="btn btn-primary sm" id="kzTimCdStart">⏱ عدّ تنازلي</button><button type="button" class="btn btn-ghost sm" id="kzTimSwStart">▶ ساعة إيقاف</button>';
       else if (s.mode === "done") h += '<button type="button" class="btn btn-primary sm" id="kzTimAgain">↻ نفس الوقت مرة أخرى</button><button type="button" class="btn danger sm" id="kzTimReset">↺ إعادة تعيين</button>';
       else h += '<button type="button" class="btn btn-primary sm" id="kzTimPause">' + (s.running ? "⏸ إيقاف مؤقت" : "▶ استمرار") + '</button><button type="button" class="btn danger sm" id="kzTimReset">↺ إعادة تعيين</button>';
-      h += '</div><div style="font-size:.72rem;text-align:center;opacity:.6;margin-top:8px">يستمر المؤقت حتى لو انتقلت لصفحة أخرى أو حدّثت الصفحة.</div>';
+      h += '</div>' + soundBox() + '<div style="font-size:.72rem;text-align:center;opacity:.6;margin-top:8px">يستمر المؤقت حتى لو انتقلت لصفحة أخرى أو حدّثت الصفحة.</div>';
       panel.innerHTML = h;
+      bindSound(panel); if (sndWasOpen && panel.querySelector("#kzTimSnd")) panel.querySelector("#kzTimSnd").open = true;
       var q = function (id) { return panel.querySelector(id); };
       q("#kzTimX").onclick = function () { panel.style.display = "none"; };
       if (q("#kzTimCdStart")) q("#kzTimCdStart").onclick = function () {
@@ -2170,7 +2204,16 @@
       mountAll();
     } catch (e) {}
   }
+  KZ.remountFabs = mountAll;
   if (document.body) early(); else document.addEventListener("DOMContentLoaded", early);
+  // watchdog: if any page script ever wipes a floating button (a re-render, a reader, a page turn) bring it back within 2 seconds
+  setInterval(function () {
+    try {
+      if (!KZ.user || !document.body) return;
+      if (KZ.profile && KZ.profile.role === "student" && KZ.profile.status === "stopped") return;
+      if (["kzBell", "kzrFab", "kzbFab", "kzTodo", "kzPen", "kzTimFab"].some(function (i) { return !document.getElementById(i); })) mountAll();
+    } catch (e) {}
+  }, 2000);
 })();
 
 // ----- teacher class tools on a lesson page: 📋 roll call for the lesson's level (saved to attendance at once) and 🎲 random pick among today's present students -----
@@ -2373,11 +2416,21 @@
   var FS_KEY = "kz-fs-on";
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function fabs() { return [].filter.call(document.body.children, function (el) { if (!/^kz/.test(el.id || "") || el.tagName === "SCRIPT" || el.tagName === "STYLE") return false; return getComputedStyle(el).position === "fixed"; }); }
+  var held = [], obs = null;
   function follow() {
     var host = fsEl();
     if (host && host !== document.documentElement && host !== document.body && host.tagName !== "IFRAME" && host.tagName !== "VIDEO" && host.tagName !== "CANVAS") {
-      fabs().forEach(function (el) { if (el.parentNode !== host && !el.contains(host)) { el.setAttribute("data-kz-fsmoved", "1"); host.appendChild(el); } });
+      fabs().forEach(function (el) { if (el.parentNode !== host && !el.contains(host)) { el.setAttribute("data-kz-fsmoved", "1"); host.appendChild(el); if (held.indexOf(el) < 0) held.push(el); } });
+      // the reader replaces its own content (innerHTML) on every page turn, which used to delete the floating buttons that were inside it: put them back at once
+      if (obs) obs.disconnect();
+      if (window.MutationObserver) {
+        obs = new MutationObserver(function () { held.forEach(function (el) { if (el.parentNode !== host) host.appendChild(el); }); });
+        obs.observe(host, { childList: true });
+      }
     } else {
+      if (obs) { obs.disconnect(); obs = null; }
+      held.forEach(function (el) { el.removeAttribute("data-kz-fsmoved"); document.body.appendChild(el); });
+      held = [];
       document.querySelectorAll("[data-kz-fsmoved]").forEach(function (el) { el.removeAttribute("data-kz-fsmoved"); document.body.appendChild(el); });
     }
   }
@@ -2470,3 +2523,43 @@
   window.addEventListener("online", function () { KZ.flushOutbox(); });
   var tries = 0, iv = setInterval(function () { if (KZ.user && KZ.sb) { clearInterval(iv); if (get().length) KZ.flushOutbox(); } else if (++tries > 60) clearInterval(iv); }, 2000);
 })();
+
+// ===== lesson switcher: pick a level, then a lesson (teacher: every lesson; student: only the lessons open to him) =====
+KZ.lessonSwitcher = async function (currentId, prof) {
+  if (!KZ.sb || !prof) return;
+  var isT = prof.role === "teacher" || prof.role === "staff";
+  var sb = KZ.sb, esc = KZ.esc;
+  var r = await sb.from("lessons").select("id,num,level,title,open_words,open_story,open_audio,open_exercises,open_homework").order("level").order("num");
+  var all = r.data || [];
+  var grants = isT ? {} : await KZ.grants();
+  var levelsAll = ["A1", "A2", "B1", "B2", "C1"];
+  var levels = isT ? levelsAll : KZ.levelsOf(prof);
+  function openFor(l) { return isT || grants[l.id] || l.open_words || l.open_story || l.open_audio || l.open_exercises || l.open_homework; }
+  var cur = all.filter(function (x) { return x.id === currentId; })[0];
+  var curLevel = cur ? cur.level : levels[0];
+  var box = document.getElementById("kzLessonSwitch");
+  if (!box) {
+    box = document.createElement("div"); box.id = "kzLessonSwitch";
+    box.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#D4AF37);border-radius:14px;background:var(--surface,#fff)";
+    var host = document.getElementById("app");
+    if (host && host.parentNode) host.parentNode.insertBefore(box, host);
+  }
+  function render(level) {
+    var list = all.filter(function (x) { return x.level === level && (isT || openFor(x)); }).sort(function (a, b) { return a.num - b.num; });
+    var idx = list.findIndex(function (x) { return x.id === currentId; });
+    var prev = idx > 0 ? list[idx - 1] : null, next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+    var go = function (x) { return "lesson.html?id=" + encodeURIComponent(x.id); };
+    box.innerHTML =
+      '<label style="font-weight:800">المستوى</label>' +
+      '<select id="kzLvSel" style="min-width:90px">' + levelsAll.filter(function (lv) { return levels.indexOf(lv) >= 0 || isT; }).map(function (lv) { return '<option value="' + lv + '"' + (lv === level ? " selected" : "") + ">" + lv + "</option>"; }).join("") + "</select>" +
+      '<label style="font-weight:800">الدرس</label>' +
+      '<select id="kzLsSel" style="min-width:200px;flex:1">' + (list.length ? list.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === currentId ? " selected" : "") + ">" + esc(x.num + ". " + (x.title || "")) + "</option>"; }).join("") : '<option value="">لا توجد دروس مفتوحة في هذا المستوى</option>') + "</select>" +
+      '<button type="button" class="btn btn-ghost sm" id="kzLsPrev"' + (prev ? "" : " disabled") + ">→ السابق</button>" +
+      '<button type="button" class="btn btn-ghost sm" id="kzLsNext"' + (next ? "" : " disabled") + ">التالي ←</button>";
+    document.getElementById("kzLvSel").onchange = function () { render(this.value); };
+    document.getElementById("kzLsSel").onchange = function () { if (this.value) location.href = "lesson.html?id=" + encodeURIComponent(this.value); };
+    if (prev) document.getElementById("kzLsPrev").onclick = function () { location.href = go(prev); };
+    if (next) document.getElementById("kzLsNext").onclick = function () { location.href = go(next); };
+  }
+  render(curLevel);
+};
