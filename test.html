@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx92on7c">
-<link rel="stylesheet" href="app.css?v=mx92on7c">
+<link rel="stylesheet" href="site.css?v=mxbq4vdt">
+<link rel="stylesheet" href="app.css?v=mxbq4vdt">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx92on7c"></script>
-<script src="portal-i18n.js?v=mx92on7c"></script>
+<script src="app.js?v=mxbq4vdt"></script>
+<script src="portal-i18n.js?v=mxbq4vdt"></script>
 
 <script>
 (async function () {
@@ -109,10 +109,17 @@
   async function submit(auto) {
     if (finished) return;
     finished = true; clearInterval(timer);
-    var r = await sb.rpc("submit_test", { p_test_id: id, p_answers: answers });
+    var st = document.getElementById("submit"); if (st) { st.disabled = true; st.textContent = "جارٍ التسليم..."; }
+    // retries several times; if the internet is down the answers stay on this device and are sent automatically later
+    var d = KZ.saveTest ? await KZ.saveTest(id, answers) : (await sb.rpc("submit_test", { p_test_id: id, p_answers: answers })).data;
+    if (!d) {
+      app.innerHTML = '<div class="tile" style="text-align:center"><h1>⚠️ لم يصل التسليم بعد</h1><p>إجاباتك محفوظة على جهازك وستُرسل تلقائياً عند عودة الإنترنت.</p><p class="muted">لا تمسح بيانات المتصفح. افتح الموقع مرة أخرى عندما يعود الاتصال.</p><p><button class="btn btn-primary" id="again" type="button">أعد المحاولة الآن</button></p></div>';
+      document.getElementById("again").onclick = async function () { await KZ.flushOutbox(); location.reload(); };
+      return;
+    }
     try { localStorage.removeItem(KEY); } catch (e) {}
-    if (r.error || !r.data) { finished = false; KZ.toast("تعذر التسليم. تحقق من الاتصال وحاول مجدداً.", true); return; }
-    resultView(r.data.score, r.data.total, auto ? "سُلّم الاختبار تلقائياً عند انتهاء الوقت." : "تم تسليم الاختبار.");
+    if (d.status === "submitted") resultView(d.score, d.total, (auto ? "سُلّم الاختبار تلقائياً عند انتهاء الوقت." : "تم تسليم الاختبار.") + " ✅ النتيجة محفوظة عند المعلم.");
+    else resultView(0, "—", "لم يتم العثور على بداية الاختبار. أخبر معلمك.");
   }
 })();
 

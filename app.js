@@ -2412,3 +2412,61 @@
   var tries = 0, iv = setInterval(function () { if (addBtn() || ++tries > 40) clearInterval(iv); }, 300);
   rearm();
 })();
+
+// ===== results outbox: homework and test results are never lost =====
+// Every result is sent to the server with retries. If the internet drops, it is kept on the device
+// (localStorage "kz-outbox") and sent automatically when the student comes back online or opens any page.
+(function () {
+  if (!window.KZ) return;
+  var KEY = "kz-outbox";
+  function get() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function put(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function sendHw(row) {
+    for (var i = 0; i < 3; i++) {
+      try {
+        var r = await KZ.sb.rpc("submit_homework", { p_lesson: row.lesson_id, p_first: row.first_score, p_total: row.total, p_answers: row.answers });
+        if (!r.error && r.data) return r.data; // ok | dup | denied
+      } catch (e) {}
+      await wait(1500 * (i + 1));
+    }
+    return "fail";
+  }
+  async function sendTest(testId, answers) {
+    for (var i = 0; i < 4; i++) {
+      try {
+        var r = await KZ.sb.rpc("submit_test", { p_test_id: testId, p_answers: answers });
+        if (!r.error && r.data) return r.data;
+      } catch (e) {}
+      await wait(1500 * (i + 1));
+    }
+    return null;
+  }
+  KZ.saveHomework = async function (row) {
+    var s = await sendHw(row);
+    if (s === "fail") { var a = get(); a.push({ k: "hw", u: row.user_id, row: row, t: Date.now() }); put(a); }
+    return s;
+  };
+  KZ.saveTest = async function (testId, answers) {
+    var d = await sendTest(testId, answers);
+    if (!d) { var a = get(); a.push({ k: "test", u: KZ.user && KZ.user.id, id: testId, answers: answers, t: Date.now() }); put(a); }
+    return d;
+  };
+  var busy = false;
+  KZ.flushOutbox = async function () {
+    if (busy || !KZ.user) return; busy = true;
+    try {
+      var a = get(), keep = [];
+      for (var i = 0; i < a.length; i++) {
+        var x = a[i];
+        if (x.u && x.u !== KZ.user.id) { keep.push(x); continue; }
+        if (Date.now() - x.t > 30 * 86400000) continue;
+        if (x.k === "hw") { var s = await sendHw(x.row); if (s === "fail") keep.push(x); else if (s === "ok") KZ.toast("✅ أُرسلت درجة واجب كانت محفوظة على جهازك."); }
+        else if (x.k === "test") { var d = await sendTest(x.id, x.answers); if (!d) keep.push(x); else if (d.status === "submitted") KZ.toast("✅ أُرسلت نتيجة اختبار كانت محفوظة على جهازك."); }
+      }
+      put(keep);
+    } finally { busy = false; }
+  };
+  window.addEventListener("online", function () { KZ.flushOutbox(); });
+  var tries = 0, iv = setInterval(function () { if (KZ.user && KZ.sb) { clearInterval(iv); if (get().length) KZ.flushOutbox(); } else if (++tries > 60) clearInterval(iv); }, 2000);
+})();

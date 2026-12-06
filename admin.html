@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx9l5b4l">
-<link rel="stylesheet" href="app.css?v=mx9l5b4l">
+<link rel="stylesheet" href="site.css?v=mxbq4vdt">
+<link rel="stylesheet" href="app.css?v=mxbq4vdt">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx9l5b4l"></script>
-<script src="portal-i18n.js?v=mx9l5b4l"></script>
-<script src="i18n.js?v=mx9l5b4l"></script>
+<script src="app.js?v=mxbq4vdt"></script>
+<script src="portal-i18n.js?v=mxbq4vdt"></script>
+<script src="i18n.js?v=mxbq4vdt"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -41,7 +41,7 @@
   var pendingPrefill = null;
   // ----- assistant teachers (staff): which tabs they may open -----
   var IS_OWNER = prof.role === "teacher", STAFF = KZ.staff || { perms: [], levels: [] };
-  var TABPERM = { students: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups" };
+  var TABPERM = { students: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", grades: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups" };
   function canTab(k) { return IS_OWNER || (TABPERM[k] && [].concat(TABPERM[k]).some(function (p) { return STAFF.perms.indexOf(p) >= 0; })); }
 
   function $(id) { return document.getElementById(id); }
@@ -76,7 +76,7 @@
 
   // ----- shell: 6 groups, each with its own tabs -----
   var GROUPS = [
-    ["👥", "الطلاب", ["activity", "perf", "students", "applications", "groups", "attendance", "follow"]],
+    ["👥", "الطلاب", ["activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
@@ -85,7 +85,7 @@
   ];
   var TNAME = {}; TABS.forEach(function (t) { TNAME[t[0]] = t[1]; });
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
-  TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
+  TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
   TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.audit = "🕵️ مراقبة المراسلات";
@@ -2673,6 +2673,67 @@
       var rows2 = ids.map(function (u) { return { student_id: u, from_teacher: true, kind: "chat", body: t.trim() }; }), bad = 0;
       for (var i = 0; i < rows2.length; i += 20) { var r3 = await sb.from("direct_messages").insert(rows2.slice(i, i + 20)); if (r3.error) bad++; }
       KZ.toast(bad ? "تعذر إرسال بعض الرسائل" : "أُرسلت ✅", !!bad);
+    };
+  };
+
+
+  // ================= Grades: weights per component + final grade per student =================
+  var grLevel = "A1";
+  var GRC = [["att", "الحضور", "w_att"], ["hw", "الواجبات", "w_hw"], ["weekly", "الاختبارات الأسبوعية", "w_weekly"], ["monthly", "الامتحانات الشهرية", "w_monthly"], ["final", "الامتحان النهائي", "w_final"]];
+  VIEWS.grades = async function () {
+    view.innerHTML = '<p class="muted">جارٍ حساب الدرجات...</p>';
+    var cfgs = (await sb.from("grade_settings").select("*")).data || [];
+    var all = cfgs.filter(function (c) { return c.scope === "all"; })[0] || { scope: "all", w_att: 10, w_hw: 20, w_weekly: 20, w_monthly: 20, w_final: 30, late_value: 0.5, missing_zero: true, grace_days: 7, pass_mark: 60, show_students: false };
+    var own = cfgs.filter(function (c) { return c.scope === grLevel; })[0];
+    var c = own || all;
+    var r = await sb.rpc("teacher_grades", { p_level: grLevel }), L = r.data || [];
+    var num = function (v) { return v == null ? "—" : Math.round(v) + "%"; };
+    var h = '<div class="tile" style="border:2px solid var(--gold)"><h2 style="margin-top:0">🎓 الدرجات النهائية</h2>' +
+      '<p class="muted">حدّد نسبة كل جزء من الدرجة. المجموع يجب أن يكون 100%. إذا لم يُعطَ جزءٌ بعد (مثلاً لا يوجد امتحان نهائي حتى الآن) تُوزَّع نسبته تلقائياً على الأجزاء الموجودة.</p>' +
+      '<div class="btns" style="align-items:flex-end"><div><label>المستوى</label><select id="grL">' + opts(LEVELS, grLevel) + '</select></div>' +
+      '<label style="display:inline-flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" id="grOwn"' + (own ? " checked" : "") + ' style="width:auto;min-height:0"> نسب خاصة بمستوى ' + esc(grLevel) + ' (بدونها تُطبَّق النسب العامة لكل المستويات)</label></div>' +
+      '<div class="cards" style="margin-top:10px">' + GRC.map(function (g) { return '<div class="form"><label>' + g[1] + ' %</label><input type="number" min="0" max="100" step="1" data-gw="' + g[2] + '" value="' + (+c[g[2]]) + '"></div>'; }).join("") + "</div>" +
+      '<p id="grSum" style="font-weight:800"></p>' +
+      '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">⚙️ إعدادات الحساب</summary><div class="cards" style="margin-top:8px">' +
+      '<div class="form"><label>قيمة «متأخر» في الحضور (من 1)</label><input type="number" id="grLate" min="0" max="1" step="0.1" value="' + (+c.late_value) + '"></div>' +
+      '<div class="form"><label>درجة النجاح %</label><input type="number" id="grPass" min="0" max="100" value="' + (+c.pass_mark) + '"></div>' +
+      '<div class="form"><label>مهلة الأيام قبل احتساب الواجب/الاختبار غير المُسلَّم صفراً</label><input type="number" id="grGrace" min="0" max="60" value="' + (+c.grace_days) + '"></div>' +
+      '<div class="form"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="grMiss"' + (c.missing_zero ? " checked" : "") + ' style="width:auto;min-height:0"> غير المُسلَّم يُحسب صفراً (بعد إغلاقه أو بعد المهلة)</label>' +
+      '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="grShow"' + (c.show_students ? " checked" : "") + ' style="width:auto;min-height:0"> أظهر للطالب درجته النهائية في لوحته</label></div></div>' +
+      '<p class="muted" style="font-size:.85rem">«بعذر» لا يدخل في حساب الحضور. الاختبار الذي بدأه الطالب ولم يسلّمه حتى انتهى وقته يُحسب صفراً. الواجب أو الاختبار المفتوح الآن ولم تنتهِ مهلته لا يُحسب بعد (يظهر «باقٍ»).</p></details>' +
+      '<div class="btns" style="margin-top:10px"><button class="btn btn-primary" type="button" id="grSave">💾 حفظ النسب</button>' + (own ? '<button class="btn btn-ghost" type="button" id="grDel">↩ إلغاء النسب الخاصة بهذا المستوى</button>' : "") + "</div></div>";
+    h += '<div class="tile" style="margin-top:12px"><div class="btns" style="justify-content:space-between;align-items:center"><h3 style="margin:0">طلاب ' + esc(grLevel) + " (" + L.length + ')</h3><button class="btn btn-ghost sm" type="button" id="grCsv">⬇ تنزيل Excel (CSV)</button></div>';
+    if (r.error) h += '<p class="badge bad">تعذر الحساب: ' + esc(r.error.message) + "</p>";
+    h += '<div class="tablewrap"><table class="t"><thead><tr><th>الطالب</th>' + GRC.map(function (g) { return "<th>" + g[1] + '<div class="muted" style="font-weight:400">' + (+c[g[2]]) + "%</div></th>"; }).join("") + "<th>الدرجة النهائية</th></tr></thead><tbody>" +
+      L.slice().sort(function (a, b) { return (b.final == null ? -1 : b.final) - (a.final == null ? -1 : a.final); }).map(function (s) {
+        return "<tr><td><strong>" + esc(s.name || "") + "</strong></td>" + GRC.map(function (g) {
+          var x = s[g[0]] || {}; var b = band(x.pct);
+          return '<td class="pc ' + b.c + '">' + num(x.pct) + '<div class="muted" style="font-size:.75rem">' + (x.assigned ? x.done + " من " + x.assigned : "لا يوجد بعد") + (x.pending ? " · باقٍ " + x.pending : "") + "</div></td>";
+        }).join("") + '<td class="pc ' + band(s.final).c + '"><strong style="font-size:1.1rem">' + num(s.final) + "</strong><div>" + (s.final == null ? "" : s.pass ? '<span class="badge ok">ناجح</span>' : '<span class="badge bad">دون النجاح</span>') + "</div></td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+    // submission log: every homework/test the server received
+    var lg = (await sb.from("result_log").select("user_id,kind,ref,score,total,status,created_at").order("created_at", { ascending: false }).limit(150)).data || [];
+    var nm = await nameMap(), nmap = {}; nm.list.forEach(function (p) { nmap[p.id] = p.full_name; });
+    var ST = { ok: "✅ حُفظ", submitted: "✅ حُفظ", dup: "↩ إعادة (الأولى محفوظة)", denied: "⛔ مرفوض (مغلق)", no_attempt: "⚠️ بلا بداية" };
+    h += '<details class="tile" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">🧾 سجل التسليمات (كل واجب واختبار وصل للنظام)</summary><p class="muted">يبدأ السجل من اليوم. إن قال طالب إنه سلّم ولم يظهر هنا، فالتسليم لم يصل من جهازه (اتصال)، وسيُرسَل تلقائياً عند فتحه الموقع مرة أخرى.</p><div class="tablewrap"><table class="t"><thead><tr><th>الوقت</th><th>الطالب</th><th>النوع</th><th>العنصر</th><th>الدرجة</th><th>الحالة</th></tr></thead><tbody>' +
+      (lg.length ? lg.map(function (x) { return "<tr><td>" + KZ.fmtDate(x.created_at, true) + "</td><td>" + esc(nmap[x.user_id] || "—") + "</td><td>" + (x.kind === "test" ? "اختبار" : "واجب") + '</td><td class="en">' + esc(x.ref) + "</td><td>" + (x.score == null ? "—" : x.score + " / " + x.total) + "</td><td>" + (ST[x.status] || esc(x.status)) + "</td></tr>"; }).join("") : '<tr><td colspan="6" class="muted">لا تسليمات مسجّلة بعد.</td></tr>') + "</tbody></table></div></details>";
+    view.innerHTML = h;
+    function sum() { var t = 0; view.querySelectorAll("[data-gw]").forEach(function (i) { t += +i.value || 0; }); var e = $("grSum"); e.textContent = "المجموع: " + t + "%" + (t === 100 ? " ✅" : " ⚠️ يجب أن يكون 100%"); e.style.color = t === 100 ? "" : "#c0392b"; return t; }
+    view.querySelectorAll("[data-gw]").forEach(function (i) { i.oninput = sum; }); sum();
+    $("grL").onchange = function () { grLevel = $("grL").value; VIEWS.grades(); };
+    $("grSave").onclick = async function () {
+      if (sum() !== 100) { KZ.toast("مجموع النسب يجب أن يكون 100%.", true); return; }
+      var row = { scope: $("grOwn").checked ? grLevel : "all", late_value: +$("grLate").value || 0, pass_mark: +$("grPass").value || 0, grace_days: +$("grGrace").value || 0, missing_zero: $("grMiss").checked, show_students: $("grShow").checked, updated_at: new Date().toISOString() };
+      view.querySelectorAll("[data-gw]").forEach(function (i) { row[i.getAttribute("data-gw")] = +i.value || 0; });
+      var r2 = await sb.from("grade_settings").upsert(row, { onConflict: "scope" });
+      KZ.toast(r2.error ? "تعذر الحفظ: " + r2.error.message : "حُفظت النسب ✅", !!r2.error); VIEWS.grades();
+    };
+    if ($("grDel")) $("grDel").onclick = async function () { var r2 = await sb.from("grade_settings").delete().eq("scope", grLevel); KZ.toast(r2.error ? "تعذر" : "تُطبَّق الآن النسب العامة ✅", !!r2.error); VIEWS.grades(); };
+    $("grCsv").onclick = function () {
+      var rows = [["الطالب"].concat(GRC.map(function (g) { return g[1] + " %"; })).concat(["الدرجة النهائية %", "النتيجة"])];
+      L.forEach(function (s) { rows.push([s.name].concat(GRC.map(function (g) { var x = s[g[0]] || {}; return x.pct == null ? "" : Math.round(x.pct); })).concat([s.final == null ? "" : Math.round(s.final), s.final == null ? "" : s.pass ? "ناجح" : "دون النجاح"])); });
+      var csv = "﻿" + rows.map(function (r3) { return r3.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "KIMZA-grades-" + grLevel + ".csv"; a.click();
     };
   };
 
