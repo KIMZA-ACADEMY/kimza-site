@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx9mafzg">
-<link rel="stylesheet" href="app.css?v=mx9mafzg">
+<link rel="stylesheet" href="site.css?v=mxfcfhk9">
+<link rel="stylesheet" href="app.css?v=mxfcfhk9">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx9mafzg"></script>
-<script src="portal-i18n.js?v=mx9mafzg"></script>
-<script src="quran-data.js?v=mx9mafzg"></script>
+<script src="app.js?v=mxfcfhk9"></script>
+<script src="portal-i18n.js?v=mxfcfhk9"></script>
+<script src="quran-data.js?v=mxfcfhk9"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -324,6 +324,7 @@
       var img = document.getElementById("rdImg");
       if (img) {
         img.onerror = function () { img.replaceWith(Object.assign(document.createElement("div"), { className: "warnbox", textContent: "تعذر تحميل الصفحة. تأكد من الاتصال." })); };
+        var _w = document.getElementById("rdWrap"); if (_w) { _w.scrollTop = 0; _w.scrollLeft = 0; } if (document.fullscreenElement) box.scrollTop = 0; else { var _r = box.getBoundingClientRect(); if (_r.top < 0) window.scrollBy(0, _r.top - 8); }
         applyZoom(); bindTouch(document.getElementById("rdWrap"), function () { document.getElementById("rdNext").click(); }, function () { document.getElementById("rdPrev").click(); });
         var nx = sheetOf(Math.min(604, sp[1] + 1), m); if (nx <= (m.uploaded || 0)) { var pre = new Image(); pre.src = imgUrl(m, nx); }
       }
@@ -347,7 +348,11 @@
     if (tab !== "mushaf") return;
     var tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT" || (e.target && e.target.isContentEditable)) return;
     var nb = document.getElementById("rdNext"), pb = document.getElementById("rdPrev");
-    if ((e.key === "ArrowLeft" || e.key === "PageDown") && nb) { e.preventDefault(); nb.click(); }
+    var wp = document.getElementById("rdWrap"), bx = document.getElementById("rdBox");
+    function scr(dx, dy) { var el = wp && (wp.scrollHeight > wp.clientHeight + 2 || (dx && wp.scrollWidth > wp.clientWidth + 2)) ? wp : (document.fullscreenElement && bx ? bx : null); if (el) el.scrollBy({ left: dx, top: dy, behavior: "smooth" }); else window.scrollBy({ left: dx, top: dy, behavior: "smooth" }); }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && wp) { e.preventDefault(); scr(0, (e.key === "ArrowDown" ? 1 : -1) * Math.max(80, (document.fullscreenElement ? innerHeight : innerHeight) * 0.8)); }
+    else if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight") && wp) { e.preventDefault(); scr((e.key === "ArrowRight" ? 1 : -1) * Math.max(80, innerWidth * 0.5), 0); }
+    else if ((e.key === "ArrowLeft" || e.key === "PageDown") && nb) { e.preventDefault(); nb.click(); }
     else if ((e.key === "ArrowRight" || e.key === "PageUp") && pb) { e.preventDefault(); pb.click(); }
     else if ((e.key === "+" || e.key === "=") && !e.ctrlKey) { e.preventDefault(); setZoom(qZoom + 0.25); }
     else if (e.key === "-" && !e.ctrlKey) { e.preventDefault(); setZoom(qZoom - 0.25); }

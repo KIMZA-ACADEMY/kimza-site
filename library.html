@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx9ag7ez">
-<link rel="stylesheet" href="app.css?v=mx9ag7ez">
+<link rel="stylesheet" href="site.css?v=mxfcfhk9">
+<link rel="stylesheet" href="app.css?v=mxfcfhk9">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx9ag7ez"></script>
-<script src="portal-i18n.js?v=mx9ag7ez"></script>
+<script src="app.js?v=mxfcfhk9"></script>
+<script src="portal-i18n.js?v=mxfcfhk9"></script>
 
 <script>
 (async function () {
@@ -250,6 +250,7 @@
     async function render() {
       if (st.rendering) { st.again = true; return; } st.rendering = true;
       st.page = Math.max(1, Math.min(st.n, st.page)); $("#rPg").value = st.page;
+      if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; }
       var pg = await st.doc.getPage(st.page), vp1 = pg.getViewport({ scale: 1 });
       var W = Math.min(stage.clientWidth - 16, 1100) * st.zoom, sc = W / vp1.width, dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: sc * dpr });
       cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.style.width = W + "px"; cv.style.height = (vp.height / dpr) + "px";
@@ -349,7 +350,9 @@
     var onKey = function (e) {
       if (!RD || RD.el !== el) { document.removeEventListener("keydown", onKey); return; }
       var tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT" || (e.target && e.target.isContentEditable)) return;
-      if (e.key === "ArrowLeft" || e.key === "PageDown") { e.preventDefault(); $("#rNext").click(); }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); stage.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * Math.max(80, stage.clientHeight * 0.8), behavior: "smooth" }); }
+      else if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); stage.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * Math.max(80, stage.clientWidth * 0.6), behavior: "smooth" }); }
+      else if (e.key === "ArrowLeft" || e.key === "PageDown") { e.preventDefault(); $("#rNext").click(); }
       else if (e.key === "ArrowRight" || e.key === "PageUp") { e.preventDefault(); $("#rPrev").click(); }
       else if ((e.key === "+" || e.key === "=") && !e.ctrlKey) { e.preventDefault(); $("#rZi").click(); }
       else if (e.key === "-" && !e.ctrlKey) { e.preventDefault(); $("#rZo").click(); }
