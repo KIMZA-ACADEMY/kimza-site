@@ -2563,3 +2563,45 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   }
   render(curLevel);
 };
+
+// ===== shared text-to-speech: the same best-voice picking as the class and homework pages (prefers Natural / Neural / Google voices) =====
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  KZ.voices = function () { try { return (speechSynthesis.getVoices() || []).filter(function (v) { return /^en/i.test(v.lang); }); } catch (e) { return []; } };
+  KZ.pickVoice = function () {
+    var vs = KZ.voices(); if (!vs.length) return null;
+    var saved = get("kz_voice", ""), s = vs.filter(function (v) { return v.name === saved; })[0]; if (s) return s;
+    function score(v) { return (/natural|neural|online/i.test(v.name) ? 50 : 0) + (/google/i.test(v.name) ? 30 : 0) + (/aria|jenny|guy|sonia|libby|ryan|michelle|steffan|davis|jane|nancy|brian|emma|samantha|serena|daniel/i.test(v.name) ? 20 : 0) + (/en-GB|en-US/i.test(v.lang) ? 5 : 0) - ((/david|zira|mark|hazel|george|james|catherine|susan/i.test(v.name) && !/online|natural/i.test(v.name)) ? 15 : 0); }
+    return vs.slice().sort(function (a, b) { return score(b) - score(a); })[0];
+  };
+  KZ.speak = function (text, done) {
+    if (!("speechSynthesis" in window) || !text) { if (done) done(); return; }
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text)), v = KZ.pickVoice();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+      u.rate = parseFloat(get("kz_rate", "0.92")) || 0.92; u.pitch = 1;
+      if (done) u.onend = done;
+      speechSynthesis.speak(u);
+    } catch (e) { if (done) done(); }
+  };
+  try { speechSynthesis.getVoices(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function () {}); } catch (e) {}
+  // small "reading voice" control (same keys as the exercise pages: kz_voice, kz_rate)
+  KZ.voiceControl = function (host) {
+    if (!host || host.querySelector(".kz-vc")) return;
+    var d = document.createElement("details"); d.className = "kz-vc tile"; d.style.cssText = "margin:0 0 12px;padding:8px 12px";
+    function fill() {
+      var vs = KZ.voices(), cur = KZ.pickVoice(), curN = cur ? cur.name : "";
+      d.innerHTML = '<summary style="cursor:pointer;font-weight:700">🔊 صوت القراءة (يمكنك اختيار صوت أوضح لجهازك)</summary><div class="btns" style="margin-top:8px;align-items:center"><select class="kz-vc-s" data-nosearch style="max-width:100%">' +
+        (vs.length ? vs.map(function (v) { return '<option value="' + KZ.esc(v.name) + '"' + (v.name === curN ? " selected" : "") + ">" + KZ.esc(v.name) + " (" + v.lang + ")</option>"; }).join("") : '<option value="">لا أصوات إنجليزية على هذا الجهاز</option>') +
+        '</select><label style="display:flex;gap:6px;align-items:center">السرعة <input type="range" class="kz-vc-r" min="60" max="120" step="2" value="' + Math.round((parseFloat(get("kz_rate", "0.92")) || 0.92) * 100) + '"></label><button type="button" class="btn btn-ghost sm kz-vc-t">▶ جرّب</button></div>';
+      d.querySelector(".kz-vc-s").onchange = function () { set("kz_voice", this.value); };
+      d.querySelector(".kz-vc-r").oninput = function () { set("kz_rate", String(this.value / 100)); };
+      d.querySelector(".kz-vc-t").onclick = function () { KZ.speak("The bridge was built in nineteen ninety. Can you hear me clearly?"); };
+    }
+    fill(); host.insertBefore(d, host.firstChild);
+    try { speechSynthesis.addEventListener("voiceschanged", function () { if (!d.open) fill(); }); } catch (e) {}
+  };
+})();
