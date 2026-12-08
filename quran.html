@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxfcfhk9">
-<link rel="stylesheet" href="app.css?v=mxfcfhk9">
+<link rel="stylesheet" href="site.css?v=mxfcwv5z">
+<link rel="stylesheet" href="app.css?v=mxfcwv5z">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxfcfhk9"></script>
-<script src="portal-i18n.js?v=mxfcfhk9"></script>
-<script src="quran-data.js?v=mxfcfhk9"></script>
+<script src="app.js?v=mxfcwv5z"></script>
+<script src="portal-i18n.js?v=mxfcwv5z"></script>
+<script src="quran-data.js?v=mxfcwv5z"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -291,13 +291,14 @@
       '<label>السورة <select id="rdS" data-nosearch><option value="">—</option>' + QD.surahs.map(function (s, i) { return '<option value="' + s[2] + '">' + (i + 1) + ". " + esc(s[0]) + "</option>"; }).join("") + "</select></label>" +
       '<label>الجزء <select id="rdJ" data-nosearch><option value="">—</option>' + QD.juz.map(function (p, i) { return '<option value="' + p + '">' + (i + 1) + "</option>"; }).join("") + "</select></label>" +
       '<label class="qz-share" style="font-size:.85rem"><input type="checkbox" id="rdSw"' + (swipeOn() ? " checked" : "") + '> 👆 التقليب باللمس</label>' +
-      '<button type="button" class="btn btn-ghost sm" id="rdFs">⛶ ملء الشاشة</button></div>' +
+      '<button type="button" class="btn btn-ghost sm" id="rdInv" title="عكس ألوان الصفحة">🌓 عكس الألوان</button> <button type="button" class="btn btn-ghost sm" id="rdFs">⛶ ملء الشاشة</button></div>' +
       '<div id="rdBox"></div>';
     v.innerHTML = h;
     document.getElementById("rdM").onchange = async function () { await saveSettings({ mushaf_id: this.value }); vMushaf(v, { page: readerPage, hl: readerHL }); };
     document.getElementById("rdP").onchange = function () { show(+this.value || 1); };
     document.getElementById("rdS").onchange = function () { if (this.value) show(+this.value); };
     document.getElementById("rdJ").onchange = function () { if (this.value) show(+this.value); };
+    (function () { var bx = document.getElementById("rdBox"), on = false; try { on = localStorage.getItem("kz-q-inv") === "1"; } catch (e) {} bx.classList.toggle("qz-inv", on); document.getElementById("rdInv").onclick = function () { on = !on; try { localStorage.setItem("kz-q-inv", on ? "1" : "0"); } catch (e) {} bx.classList.toggle("qz-inv", on); }; })();
     document.getElementById("rdFs").onclick = function () { var b = document.getElementById("rdBox"); try { if (document.fullscreenElement) document.exitFullscreen(); else (b.requestFullscreen || b.webkitRequestFullscreen).call(b); } catch (e) {} };
     document.getElementById("rdSw").onchange = function () { try { localStorage.setItem("kz-q-swipe", this.checked ? "1" : "0"); } catch (e) {} KZ.toast(this.checked ? "التقليب باللمس يعمل (اسحب بقوة لليمين أو اليسار)." : "التقليب بالأزرار فقط."); };
     document.addEventListener("fullscreenchange", function () { applyZoom(); });
@@ -835,6 +836,7 @@
       ".qz-rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}.qz-rbar label{display:flex;flex-direction:column;gap:4px;font-size:.85rem}",
       ".qz-pagebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}",
       ".qz-page{position:relative;max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#fff}",
+      ".qz-inv .qz-page img{filter:invert(1) hue-rotate(180deg)}.qz-inv .qz-page{background:#111}",
       ".qz-page img{display:block;width:100%;height:auto}#rdBox:fullscreen{background:#111;overflow:auto;padding:10px}#rdBox:fullscreen .qz-page{max-width:min(100%,calc(100vh*0.68))}",
       ".qz-zwrap{overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border-radius:12px}#rdBox:fullscreen .qz-zwrap{max-height:calc(100vh - 110px)}",
       ".qz-zbtn{display:flex;align-items:center;gap:4px}.qz-zbtn span{min-width:44px;text-align:center;font-size:.85rem}",
