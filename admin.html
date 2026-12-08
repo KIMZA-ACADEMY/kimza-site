@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxbq4vdt">
-<link rel="stylesheet" href="app.css?v=mxbq4vdt">
+<link rel="stylesheet" href="site.css?v=mxevc7ri">
+<link rel="stylesheet" href="app.css?v=mxevc7ri">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxbq4vdt"></script>
-<script src="portal-i18n.js?v=mxbq4vdt"></script>
-<script src="i18n.js?v=mxbq4vdt"></script>
+<script src="app.js?v=mxevc7ri"></script>
+<script src="portal-i18n.js?v=mxevc7ri"></script>
+<script src="i18n.js?v=mxevc7ri"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -76,7 +76,7 @@
 
   // ----- shell: 6 groups, each with its own tabs -----
   var GROUPS = [
-    ["👥", "الطلاب", ["activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
+    ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
@@ -86,6 +86,7 @@
   var TNAME = {}; TABS.forEach(function (t) { TNAME[t[0]] = t[1]; });
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
   TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
+  if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
   TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.audit = "🕵️ مراقبة المراسلات";
@@ -2617,6 +2618,17 @@
   };
 
   // ================= Activity: who is active, auto-pause after N days, quick actions =================
+  VIEWS.online = async function () {
+    clearInterval(VIEWS._onT);
+    async function draw() {
+      var r = await sb.rpc("teacher_online");
+      if (!view.querySelector("#onBox")) return clearInterval(VIEWS._onT);
+      var rows = r.data || [];
+      $("onBox").innerHTML = r.error ? '<p class="muted">تعذر التحميل: ' + esc(r.error.message) + '</p>' : '<p><strong>🟢 ' + rows.length + ' متصل الآن</strong> <span class="muted">(يتحدث تلقائياً كل 15 ثانية)</span></p>' + (rows.length ? rows.map(function (p) { return '<div class="row"><div><strong>' + esc(p.full_name) + '</strong> <span class="badge">' + esc(p.level || "") + '</span></div><div class="muted">اليوم: ' + Math.round((p.seconds_today || 0) / 60) + ' دقيقة</div></div>'; }).join("") : '<p class="muted">لا أحد متصل الآن.</p>');
+    }
+    view.innerHTML = '<h2>🟢 المتصلون الآن</h2><p class="muted">الطالب يُحسب متصلاً إذا كان الموقع مفتوحاً عنده والصفحة ظاهرة في آخر دقيقة ونصف تقريباً.</p><div id="onBox" class="tile">...</div>';
+    await draw(); VIEWS._onT = setInterval(draw, 15000);
+  };
   VIEWS.activity = async function () {
     var st = (await sb.from("teacher_settings").select("value").eq("key", "inactive_days").maybeSingle()).data;
     var days = st ? +st.value || 0 : 0;

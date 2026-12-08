@@ -762,9 +762,11 @@
   };
   KZ.track = function () {
     if (KZ._tracking) return; KZ._tracking = true;
+    try { sb.rpc("track_time", { p_seconds: 0 }); } catch (e) {}
     var lastAct = Date.now();
     ["mousemove", "keydown", "touchstart", "scroll", "click"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
     setInterval(function () {
+      if (document.visibilityState === "visible" && Date.now() - lastAct >= 120000) { try { sb.rpc("track_time", { p_seconds: 0 }); } catch (e) {} }
       if (document.visibilityState === "visible" && Date.now() - lastAct < 120000) { try { sb.rpc("track_time", { p_seconds: 30 }); sb.rpc("track_page", { p_page: KZ.pageKey(), p_seconds: 30 }); } catch (e) {} }
     }, 30000);
   };
