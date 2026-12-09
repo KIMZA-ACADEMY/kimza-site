@@ -2644,3 +2644,36 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     });
   }, true);
 })();
+
+
+/* ===== select a word or a sentence in learning text -> Arabic translation above it + spoken ===== */
+(function () {
+  var tm = null;
+  function host(n) { n = n && n.nodeType === 3 ? n.parentNode : n; return n && n.closest ? n.closest(".kz-lookup, .kz-copyok") : null; }
+  function close() { var o = document.getElementById("kzTr"); if (o) o.remove(); }
+  function popT(rect, txt) {
+    close(); var o = document.getElementById("kzLk"); if (o) o.remove();
+    var d = document.createElement("div"); d.id = "kzTr"; d.setAttribute("role", "dialog");
+    d.style.cssText = "position:fixed;z-index:10000;max-width:min(360px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>';
+    document.body.appendChild(d);
+    var x = Math.min(innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.top - d.offsetHeight - 8; if (y < 10) y = rect.bottom + 8;
+    d.style.left = x + "px"; d.style.top = y + "px";
+    document.getElementById("kzTrX").onclick = close;
+    document.getElementById("kzTrS").onclick = function () { KZ.speak ? KZ.speak(txt) : 0; };
+    if (KZ.speak) KZ.speak(txt);
+    var single = /^[A-Za-z][A-Za-z'’-]{0,30}$/.test(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""));
+    var p = single && KZ.wordLookup ? KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { return o && o.ar; }) : (KZ.translateAr ? KZ.translateAr(txt) : Promise.resolve(""));
+    p.then(function (ar) { var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
+  }
+  function show() {
+    var sel = window.getSelection && window.getSelection(); if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+    var txt = sel.toString().trim().replace(/\s+/g, " "); if (txt.length < 2 || txt.length > 400 || !/[A-Za-z]/.test(txt)) return;
+    if (!host(sel.anchorNode) || !host(sel.focusNode)) return;
+    popT(sel.getRangeAt(0).getBoundingClientRect(), txt);
+  }
+  document.addEventListener("mouseup", function (e) { if (e.target && e.target.closest && e.target.closest("#kzTr")) return; clearTimeout(tm); tm = setTimeout(show, 240); });
+  document.addEventListener("touchend", function (e) { if (e.target && e.target.closest && e.target.closest("#kzTr")) return; clearTimeout(tm); tm = setTimeout(show, 500); });
+  document.addEventListener("mousedown", function (e) { var p = document.getElementById("kzTr"); if (p && !p.contains(e.target)) p.remove(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
