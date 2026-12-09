@@ -2440,20 +2440,48 @@
   var FS_KEY = "kz-fs-on";
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function fabs() { return [].filter.call(document.body.children, function (el) { if (!/^kz/.test(el.id || "") || el.tagName === "SCRIPT" || el.tagName === "STYLE") return false; return getComputedStyle(el).position === "fixed"; }); }
-  var held = [], obs = null;
+  var held = [], obs = null, bobs = null, guard = null, curHost = null;
+  // anything fixed that is added to <body> while an element is full screen (dialogs such as «أضف كلمة», toasts, popups) is invisible, because only the full-screen element's own contents are drawn: move it inside
+  function isOverlay(el) {
+    if (!el || el.nodeType !== 1 || el === curHost || el.contains(curHost)) return false;
+    if (/^(SCRIPT|STYLE|LINK|META|NOSCRIPT)$/.test(el.tagName)) return false;
+    try { return getComputedStyle(el).position === "fixed"; } catch (e) { return false; }
+  }
+  function pullIn(host, nodes, onlyFabs) {
+    [].slice.call(nodes || document.body.children).forEach(function (el) {
+      if (onlyFabs && !/^kz/.test(el.id || "")) return;
+      if (!isOverlay(el)) return;
+      var isFab = /^kz/.test(el.id || "");
+      el.setAttribute("data-kz-fsmoved", "1"); host.appendChild(el);
+      if (isFab && held.indexOf(el) < 0) held.push(el);
+    });
+  }
+  function keep(host) {
+    held.forEach(function (el) { if (el.parentNode !== host) host.appendChild(el); });
+    pullIn(host, null, true);
+  }
+  function stopWatch() {
+    if (obs) { obs.disconnect(); obs = null; }
+    if (bobs) { bobs.disconnect(); bobs = null; }
+    if (guard) { clearInterval(guard); guard = null; }
+  }
   function follow() {
     var host = fsEl();
+    stopWatch(); curHost = null;
     if (host && host !== document.documentElement && host !== document.body && host.tagName !== "IFRAME" && host.tagName !== "VIDEO" && host.tagName !== "CANVAS") {
-      fabs().forEach(function (el) { if (el.parentNode !== host && !el.contains(host)) { el.setAttribute("data-kz-fsmoved", "1"); host.appendChild(el); if (held.indexOf(el) < 0) held.push(el); } });
-      // the reader replaces its own content (innerHTML) on every page turn, which used to delete the floating buttons that were inside it: put them back at once
-      if (obs) obs.disconnect();
+      curHost = host; keep(host);
       if (window.MutationObserver) {
-        obs = new MutationObserver(function () { held.forEach(function (el) { if (el.parentNode !== host) host.appendChild(el); }); });
+        // the reader replaces its own content (innerHTML) on every page turn, which deletes the floating buttons that were inside it: put them back at once
+        obs = new MutationObserver(function () { keep(host); });
         obs.observe(host, { childList: true });
+        // dialogs opened while in full screen are added to <body>: bring them in
+        bobs = new MutationObserver(function (ms) { ms.forEach(function (m) { pullIn(host, m.addedNodes); }); });
+        bobs.observe(document.body, { childList: true });
       }
+      // safety net for readers that re-render in other ways
+      guard = setInterval(function () { if (fsEl() !== host) { follow(); return; } keep(host); }, 400);
     } else {
-      if (obs) { obs.disconnect(); obs = null; }
-      held.forEach(function (el) { el.removeAttribute("data-kz-fsmoved"); document.body.appendChild(el); });
+      held.forEach(function (el) { el.removeAttribute("data-kz-fsmoved"); if (el.parentNode !== document.body) document.body.appendChild(el); });
       held = [];
       document.querySelectorAll("[data-kz-fsmoved]").forEach(function (el) { el.removeAttribute("data-kz-fsmoved"); document.body.appendChild(el); });
     }
