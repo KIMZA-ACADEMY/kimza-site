@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxchnpi2">
-<link rel="stylesheet" href="app.css?v=mxchnpi2">
+<link rel="stylesheet" href="site.css?v=mxfdau45">
+<link rel="stylesheet" href="app.css?v=mxfdau45">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxchnpi2"></script>
-<script src="portal-i18n.js?v=mxchnpi2"></script>
+<script src="app.js?v=mxfdau45"></script>
+<script src="portal-i18n.js?v=mxfdau45"></script>
 
 <script>
 (async function () {
@@ -492,7 +492,7 @@
     aw.onclick = function () {
       var old = document.getElementById("kzAwD"); if (old) { old.remove(); return; }
       var d = document.createElement("div"); d.id = "kzAwD";
-      d.style.cssText = "position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:906;width:min(440px,94vw);background:var(--surface);color:var(--text);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45)";
+      d.style.cssText = "position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:906;width:min(440px,94vw);background:var(--surface);color:var(--text);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain";
       d.innerHTML = '<div class="row" style="border:0;padding:0"><strong>➕ كلمة جديدة لـ ' + esc(L.level + " · الدرس " + L.num) + '</strong><button type="button" class="btn btn-ghost sm" id="awX">✕</button></div>' +
         '<div class="form"><label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awL" title="اقترح المعنى والمثال">✨ اقترح</button></div>' +
         '<label for="awA">المعنى بالعربية</label><input id="awA" dir="rtl">' +
@@ -501,7 +501,11 @@
         '<p class="muted" style="font-size:.8rem;margin:6px 0 0">تصل الكلمة لبطاقات المراجعة عند الطلاب الذين فُتحت لهم كلمات هذا الدرس، كبطاقة جديدة في وردهم.</p></div>';
       document.body.appendChild(d);
       var g = function (s) { return document.getElementById(s); }; g("awE").focus();
-      g("awX").onclick = function () { d.remove(); };
+      var closeAw = function () { d.remove(); document.removeEventListener("pointerdown", outAw, true); document.removeEventListener("keydown", escAw, true); };
+      var outAw = function (e) { if (!d.contains(e.target) && e.target !== aw) closeAw(); };
+      var escAw = function (e) { if (e.key === "Escape") closeAw(); };
+      setTimeout(function () { document.addEventListener("pointerdown", outAw, true); document.addEventListener("keydown", escAw, true); }, 0);
+      g("awX").onclick = closeAw;
       async function suggest() {
         var w = g("awE").value.trim(); if (!w || !KZ.wordLookup) return;
         g("awM").textContent = "جارٍ البحث...";
