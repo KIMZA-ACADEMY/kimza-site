@@ -722,6 +722,7 @@
       try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) {}
       try { if (KZ._bellRefresh) KZ._bellRefresh(); } catch (e) {}
     }
+    KZ.pollNow = poll;
     setTimeout(poll, 1500); setInterval(poll, 20000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") poll(); });
   };
