@@ -266,7 +266,7 @@
       } catch (e) { stopStream(); draw("تعذر الوصول إلى الميكروفون. اسمح للمتصفح باستخدامه ثم أعد المحاولة."); }
     }
     b.addEventListener("click", function () {
-      if (!panel) { panel = document.createElement("div"); panel.style.cssText = "position:fixed;bottom:70px;inset-inline-start:16px;z-index:901;width:min(320px,calc(100vw - 32px));background:#0B1F44;color:#F8F4E9;border:2px solid #D4AF37;border-radius:14px;padding:12px;box-shadow:0 10px 36px rgba(0,0,0,.5);display:none"; document.body.appendChild(panel); draw("idle"); }
+      if (!panel) { panel = document.createElement("div"); panel.id = "kzrP"; panel.style.cssText = "position:fixed;bottom:70px;inset-inline-start:16px;z-index:901;width:min(320px,calc(100vw - 32px));background:#0B1F44;color:#F8F4E9;border:2px solid #D4AF37;border-radius:14px;padding:12px;box-shadow:0 10px 36px rgba(0,0,0,.5);display:none"; document.body.appendChild(panel); draw("idle"); }
       panel.style.display = panel.style.display === "none" ? "block" : "none";
       if (panel.style.display === "block") {
         var r = b.getBoundingClientRect(), pw = panel.offsetWidth || 300, ph = panel.offsetHeight || 160;
@@ -483,7 +483,7 @@
     }
     b.addEventListener("click", function () {
       if (panel) { panel.remove(); panel = null; return; }
-      panel = document.createElement("div"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "الإشعارات");
+      panel = document.createElement("div"); panel.id = "kzBellP"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "الإشعارات");
       var x = Math.min(Math.max(8, b.offsetLeft), innerWidth - 300), y = Math.min(b.offsetTop + 52, innerHeight - 260);
       panel.style.cssText = "position:fixed;z-index:950;left:" + x + "px;top:" + Math.max(8, y) + "px;width:290px;max-width:calc(100vw - 16px);max-height:70vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)";
       document.body.appendChild(panel); draw(); load();
@@ -2249,7 +2249,7 @@
       var panel = null;
       async function openAtt() {
         if (panel) { panel.remove(); panel = null; return; }
-        panel = document.createElement("div"); panel.dir = "rtl"; panel.setAttribute("role", "dialog");
+        panel = document.createElement("div"); panel.id = "kzAttP"; panel.dir = "rtl"; panel.setAttribute("role", "dialog");
         panel.style.cssText = "position:fixed;z-index:100003;top:60px;left:50%;transform:translateX(-50%);width:min(460px,94vw);max-height:80vh;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.45);padding:14px";
         panel.innerHTML = '<p class="muted" style="margin:0">جارٍ تحميل طلاب ' + level + "...</p>";
         document.body.appendChild(panel);
@@ -2606,4 +2606,19 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     fill(); host.insertBefore(d, host.firstChild);
     try { speechSynthesis.addEventListener("voiceschanged", function () { if (!d.open) fill(); }); } catch (e) {}
   };
+})();
+
+// click outside a floating panel closes it (not the whiteboard or the pen)
+(function () {
+  var PAIRS = [["kzTodoP", "kzTodo"], ["kzTimFabP", "kzTimFab"], ["kzBellP", "kzBell"], ["kzrP", "kzrFab"], ["kzAttP", "kzAttFab"]];
+  document.addEventListener("pointerdown", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    PAIRS.forEach(function (p) {
+      var pn = document.getElementById(p[0]), fb = document.getElementById(p[1]);
+      if (!pn || !fb || pn.hidden || pn.style.display === "none" || !pn.getClientRects().length) return;
+      if (pn.contains(t) || fb.contains(t) || t.closest("[role=dialog],#kzbOv,#kzPenP,#kzPenCv,.kz-modal")) return;
+      var r = pn.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+      try { fb.click(); } catch (x) {}
+    });
+  }, true);
 })();
