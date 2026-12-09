@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxgg5jpk">
-<link rel="stylesheet" href="app.css?v=mxgg5jpk">
+<link rel="stylesheet" href="site.css?v=mxgh0twu">
+<link rel="stylesheet" href="app.css?v=mxgh0twu">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxgg5jpk"></script>
-<script src="portal-i18n.js?v=mxgg5jpk"></script>
+<script src="app.js?v=mxgh0twu"></script>
+<script src="portal-i18n.js?v=mxgh0twu"></script>
 
 <script>
 (async function () {
@@ -189,8 +189,17 @@
   function nrm(t) { return String(t || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'\s]/g, " ").replace(/\s+/g, " ").trim(); }
   function toks(t) { return nrm(t).split(" ").filter(Boolean); }
   function sim(a, b) { var A = toks(a), B = toks(b); if (!A.length || !B.length) return 0; var m = {}, hit = 0; B.forEach(function (w) { m[w] = (m[w] || 0) + 1; }); A.forEach(function (w) { if (m[w] > 0) { m[w]--; hit++; } }); var p = hit / A.length, r = hit / B.length; return p + r ? 2 * p * r / (p + r) : 0; }
-  function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var RNG = Math.random;
+  function seeded(seed, fn) { var st = seed >>> 0, old = RNG; RNG = function () { st = (st + 0x6D2B79F5) >>> 0; var t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; try { return fn(); } finally { RNG = old; } }
+  function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(RNG() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(a) { return a[Math.floor(RNG() * a.length)]; }
+  function prMark(k) { var v = PR && PR.res ? PR.res[k] : undefined; return v === 1 ? "✅ " : v === 0 ? "❌ " : ""; }
+  function prPersist() {
+    if (!PR || !PR.lesson) return;
+    try { localStorage.setItem("kz-prg-" + uid + "-" + PR.lesson.id, JSON.stringify({ seed: PR.seed, res: PR.res })); } catch (e) {}
+    try { sb.from("practice_progress").upsert({ user_id: uid, lesson_id: PR.lesson.id, seed: PR.seed, res: PR.res, updated_at: new Date().toISOString() }, { onConflict: "user_id,lesson_id" }).then(function () {}, function () {}); } catch (e) {}
+  }
+  function prSet(i, v) { PR.res[i] = v; PR.done[i] = true; prPersist(); }
   function snips(l) { var out = []; ((l.body || {}).points || []).forEach(function (p) { String(p[1]).replace(/[A-Za-z][A-Za-z'’ ,\-]*[A-Za-z.!?]/g, function (m) { if (m.trim().split(" ").length >= 2 && m.length < 60) out.push(m.trim()); return m; }); }); return out; }
   function sentences(t) { return (String(t || "").match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean); }
   function phrases(t) { var out = []; String(t || "").split(/[.!?]+/).forEach(function (sn1) { sn1.split(/,| and | but | because /).forEach(function (c) { c = c.trim(); if (c.split(/\s+/).length >= 2) out.push(c); }); }); return out.slice(0, 5); }
@@ -314,13 +323,16 @@
     await loadPrac(S.level);
     var fcm = {}; ((await sb.from("flashcards").select("english,arabic").eq("level", S.level).limit(1500)).data || []).forEach(function (f) { if (f.english && f.arabic) fcm[String(f.english).toLowerCase().trim()] = f.arabic; });
     if (!ls.length) { root.innerHTML = '<div class="tile"><p class="muted" style="margin:0">لا توجد تدريبات لهذا المستوى بعد.</p></div>'; return; }
+    var prog = {};
+    try { ((await sb.from("practice_progress").select("lesson_id,seed,res").eq("user_id", uid)).data || []).forEach(function (r) { prog[r.lesson_id] = { seed: r.seed, res: r.res || {} }; }); } catch (e) {}
+    ls.forEach(function (l) { if (!prog[l.id]) { try { var lo = JSON.parse(localStorage.getItem("kz-prg-" + uid + "-" + l.id) || "null"); if (lo && lo.res) prog[l.id] = lo; } catch (e) {} } });
     var h = '<div class="tile pr-tile"><h2 style="margin:0 0 6px">🌟 تدرّب بنفسك</h2><p style="margin:0">أهلاً بك في مساحتك الخاصة لتحسين مستواك 🤍 اختر التدريب الذي تريده وادخل أسئلته بالترتيب. قبل كل سؤال تعرف كيف تجاوب وكم يُتوقع طول إجابتك، وبعده تقارن إجابتك بالنموذج وتسمع صوتك مع الصوت الأصلي. كل سؤال يزيد نقاطك ⭐ وتستطيع العودة في أي وقت.</p></div><div class="lgrid" style="margin-top:12px">';
     ls.forEach(function (l) {
-      var n = mkItems(l, fcm).length, sv = prSave(l.id);
-      h += '<a class="lcard" href="#" data-set="' + esc(l.id) + '"><span class="lnum">' + l.week + '</span><span class="lbody"><strong>' + esc(l.title) + '</strong><span class="muted">' + n + ' سؤالاً' + (sv ? " · آخر مرة ⭐ " + sv.pts + (sv.auto ? " · أصبتَ " + sv.ok + "/" + sv.auto : "") : " · لم تبدأ بعد") + "</span></span></a>";
+      var pg = prog[l.id] || null, n = seeded((pg && pg.seed) || 1, function () { return mkItems(l, fcm); }).length, vals = pg ? Object.keys(pg.res).map(function (k) { return pg.res[k]; }) : [], okc = vals.filter(function (v) { return v === 1; }).length, bad = vals.filter(function (v) { return v === 0; }).length;
+      h += '<a class="lcard" href="#" data-set="' + esc(l.id) + '"><span class="lnum">' + l.week + '</span><span class="lbody"><strong>' + esc(l.title) + '</strong><span class="muted">' + n + " سؤالاً" + (vals.length ? " · أجبتَ على " + vals.length + " (✅ " + okc + " · ❌ " + bad + ")" + (vals.length >= n ? " · أكملته 🎉" : " · تابع من حيث توقفت") : " · لم تبدأ بعد") + "</span></span></a>";
     });
     root.innerHTML = h + "</div>";
-    root.querySelectorAll("[data-set]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var l = ls.filter(function (x) { return x.id === a.getAttribute("data-set"); })[0]; var items = mkItems(l, fcm); if (!items.length) { KZ.toast("لا أسئلة في هذا التدريب بعد.", true); return; } PR = { items: items, i: 0, pts: 0, ok: 0, auto: 0, notes: [], fc: fcm, lesson: l, done: {} }; prQuestion(); }; });
+    root.querySelectorAll("[data-set]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var l = ls.filter(function (x) { return x.id === a.getAttribute("data-set"); })[0]; var pg = prog[l.id] || null, seed = (pg && pg.seed) || (Math.floor(Math.random() * 2147483000) + 1), items = seeded(seed, function () { return mkItems(l, fcm); }); if (!items.length) { KZ.toast("لا أسئلة في هذا التدريب بعد.", true); return; } PR = { items: items, i: 0, pts: 0, ok: 0, auto: 0, notes: [], fc: fcm, lesson: l, done: {}, seed: seed, res: (pg && pg.res) || {} }; Object.keys(PR.res).forEach(function (k) { PR.done[k] = true; }); var first = 0; while (first < items.length && PR.res[first] !== undefined) first++; PR.i = first >= items.length ? 0 : first; prQuestion(); }; });
   }
   function guideHtml(q) {
     var l = q.l, wc = words(q.model || ""), ns = Math.max(2, sentences(q.model).length), len = "", cons = [];
@@ -356,7 +368,7 @@
   }
   function prExample(q) {
     var n = PR.items.length, l = q.l, sit = q.sit, wr = S.course === "writing";
-    var h = '<p><button class="btn btn-ghost sm" id="prB" type="button">› إنهاء التدريب</button></p><div class="tile"><div class="row" style="border:0;padding:0"><strong>سؤال ' + (PR.i + 1) + " من " + n + '</strong><span class="badge">⭐ ' + PR.pts + '</span></div><div class="btns" style="margin-top:8px">' + PR.items.map(function (x, k) { return '<button type="button" class="btn ' + (k === PR.i ? "btn-primary" : "btn-ghost") + ' sm" data-j="' + k + '">' + (PR.done[k] ? "✅" : (k + 1)) + "</button>"; }).join("") + "</div></div>";
+    var h = '<p><button class="btn btn-ghost sm" id="prB" type="button">› إنهاء التدريب</button></p><div class="tile"><div class="row" style="border:0;padding:0"><strong>سؤال ' + (PR.i + 1) + " من " + n + '</strong><span class="badge">⭐ ' + PR.pts + '</span></div><div class="btns" style="margin-top:8px">' + PR.items.map(function (x, k) { return '<button type="button" class="btn ' + (k === PR.i ? "btn-primary" : "btn-ghost") + ' sm" data-j="' + k + '">' + (prMark(k) + (k + 1)) + "</button>"; }).join("") + "</div></div>";
     h += '<div class="tile" style="margin-top:12px"><p class="muted" style="margin:0 0 6px">📘 ' + esc(l.title) + ' · مثال محلَّل (تتعلّم منه قبل أن تجرّب)</p>' +
       '<div class="infobox">📌 <strong>سؤال مثال:</strong><p style="margin:4px 0 0">' + esc(String(sit.ar || "").replace(/^📌\s*/, "")) + "</p><p style=\"margin:4px 0 0\"><strong>" + esc(sit.p) + "</strong></p></div>" +
       '<div class="sk-good" style="margin-top:8px"><strong>✅ ' + (wr ? "إجابة نموذجية" : "جواب نموذجي (اسمعه)") + "</strong>" + listenBtn(sit.good) + '<p dir="ltr" style="text-align:left;white-space:pre-wrap;margin:6px 0 0;font-size:1.05rem">' + esc(sit.good) + "</p></div>" +
@@ -368,17 +380,27 @@
     document.getElementById("prB").onclick = prFinish;
     app.querySelectorAll("[data-j]").forEach(function (b) { b.onclick = function () { PR.i = +b.getAttribute("data-j"); prQuestion(); }; });
     app.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { KZ.speak(b.getAttribute("data-say")); }; });
-    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { PR.done[PR.i] = true; PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: l.id, p_n: 1 }); } catch (e) {} } prNext(); };
+    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { prSet(PR.i, 1); PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: l.id, p_n: 1 }); } catch (e) {} } prNext(); };
   }
   function prHead() {
     var n = PR.items.length;
-    return '<p><button class="btn btn-ghost sm" id="prB" type="button">› إنهاء التدريب</button></p><div class="tile"><div class="row" style="border:0;padding:0"><strong>سؤال ' + (PR.i + 1) + " من " + n + '</strong><span class="badge">⭐ ' + PR.pts + '</span></div><div class="btns" style="margin-top:8px">' + PR.items.map(function (x, k) { return '<button type="button" class="btn ' + (k === PR.i ? "btn-primary" : "btn-ghost") + ' sm" data-j="' + k + '">' + (PR.done[k] ? "✅" : (k + 1)) + "</button>"; }).join("") + "</div></div>";
+    return '<p><button class="btn btn-ghost sm" id="prB" type="button">› إنهاء التدريب</button></p><div class="tile"><div class="row" style="border:0;padding:0"><strong>سؤال ' + (PR.i + 1) + " من " + n + '</strong><span class="badge">⭐ ' + PR.pts + '</span></div><div class="btns" style="margin-top:8px">' + PR.items.map(function (x, k) { return '<button type="button" class="btn ' + (k === PR.i ? "btn-primary" : "btn-ghost") + ' sm" data-j="' + k + '">' + (prMark(k) + (k + 1)) + "</button>"; }).join("") + "</div></div>";
   }
   function prHeadBind() {
     document.getElementById("prB").onclick = prFinish;
     app.querySelectorAll("[data-j]").forEach(function (b) { b.onclick = function () { PR.i = +b.getAttribute("data-j"); prQuestion(); }; });
     app.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { KZ.speak(b.getAttribute("data-say")); }; });
   }
+  var DRULES = {
+    adj: ["adj", "ترتيب الصفات", "الرأي ثم الحجم ثم العمر ثم اللون ثم الأصل: a lovely old stone house. والصفة قبل الاسم دائماً.", ["a lovely old stone house"]],
+    short: ["short", "جملة قصيرة للختام", "اختم بجملة قصيرة وواضحة تلخّص الفكرة.", ["Overall, it was a lovely weekend."]],
+    result: ["result", "النتيجة", "so / therefore / as a result + النتيجة.", ["Therefore, parents should wait."]],
+    adv: ["adv", "ذكر المزايا", "On the one hand, … / Furthermore, … نذكر المزايا بحجة ودليل.", ["On the one hand, employees save time."]],
+    dis: ["dis", "ذكر العيوب", "On the other hand, … / However, … نعرض الجانب المقابل بالتفصيل.", ["On the other hand, working alone can be lonely."]],
+    end: ["end", "الخاتمة", "In conclusion / To sum up + إعادة الفكرة بكلمات جديدة (+ توصية). لا أفكار جديدة.", ["In conclusion, …"]],
+    solution: ["solution", "اقتراح الحل", "One possible solution is to … / Another solution would be to …", ["One possible solution is to improve public transport."]],
+    rebut: ["rebut", "الرد على الاعتراض", "However, this concern can be addressed by … / This does not justify …", ["However, this does not justify the imbalance."]]
+  };
   var PCODE = { intro: "🟢 افتتاح", detail: "🔹 تفصيل", reason: "💡 سبب", end: "🔴 ختام", answer: "💬 جواب الطرف الآخر" };
   function ruleCard(r) { return '<div class="infobox" style="margin-top:6px"><strong>📚 ' + esc(r[1]) + "</strong><p style=\"margin:4px 0\">" + esc(r[2]) + '</p><ul dir="ltr" style="text-align:left;margin:0">' + (r[3] || []).map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul></div>"; }
   function prEx3(q) {
@@ -395,8 +417,8 @@
     app.innerHTML = h; if (KZ.voiceControl) KZ.voiceControl(app); prHeadBind();
     document.getElementById("pxListen").onclick = function () { KZ.speak(text); };
     document.getElementById("pxRules").onclick = function () { var b = document.getElementById("pxRulesBox"); b.hidden = !b.hidden; };
-    app.querySelectorAll(".px-s").forEach(function (sp) { sp.onclick = function () { if (String(window.getSelection && window.getSelection()).trim()) return; var a = e.s[+sp.getAttribute("data-i")]; if (KZ.transPop) KZ.transPop(sp.getBoundingClientRect(), a[0]); var r = (pr.rules || []).filter(function (x) { return x[0] === a[2]; })[0], box = document.getElementById("pxSel"); box.hidden = false; box.innerHTML = "<strong>" + (PCODE[a[1]] || "") + '</strong> <span dir="ltr">' + esc(a[0]) + "</span>" + (r ? ruleCard(r) : '<p class="muted" style="margin:4px 0 0">جملة عادية: تأكد فقط من الحرف الكبير والنقطة.</p>'); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }; });
-    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { PR.done[PR.i] = true; PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: 1 }); } catch (x) {} } prNext(); };
+    app.querySelectorAll(".px-s").forEach(function (sp) { sp.onclick = function () { if (String(window.getSelection && window.getSelection()).trim()) return; var a = e.s[+sp.getAttribute("data-i")]; if (KZ.transPop) KZ.transPop(sp.getBoundingClientRect(), a[0]); var r = (pr.rules || []).filter(function (x) { return x[0] === a[2]; })[0] || DRULES[a[2]], box = document.getElementById("pxSel"); box.hidden = false; box.innerHTML = "<strong>" + (PCODE[a[1]] || "") + '</strong> <span dir="ltr">' + esc(a[0]) + "</span>" + (r ? ruleCard(r) : '<p class="muted" style="margin:4px 0 0">جملة عادية: تأكد فقط من الحرف الكبير والنقطة.</p>'); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }; });
+    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { prSet(PR.i, 1); PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: 1 }); } catch (x) {} } prNext(); };
   }
   function prTask3(q) {
     var pr = q.pr, t = pr.task, wr = S.course === "writing", rec = null, recUrl = "", ch = [];
@@ -417,11 +439,11 @@
     document.getElementById("prSkip").onclick = prNext;
     document.getElementById("prCmp").onclick = function () {
       this.disabled = true; document.getElementById("prSkip").style.display = "none";
-      var ans = inp ? inp.value.trim() : "", ideal = t.ideal.map(function (a) { return a[0]; }).join(" "), pts = 1, out = "";
+      var ans = inp ? inp.value.trim() : "", ideal = t.ideal.map(function (a) { return a[0]; }).join(" "), pts = 1, out = "", okT = true;
       var idealHtml = '<div class="sk-good" style="margin-top:8px"><strong>✅ الإجابة المثالية</strong>' + listenBtn(ideal) + '<div class="kz-lookup" dir="ltr" style="text-align:left;line-height:2;margin-top:6px">' + esc(ideal) + '</div></div><div style="margin-top:8px"><strong>🔎 ماذا استخدمنا ولماذا؟</strong><ol style="margin:6px 0 0;padding-inline-start:20px">' + t.ideal.map(function (a) { return '<li style="margin-top:6px"><span dir="ltr">' + esc(a[0]) + '</span><div class="muted">' + esc(a[1]) + "</div></li>"; }).join("") + "</ol></div>";
       if (wr) {
         var low = ans.toLowerCase(), used = t.must.filter(function (m) { return low.indexOf(m[0].toLowerCase()) >= 0; }), n = words(ans), caps = /^[A-Z]/.test(ans), dot = /[.!?]$/.test(ans);
-        pts = ans ? 2 + used.length + (n >= (t.min || 0) ? 1 : 0) : 1;
+        pts = ans ? 2 + used.length + (n >= (t.min || 0) ? 1 : 0) : 1; okT = !!ans && used.length >= Math.ceil(t.must.length / 2);
         out = '<div class="sk-reveal"><h3 style="margin:0 0 6px">🔓 تقييم إجابتك (+' + pts + ' ⭐)</h3><ul style="list-style:none;padding:0;margin:0 0 8px"><li>' + ((!t.min || n >= t.min) ? "✅" : "⚠️") + " عدد الكلمات: " + n + (t.min ? " من " + t.min : "") + "</li><li>" + (caps ? "✅" : "⚠️") + " بدأتَ بحرف كبير</li><li>" + (dot ? "✅" : "⚠️") + " أنهيتَ بنقطة</li>" +
           t.must.map(function (m) { var ok = used.indexOf(m) >= 0; return "<li>" + (ok ? "✅" : "❌") + ' استخدمتَ <b dir="ltr">' + esc(m[0].trim()) + "</b>: " + esc(m[1]) + (ok ? "" : " (لم تستخدمها، جرّبها في المرة القادمة)") + "</li>"; }).join("") + "</ul>" +
           (ans ? '<div class="infobox"><strong>✍️ نصّك:</strong><p dir="ltr" style="text-align:left;white-space:pre-wrap;margin:4px 0">' + esc(ans) + "</p></div>" : "") + idealHtml + '<p class="muted">قارن نصّك بالنموذج: ماذا فعلتَ مثله؟ وماذا تستطيع أن تضيف في المرة القادمة؟ ✨</p></div>';
@@ -432,7 +454,7 @@
           '<div class="infobox">✅ <strong>هل استخدمتَ هذه التعبيرات؟ ضع علامة:</strong><ul style="list-style:none;padding:0;margin:6px 0 0" dir="ltr">' + t.use.map(function (u, i) { return '<li><label><input type="checkbox" data-u="' + i + '"> ' + esc(u[0]) + ' <span class="muted" dir="rtl">— ' + esc(u[1]) + "</span></label></li>"; }).join("") + '</ul><div id="prUC" class="muted"></div></div>' + idealHtml + "</div>";
         PR.notes.push("تدرّبتَ على: " + pr.theme);
       }
-      PR.pts += pts; PR.done[PR.i] = true; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: pts }); } catch (e) {}
+      PR.pts += pts; prSet(PR.i, okT ? 1 : 0); try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: pts }); } catch (e) {}
       var last = PR.i + 1 >= PR.items.length, box = document.getElementById("prRes");
       box.innerHTML = out + '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="prNx" type="button">' + (last ? "🏁 النتيجة" : "التالي ›") + "</button></div>";
       box.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { KZ.speak(b.getAttribute("data-say")); }; });
@@ -447,7 +469,7 @@
     if (PR.items[PR.i].t === "task3") return prTask3(PR.items[PR.i]);
     if (PR.items[PR.i].t === "example") return prExample(PR.items[PR.i]);
     var q = PR.items[PR.i], n = PR.items.length, l = q.l, left = PR.end ? Math.max(0, Math.round((PR.end - Date.now()) / 1000)) : null;
-    var h = '<p><button class="btn btn-ghost sm" id="prB" type="button">› إنهاء التدريب</button></p><div class="tile"><div class="row" style="border:0;padding:0"><strong>سؤال ' + (PR.i + 1) + " من " + n + '</strong><span class="badge">⭐ ' + PR.pts + '</span>' + (PR.end ? '<span class="badge" id="prT">⏱ --</span>' : "") + '</div><div class="btns" style="margin-top:8px">' + PR.items.map(function (x, k) { return '<button type="button" class="btn ' + (k === PR.i ? "btn-primary" : "btn-ghost") + ' sm" data-j="' + k + '" aria-label="السؤال ' + (k + 1) + '">' + (PR.done[k] ? "✅" : (k + 1)) + "</button>"; }).join("") + "</div></div>";
+    var h = '<p><button class="btn btn-ghost sm" id="prB" type="button">› إنهاء التدريب</button></p><div class="tile"><div class="row" style="border:0;padding:0"><strong>سؤال ' + (PR.i + 1) + " من " + n + '</strong><span class="badge">⭐ ' + PR.pts + '</span>' + (PR.end ? '<span class="badge" id="prT">⏱ --</span>' : "") + '</div><div class="btns" style="margin-top:8px">' + PR.items.map(function (x, k) { return '<button type="button" class="btn ' + (k === PR.i ? "btn-primary" : "btn-ghost") + ' sm" data-j="' + k + '" aria-label="السؤال ' + (k + 1) + '">' + (prMark(k) + (k + 1)) + "</button>"; }).join("") + "</div></div>";
     h += '<div class="tile" style="margin-top:12px"><p class="muted" style="margin:0 0 6px">📘 ' + esc(l.title) + " · " + (q.rv ? "🔁 مراجعة من الأسبوع " + q.rv + " · " : "") + (q.t === "mc" ? "ما معنى الكلمة؟" : q.t === "order" ? "رتّب الجمل" : q.t === "conn" ? "الكلمة الرابطة" : q.t === "better" ? "أيّهما أفضل؟" : q.t === "tr" ? "ترجمة" : q.t === "fix" ? "صحّح الخطأ" : q.t === "cloze" ? "املأ الفراغ" : q.t === "passage" ? "قطعة فراغات" : q.t === "free" ? "كتابة" : q.t === "dice" ? "حديث حر" : "تحدّث") + "</p>";
     var sn = snips(l), hw = [];
     if (q.t === "mc") h += '<p class="muted" style="margin:0">اختر المعنى الصحيح بالعربية:</p><p dir="ltr" style="text-align:left;font-size:1.4rem;margin:6px 0"><strong>' + esc(q.prompt) + "</strong>" + listenBtn(q.speak) + '</p><div class="btns" id="prOpts">' + q.opts.map(function (o) { return '<button type="button" class="btn btn-ghost" data-opt="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") + "</div>";
@@ -496,7 +518,7 @@
       try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: l.id, p_n: res.pts }); } catch (e) {}
       var last = PR.i + 1 >= PR.items.length || PR.timeUp;
       document.getElementById("prRes").innerHTML = res.html + '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="prNx" type="button">' + (last ? "🏁 النتيجة" : "السؤال التالي ›") + "</button></div>";
-      PR.done[PR.i] = true;
+      prSet(PR.i, res.auto ? (res.ok ? 1 : 0) : 1);
       var sq = document.getElementById("prRes").querySelector("[data-seq]"); if (sq) sq.onclick = function () { var a = document.getElementById("prMine"); if (!a) return; a.onended = function () { KZ.speak(q.model); }; a.currentTime = 0; a.play(); };
       document.getElementById("prRes").querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { KZ.speak(b.getAttribute("data-say")); }; });
       document.getElementById("prNx").onclick = function () { last ? prFinish() : prNext(); };
@@ -570,14 +592,15 @@
   function prNext() { PR.i++; if (PR.i >= PR.items.length) prFinish(); else prQuestion(); }
   function prFinish() {
     var P = PR; PR = null; if (!P) return home();
-    try { if (P.lesson) localStorage.setItem("kz-pr-" + uid + "-" + P.lesson.id, JSON.stringify({ pts: P.pts, ok: P.ok, auto: P.auto, at: Date.now() })); } catch (e) {}
+
     var done = Math.min(P.i + (P.items.length >= P.i + 1 ? 1 : 0), P.items.length);
     var notes = P.notes.filter(function (v, i, a) { return a.indexOf(v) === i; }).slice(0, 5);
     app.innerHTML = '<div class="tile" style="text-align:center"><div style="font-size:3rem">🎉</div><h2 style="margin:0">أحسنت! أنهيت جولة تدريب</h2><p style="font-size:1.3rem;margin:8px 0">حصلتَ على <strong>⭐ ' + P.pts + '</strong> نقطة</p>' + (P.auto ? '<p class="muted" style="margin:0">أصبتَ ' + P.ok + " من " + P.auto + " في الأسئلة التي تُصحَّح تلقائياً</p>" : "") + '</div>' +
       (notes.length ? '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🎁 رسائل تأخذها معك</h3><ul>' + notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>" : "") +
-      '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="prAgain" type="button">📚 اختر تدريباً آخر</button><button class="btn btn-ghost" id="prHome" type="button">رجوع للدورة</button></div>';
+      '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="prAgain" type="button">📚 اختر تدريباً آخر</button><button class="btn btn-ghost" id="prRestart" type="button">🔄 ابدأ هذا التدريب من جديد</button><button class="btn btn-ghost" id="prHome" type="button">رجوع للدورة</button></div>';
     try { if (KZ.confetti && P.pts >= 6) KZ.confetti(); } catch (e) {}
-    document.getElementById("prAgain").onclick = home; document.getElementById("prHome").onclick = home;
+    document.getElementById("prAgain").onclick = home;
+    document.getElementById("prRestart").onclick = function () { if (!confirm("سيُمسح تقدّمك في هذا التدريب ويبدأ بأسئلة جديدة. متأكد؟")) return; try { localStorage.removeItem("kz-prg-" + uid + "-" + P.lesson.id); } catch (e) {} try { sb.from("practice_progress").delete().eq("user_id", uid).eq("lesson_id", P.lesson.id).then(function () { home(); }, function () { home(); }); } catch (e) { home(); } }; document.getElementById("prHome").onclick = home;
   }
 
   await home();
