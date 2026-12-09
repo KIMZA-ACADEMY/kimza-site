@@ -582,6 +582,23 @@
     ["وردي", "#5C1F3B", "#E8A5B8", "#FCF1F4", "#FFFBFC", "#3B1426", "#B02E5E", "#6B5560", "#F0DDE3"],
     ["فحمي وذهبي", "#222222", "#D4AF37", "#F6F4EF", "#FFFFFF", "#1A1A1A", "#8C6D0F", "#555555", "#E6E2D8"]
   ];
+  // textures (patterns) behind the pages: hearts, stars, leaves... in the accent colour of the chosen palette
+  KZ.TEX = [["none", "بدون", "🚫"], ["hearts", "قلوب", "❤️"], ["stars", "نجوم", "⭐"], ["leaves", "أوراق", "🍃"], ["flowers", "زهور", "🌸"], ["dots", "نقاط", "⚪"], ["waves", "أمواج", "🌊"], ["diamonds", "معينات", "🔷"], ["moons", "أهلّة", "🌙"]];
+  KZ.texUri = function (id, color, op) {
+    var c = color || "#D4AF37", g = {
+      hearts: ['<path d="M15 24c0-6-10-6-10 2 0 6 10 12 10 12s10-6 10-12c0-8-10-8-10-2z"/><path d="M45 54c0-4-7-4-7 1 0 4 7 8 7 8s7-4 7-8c0-5-7-5-7-1z" transform="translate(-6 -6)"/>', 60],
+      stars: ['<path d="M20 6l4.2 9 9.8 1.1-7.3 6.6 2 9.7L20 27.5 11.3 32.4l2-9.7L6 16.1 15.8 15z"/><path d="M48 40l2.4 5 5.6.6-4.1 3.7 1.2 5.5-5.1-2.8-5.1 2.8 1.2-5.5-4.1-3.7 5.6-.6z"/>', 64],
+      leaves: ['<path d="M10 40C8 22 22 10 38 8c2 18-8 32-28 32z"/><path d="M10 40L30 18" stroke="' + c + '" stroke-width="1.4" fill="none"/>', 56],
+      flowers: ['<g transform="translate(24 24)"><circle cx="0" cy="-9" r="6"/><circle cx="8.5" cy="-3" r="6"/><circle cx="5" cy="7.5" r="6"/><circle cx="-5" cy="7.5" r="6"/><circle cx="-8.5" cy="-3" r="6"/></g>', 60],
+      dots: ['<circle cx="10" cy="10" r="3.2"/><circle cx="30" cy="30" r="3.2"/>', 40],
+      waves: ['<path d="M0 20c10-12 20 12 30 0s20 12 30 0" stroke="' + c + '" stroke-width="2.2" fill="none"/>', 60],
+      diamonds: ['<path d="M20 4l16 16-16 16L4 20z"/>', 40],
+      moons: ['<path d="M30 8a16 16 0 1 0 8 26A13 13 0 0 1 30 8z"/>', 52]
+    }[id];
+    if (!g) return "";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + g[1] + '" height="' + g[1] + '" viewBox="0 0 ' + g[1] + " " + g[1] + '"><g fill="' + c + '" fill-opacity="' + op + '" stroke-opacity="' + op + '">' + g[0] + "</g></svg>";
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  };
   KZ.look = function () { try { return Object.assign({ pal: -1, fs: 1, motion: true }, JSON.parse(localStorage.getItem("kz-look") || "{}")); } catch (e) { return { pal: -1, fs: 1, motion: true }; } };
   KZ.applyLook = function () {
     var L = KZ.look(), st = document.getElementById("kzLook");
@@ -591,6 +608,7 @@
       var v = { primary: p[1], deep: p[1], accent: p[2], accent2: p[2], bg: p[3], surface: p[4], text: p[5], link: p[6], muted: p[7], line: p[8] };
       css = KZ.themeCss(v).replace(/:root:not/g, "html:root:not").replace(/:root\[data-theme="dark"\]/g, 'html:root[data-theme="dark"]');
     }
+    if (L.tex && L.tex !== "none") { var u = KZ.texUri(L.tex, p ? p[2] : "#D4AF37", L.texo || 0.18); if (u) css += "html body{background-image:" + u + " !important;background-repeat:repeat}"; }
     st.textContent = css + ":root{--kz-fs:" + (Number(L.fs) || 1) + "}";
     document.documentElement.setAttribute("data-motion", L.motion === false ? "off" : "on");
   };
@@ -603,11 +621,14 @@
       ov.innerHTML = '<div class="look-box" role="dialog" aria-label="مظهري"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🎨 مظهري</h2><button class="btn btn-ghost sm" type="button" id="lkX" aria-label="إغلاق">✕</button></div>' +
         '<p class="muted" style="margin:0">اختر الألوان التي تحبها. يُحفظ اختيارك على جهازك فقط.</p>' +
         '<div class="look-grid">' + KZ.PALETTES.map(function (p, i) { return '<button type="button" class="look-sw" data-pal="' + i + '" aria-pressed="' + (L.pal === i) + '"><i><b style="background:' + p[1] + '"></b><b style="background:' + p[2] + '"></b><b style="background:' + p[3] + '"></b><b style="background:' + p[6] + '"></b></i>' + p[0] + "</button>"; }).join("") + "</div>" +
+        '<div class="look-row" style="display:block"><strong>🖼️ نقوش الخلفية</strong><div class="btns" style="margin-top:6px">' + KZ.TEX.map(function (t) { return '<button type="button" class="btn ' + ((L.tex || "none") === t[0] ? "btn-primary" : "btn-ghost") + ' sm" data-tex="' + t[0] + '">' + t[2] + " " + t[1] + "</button>"; }).join("") + '</div><div class="btns" style="margin-top:6px"><span class="muted">الوضوح:</span><button class="btn btn-ghost sm" data-texo="0.1" type="button">خفيف</button><button class="btn btn-ghost sm" data-texo="0.18" type="button">متوسط</button><button class="btn btn-ghost sm" data-texo="0.32" type="button">واضح</button></div></div>' +
         '<div class="look-row"><strong>حجم الخط</strong><div class="btns"><button class="btn btn-ghost sm" data-fs="0.92" type="button">أصغر</button><button class="btn btn-ghost sm" data-fs="1" type="button">عادي</button><button class="btn btn-ghost sm" data-fs="1.12" type="button">أكبر</button><button class="btn btn-ghost sm" data-fs="1.25" type="button">كبير جداً</button></div></div>' +
         '<div class="look-row"><strong>الحركة والتأثيرات</strong><div class="btns"><button class="btn ' + (L.motion === false ? "btn-ghost" : "btn-primary") + ' sm" data-mo="1" type="button">تشغيل</button><button class="btn ' + (L.motion === false ? "btn-primary" : "btn-ghost") + ' sm" data-mo="0" type="button">إيقاف</button></div></div>' +
         '<div class="look-row"><strong>جرّب الاحتفال</strong><div class="btns"><button class="btn btn-ghost sm" id="lkC" type="button">🎉</button><button class="btn btn-ghost sm" id="lkR" type="button">إعادة الضبط</button></div></div></div>';
       ov.querySelector("#lkX").onclick = function () { ov.remove(); };
       ov.querySelectorAll("[data-pal]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ pal: Number(b.getAttribute("data-pal")) }); draw(); }; });
+      ov.querySelectorAll("[data-tex]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ tex: b.getAttribute("data-tex") }); draw(); }; });
+      ov.querySelectorAll("[data-texo]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ texo: Number(b.getAttribute("data-texo")) }); }; });
       ov.querySelectorAll("[data-fs]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ fs: Number(b.getAttribute("data-fs")) }); }; });
       ov.querySelectorAll("[data-mo]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ motion: b.getAttribute("data-mo") === "1" }); draw(); }; });
       ov.querySelector("#lkC").onclick = function () { KZ.confetti(); };
