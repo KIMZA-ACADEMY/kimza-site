@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxfeknvh">
-<link rel="stylesheet" href="app.css?v=mxfeknvh">
+<link rel="stylesheet" href="site.css?v=mxffbxod">
+<link rel="stylesheet" href="app.css?v=mxffbxod">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxfeknvh"></script>
-<script src="portal-i18n.js?v=mxfeknvh"></script>
+<script src="app.js?v=mxffbxod"></script>
+<script src="portal-i18n.js?v=mxffbxod"></script>
 
 <script>
 (async function () {
@@ -68,7 +68,7 @@
     var subs = {}; ((await sb.from("skill_submissions").select("lesson_id,ex,graded_at").eq("user_id", uid)).data || []).forEach(function (s) { (subs[s.lesson_id] = subs[s.lesson_id] || []).push(s); });
     var h = '<h1>' + CN[S.course] + '</h1><div class="agroups" role="tablist">' + courses.map(function (c) { return '<button type="button" data-c="' + c + '" aria-selected="' + (c === S.course) + '">' + CN[c] + "</button>"; }).join("") + '</div>';
     if (LV.length > 1) h += '<div class="agroups">' + LV.map(function (l) { return '<button type="button" data-l="' + l + '" aria-selected="' + (l === S.level) + '">' + l + "</button>"; }).join("") + "</div>";
-    if (S.course === "speaking") {
+    if (S.course === "speaking" && KZ.on("speaking_booking")) {
       var bks = (await sb.from("speaking_bookings").select("*").order("created_at", { ascending: false }).limit(8)).data || [];
       h += '<div class="tile sk-book"><div class="row" style="border:0;padding:0"><div><strong>🤝 حصص المحادثة مع المعلم</strong><div class="muted">احجز حصة فردية أو ثنائية مع زميل لتتدرّبا معاً أمام المعلم.</div></div><button class="btn btn-primary" id="bkNew" type="button">📅 احجز حصة</button></div>' + (bks.length ? '<div style="margin-top:10px">' + bks.map(function (b) { return '<div class="row" style="padding:8px 0"><span>' + (b.kind === "pair" ? "👥 " + esc(b.partner_name || "") : "👤 فردية") + (b.topic ? " · " + esc(b.topic) : "") + '</span><span><span class="badge">' + BST[b.status] + "</span>" + (b.scheduled_at ? ' <strong>' + new Date(b.scheduled_at).toLocaleString("ar", { weekday: "long", hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }) + "</strong>" : "") + (b.status === "pending" ? ' <button class="btn btn-ghost sm" data-bkx="' + b.id + '" type="button">إلغاء</button>' : "") + "</span></div>" + (b.teacher_note ? '<div class="muted" style="padding:0 0 6px">ملاحظة المعلم: ' + esc(b.teacher_note) + "</div>" : ""); }).join("") + "</div>" : "") + "</div>";
     }
@@ -108,7 +108,7 @@
       if (k === "sit") h += '<div class="sk-sit"><p>' + esc(x.ar) + '</p></div><p><strong>' + esc(x.p) + '</strong></p>' + (x.min ? '<p class="muted">الحد الأدنى: ' + x.min + " كلمة</p>" : "");
       if (k === "dice") h += '<p>' + esc(x.p) + '</p><div class="sk-dice"><div class="sk-die" data-die>🎲</div><div class="sk-topic" data-topic dir="ltr">' + (s && s.body ? esc(s.body) : "اضغط لتسحب موضوعاً") + '</div><div class="btns" style="justify-content:center"><button class="btn btn-primary" data-roll type="button">🎲 اسحب موضوعاً</button><button class="btn btn-ghost" data-timer type="button" disabled>⏱ ابدأ ' + (x.secs || 45) + ' ثانية</button></div><div class="sk-clock" data-clock></div></div>';
       if (k === "qa") h += '<p>' + esc(x.p) + '</p><ol dir="ltr" style="text-align:left;line-height:2">' + (x.qs || []).map(function (q, qi) { return '<li>' + esc(q) + ' <button class="btn btn-ghost sm" data-say="' + esc(q) + '" type="button" aria-label="استمع للسؤال ' + (qi + 1) + '">🔊</button></li>'; }).join("") + '</ol><div class="btns"><button class="btn btn-ghost" data-qaall type="button">▶ اقرأ الأسئلة بالتتابع</button></div>';
-      if (k === "pair") h += '<p><strong>' + esc(x.title) + '</strong></p><p class="muted">' + esc(x.p) + '</p><div class="btns"><button class="btn btn-ghost sm" data-role="A" type="button">أنا ' + esc(x.roleA) + '</button><button class="btn btn-ghost sm" data-role="B" type="button">أنا ' + esc(x.roleB) + '</button><button class="btn btn-ghost sm" data-role="" type="button">إظهار الكل</button></div><div class="sk-pair">' + (x.lines || []).map(function (ln, li) { return '<div class="sk-line ' + (ln[0] === "A" ? "a" : "b") + '" data-who="' + ln[0] + '"><span class="sk-who">' + (ln[0] === "A" ? esc(x.roleA) : esc(x.roleB)) + '</span><span class="sk-txt" dir="ltr">' + esc(ln[1]) + '</span><button class="btn btn-ghost sm" data-say="' + esc(ln[1]) + '" type="button" aria-label="استمع">🔊</button></div>'; }).join("") + '</div><p class="muted">نصيحة: اختر دورك فتُخفى جُمَلك، وتحاول قولها من ذاكرتك. اضغط على الجملة المخفية لتراها.</p><label>اسم شريكك (اختياري)</label><input type="text" data-partner value="' + esc(s && s.body ? s.body : "") + '" style="width:100%"><p><a class="btn btn-ghost sm" href="#" data-book="' + esc(x.title) + '">📅 احجز حصة ثنائية مع المعلم</a></p>';
+      if (k === "pair") h += '<p><strong>' + esc(x.title) + '</strong></p><p class="muted">' + esc(x.p) + '</p><div class="btns"><button class="btn btn-ghost sm" data-role="A" type="button">أنا ' + esc(x.roleA) + '</button><button class="btn btn-ghost sm" data-role="B" type="button">أنا ' + esc(x.roleB) + '</button><button class="btn btn-ghost sm" data-role="" type="button">إظهار الكل</button></div><div class="sk-pair">' + (x.lines || []).map(function (ln, li) { return '<div class="sk-line ' + (ln[0] === "A" ? "a" : "b") + '" data-who="' + ln[0] + '"><span class="sk-who">' + (ln[0] === "A" ? esc(x.roleA) : esc(x.roleB)) + '</span><span class="sk-txt" dir="ltr">' + esc(ln[1]) + '</span><button class="btn btn-ghost sm" data-say="' + esc(ln[1]) + '" type="button" aria-label="استمع">🔊</button></div>'; }).join("") + '</div><p class="muted">نصيحة: اختر دورك فتُخفى جُمَلك، وتحاول قولها من ذاكرتك. اضغط على الجملة المخفية لتراها.</p><label>اسم شريكك (اختياري)</label><input type="text" data-partner value="' + esc(s && s.body ? s.body : "") + '" style="width:100%">' + (KZ.on("speaking_booking") ? '<p><a class="btn btn-ghost sm" href="#" data-book="' + esc(x.title) + '">📅 احجز حصة ثنائية مع المعلم</a></p>' : "");
       var voice = (k === "speak" || k === "shadow" || k === "dice" || k === "qa" || k === "pair" || (k === "sit" && x.mode === "speak"));
       if (voice) {
         h += '<div class="btns"><button class="btn btn-ghost" data-rec type="button">🎙 ابدأ التسجيل</button><span class="muted" data-rs>' + (s && s.audio_path ? "يوجد تسجيل سابق" : "") + '</span></div><audio data-pl controls hidden style="width:100%;margin-top:8px"></audio>' + (x.model ? '<p class="muted">فكرة إجابة: ' + esc(x.model) + "</p>" : "");
@@ -192,10 +192,20 @@
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function snips(l) { var out = []; ((l.body || {}).points || []).forEach(function (p) { String(p[1]).replace(/[A-Za-z][A-Za-z'’ ,\-]*[A-Za-z.!?]/g, function (m) { if (m.trim().split(" ").length >= 2 && m.length < 60) out.push(m.trim()); return m; }); }); return out; }
   function sentences(t) { return (String(t || "").match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean); }
+  function chunks(t) { var out = []; String(t || "").split(/[.!?]+/).forEach(function (sn1) { sn1.split(/,| and | but | because /).forEach(function (c) { c = c.trim(); if (c.split(/\s+/).length >= 2) out.push(c); }); }); return out.slice(0, 5); }
+  function helpFor(q, l) {
+    if (q.shadow) return [];
+    var T = toks((q.p || "") + " " + (q.model || "") + " " + (q.ar || "")), sc = [];
+    snips(l).forEach(function (sn1) { var k = 0; toks(sn1).forEach(function (w) { if (w.length > 3 && T.indexOf(w) >= 0) k++; }); if (k) sc.push([k, sn1]); });
+    sc.sort(function (a, b) { return b[0] - a[0]; });
+    var out = sc.slice(0, 4).map(function (x) { return x[1]; }); out.label = "جمل من درسك لها علاقة بسؤالك";
+    if (!out.length) { out = sentences(q.model).slice(0, 3).map(function (x) { return x.split(/\s+/).slice(0, 3).join(" ") + " …"; }); out.label = "ابدأ بإحدى هذه البدايات"; }
+    return out;
+  }
   function whyOf(l, target) {
     var pts = (l.body || {}).points || [], best = null, bs = -1, T = toks(target);
-    pts.forEach(function (p) { var P = toks(String(p[1]).replace(/[^\x00-\x7F]+/g, " ")), s = 0; T.forEach(function (w) { if (P.indexOf(w) >= 0) s++; }); if (s > bs) { bs = s; best = p; } });
-    return best;
+    pts.forEach(function (p) { var P = toks(String(p[1]).replace(/[^\x00-\x7F]+/g, " ")), s = 0; T.forEach(function (w) { if (w.length > 3 && P.indexOf(w) >= 0) s++; }); if (s > bs) { bs = s; best = p; } });
+    return bs >= 1 ? best : null;
   }
   function firstSentence(ar) { var m = String(ar || "").match(/^[^.:؟]*[.:؟]?/), s = m ? m[0] : String(ar || ""); return s.length > 160 ? s.slice(0, 160) + "…" : s; }
   function mkCloze(model, ar, fc) {
@@ -264,6 +274,7 @@
   }
   function prSteps(q) {
     var st = { tr: ["اقرأ الجملة العربية جيداً", "ابنِ الجملة بالإنجليزية: الفاعل ثم الفعل ثم الباقي", "راجع الحرف الكبير والنقطة", "اضغط «قارن إجابتي»"], fix: ["اقرأ الجملة ببطء", "ابحث عن الخطأ (حرف كبير؟ فعل؟ كلمة ناقصة؟)", "اكتب الجملة صحيحة كاملة", "اضغط «قارن إجابتي»"], free: ["اقرأ المطلوب وفكّر في 3 أفكار", "استخدم الجمل المساعدة أعلاه كبداية", "اكتب بجمل قصيرة وواضحة، وكل جملة بحرف كبير ونقطة", "اضغط «قارن إجابتي»"], say: ["اقرأ المطلوب وفكّر لحظة", "ابدأ بإحدى الجمل المساعدة", "تكلّم بصوت واضح وجمل قصيرة", "اضغط «قارن إجابتي» لتسمع النموذج"], dice: ["اسحب موضوعاً", "فكّر 10 ثوانٍ", "تكلّم في الوقت المحدد", "اضغط «قارن إجابتي»"], cloze: ["اقرأ الجملة وخمّن الكلمة الناقصة من المعنى", "اكتبها بالإنجليزية", "اضغط «قارن إجابتي»"], passage: ["اقرأ القطعة كاملة أولاً", "املأ كل فراغ بالكلمة المناسبة (الدليل بجانب الفراغ)", "اضغط «قارن إجابتي»"] };
+    if (q.shadow) return ["استمع للجملة كاملة مرة أو مرتين", "كرّر كل مقطع وحده بنفس النبرة", "كرّر الجملة كاملة بنفس السرعة والإيقاع", "سجّل صوتك ثم اضغط «قارن إجابتي»"];
     return st[q.t] || [];
   }
   function prQuestion() {
@@ -275,10 +286,10 @@
     if (q.t === "fix") { var pw = whyOf(l, q.model); h += '<p class="muted" style="margin:0">في الجملة خطأ، اكتبها صحيحة:</p><p dir="ltr" style="text-align:left;font-size:1.2rem;margin:4px 0"><strong>' + esc(q.bad) + "</strong></p>" + (pw ? '<div class="infobox">💡 <strong>تلميح:</strong> راجع قاعدة «' + esc(pw[0]) + "»</div>" : ""); }
     if (q.t === "cloze") h += '<p class="muted" style="margin:0">المعنى: ' + esc(q.c.ar) + '</p><p dir="ltr" style="text-align:left;font-size:1.25rem;margin:6px 0"><strong>' + esc(q.c.text) + '</strong></p><div class="infobox">💡 كلمة بهذا المعنى: <strong>' + esc(q.c.hintWord) + "</strong></div>";
     if (q.t === "passage") h += '<p class="muted" style="margin:0">املأ الفراغات بالكلمات المناسبة. بجانب كل فراغ دليل بالعربية:</p><div dir="ltr" style="text-align:left;line-height:2.6;font-size:1.1rem">' + q.ps.words.map(function (w, i) { var b = q.ps.blanks.filter(function (x) { return x.i === i; })[0]; return b ? esc(b.pre) + '<input data-bl="' + q.ps.blanks.indexOf(b) + '" style="width:110px;text-align:center" autocomplete="off" aria-label="فراغ"><sup class="muted" style="font-size:.7rem">(' + esc(b.hint) + ")</sup>" + esc(b.post) : esc(w); }).join(" ") + "</div>";
-    if (q.t === "free") { hw = sn.slice(0, 5); h += '<p style="margin:0">' + (q.scene ? '<span style="font-size:2rem">' + esc(q.scene) + "</span><br>" : "") + (q.ar ? esc(q.ar) + "<br>" : "") + "<strong>" + esc(q.p) + "</strong></p>" + (q.min ? '<p class="muted">الحد الأدنى: ' + q.min + " كلمة</p>" : ""); }
-    if (q.t === "say") { hw = sn.slice(0, 5); h += '<p style="margin:0">' + (q.ar ? esc(q.ar) + "<br>" : "") + "<strong>" + esc(q.p) + "</strong></p>" + (q.hint ? '<p class="muted">' + esc(q.hint) + "</p>" : "") + (q.shadow ? '<p dir="ltr" style="text-align:left;font-size:1.2rem"><strong>' + esc(q.model) + '</strong> <button class="btn btn-ghost sm" data-say="' + esc(q.model) + '" type="button">🔊 استمع</button></p>' : ""); }
-    if (q.t === "dice") { h += '<p style="margin:0">' + esc(q.p) + '</p><div class="btns"><button class="btn btn-ghost" id="prRoll" type="button">🎲 اسحب موضوعاً</button></div><div class="sk-topic" id="prTopic" dir="ltr">اضغط الزر</div>'; hw = sn.slice(0, 5); }
-    if (hw.length) h += '<div class="infobox">💡 <strong>جمل وكلمات تساعدك على البدء:</strong><ul dir="ltr" style="text-align:left;margin:6px 0 0">' + hw.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" + wkWords(q) + "</div>";
+    if (q.t === "free") { hw = helpFor(q, l); h += '<p style="margin:0">' + (q.scene ? '<span style="font-size:2rem">' + esc(q.scene) + "</span><br>" : "") + (q.ar ? esc(q.ar) + "<br>" : "") + "<strong>" + esc(q.p) + "</strong></p>" + (q.min ? '<p class="muted">الحد الأدنى: ' + q.min + " كلمة</p>" : ""); }
+    if (q.t === "say") { hw = helpFor(q, l); h += '<p style="margin:0">' + (q.ar ? esc(q.ar) + "<br>" : "") + "<strong>" + esc(q.p) + "</strong></p>" + (q.hint ? '<p class="muted">' + esc(q.hint) + "</p>" : "") + (q.shadow ? '<p dir="ltr" style="text-align:left;font-size:1.2rem"><strong>' + esc(q.model) + '</strong> <button class="btn btn-ghost sm" data-say="' + esc(q.model) + '" type="button">🔊 استمع كاملة</button></p>' + (chunks(q.model).length > 1 ? '<div class="infobox">🧩 <strong>كرّر مقطعاً مقطعاً:</strong><ul dir="ltr" style="text-align:left;margin:6px 0 0">' + chunks(q.model).map(function (c) { return "<li>" + esc(c) + ' <button class="btn btn-ghost sm" data-say="' + esc(c) + '" type="button" aria-label="استمع">🔊</button></li>'; }).join("") + "</ul></div>" : "") : ""); }
+    if (q.t === "dice") { h += '<p style="margin:0">' + esc(q.p) + '</p><div class="btns"><button class="btn btn-ghost" id="prRoll" type="button">🎲 اسحب موضوعاً</button></div><div class="sk-topic" id="prTopic" dir="ltr">اضغط الزر</div>'; hw = helpFor(q, l); }
+    if (hw.length) h += '<div class="infobox">💡 <strong>' + esc(hw.label || "جمل وكلمات تساعدك على البدء") + ':</strong><ul dir="ltr" style="text-align:left;margin:6px 0 0">' + hw.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" + wkWords(q) + "</div>";
     h += '<details open style="margin:8px 0"><summary><strong>🧭 الخطوات</strong></summary><ol style="margin:6px 0 0">' + prSteps(q).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></details>";
     if (q.t === "tr" || q.t === "fix" || q.t === "cloze") h += '<input id="prIn" dir="ltr" style="width:100%;text-align:left" autocomplete="off" placeholder="اكتب إجابتك هنا">';
     if (q.t === "free") h += '<textarea id="prIn" dir="ltr" rows="7" style="width:100%;text-align:left" placeholder="اكتب هنا…"></textarea><div class="muted" id="prWc"></div>';
@@ -316,34 +327,34 @@
   }
   function listenBtn(t) { return ' <button class="btn btn-ghost sm" data-say="' + esc(t) + '" type="button" aria-label="استمع">🔊</button>'; }
   function seqHtml(model) { var ss = sentences(model), em = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"]; return ss.length > 1 ? '<div style="margin-top:8px"><strong>🧩 تسلسل الأفكار في النص:</strong><ol dir="ltr" style="text-align:left;list-style:none;padding:0;margin:6px 0 0">' + ss.slice(0, 8).map(function (s, i) { return "<li>" + em[i] + " " + esc(s) + "</li>"; }).join("") + "</ol></div>" : ""; }
-  function takeHtml(l, target) { var p = whyOf(l, target); if (!p) return { html: "", take: "" }; var msg = p[0] + ": " + firstSentence(p[1]); return { html: '<div class="infobox" style="margin-top:10px">📌 <strong>لماذا؟ (' + esc(p[0]) + ')</strong><p style="margin:4px 0 0">' + esc(firstSentence(p[1])) + '</p></div><div class="infobox" style="margin-top:8px;border-color:var(--gold)">🎁 <strong>رسالة تأخذها معك:</strong> ' + esc(msg) + "</div>", take: msg }; }
+  function takeHtml(l, target, q) { var p = whyOf(l, target); if (!p) { if (q && q.shadow) p = ["التظليل", "استمع للجملة ثم قلّدها بنفس النبرة والسرعة، وكرّر مقطعاً مقطعاً، فهذا يدرّب أذنك ولسانك معاً."]; else if (l.goal) p = ["هدف الدرس", l.goal]; else return { html: "", take: "" }; } var msg = p[0] + ": " + firstSentence(p[1]); return { html: '<div class="infobox" style="margin-top:10px">📌 <strong>لماذا؟ (' + esc(p[0]) + ')</strong><p style="margin:4px 0 0">' + esc(firstSentence(p[1])) + '</p></div><div class="infobox" style="margin-top:8px;border-color:var(--gold)">🎁 <strong>رسالة تأخذها معك:</strong> ' + esc(msg) + "</div>", take: msg }; }
   function prCompare(q, ans, o) {
     var l = q.l, r = { pts: 1, auto: false, ok: false, html: "", take: "" }, tk;
     if (q.t === "tr" || q.t === "fix") {
       var s = ans ? sim(ans, q.model) : 0, same = nrm(ans) === nrm(q.model), v = same ? ["✅", "ممتاز! إجابتك صحيحة", 3] : s >= 0.75 ? ["🟡", "قريب جداً! تفاصيل صغيرة تحتاج مراجعة", 2] : ["❌", "لا بأس، هكذا نتعلم 🤍 انظر إلى النموذج", 1];
-      r.auto = true; r.ok = same || s >= 0.75; r.pts = v[2]; tk = takeHtml(l, q.model); r.take = tk.take;
+      r.auto = true; r.ok = same || s >= 0.75; r.pts = v[2]; tk = takeHtml(l, q.model, q); r.take = tk.take;
       r.html = '<div class="sk-reveal"><h3 style="margin:0 0 6px">' + v[0] + " " + v[1] + (v[2] > 1 ? " (+" + v[2] + " ⭐)" : " (+1 ⭐)") + '</h3><p style="margin:4px 0"><strong>إجابتك:</strong> <span dir="ltr">' + esc(ans || "—") + '</span></p><p style="margin:4px 0"><strong>النموذجية:</strong> <span dir="ltr">' + esc(q.model) + "</span>" + listenBtn(q.model) + "</p>" + (same ? "" : diffHtml(ans, q.model)) + "</div>" + tk.html;
       return r;
     }
     if (q.t === "cloze") {
-      var ok = nrm(ans) === nrm(q.c.ans); r.auto = true; r.ok = ok; r.pts = ok ? 3 : 1; tk = takeHtml(l, q.model); r.take = tk.take;
+      var ok = nrm(ans) === nrm(q.c.ans); r.auto = true; r.ok = ok; r.pts = ok ? 3 : 1; tk = takeHtml(l, q.model, q); r.take = tk.take;
       r.html = '<div class="sk-reveal"><h3 style="margin:0 0 6px">' + (ok ? "✅ أحسنت! (+3 ⭐)" : "❌ الكلمة الصحيحة: " + esc(q.c.ans) + " (+1 ⭐)") + '</h3><p dir="ltr" style="text-align:left;margin:4px 0">' + esc(q.model) + listenBtn(q.model) + "</p></div>" + tk.html; return r;
     }
     if (q.t === "passage") {
       var inps = [].slice.call(o.app.querySelectorAll("[data-bl]")), good = 0; inps.forEach(function (i) { var b = q.ps.blanks[+i.getAttribute("data-bl")], k = nrm(i.value) === nrm(b.ans); if (k) good++; i.style.outline = "2px solid " + (k ? "#2e7d32" : "#c62828"); if (!k) i.value = i.value + " ← " + b.ans; });
-      r.auto = true; r.ok = good === q.ps.blanks.length; r.pts = 1 + good; tk = takeHtml(l, q.model); r.take = tk.take;
+      r.auto = true; r.ok = good === q.ps.blanks.length; r.pts = 1 + good; tk = takeHtml(l, q.model, q); r.take = tk.take;
       r.html = '<div class="sk-reveal"><h3 style="margin:0 0 6px">' + (good === q.ps.blanks.length ? "✅ ممتاز! كل الفراغات صحيحة" : "🟡 أصبتَ " + good + " من " + q.ps.blanks.length) + " (+" + r.pts + ' ⭐)</h3><p dir="ltr" style="text-align:left;margin:4px 0">' + esc(q.model) + listenBtn(q.model) + "</p>" + seqHtml(q.model) + "</div>" + tk.html; return r;
     }
     if (q.t === "free") {
       var n = words(ans), caps = /^[A-Z]/.test(ans), dot = /[.!?]$/.test(ans), used = 0, sn = snips(l).join(" ");
       toks(sn).forEach(function (w) { if (w.length > 3 && toks(ans).indexOf(w) >= 0) used++; });
       var chk = [[!q.min || n >= q.min, "عدد الكلمات: " + n + (q.min ? " من " + q.min : "")], [caps, "بدأت بحرف كبير"], [dot, "أنهيت بنقطة"], [used > 0, "استخدمتَ " + used + " من الكلمات المساعدة"]];
-      r.pts = ans ? (1 + chk.filter(function (c) { return c[0]; }).length) : 1; tk = takeHtml(l, q.model || sn); r.take = tk.take;
+      r.pts = ans ? (1 + chk.filter(function (c) { return c[0]; }).length) : 1; tk = takeHtml(l, q.model || sn, q); r.take = tk.take;
       var why = q.sit ? '<div class="sk-bad"><strong>❌ مثال ضعيف</strong><p dir="ltr" style="text-align:left;white-space:pre-wrap;margin:4px 0">' + esc(q.sit.bad) + '</p><p class="muted">' + esc(q.sit.badWhy) + '</p></div><div class="sk-good"><strong>✅ مثال جيد</strong>' + listenBtn(q.sit.good) + '<p dir="ltr" style="text-align:left;white-space:pre-wrap;margin:4px 0">' + esc(q.sit.good) + '</p><p class="muted">' + esc(q.sit.goodWhy) + "</p></div>" + ((q.sit.tips || []).length ? "<strong>💡 نصائح</strong><ul>" + q.sit.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") : '<p style="margin:4px 0"><strong>✅ النص النموذجي:</strong>' + listenBtn(q.model) + '</p><p dir="ltr" style="text-align:left;white-space:pre-wrap;margin:4px 0">' + esc(q.model) + "</p>" + seqHtml(q.model);
       r.html = '<div class="sk-reveal"><h3 style="margin:0 0 6px">🔓 قارن إجابتك (+' + r.pts + ' ⭐)</h3><ul style="list-style:none;padding:0;margin:0 0 8px">' + chk.map(function (c) { return "<li>" + (c[0] ? "✅" : "⚠️") + " " + esc(c[1]) + "</li>"; }).join("") + "</ul>" + why + '<p class="muted">قارن: ما الذي فعلتَه مثل النموذج؟ وما الذي تستطيع تحسينه في المرة القادمة؟ ✨</p></div>' + tk.html; return r;
     }
     // say / dice
-    r.pts = o.recorded ? 3 : 1; tk = takeHtml(l, q.model); r.take = tk.take;
+    r.pts = o.recorded ? 3 : 1; tk = takeHtml(l, q.model, q); r.take = tk.take;
     r.html = '<div class="sk-reveal"><h3 style="margin:0 0 6px">🎧 قارن مع النموذج (+' + r.pts + ' ⭐)' + (o.recorded ? " — أحسنت أنك سجّلت صوتك 👏" : "") + "</h3>" + (q.t === "dice" && o.topic ? '<p class="muted">موضوعك: <span dir="ltr">' + esc(o.topic) + "</span></p>" : "") + '<p style="margin:4px 0"><strong>مثال جيّد للإجابة:</strong>' + listenBtn(q.model) + '</p><p dir="ltr" style="text-align:left;margin:4px 0">' + esc(q.model) + "</p>" + seqHtml(q.model) + '<p class="muted">اسمع النموذج ثم قارنه بتسجيلك: النطق والإيقاع والترتيب. كرّر مرتين لتتحسّن 💪</p></div>' + tk.html;
     return r;
   }
