@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxfdq5b8">
-<link rel="stylesheet" href="app.css?v=mxfdq5b8">
+<link rel="stylesheet" href="site.css?v=mxfdwaaj">
+<link rel="stylesheet" href="app.css?v=mxfdwaaj">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxfdq5b8"></script>
-<script src="portal-i18n.js?v=mxfdq5b8"></script>
-<script src="quran-data.js?v=mxfdq5b8"></script>
+<script src="app.js?v=mxfdwaaj"></script>
+<script src="portal-i18n.js?v=mxfdwaaj"></script>
+<script src="quran-data.js?v=mxfdwaaj"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -178,10 +178,13 @@
   var TABS = [["today", "📋 وردي اليوم"], ["mushaf", "📖 المصحف"], ["memo", "🧠 الحفظ والمراجعة"], ["map", "🗺 خريطتي"], ["azkar", "🌅 الأذكار"], ["duas", "🤲 الأدعية"], ["board", "🏅 اللوحة"], ["settings", "⚙️ إعداداتي"]];
   if (isT) TABS.push(["admin", "🛠 إدارة"]);
   function frame() {
-    app.innerHTML = '<div class="qz" dir="rtl" lang="ar"><div class="qz-head"><div><h1 style="margin:0">📖 القرآن والأذكار</h1><div class="muted">' + esc(hijri()) + '</div></div></div>' +
+    app.innerHTML = '<div class="qz" dir="rtl" lang="ar"><div class="qz-head"><div><h1 style="margin:0">📖 القرآن والأذكار</h1><div class="muted">' + esc(hijri()) + '</div></div><div style="margin-inline-start:auto"><button type="button" class="btn btn-primary" id="qzSessBtn">⏱ ابدأ جلسة</button><div class="muted" id="qzSessTot" style="font-size:.8rem;text-align:center"></div></div></div>' +
       '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + t[1] + "</button>"; }).join("") + '</div><div id="qzv"></div></div>';
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { go(b.getAttribute("data-t")); }; });
+    var sbn = document.getElementById("qzSessBtn"); if (sbn) sbn.onclick = function () { askSession(!!qtot()); };
+    updSessBtn();
   }
+  function updSessBtn() { var t = document.getElementById("qzSessTot"), b = document.getElementById("qzSessBtn"); if (!b) return; var a = getAct(), n = Math.round(qtot()); b.textContent = a ? "⏱ جلسة جارية (غيّرها)" : (n ? "⏱ أضف جلسة" : "⏱ ابدأ جلسة"); if (t) t.textContent = n ? "اليوم: " + n + " دقيقة" : ""; }
   function go(t, opt) {
     tab = t; try { if (!(opt && opt.page && /[&]r=\d+/.test(location.hash))) history.replaceState(null, "", "#" + t); } catch (e) {}
     app.querySelectorAll("[data-t]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === t)); });
@@ -905,14 +908,14 @@
   }
   function finishAct(timeUp) {
     var a = getAct(); if (!a) return;
-    var spent = Math.min(a.min, (Date.now() - a.t0) / 60000); addTot(spent); setAct(null); runAct();
+    var spent = Math.min(a.min, (Date.now() - a.t0) / 60000); addTot(spent); setAct(null); runAct(); updSessBtn();
     if (timeUp) { qBeep(); KZ.toast("⏱ انتهى وقتك. تقبّل الله منك 🤍"); }
     askSession(true);
   }
   function startAct(min, goal) {
     setAct({ t0: Date.now(), min: min, goal: goal });
     setSess({ min: min, mode: (goal === "read" || goal === "recite") ? "read" : "memorize" });
-    runAct(); openGoal(goal);
+    runAct(); updSessBtn(); openGoal(goal);
   }
   function askSession(again) {
     var old = document.getElementById("qzAsk"); if (old) old.remove();
