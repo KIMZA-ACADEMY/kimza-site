@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxfcwv5z">
-<link rel="stylesheet" href="app.css?v=mxfcwv5z">
+<link rel="stylesheet" href="site.css?v=mxfdq5b8">
+<link rel="stylesheet" href="app.css?v=mxfdq5b8">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxfcwv5z"></script>
-<script src="portal-i18n.js?v=mxfcwv5z"></script>
-<script src="quran-data.js?v=mxfcwv5z"></script>
+<script src="app.js?v=mxfdq5b8"></script>
+<script src="portal-i18n.js?v=mxfdq5b8"></script>
+<script src="quran-data.js?v=mxfdq5b8"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -864,6 +864,78 @@
     document.head.appendChild(st);
   }
 
+  // ---------- session launcher: asked every time the Quran page is opened ----------
+  // the student says how many minutes he has and what he wants now (read / recite / revise / memorize); a countdown starts and the right page opens
+  function qtotKey() { return "kz-q-tot-" + uid + "-" + today; }
+  function qtot() { try { return +localStorage.getItem(qtotKey()) || 0; } catch (e) { return 0; } }
+  function addTot(m) { try { localStorage.setItem(qtotKey(), String(Math.round((qtot() + Math.max(0, m)) * 10) / 10)); } catch (e) {} }
+  function actKey() { return "kz-q-act-" + uid; }
+  function getAct() { try { return JSON.parse(localStorage.getItem(actKey()) || "null"); } catch (e) { return null; } }
+  function setAct(o) { try { if (o) localStorage.setItem(actKey(), JSON.stringify(o)); else localStorage.removeItem(actKey()); } catch (e) {} }
+  var GOALS = [["read", "📖", "قراءة", "أقرأ من علامتي"], ["recite", "🗣️", "تسميع", "أسمّع محفوظي من المصحف"], ["revise", "🔁", "مراجعة", "أراجع المقاطع المستحقة"], ["memorize", "🧠", "حفظ", "أراجع أولاً ثم أحفظ"]];
+  var GNAME = { read: "قراءة", recite: "تسميع", revise: "مراجعة", memorize: "حفظ" };
+  var qBeepCtx = null;
+  function qBeep() { try { qBeepCtx = qBeepCtx || new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(function (d) { var o = qBeepCtx.createOscillator(), g = qBeepCtx.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g); g.connect(qBeepCtx.destination); o.start(qBeepCtx.currentTime + d); o.stop(qBeepCtx.currentTime + d + 0.25); }); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
+  function openGoal(goal) {
+    var P = plan();
+    if (goal === "read") { go("mushaf", { page: S.read_pos || 1 }); return; }
+    if (goal === "recite") { var s0 = P.todo[0] || segs[segs.length - 1]; go("mushaf", { page: s0 ? Math.floor(s0.q_from / 4) + 1 : (S.read_pos || 1) }); return; }
+    if (goal === "revise") { go("memo", { part: "review" }); return; }
+    if (P.todo.length) { KZ.toast("🔁 نراجع أولاً ثم نحفظ الجديد، بإذن الله."); go("memo", { part: "review" }); } else go("memo", { part: "new" });
+  }
+  function stripEl() {
+    var el = document.getElementById("qzAct");
+    if (!el) { el = document.createElement("div"); el.id = "qzAct"; el.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:950;background:#0B1F44;color:#F8F4E9;border:2px solid #D4AF37;border-radius:999px;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:10px;font:700 15px Tajawal,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)"; document.body.appendChild(el); }
+    return el;
+  }
+  var qTick = null;
+  function runAct() {
+    clearInterval(qTick);
+    var a = getAct(); if (!a) { var e0 = document.getElementById("qzAct"); if (e0) e0.remove(); return; }
+    var el = stripEl();
+    function draw() {
+      a = getAct(); if (!a) { clearInterval(qTick); el.remove(); return; }
+      var left = Math.round(a.min * 60 - (Date.now() - a.t0) / 1000);
+      if (left <= 0) { clearInterval(qTick); finishAct(true); return; }
+      el.innerHTML = '<span>⏱ ' + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " · " + GNAME[a.goal] + '</span><button type="button" class="btn btn-ghost sm" id="qzActGo" style="color:#F8F4E9;border-color:#D4AF37" title="الذهاب إلى الصفحة">↗</button><button type="button" class="btn btn-ghost sm" id="qzActEnd" style="color:#F8F4E9;border-color:#D4AF37" title="إنهاء الجلسة">⏹</button>';
+      el.querySelector("#qzActGo").onclick = function () { openGoal(a.goal); };
+      el.querySelector("#qzActEnd").onclick = function () { finishAct(false); };
+    }
+    draw(); qTick = setInterval(draw, 1000);
+  }
+  function finishAct(timeUp) {
+    var a = getAct(); if (!a) return;
+    var spent = Math.min(a.min, (Date.now() - a.t0) / 60000); addTot(spent); setAct(null); runAct();
+    if (timeUp) { qBeep(); KZ.toast("⏱ انتهى وقتك. تقبّل الله منك 🤍"); }
+    askSession(true);
+  }
+  function startAct(min, goal) {
+    setAct({ t0: Date.now(), min: min, goal: goal });
+    setSess({ min: min, mode: (goal === "read" || goal === "recite") ? "read" : "memorize" });
+    runAct(); openGoal(goal);
+  }
+  function askSession(again) {
+    var old = document.getElementById("qzAsk"); if (old) old.remove();
+    var tot = Math.round(qtot()), MINS = [5, 10, 15, 20, 30, 45, 60], min = 10, goal = (again ? null : (sess() && sess().mode === "read" ? "read" : "memorize")) || "read";
+    var m = document.createElement("div"); m.id = "qzAsk"; m.style.cssText = "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px;overflow:auto";
+    function draw() {
+      m.innerHTML = '<div style="background:var(--surface);color:var(--text);border:2px solid var(--gold);border-radius:18px;padding:16px;width:min(460px,96vw);max-height:calc(100vh - 24px);overflow:auto" role="dialog" aria-label="جلسة القرآن">' +
+        '<div class="row" style="border:0;padding:0"><strong style="font-size:1.15rem">' + (again ? "هل تريد أن تزيد؟" : "كم وقتك الآن مع القرآن؟") + '</strong><button type="button" class="btn btn-ghost sm" id="qaX" aria-label="إغلاق">✕</button></div>' +
+        (tot ? '<p class="muted" style="margin:6px 0">قضيتَ اليوم نحو ' + tot + ' دقيقة مع القرآن. ما شاء الله 🌿</p>' : '<p class="muted" style="margin:6px 0">اختر وقتك وما تريد، وسيبدأ العدّاد وتفتح الصفحة مباشرة.</p>') +
+        '<div style="font-weight:700;margin:8px 0 4px">⏱ الوقت</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + MINS.map(function (x) { return '<button type="button" class="btn ' + (x === min ? "btn-primary" : "btn-ghost") + ' sm" data-m="' + x + '">' + x + ' د</button>'; }).join("") + '<input id="qaC" type="number" min="1" max="240" placeholder="غير ذلك" style="width:90px"></div>' +
+        '<div style="font-weight:700;margin:12px 0 4px">ماذا تريد الآن؟</div><div style="display:grid;gap:6px">' + GOALS.map(function (g) { return '<button type="button" class="btn ' + (g[0] === goal ? "btn-primary" : "btn-ghost") + '" data-g="' + g[0] + '" style="text-align:start">' + g[1] + " " + g[2] + ' <span class="muted" style="font-weight:400;font-size:.85rem">— ' + g[3] + '</span></button>'; }).join("") + '</div>' +
+        '<div class="btns" style="margin-top:14px"><button type="button" class="btn btn-primary" id="qaGo" ' + (goal ? "" : "disabled") + '>▶ ابدأ</button><button type="button" class="btn btn-ghost" id="qaNo">' + (again ? "ليس الآن" : "تصفّح فقط") + '</button></div></div>';
+      m.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { min = +b.getAttribute("data-m"); draw(); }; });
+      var c = m.querySelector("#qaC"); c.oninput = function () { var v = Math.max(1, Math.min(240, +c.value || 0)); if (v) min = v; };
+      m.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { goal = b.getAttribute("data-g"); var cv = c.value; draw(); m.querySelector("#qaC").value = cv; }; });
+      var close = function () { m.remove(); };
+      m.querySelector("#qaX").onclick = close; m.querySelector("#qaNo").onclick = close;
+      m.querySelector("#qaGo").onclick = function () { if (!goal) return; close(); startAct(min, goal); };
+    }
+    m.addEventListener("pointerdown", function (e) { if (e.target === m) m.remove(); });
+    draw(); document.body.appendChild(m);
+  }
+
   // ---------- start ----------
   await loadAll();
   var h0 = (location.hash || "").slice(1), opt0 = {}, mm = /^mushaf=(\d+|bm)/.exec(h0);
@@ -872,6 +944,7 @@
     var mid = /[&]m=([^&]+)/.exec(h0); if (mid) { var want = decodeURIComponent(mid[1]); if (mushafs.some(function (x) { return x.id === want; })) S.mushaf_id = want; }
   } else if (TABS.some(function (t) { return t[0] === h0; })) tab = h0;
   frame(); go(tab, opt0);
+  if (S.started) { var act0 = getAct(); if (act0 && Date.now() - act0.t0 < act0.min * 60000) runAct(); else { if (act0) { addTot(act0.min); setAct(null); } if (!mm && !/&r=\d+/.test(h0)) askSession(!!qtot()); } }
   // links inside this page that only change the hash (e.g. «افتح» on a routine) must also open the mushaf
   window.addEventListener("hashchange", function () {
     var h = (location.hash || "").slice(1), m2 = /^mushaf=(\d+|bm)/.exec(h);
