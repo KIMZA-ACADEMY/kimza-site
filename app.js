@@ -2666,6 +2666,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var p = single && KZ.wordLookup ? KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { return o && o.ar; }) : (KZ.translateAr ? KZ.translateAr(txt) : Promise.resolve(""));
     p.then(function (ar) { var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
   }
+  KZ.transPop = function (rect, txt) { popT(rect, txt); };
   function show() {
     var sel = window.getSelection && window.getSelection(); if (!sel || !sel.rangeCount || sel.isCollapsed) return;
     var txt = sel.toString().trim().replace(/\s+/g, " "); if (txt.length < 2 || txt.length > 400 || !/[A-Za-z]/.test(txt)) return;

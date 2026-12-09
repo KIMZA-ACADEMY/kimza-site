@@ -256,3 +256,30 @@ window.KZ_PRAC.A1 = {
     }
   }
 };
+
+/* extra practice pairs [Arabic, English]: writing = typed translation, speaking = say it in English aloud */
+(function () {
+  var A = window.KZ_PRAC.A1;
+  var W = {
+    1: [["اسمي سارة.", "My name is Sara."], ["عمري أربعة وعشرون عاماً.", "I am 24 years old."], ["أنا من الأردن.", "I am from Jordan."], ["أنا ممرضة.", "I am a nurse."], ["أعمل في مستشفى كبير.", "I work in a big hospital."], ["تشرفت بمعرفتك.", "Nice to meet you."]],
+    2: [["هذا أخي.", "This is my brother."], ["أمي معلمة.", "My mother is a teacher."], ["لدي أختان.", "I have two sisters."], ["هو طالب.", "He is a student."], ["هي في المدرسة.", "She is at school."], ["أحب عائلتي لأنهم طيبون.", "I love my family because they are kind."]],
+    3: [["أستيقظ في السادسة.", "I wake up at six."], ["ثم أتناول الفطور.", "Then I have breakfast."], ["أذهب إلى العمل بالحافلة.", "I go to work by bus."], ["هو يعمل في بنك.", "He works in a bank."], ["أخيراً أنام في العاشرة.", "Finally, I sleep at ten."], ["بعد ذلك أدرس الإنجليزية.", "After that, I study English."]],
+    4: [["يوجد مطبخ كبير.", "There is a big kitchen."], ["توجد ثلاث غرف.", "There are three rooms."], ["السرير بجانب النافذة.", "The bed is next to the window."], ["الحديقة أمام البيت.", "The garden is in front of the house."], ["السوق قريب من بيتي.", "The market is near my house."], ["بيتي هادئ ونظيف.", "My house is quiet and clean."]],
+    5: [["أحب الشاي.", "I like tea."], ["لا أحب الضجيج.", "I don't like noise."], ["هي تحب السباحة.", "She likes swimming."], ["أستمتع بقراءة الكتب.", "I enjoy reading books."], ["أحب الصيف لكن لا أحب الشتاء.", "I like summer, but I don't like winter."], ["أحب كرة القدم لأنها ممتعة.", "I love football because it is fun."]],
+    6: [["عزيزي أحمد،", "Dear Ahmed,"], ["شكراً على الدعوة.", "Thank you for the invitation."], ["أودّ أن أدعوك إلى العشاء.", "I would like to invite you to dinner."], ["هل تستطيع أن تأتي؟", "Can you come?"], ["من فضلك أخبرني قريباً.", "Please tell me soon."], ["مع أطيب التمنيات.", "Best wishes."]],
+    7: [["الأطفال يلعبون بالكرة.", "The children are playing with a ball."], ["الأم تقرأ كتاباً.", "The mother is reading a book."], ["الجو مشمس.", "It is sunny."], ["الكلب يركض في الحديقة.", "The dog is running in the park."], ["أعتقد أنهم سعداء.", "I think they are happy."], ["هذه الصورة تُظهر سوقاً مزدحماً.", "This picture shows a busy market."]],
+    8: [["صديقي المفضل اسمه خالد.", "My best friend is Khaled."], ["أولاً، هو طيب.", "First, he is kind."], ["ثانياً، هو مضحك.", "Second, he is funny."], ["على سبيل المثال، طبخ لي العشاء.", "For example, he cooked dinner for me."], ["في الختام، هو صديق رائع.", "In conclusion, he is a great friend."], ["أنا محظوظ بمعرفته.", "I am lucky to know him."]]
+  };
+  var S = {
+    1: [["مرحباً! اسمي عمر.", "Hello! My name is Omar."], ["أنا من مصر.", "I am from Egypt."], ["عمري خمسة وعشرون عاماً.", "I am twenty-five years old."], ["أنا طالب.", "I am a student."], ["أريد أن أتعلم الإنجليزية.", "I want to learn English."], ["تشرفت بمعرفتك.", "Nice to meet you."]],
+    2: [["كيف تتهجى اسمك؟", "How do you spell your name?"], ["رقم هاتفي صفر سبعة سبعة.", "My phone number is zero, seven, seven."], ["موعدي في الثالثة والنصف.", "My appointment is at half past three."], ["هل هذا صحيح؟", "Is that correct?"], ["يوم الاثنين.", "On Monday."], ["شكراً جزيلاً.", "Thank you very much."]],
+    3: [["لدي عائلة كبيرة.", "I have a big family."], ["أبي طبيب.", "My father is a doctor."], ["أخي يدرس الطب.", "My brother studies medicine."], ["أختي في المدرسة.", "My sister is at school."], ["أحب عائلتي لأنهم طيبون.", "I love my family because they are kind."], ["صديقي المفضل اسمه يوسف.", "My best friend is Yousef."]],
+    4: [["أستيقظ في السادسة كل صباح.", "I wake up at six every morning."], ["أولاً، أتناول الفطور.", "First, I have breakfast."], ["ثم أذهب إلى العمل.", "Then I go to work."], ["بعد ذلك أرتاح قليلاً.", "After that, I rest a little."], ["في المساء أدرس الإنجليزية.", "In the evening, I study English."], ["أخيراً أنام في العاشرة.", "Finally, I sleep at ten."]],
+    5: [["أودّ شطيرة دجاج من فضلك.", "I'd like a chicken sandwich, please."], ["هل أستطيع الحصول على ماء؟", "Can I have some water?"], ["بكم هذه؟", "How much is this?"], ["هل يمكنني الحصول على الفاتورة؟", "Could I have the bill, please?"], ["كان الطعام لذيذاً.", "The food was delicious."], ["شكراً لك.", "Thank you."]],
+    6: [["عفواً، أنا تائه.", "Excuse me, I'm lost."], ["هل تستطيع مساعدتي؟", "Can you help me, please?"], ["أين محطة القطار؟", "Where is the train station?"], ["هل هي بعيدة من هنا؟", "Is it far from here?"], ["امشِ مباشرة ثم انعطف يساراً.", "Go straight, then turn left."], ["هل تستطيع أن تعيد ذلك؟", "Could you say that again, please?"]],
+    7: [["أبحث عن قميص أزرق.", "I'm looking for a blue shirt."], ["هل عندك مقاس وسط؟", "Do you have it in a medium?"], ["بكم هذا؟", "How much is this one?"], ["هذا غالٍ قليلاً.", "That's a little expensive."], ["هل تعطيني تخفيضاً؟", "Can you give me a discount?"], ["سآخذه.", "I'll take it."]],
+    8: [["صباح الخير! اسمي ندى.", "Good morning! My name is Nada."], ["أسكن في عمّان مع عائلتي.", "I live in Amman with my family."], ["أعمل في صيدلية.", "I work in a pharmacy."], ["أتعلم الإنجليزية لأني أريد عملاً أفضل.", "I am learning English because I want a better job."], ["أدرس كل يوم نصف ساعة.", "I study for thirty minutes every day."], ["شكراً لاستماعكم.", "Thank you for listening."]]
+  };
+  Object.keys(W).forEach(function (k) { A.writing[k].tr = W[k]; });
+  Object.keys(S).forEach(function (k) { A.speaking[k].tr = S[k]; });
+})();
