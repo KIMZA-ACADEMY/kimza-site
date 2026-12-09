@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxfff8pc">
-<link rel="stylesheet" href="app.css?v=mxfff8pc">
+<link rel="stylesheet" href="site.css?v=mxgdpoxm">
+<link rel="stylesheet" href="app.css?v=mxgdpoxm">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxfff8pc"></script>
-<script src="portal-i18n.js?v=mxfff8pc"></script>
+<script src="app.js?v=mxgdpoxm"></script>
+<script src="portal-i18n.js?v=mxgdpoxm"></script>
 
 <script>
 (async function () {
@@ -72,14 +72,15 @@
       var bks = (await sb.from("speaking_bookings").select("*").order("created_at", { ascending: false }).limit(8)).data || [];
       h += '<div class="tile sk-book"><div class="row" style="border:0;padding:0"><div><strong>🤝 حصص المحادثة مع المعلم</strong><div class="muted">احجز حصة فردية أو ثنائية مع زميل لتتدرّبا معاً أمام المعلم.</div></div><button class="btn btn-primary" id="bkNew" type="button">📅 احجز حصة</button></div>' + (bks.length ? '<div style="margin-top:10px">' + bks.map(function (b) { return '<div class="row" style="padding:8px 0"><span>' + (b.kind === "pair" ? "👥 " + esc(b.partner_name || "") : "👤 فردية") + (b.topic ? " · " + esc(b.topic) : "") + '</span><span><span class="badge">' + BST[b.status] + "</span>" + (b.scheduled_at ? ' <strong>' + new Date(b.scheduled_at).toLocaleString("ar", { weekday: "long", hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }) + "</strong>" : "") + (b.status === "pending" ? ' <button class="btn btn-ghost sm" data-bkx="' + b.id + '" type="button">إلغاء</button>' : "") + "</span></div>" + (b.teacher_note ? '<div class="muted" style="padding:0 0 6px">ملاحظة المعلم: ' + esc(b.teacher_note) + "</div>" : ""); }).join("") + "</div>" : "") + "</div>";
     }
-    h += practiceTile();
+    h += '<div id="prHost"><p class="muted">جارٍ التحميل…</p></div>';
+    h += lessons.length ? '<details style="margin-top:18px"><summary><strong>📘 دروس فتحها المعلم (تمارين يصحّحها المعلم)</strong></summary>' : '<div hidden>';
     h += '<p class="muted">درس جديد كل أسبوع. اقرأ الشرح، تأمّل النموذج، ثم أنجز التمارين بنفسك دون مساعدة خارجية. يراجع المعلم إجاباتك ويعلّق عليها.</p><p><a class="btn btn-ghost sm" href="exams.html">📝 الامتحانات المفتوحة</a></p>';
     if (!lessons.length) h += '<div class="tile"><p class="muted" style="margin:0">لم يفتح المعلم دروس هذا المستوى بعد.</p></div>';
     h += '<div class="lgrid">' + lessons.map(function (l) {
       var n = (subs[l.id] || []).length, g = (subs[l.id] || []).filter(function (x) { return x.graded_at; }).length;
       return '<a class="lcard" href="#" data-open="' + esc(l.id) + '"><span class="lnum">' + l.week + '</span><span class="lbody"><strong>' + esc(l.title) + '</strong><span class="muted en">' + esc(l.title_en || "") + '</span><span class="lchips">' + (n ? '<span class="badge">أنجزتَ ' + n + " تمارين</span>" : '<span class="badge gold">جديد</span>') + (g ? ' <span class="badge ok">صُحّح ' + g + "</span>" : "") + '</span></span><span class="go" aria-hidden="true">‹</span></a>';
     }).join("") + "</div>";
-    app.innerHTML = h; bindPractice();
+    app.innerHTML = h + (lessons.length ? "</details>" : "</div>"); prSetup(document.getElementById("prHost"));
     var bkn = document.getElementById("bkNew"); if (bkn) bkn.addEventListener("click", function () { bookingDialog(""); });
     app.querySelectorAll("[data-bkx]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("إلغاء الطلب؟")) return; await sb.from("speaking_bookings").update({ status: "cancelled" }).eq("id", b.getAttribute("data-bkx")); home(); }); });
     app.querySelectorAll("[data-c]").forEach(function (b) { b.addEventListener("click", function () { S.course = b.getAttribute("data-c"); sessionStorage.setItem("sk-c", S.course); home(); }); });
@@ -246,19 +247,19 @@
     return all;
   }
   function prSave(lid) { try { return JSON.parse(localStorage.getItem("kz-pr-" + uid + "-" + lid) || "null"); } catch (e) { return null; } }
-  async function prSetup() {
-    app.innerHTML = '<p class="muted">جارٍ التحضير…</p>';
-    var ls = (await sb.from("skill_lessons").select("*").eq("course", S.course).eq("level", S.level).order("week")).data || [];
+  async function prSetup(host) {
+    var inl = !!(host && host.nodeType === 1), root = inl ? host : app;
+    root.innerHTML = '<p class="muted">جارٍ التحضير…</p>';
+    var ls = ((await sb.rpc("practice_lessons", { p_course: S.course, p_level: S.level })).data || []).sort(function (a, b) { return a.week - b.week; });
     var fcm = {}; ((await sb.from("flashcards").select("english,arabic").eq("level", S.level).limit(1500)).data || []).forEach(function (f) { if (f.english && f.arabic) fcm[String(f.english).toLowerCase().trim()] = f.arabic; });
-    if (!ls.length) { app.innerHTML = '<p><button class="btn btn-ghost sm" id="prB" type="button">› رجوع</button></p><div class="tile"><p class="muted" style="margin:0">لم يفتح المعلم دروس هذا المستوى بعد، وسيظهر التدريب هنا عند فتحها.</p></div>'; document.getElementById("prB").onclick = home; return; }
-    var h = '<p><button class="btn btn-ghost sm" id="prB" type="button">› رجوع</button></p><h1>🌟 اختر تدريبك</h1><p class="muted">كل بطاقة تدريب كامل بأسئلته المرتبة. ادخل التدريب الذي تريده، وأكمله على راحتك، وعد إليه متى شئت.</p><div class="lgrid">';
+    if (!ls.length) { root.innerHTML = '<div class="tile"><p class="muted" style="margin:0">لا توجد تدريبات لهذا المستوى بعد.</p></div>'; return; }
+    var h = '<div class="tile pr-tile"><h2 style="margin:0 0 6px">🌟 تدرّب بنفسك</h2><p style="margin:0">أهلاً بك في مساحتك الخاصة لتحسين مستواك 🤍 اختر التدريب الذي تريده وادخل أسئلته بالترتيب. قبل كل سؤال تعرف كيف تجاوب وكم يُتوقع طول إجابتك، وبعده تقارن إجابتك بالنموذج وتسمع صوتك مع الصوت الأصلي. كل سؤال يزيد نقاطك ⭐ وتستطيع العودة في أي وقت.</p></div><div class="lgrid" style="margin-top:12px">';
     ls.forEach(function (l) {
       var n = mkItems(l, fcm).length, sv = prSave(l.id);
       h += '<a class="lcard" href="#" data-set="' + esc(l.id) + '"><span class="lnum">' + l.week + '</span><span class="lbody"><strong>' + esc(l.title) + '</strong><span class="muted">' + n + ' سؤالاً' + (sv ? " · آخر مرة ⭐ " + sv.pts + (sv.auto ? " · أصبتَ " + sv.ok + "/" + sv.auto : "") : " · لم تبدأ بعد") + "</span></span></a>";
     });
-    app.innerHTML = h + "</div>";
-    document.getElementById("prB").onclick = home;
-    app.querySelectorAll("[data-set]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var l = ls.filter(function (x) { return x.id === a.getAttribute("data-set"); })[0]; var items = mkItems(l, fcm); if (!items.length) { KZ.toast("لا أسئلة في هذا التدريب بعد.", true); return; } PR = { items: items, i: 0, pts: 0, ok: 0, auto: 0, notes: [], fc: fcm, lesson: l, done: {} }; prQuestion(); }; });
+    root.innerHTML = h + "</div>";
+    root.querySelectorAll("[data-set]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var l = ls.filter(function (x) { return x.id === a.getAttribute("data-set"); })[0]; var items = mkItems(l, fcm); if (!items.length) { KZ.toast("لا أسئلة في هذا التدريب بعد.", true); return; } PR = { items: items, i: 0, pts: 0, ok: 0, auto: 0, notes: [], fc: fcm, lesson: l, done: {} }; prQuestion(); }; });
   }
   function guideHtml(q) {
     var l = q.l, wc = words(q.model || ""), ns = Math.max(2, sentences(q.model).length), len = "", cons = [];
@@ -390,7 +391,7 @@
       (notes.length ? '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🎁 رسائل تأخذها معك</h3><ul>' + notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>" : "") +
       '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="prAgain" type="button">📚 اختر تدريباً آخر</button><button class="btn btn-ghost" id="prHome" type="button">رجوع للدورة</button></div>';
     try { if (KZ.confetti && P.pts >= 6) KZ.confetti(); } catch (e) {}
-    document.getElementById("prAgain").onclick = prSetup; document.getElementById("prHome").onclick = home;
+    document.getElementById("prAgain").onclick = home; document.getElementById("prHome").onclick = home;
   }
 
   await home();
