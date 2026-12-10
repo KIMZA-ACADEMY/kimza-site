@@ -2839,12 +2839,13 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     { id: "pen", ic: "🖍", name: "القلم (التعليم على الشاشة)", sel: ["#kzPen", "#kzPenP", "#kzPenCv", "#kzPenDot"] },
     { id: "timer", ic: "⏱", name: "المؤقت", sel: ["#kzTimFab"] },
     { id: "translator", ic: "🔤", name: "المترجم", sel: ["#kzTrFab", "#kzTrP"] },
-    { id: "addword", ic: "➕", name: "إضافة كلمة (للمعلم)", sel: ["#kzAwFab"], teacher: true }
+    { id: "addword", ic: "➕", name: "إضافة كلمة", sel: ["#kzAwFab"] }
   ];
   var isTeacher = function () { return KZ.profile && KZ.profile.role === "teacher"; };
   function KEY() { return "kz-tools-off-" + (KZ.user ? KZ.user.id : "x"); }
   KZ.toolsOff = function () { try { return JSON.parse(localStorage.getItem(KEY()) || "[]"); } catch (e) { return []; } };
   KZ.toolOn = function (id) { return KZ.toolsOff().indexOf(id) < 0; };
+  function canAdd() { return KZ.profile && (KZ.profile.role === "teacher" || (KZ.profile.role === "student" && KZ.profile.status === "active" && !(KZ.isDemo && KZ.isDemo()))); }
   KZ.applyTools = function () {
     var off = KZ.toolsOff(), css = TOOLS.filter(function (t) { return off.indexOf(t.id) >= 0; }).map(function (t) { return t.sel.join(","); }).join(",");
     var st = document.getElementById("kzToolsOff"); if (!st) { st = document.createElement("style"); st.id = "kzToolsOff"; document.head.appendChild(st); }
@@ -2855,7 +2856,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     if (!box) return;
     function draw() {
       var off = KZ.toolsOff();
-      box.innerHTML = TOOLS.filter(function (t) { return !t.teacher || isTeacher(); }).map(function (t) {
+      box.innerHTML = TOOLS.filter(function (t) { return t.id !== "addword" || canAdd(); }).map(function (t) {
         var on = off.indexOf(t.id) < 0;
         return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><span>' + t.ic + " " + esc(t.name) + '</span><button type="button" class="btn ' + (on ? "btn-primary" : "btn-ghost") + ' sm" data-tl="' + t.id + '" aria-pressed="' + on + '">' + (on ? "✅ ظاهرة" : "🚫 مخفية") + "</button></div>";
       }).join("");
@@ -2900,7 +2901,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
         if (o.ex) h += row("مثال بالإنجليزية", '<div dir="ltr">' + esc(o.ex) + ' <button type="button" class="btn btn-ghost sm" data-say="' + esc(o.ex) + '">🔊</button></div>');
         if (o.exAr) h += row("مثال بالعربية", '<div>' + esc(o.exAr) + "</div>");
         if (!o.ex) h += row("مثال", '<div class="muted">لم أجد مثالاً لهذه الكلمة.</div>');
-        if (isTeacher()) h += '<div style="margin-top:10px"><button type="button" class="btn btn-ghost sm" data-add>➕ أضف هذه الكلمة لدرس</button></div>';
+        if (canAdd()) h += '<div style="margin-top:10px"><button type="button" class="btn btn-ghost sm" data-add>' + (isTeacher() ? "➕ أضف هذه الكلمة (لدرس أو لطلاب)" : "➕ أضفها لكلماتي") + "</button></div>";
       }
       out.innerHTML = h;
       out.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { say(b.getAttribute("data-say")); }; });
@@ -2927,52 +2928,121 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     });
   };
 
-  // ---------- add a word to a lesson (teacher): on every page ----------
+  // ---------- add a word ----------
+  // Student: adds to his OWN words (they are reviewed automatically, after the lesson cards).
+  // Teacher: adds to a lesson, or to one student / several students / a group / a club (their own words).
   KZ.openAddWord = async function (pre) {
     pre = pre || {};
     var old = document.getElementById("kzAwP"); if (old) old.remove();
+    var teacher = isTeacher(), me = KZ.user && KZ.user.id;
     var d = document.createElement("div"); d.id = "kzAwP"; d.setAttribute("role", "dialog");
-    d.style.cssText = "position:fixed;z-index:10001;bottom:70px;left:50%;transform:translateX(-50%);width:min(460px,94vw);background:var(--surface,#0B1F44);color:var(--text,#F8F4E9);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);max-height:calc(100dvh - 90px);overflow-y:auto";
-    d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>➕ إضافة كلمة جديدة</strong><button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></div>' +
-      '<div class="form" dir="rtl"><div class="grid2"><div><label for="awL1">المستوى</label><select id="awL1" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div><div><label for="awN">الدرس</label><select id="awN" data-nosearch></select></div></div>' +
-      '<label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awG">✨ اقترح</button></div>' +
+    d.style.cssText = "position:fixed;z-index:10001;bottom:70px;left:50%;transform:translateX(-50%);width:min(480px,94vw);background:var(--surface,#0B1F44);color:var(--text,#F8F4E9);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);max-height:calc(100dvh - 90px);overflow-y:auto";
+    var target = teacher ? '<label for="awT">أضف الكلمة إلى</label><select id="awT" data-nosearch><option value="lesson">📚 درس (لكل من فُتحت له كلمات الدرس)</option><option value="users">👤 طالب أو عدة طلاب أحدّدهم</option><option value="group">👥 مجموعة</option><option value="club">📖 أعضاء نادٍ</option></select>' +
+      '<div id="awTL" class="grid2"><div><label for="awL1">المستوى</label><select id="awL1" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div><div><label for="awN">الدرس</label><select id="awN" data-nosearch></select></div></div>' +
+      '<div id="awTU" hidden><input id="awQ" placeholder="🔎 ابحث باسم الطالب" style="width:100%"><div class="btns" style="margin:4px 0"><button type="button" class="btn btn-ghost sm" id="awAll">حدّد كل الظاهر</button><button type="button" class="btn btn-ghost sm" id="awNone">إلغاء التحديد</button></div><div id="awUL" style="max-height:150px;overflow:auto;border:1px solid var(--line,#345);border-radius:10px;padding:4px 8px"></div></div>' +
+      '<div id="awTG" hidden><select id="awG" data-nosearch></select></div><div id="awTC" hidden><select id="awC" data-nosearch></select></div><p class="muted" id="awCnt" style="margin:4px 0"></p>' : '';
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>➕ ' + (teacher ? "إضافة كلمة" : "كلمة جديدة لمراجعتي") + '</strong><span><button type="button" class="btn btn-ghost sm" data-my' + (teacher ? " hidden" : "") + '>📋 كلماتي</button> <button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></span></div>' +
+      '<div class="form" dir="rtl" id="awForm">' + target +
+      '<label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awG2">✨ اقترح</button></div>' +
       '<label for="awA">المعنى بالعربية</label><input id="awA" dir="rtl"><label for="awX1">مثال بالإنجليزية (اختياري)</label><input id="awX1" dir="ltr"><label for="awX2">ترجمة المثال (اختياري)</label><input id="awX2" dir="rtl">' +
-      '<div class="btns"><button type="button" class="btn btn-primary" id="awS">💾 أضف للدرس</button><span class="muted" id="awM"></span></div><p class="muted" style="font-size:.8rem;margin:6px 0 0">تصل الكلمة لبطاقات الطلاب الذين فُتحت لهم كلمات هذا الدرس.</p></div>';
+      '<div class="btns"><button type="button" class="btn btn-primary" id="awS">💾 أضف</button><span class="muted" id="awM"></span></div>' +
+      '<p class="muted" style="font-size:.8rem;margin:6px 0 0">' + (teacher ? "للدرس: تصل لمن فُتحت له كلمات الدرس. للطلاب والمجموعة والنادي: تُضاف إلى كلماتهم الخاصة وتظهر في مراجعتهم بعد بطاقات الدروس." : "تُضاف إلى مراجعتك تلقائياً وتظهر بعد مراجعة كلمات دروسك. أضف ما شئت من الكلمات (حتى 500).") + '</p></div><div id="awList" hidden></div>';
     document.body.appendChild(d);
     var g = function (i) { return d.querySelector("#" + i); };
     d.querySelector("[data-x]").onclick = function () { d.remove(); };
-    var lessons = [];
-    try { lessons = (await sb.from("lessons").select("id,level,num,title").order("level").order("num")).data || []; } catch (e) {}
-    var curId = new URLSearchParams(location.search).get("id"), cur = lessons.filter(function (l) { return l.id === curId; })[0];
-    function fillLessons() { var lv = g("awL1").value; g("awN").innerHTML = lessons.filter(function (l) { return l.level === lv; }).map(function (l) { return '<option value="' + l.num + '">الدرس ' + l.num + " · " + esc(l.title || "") + "</option>"; }).join(""); }
-    if (cur) g("awL1").value = cur.level; fillLessons(); if (cur) g("awN").value = String(cur.num);
-    g("awL1").onchange = fillLessons;
+    var lessons = [], students = [], groups = [], clubs = [], picked = {};
+    function say2(t) { g("awM").textContent = t; }
+    if (teacher) {
+      try { lessons = (await sb.from("lessons").select("id,level,num,title").order("level").order("num")).data || []; } catch (e) {}
+      var curId = new URLSearchParams(location.search).get("id"), cur = lessons.filter(function (l) { return l.id === curId; })[0];
+      var fillLessons = function () { var lv = g("awL1").value; g("awN").innerHTML = lessons.filter(function (l) { return l.level === lv; }).map(function (l) { return '<option value="' + l.num + '">الدرس ' + l.num + " · " + esc(l.title || "") + "</option>"; }).join(""); };
+      if (cur) g("awL1").value = cur.level; fillLessons(); if (cur) g("awN").value = String(cur.num);
+      g("awL1").onchange = fillLessons;
+      var drawUsers = function () {
+        var q = (g("awQ").value || "").trim().toLowerCase();
+        var list = students.filter(function (s) { return !q || (s.full_name + " " + (s.username || "")).toLowerCase().indexOf(q) >= 0; });
+        g("awUL").innerHTML = list.map(function (s) { return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" data-u="' + s.id + '"' + (picked[s.id] ? " checked" : "") + '> ' + esc(s.full_name) + ' <small class="muted">' + esc(s.level || "") + "</small></label>"; }).join("") || '<span class="muted">لا نتائج.</span>';
+        g("awUL").querySelectorAll("[data-u]").forEach(function (c) { c.onchange = function () { if (c.checked) picked[c.getAttribute("data-u")] = 1; else delete picked[c.getAttribute("data-u")]; count(); }; });
+        count();
+      };
+      var members = async function (kind) {
+        var id = Number(g(kind === "group" ? "awG" : "awC").value); if (!id) return [];
+        var r = kind === "group" ? await sb.from("group_members").select("user_id").eq("group_id", id) : await sb.from("club_members").select("user_id").eq("club_id", id);
+        return (r.data || []).map(function (x) { return x.user_id; });
+      };
+      var count = async function () {
+        var t = g("awT").value, n = 0;
+        if (t === "users") n = Object.keys(picked).length; else if (t === "group" || t === "club") { n = (await members(t)).length; }
+        g("awCnt").textContent = t === "lesson" ? "" : "سيصل إلى " + n + " طالب" + (n === 1 ? "" : "اً");
+      };
+      g("awT").onchange = async function () {
+        var t = g("awT").value;
+        g("awTL").hidden = t !== "lesson"; g("awTU").hidden = t !== "users"; g("awTG").hidden = t !== "group"; g("awTC").hidden = t !== "club";
+        if (t === "users" && !students.length) { try { students = (await sb.from("profiles").select("id,full_name,username,level,status").eq("role", "student").eq("status", "active").order("full_name")).data || []; } catch (e) {} drawUsers(); }
+        if (t === "group" && !groups.length) { try { groups = (await sb.from("student_groups").select("id,name").order("name")).data || []; } catch (e) {} g("awG").innerHTML = groups.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + "</option>"; }).join("") || "<option value=''>لا مجموعات</option>"; }
+        if (t === "club" && !clubs.length) { try { clubs = (await sb.from("clubs").select("id,title").order("title")).data || []; } catch (e) {} g("awC").innerHTML = clubs.map(function (x) { return '<option value="' + x.id + '">' + esc(x.title) + "</option>"; }).join("") || "<option value=''>لا أندية</option>"; }
+        count();
+      };
+      g("awQ").oninput = drawUsers; g("awG").onchange = count; g("awC").onchange = count;
+      g("awAll").onclick = function () { g("awUL").querySelectorAll("[data-u]").forEach(function (c) { c.checked = true; picked[c.getAttribute("data-u")] = 1; }); count(); };
+      g("awNone").onclick = function () { picked = {}; drawUsers(); };
+    }
     g("awE").value = pre.en || ""; g("awA").value = pre.ar || ""; g("awX1").value = pre.ex || ""; g("awX2").value = pre.exAr || "";
     async function suggest() {
       var w = g("awE").value.trim(); if (!w || !KZ.wordLookup) return;
-      g("awM").textContent = "جارٍ البحث...";
-      try { var o = await KZ.wordLookup(w); if (!g("awA").value) g("awA").value = o.ar || ""; if (!g("awX1").value) g("awX1").value = o.ex || ""; if (!g("awX2").value) g("awX2").value = o.exAr || ""; g("awM").textContent = o.ar ? "راجع الاقتراح وعدّله." : "لم أجد اقتراحاً."; } catch (e) { g("awM").textContent = ""; }
+      say2("جارٍ البحث...");
+      try { var o = await KZ.wordLookup(w); if (!g("awA").value) g("awA").value = o.ar || ""; if (!g("awX1").value) g("awX1").value = o.ex || ""; if (!g("awX2").value) g("awX2").value = o.exAr || ""; say2(o.ar ? "راجع الاقتراح وعدّله." : "لم أجد اقتراحاً."); } catch (e) { say2(""); }
     }
-    g("awG").onclick = suggest;
+    g("awG2").onclick = suggest;
     g("awE").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); suggest(); } });
+    // personal rows: one flashcards row per student (level 'P' never reaches other students)
+    async function addPersonal(uids, en, ar, e1, e2) {
+      var have = {}; try { var ex = await sb.from("flashcards").select("owner_id").in("owner_id", uids).ilike("english", en); (ex.data || []).forEach(function (r) { have[r.owner_id] = 1; }); } catch (e) {}
+      var rows = uids.filter(function (u) { return !have[u]; }).map(function (u) { return { owner_id: u, added_by: me, level: "P", lesson_num: 0, english: en, arabic: ar, example_en: e1, example_ar: e2 }; });
+      for (var i = 0; i < rows.length; i += 100) { var r = await sb.from("flashcards").insert(rows.slice(i, i + 100)); if (r.error) return { error: r.error }; }
+      return { added: rows.length, skipped: uids.length - rows.length };
+    }
     g("awS").onclick = async function () {
-      var en = g("awE").value.trim(), ar = g("awA").value.trim(), lv = g("awL1").value, num = Number(g("awN").value);
-      if (!en) { g("awM").textContent = "اكتب الكلمة."; return; } if (!ar) { g("awM").textContent = "اكتب المعنى بالعربية."; return; } if (!num && num !== 0) { g("awM").textContent = "اختر الدرس."; return; }
-      var ex = await sb.from("flashcards").select("id").eq("level", lv).eq("lesson_num", num).ilike("english", en).limit(1);
-      if (ex.data && ex.data.length) { g("awM").textContent = "هذه الكلمة موجودة في الدرس من قبل."; return; }
-      this.disabled = true;
-      var r = await sb.from("flashcards").insert({ level: lv, lesson_num: num, english: en, arabic: ar, example_en: g("awX1").value.trim() || null, example_ar: g("awX2").value.trim() || null });
-      this.disabled = false;
-      if (r.error) { g("awM").textContent = "تعذر الحفظ: " + r.error.message; return; }
-      KZ.toast("أُضيفت «" + en + "» إلى " + lv + " · الدرس " + num + " ✔");
-      ["awE", "awA", "awX1", "awX2"].forEach(function (k) { g(k).value = ""; }); g("awM").textContent = "أضف كلمة أخرى أو أغلق."; g("awE").focus();
-      try { document.dispatchEvent(new CustomEvent("kz:word-added", { detail: { level: lv, num: num } })); } catch (e) {}
+      var en = g("awE").value.trim(), ar = g("awA").value.trim(), e1 = g("awX1").value.trim() || null, e2 = g("awX2").value.trim() || null;
+      if (!en) { say2("اكتب الكلمة."); return; } if (!ar) { say2("اكتب المعنى بالعربية."); return; }
+      var t = teacher ? g("awT").value : "me", btn = this; btn.disabled = true;
+      try {
+        if (t === "lesson") {
+          var lv = g("awL1").value, num = Number(g("awN").value);
+          if (!num && num !== 0) { say2("اختر الدرس."); return; }
+          var ex = await sb.from("flashcards").select("id").eq("level", lv).eq("lesson_num", num).ilike("english", en).limit(1);
+          if (ex.data && ex.data.length) { say2("هذه الكلمة موجودة في الدرس من قبل."); return; }
+          var r = await sb.from("flashcards").insert({ level: lv, lesson_num: num, english: en, arabic: ar, example_en: e1, example_ar: e2 });
+          if (r.error) { say2("تعذر الحفظ: " + r.error.message); return; }
+          KZ.toast("أُضيفت «" + en + "» إلى " + lv + " · الدرس " + num + " ✔");
+          try { document.dispatchEvent(new CustomEvent("kz:word-added", { detail: { level: lv, num: num } })); } catch (e) {}
+        } else {
+          var uids = [];
+          if (t === "me") uids = [me]; else if (t === "users") uids = Object.keys(picked); else uids = await members(t);
+          if (!uids.length) { say2("لا يوجد طلاب مختارون."); return; }
+          var res = await addPersonal(uids, en, ar, e1, e2);
+          if (res.error) { say2(/limit/i.test(res.error.message || "") ? "وصلتَ إلى الحد الأقصى (500 كلمة). احذف بعضها من «كلماتي»." : "تعذر الحفظ: " + res.error.message); return; }
+          KZ.toast(res.added ? "أُضيفت «" + en + "» إلى " + (t === "me" ? "كلماتك" : res.added + " طالب") + " ✔" + (res.skipped ? " (وتخطّينا " + res.skipped + " عنده الكلمة)" : "") : "الكلمة موجودة عندهم من قبل.");
+        }
+        ["awE", "awA", "awX1", "awX2"].forEach(function (k) { g(k).value = ""; }); say2("أضف كلمة أخرى أو أغلق."); g("awE").focus();
+      } finally { btn.disabled = false; }
+    };
+    // a student's own list (view / delete)
+    var my = d.querySelector("[data-my]");
+    if (my) my.onclick = async function () {
+      var box = d.querySelector("#awList"), form = d.querySelector("#awForm");
+      if (!box.hidden) { box.hidden = true; form.hidden = false; my.textContent = "📋 كلماتي"; return; }
+      my.textContent = "↩ رجوع"; form.hidden = true; box.hidden = false; box.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+      var r = await sb.from("flashcards").select("id,english,arabic,added_by").eq("owner_id", me).order("id", { ascending: false });
+      var rows = r.data || [];
+      box.innerHTML = '<p class="muted" style="margin:6px 0">' + rows.length + ' كلمة في مراجعتك الخاصة</p>' + (rows.map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line,#345);padding:4px 0"><span dir="ltr"><b>' + esc(x.english) + '</b></span><span>' + esc(x.arabic || "") + '</span>' + (x.added_by === me ? '<button type="button" class="btn btn-ghost sm" data-del="' + x.id + '" aria-label="حذف">🗑</button>' : '<small class="muted">من المعلم</small>') + "</div>"; }).join("") || '<p class="muted">لم تضف كلمات بعد.</p>');
+      box.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = async function () { var x = await sb.from("flashcards").delete().eq("id", Number(b.getAttribute("data-del"))); if (x.error) { KZ.toast("تعذر الحذف", true); return; } b.closest("div").remove(); }; });
     };
     g("awE").focus();
   };
   KZ.mountAddWordButton = function () {
-    if (document.getElementById("kzAwFab") || !document.body || !isTeacher()) return;
-    var b = document.createElement("button"); b.id = "kzAwFab"; b.type = "button"; b.setAttribute("aria-label", "إضافة كلمة (اسحب لتحريكه)"); b.title = "إضافة كلمة لدرس"; b.textContent = "➕";
+    if (document.getElementById("kzAwFab") || !document.body || !canAdd()) return;
+    var b = document.createElement("button"); b.id = "kzAwFab"; b.type = "button"; b.setAttribute("aria-label", "إضافة كلمة (اسحب لتحريكه)"); b.title = isTeacher() ? "إضافة كلمة (لدرس أو لطلاب)" : "أضف كلمة لمراجعتي"; b.textContent = "➕";
     b.style.cssText = "position:fixed;z-index:900;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.92";
     document.body.appendChild(b);
     KZ.dragFab(b, "kz-fab-aw", 60, function () { return Math.round(innerHeight * 0.42) + 208; });

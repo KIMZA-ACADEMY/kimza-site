@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx92on7c">
-<link rel="stylesheet" href="app.css?v=mx92on7c">
+<link rel="stylesheet" href="site.css?v=mxi7rz72">
+<link rel="stylesheet" href="app.css?v=mxi7rz72">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx92on7c"></script>
-<script src="portal-i18n.js?v=mx92on7c"></script>
+<script src="app.js?v=mxi7rz72"></script>
+<script src="portal-i18n.js?v=mxi7rz72"></script>
 
 <script>
 (async function () {
@@ -51,6 +51,11 @@
     var relNewToday = progRows.filter(function (p) { return new Date(p.first_seen) >= startToday && byId[p.card_id]; }).length;
     var ex = await sb.rpc("extra_cards", { p_levels: KZ.levelsOf(prof), p_allow_new: false });
     (ex.data || []).forEach(function (c) { if (!byId[c.id]) { c.extra = true; cards.push(c); byId[c.id] = c; } });
+  } catch (e) {}
+  // the student's own words (and words the teacher added for him): reviewed after the lesson cards
+  try {
+    var pwr = (await sb.from("flashcards").select("id,lesson_num,english,arabic,example_en,example_ar,added_by").eq("owner_id", prof.id).order("id")).data || [];
+    pwr.forEach(function (c) { if (!byId[c.id]) { c.personal = true; cards.push(c); byId[c.id] = c; } });
   } catch (e) {}
   if (!cards.length) {
     app.innerHTML = '<h1>مراجعة البطاقات</h1><div class="tile"><p class="muted">لا توجد بطاقات بعد. تظهر بطاقات كل درس عندما يفتح المعلم «الكلمات» لذلك الدرس.</p></div>';
@@ -94,19 +99,26 @@
 
   // ----- today's queue -----
   var now0 = Date.now();
-  var learningDue = [], reviewDue = [], fresh = [];
+  var learningDue = [], reviewDue = [], fresh = [], pLearn = [], pReview = [], pFresh = [];
   cards.forEach(function (c) {
     var p = prog[c.id];
+    if (c.personal) {
+      if (!p) pFresh.push(c.id);
+      else if (p.state === "learning" && new Date(p.due).getTime() <= now0 + 20 * 60000) pLearn.push(c.id);
+      else if (p.state === "review" && new Date(p.due) <= endToday) pReview.push(c.id);
+      return;
+    }
     if (!p) { fresh.push(c.id); return; }
     var due = new Date(p.due);
     if (p.state === "learning" && due.getTime() <= now0 + 20 * 60000) learningDue.push(c.id);
     else if (p.state === "review" && due <= endToday) reviewDue.push(c.id);
   });
   reviewDue.sort(function (a, b) { return new Date(prog[a].due) - new Date(prog[b].due); });
-  var newToday = progRows.filter(function (p) { return new Date(p.first_seen) >= startToday && byId[p.card_id]; }).length;
+  var newToday = progRows.filter(function (p) { return new Date(p.first_seen) >= startToday && byId[p.card_id] && !byId[p.card_id].personal; }).length;
   var newAllowed = NEW_LIMIT === Infinity ? fresh.length : Math.max(0, NEW_LIMIT - newToday);
-  var queue = learningDue.concat(reviewDue).concat(fresh.slice(0, newAllowed));
-  var stat = { nw: Math.min(fresh.length, newAllowed), lr: learningDue.length, rv: reviewDue.length };
+  pReview.sort(function (a, b) { return new Date(prog[a].due) - new Date(prog[b].due); });
+  var queue = learningDue.concat(reviewDue).concat(fresh.slice(0, newAllowed)).concat(pLearn).concat(pReview).concat(pFresh);
+  var stat = { nw: Math.min(fresh.length, newAllowed) + pFresh.length, lr: learningDue.length + pLearn.length, rv: reviewDue.length + pReview.length };
   var total = queue.length, doneCount = 0, showing = false;
 
   var BASE = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/";
