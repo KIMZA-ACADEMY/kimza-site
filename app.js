@@ -62,7 +62,7 @@
     if (role === "student" && prof.role === "staff") { location.replace("admin.html"); return null; }
     if (prof.role === "student" && prof.status === "stopped") { await sb.auth.signOut(); alert("تم إيقاف حسابك. تقدّمك محفوظ بالكامل، وسيعيد المعلم تفعيل حسابك متى أردتَ العودة. تواصل مع المعلم."); location.replace("login.html"); return null; }
     KZ.profile = prof; KZ.user = session.user;
-    try { localStorage.setItem("kz-prof-lite", JSON.stringify({ id: prof.id, role: prof.role, level: prof.level, status: prof.status, full_name: prof.full_name })); } catch (e) {}
+    try { localStorage.setItem("kz-prof-lite", JSON.stringify({ id: prof.id, role: prof.role, level: prof.level, status: prof.status, full_name: prof.full_name, username: prof.username })); } catch (e) {}
     try { KZ.loadTheme(); } catch (e) {}
     KZ.features = {};
     try {
@@ -73,7 +73,9 @@
     if (prof.role === "student") {
       var page = (location.pathname.split("/").pop() || "").replace(".html", "");
       var PAGE_FEATURE = { review: "review", flashcards: "flashcards", attendance: "attendance", speaking: "speaking", certificates: "certificates", lesson: "lessons", test: "tests", friends: "friends", tasks: "p_tasks", messages: "p_messages", skills: "p_skills", examprep: "exam_prep", exams: "p_exams", schedule: "p_schedule", live: "p_live", payments: "p_payments", account: "p_account", community: "p_community", quran: "p_quran", library: "p_library", brain: "p_brain" };
+      if (prof.username === "demo" && KZ.demoSetup) await KZ.demoSetup();
       var key = !KZ.on("portal") ? "portal" : PAGE_FEATURE[page];
+      if (key && KZ.demoLocked && KZ.demoLocked(key)) { KZ.shell(""); var dp = document.getElementById("app"); if (dp) dp.innerHTML = KZ.demoLockHtml(); return null; }
       if (key && !KZ.on(key)) {
         shell("");
         var ap = document.getElementById("app");
@@ -1156,8 +1158,7 @@
     if (prof && prof.role === "student" && prof.status === "paused") { KZ.pausedScreen(prof); return null; }
     if (prof && prof.role === "student") {
       try { if (!localStorage.getItem("kz-since")) { var sn = await sb.rpc("server_now"); if (sn.data) localStorage.setItem("kz-since", sn.data); } } catch (e) {}
-      var ok = await KZ.deviceGuard(); if (!ok) return null;
-      KZ.phoneCheck();
+      if (prof.username !== "demo") { var ok = await KZ.deviceGuard(); if (!ok) return null; KZ.phoneCheck(); }
     }
     return prof;
   };
@@ -2705,4 +2706,62 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   document.addEventListener("touchend", function (e) { if (e.target && e.target.closest && e.target.closest("#kzTr")) return; clearTimeout(tm); tm = setTimeout(show, 500); });
   document.addEventListener("mousedown", function (e) { var p = document.getElementById("kzTr"); if (p && !p.contains(e.target)) p.remove(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+
+/* ===== demo account mode (public "See the demo account" button) =====
+   The shared account `demo` is a read-only showcase: some features are hidden, some show "subscribers only",
+   nothing is written to the database, and the device limit does not apply. */
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var HIDE = ["p_library", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule", "w_opinion", "w_proposals", "w_notes", "homework_sync"];
+  var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "certificates", "p_tasks"];
+  KZ.isDemo = function () {
+    if (KZ.profile) return KZ.profile.username === "demo";
+    try { var l = JSON.parse(localStorage.getItem("kz-prof-lite") || "{}"); return l.username === "demo"; } catch (e) { return false; }
+  };
+  var CFG = {}; // teacher setting: key -> hide | lock | open (stored in site_texts "demo.cfg")
+  function mode(k) { if (CFG[k]) return CFG[k]; if (LOCK.indexOf(k) >= 0) return "lock"; if (HIDE.indexOf(k) >= 0) return "hide"; return "open"; }
+  KZ.demoMode = mode;
+  KZ.demoLocked = function (key) { return KZ.isDemo() && mode(key) !== "open" && !!key; };
+  KZ.demoLockHtml = function () {
+    return '<div class="tile" style="text-align:center;padding:40px 22px;max-width:560px;margin:30px auto"><div style="font-size:2.6rem">🔒</div><h2 style="margin:8px 0">Restricted · للمشتركين فقط</h2>' +
+      '<p class="muted" style="line-height:1.9">هذه الميزة متاحة للطلاب المشتركين في الأكاديمية. الحساب التجريبي يعرض لك شكل التجربة من الداخل فقط.</p>' +
+      '<p style="margin-top:16px"><a class="btn btn-primary" href="placement.html">ابدأ اختبار المستوى المجاني</a> <a class="btn btn-ghost" href="dashboard.html">العودة للتجربة</a></p></div>';
+  };
+  var done = false;
+  KZ.demoSetup = async function () {
+    if (done) return; done = true;
+    try { var c = await KZ.sb.from("site_texts").select("ar").eq("key", "demo.cfg").maybeSingle(); if (c.data && c.data.ar) CFG = JSON.parse(c.data.ar) || {}; } catch (e) {}
+    var all = HIDE.concat(LOCK).concat(Object.keys(CFG));
+    all.forEach(function (k) { KZ.features[k] = mode(k) !== "hide"; });
+    ["kzBell", "kzBellP", "kzTodo", "kzTodoP"].forEach(function (i) { var e = document.getElementById(i); if (e) e.remove(); });
+    var sb = KZ.sb;
+    // nothing is saved for the shared demo account
+    var fake = function () { var p = new Proxy(function () {}, { get: function (t, k) { if (k === "then") return function (ok) { return Promise.resolve({ data: null, error: null }).then(ok); }; return function () { return p; }; }, apply: function () { return p; } }); return p; };
+    var of = sb.from.bind(sb);
+    sb.from = function (t) { var q = of(t); ["insert", "update", "upsert", "delete"].forEach(function (m) { q[m] = fake; }); return q; };
+    var WR = /^(track|set_|log_|submit|start_|save_|claim|ping|release|kick|mark|answer|student_|vote_proposal|quran_(mark|rate|rep)|brain_add|notice_done|push_|request|send|cast|issue|teacher|owner|decide|room_(sub|unsub|mark)|club_join|lib_|register)/;
+    var orpc = sb.rpc.bind(sb);
+    sb.rpc = function (n, a) { if (WR.test(n)) return Promise.resolve({ data: null, error: null }); return orpc(n, a); };
+    try { var os = sb.storage.from.bind(sb.storage); sb.storage.from = function (b) { var h = os(b); ["upload", "remove", "update", "move", "copy"].forEach(function (m) { h[m] = function () { return Promise.resolve({ data: null, error: null }); }; }); return h; }; } catch (e) {}
+    try { sb.auth.updateUser = function () { return Promise.resolve({ data: null, error: { message: "demo" } }); }; } catch (e) {}
+  };
+  // floating tools that only make sense for a real account
+  ["mountBellButton", "mountTodoButton", "pushAsk"].forEach(function (n) { var o = KZ[n]; if (typeof o !== "function") return; KZ[n] = function () { if (KZ.isDemo()) return; return o.apply(KZ, arguments); }; });
+  // header: 🔒 on restricted links + a thin "demo" bar
+  var os2 = KZ.shell;
+  KZ.shell = function () {
+    var r = os2.apply(KZ, arguments);
+    if (KZ.profile && KZ.profile.username === "demo") {
+      var MAP = { "review.html": "review", "flashcards.html": "flashcards", "attendance.html": "attendance", "speaking.html": "speaking", "certificates.html": "certificates", "tasks.html": "p_tasks", "messages.html": "p_messages", "skills.html": "p_skills", "examprep.html": "exam_prep", "exams.html": "p_exams", "friends.html": "friends", "schedule.html": "p_schedule", "live.html": "p_live", "payments.html": "p_payments", "account.html": "p_account", "community.html": "p_community", "quran.html": "p_quran", "library.html": "p_library", "brain.html": "p_brain" };
+      document.querySelectorAll("#appHeader nav.links a").forEach(function (a) { var h = a.getAttribute("href"); if (MAP[h] && mode(MAP[h]) === "lock" && !/🔒/.test(a.textContent)) a.textContent = a.textContent + " 🔒"; });
+      if (!document.getElementById("kzDemoBar")) {
+        var b = document.createElement("div"); b.id = "kzDemoBar";
+        b.style.cssText = "background:#7a1530;color:#fff;text-align:center;padding:7px 12px;font:700 14px Tajawal,sans-serif;position:relative;z-index:50";
+        b.innerHTML = '🎓 أنت الآن في <b>الحساب التجريبي</b> لتشاهد شكل التجربة من الداخل (لا يُحفظ فيه شيء) · <a href="placement.html" style="color:#FFC93C;text-decoration:underline">ابدأ اختبار المستوى المجاني</a>';
+        var h = document.getElementById("appHeader"); if (h && h.parentNode) h.parentNode.insertBefore(b, h);
+      }
+    }
+    return r;
+  };
 })();

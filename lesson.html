@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxfdau45">
-<link rel="stylesheet" href="app.css?v=mxfdau45">
+<link rel="stylesheet" href="site.css?v=mxi06z1b">
+<link rel="stylesheet" href="app.css?v=mxi06z1b">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxfdau45"></script>
-<script src="portal-i18n.js?v=mxfdau45"></script>
+<script src="app.js?v=mxi06z1b"></script>
+<script src="portal-i18n.js?v=mxi06z1b"></script>
 
 <script>
 (async function () {
@@ -35,7 +35,7 @@
   KZ.blockCopy();
   var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app");
   var id = new URLSearchParams(location.search).get("id") || "";
-  var IS_T = prof.role === "teacher"; // the teacher previews the lesson exactly as the student sees it (nothing is saved)
+  var IS_T = prof.role === "teacher"; var DEMO = prof.username === "demo"; var PV = IS_T || DEMO; // the teacher previews the lesson exactly as the student sees it (nothing is saved)
   var BACK = IS_T ? "admin.html#lessons" : "dashboard.html";
 
   var l = await sb.from("lessons").select("id,num,level,title,open_words,open_story,open_audio,open_exercises,open_homework,hidden_tabs").eq("id", id).maybeSingle();
@@ -44,15 +44,15 @@
     return;
   }
   var L = l.data;
-  if (!IS_T) KZ.applyGrant(L, await KZ.grants());
+  if (!PV) KZ.applyGrant(L, await KZ.grants());
   try { if (KZ.lessonSwitcher) KZ.lessonSwitcher(id, prof); } catch (e) {}
   var LAB = {};
   try { var lt = await sb.from("site_texts").select("key,ar").like("key", "tab.%"); (lt.data || []).forEach(function (x) { if (x.ar) LAB[x.key] = x.ar; }); } catch (e) {}
   var TABS = [
-    ["words", LAB["tab.words"] || "الكلمات", L.open_words || IS_T],
-    ["story", LAB["tab.story"] || "القصة والصوت", L.open_story || L.open_audio || IS_T],
-    ["exercises", LAB["tab.exercises"] || "التمارين", L.open_exercises || IS_T],
-    ["homework", LAB["tab.homework"] || "الواجب", (L.open_homework && KZ.on("homework")) || IS_T],
+    ["words", LAB["tab.words"] || "الكلمات", L.open_words || PV],
+    ["story", LAB["tab.story"] || "القصة والصوت", L.open_story || L.open_audio || PV],
+    ["exercises", LAB["tab.exercises"] || "التمارين", L.open_exercises || PV],
+    ["homework", LAB["tab.homework"] || "الواجب", (L.open_homework && KZ.on("homework")) || PV],
     ["files", LAB["tab.files"] || "المجلد", true]
   ];
   var HID = L.hidden_tabs || [];
@@ -60,7 +60,7 @@
   if (!TABS.length) TABS = [["words", "الكلمات", false]];
   var first = (TABS.filter(function (t) { return t[2]; })[0] || TABS[0])[0];
   var ME = null;
-  try { if (!IS_T) { var mp = await sb.from("student_prefs").select("nickname,emoji,color").maybeSingle(); if (mp.data && mp.data.nickname) ME = mp.data; } } catch (e) {}
+  try { if (!PV) { var mp = await sb.from("student_prefs").select("nickname,emoji,color").maybeSingle(); if (mp.data && mp.data.nickname) ME = mp.data; } } catch (e) {}
   function unifyCss() { return KZ.pageSkin(); }
   function autoFit(fr) {
     try {
@@ -84,7 +84,7 @@
   var content = {};
   var c = await sb.from("lesson_content").select("kind,body").eq("lesson_id", id);
   (c.data || []).forEach(function (x) { content[x.kind] = x.body; });
-  var done = IS_T ? { data: null } : await sb.from("homework_submissions").select("first_score,total").eq("lesson_id", id).maybeSingle();
+  var done = PV ? { data: null } : await sb.from("homework_submissions").select("first_score,total").eq("lesson_id", id).maybeSingle();
 
   var html = '<p><a href="' + BACK + '">&larr; العودة</a></p><h1>الدرس ' + L.num + ' <span class="en muted" style="font-size:.6em">' + esc(L.title || "") + "</span></h1>";
   html += '<div class="tabs" role="tablist">' + TABS.map(function (t) {
@@ -169,7 +169,7 @@
     }
     if (t === "story") {
       var h = "";
-      if (L.open_story || IS_T) {
+      if (L.open_story || PV) {
         h += '<div id="simgs" class="simgs"></div>';
         var sl = String(content.story || "").split("\n"), sh = "";
         sl.forEach(function (ln) {
@@ -181,7 +181,7 @@
         h += '<div class="tile story kz-copyok" id="stText">' + sh + "</div>";
       }
       h += '<div id="saudio"></div>';
-      if (!IS_T && (L.open_story || L.open_audio)) h += '<div id="srep" class="tile" style="margin-top:16px"></div>';
+      if (!PV && (L.open_story || L.open_audio)) h += '<div id="srep" class="tile" style="margin-top:16px"></div>';
       pane.innerHTML = h;
       if (!IS_T && document.getElementById("srep")) (async function () {
         var box = document.getElementById("srep");
@@ -241,7 +241,7 @@
           if (r2.error) { KZ.toast("تعذر الحفظ: " + r2.error.message, true); return; }
           content.story = body; KZ.toast("تم حفظ القصة."); show("story"); });
       });
-      if (L.open_story || IS_T) {
+      if (L.open_story || PV) {
         // story pictures: A1-L01-story-1.jpg, -2 ... in the public lesson-images bucket (shown in order)
         var IB = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/lesson-images/" + id + "-story-";
         (async function () {
@@ -268,7 +268,7 @@
         })();
       }
       var sa = document.getElementById("saudio");
-      if (!L.open_audio && !IS_T) { if (!L.open_story) sa.innerHTML = locked("الصوت"); return; }
+      if (!L.open_audio && !PV) { if (!L.open_story) sa.innerHTML = locked("الصوت"); return; }
       sa.innerHTML = '<div class="tile"><p class="muted">جارٍ تحميل الصوت...</p></div>';
       var s = await sb.storage.from("lesson-audio").createSignedUrl(id + ".mp3", 3600);
       if (s.error || !s.data) { sa.innerHTML = '<div class="tile"><p class="muted">لم يرفع المعلم ملف الصوت لهذا الدرس بعد.</p></div>'; return; }
@@ -402,8 +402,8 @@
     }
     // homework: ask for confirmation before the timer starts
     var dm = /DURATION\s*=\s*(\d+)\s*\*\s*60/.exec(content.homework || ""), dmin = dm ? Number(dm[1]) : 15;
-    if (IS_T || !(done && done.data)) {
-      var started = IS_T ? { data: null } : await sb.from("homework_starts").select("lesson_id").eq("lesson_id", id).maybeSingle();
+    if (PV || !(done && done.data)) {
+      var started = PV ? { data: null } : await sb.from("homework_starts").select("lesson_id").eq("lesson_id", id).maybeSingle();
       if (!(started.data)) {
         var ok = await KZ.confirmBox("هل أنت جاهز للواجب؟", "<p>سيبدأ الواجب الآن، ومدته <strong>" + dmin + " دقيقة</strong>.</p><p>يبدأ العدّاد فور الضغط على «نعم، ابدأ» <strong>ولا يتوقف</strong> حتى لو خرجت من الصفحة. درجتك الأولى هي التي تُحتسب.</p>", "نعم، ابدأ الواجب", "ليس بعد");
         if (!ok) { pane.innerHTML = '<div class="tile"><h3>الواجب جاهز</h3><p class="muted">اضغط عندما تكون مستعداً. لن يبدأ العدّاد قبل ذلك.</p><p><button class="btn btn-primary" id="hwGo" type="button">ابدأ الواجب</button></p></div>'; document.getElementById("hwGo").addEventListener("click", function () { show("homework"); }); return; }
@@ -416,7 +416,7 @@
     wireFs();
     var fr = document.getElementById("hw");
     var elapsed = 0, hwHtml = content.homework || "";
-    if (!IS_T && !(done && done.data)) {
+    if (!PV && !(done && done.data)) {
       var st = await sb.rpc("start_homework", { p_lesson: id }); KZ.logAct("hw_open", id, 1);
       if (!st.error && typeof st.data === "number") elapsed = st.data;
     }
@@ -435,7 +435,7 @@
         // ask before the first submission: no better grade afterwards
         var origSubmit = w.submitHw, asked = !!(done && done.data);
         w.submitHw = async function (auto) {
-          if (auto === true || asked || IS_T) return origSubmit(auto);
+          if (auto === true || asked || PV) return origSubmit(auto);
           var go = await KZ.confirmBox("تسليم الواجب", "<p>بعد التسليم <strong>لا يمكنك الحصول على درجة أفضل</strong>، فدرجتك الأولى هي التي تُحتسب.</p><p>راجع إجاباتك جيداً، فلا يزال لديك وقت.</p>", "سلّم الآن", "أراجع إجاباتي");
           if (!go) return;
           asked = true; return origSubmit(auto);
@@ -457,7 +457,7 @@
       } catch (e) {}
       // The homework page "sends" its result with fetch. Here we save it to the student's own record instead.
       w.fetch = async function (url, opts) {
-        if (IS_T) return { ok: true };
+        if (PV) return { ok: true };
         // scores arrive as numbers (old pages) or as text "12 من 15" (v2 pages): read the first number
         var num = function (v) { var m = /(\d+)/.exec(String(v == null ? "" : v)); return m ? Number(m[1]) : 0; };
         var p;
