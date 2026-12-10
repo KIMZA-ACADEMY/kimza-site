@@ -1,7 +1,7 @@
 // KIMZA Academy site settings. Change values here (no code changes needed elsewhere).
 window.KIMZA_SITE = {
   // Email alert when someone finishes the placement test: paste the Apps Script web app URL here (see Claude outputs/placement-email.gs)
-  notifyUrl: "https://script.google.com/macros/s/AKfycbxXC480Oc_pkCwbq-v0iIINOnrZFVAtW59i8j0CNSFE2eZM7dE5PA3XrD3ST5u7D8gY/exec",
+  notifyUrl: "",
   notifyToken: "kimza-pt-2026",
   instagramHandle: "kimza_academy",
   instagramUrl: "https://www.instagram.com/kimza_academy/",

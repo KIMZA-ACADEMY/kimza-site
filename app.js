@@ -442,7 +442,7 @@
       var dis = {}; try { dis = JSON.parse(localStorage.getItem("kz-bell-dis-" + uid) || "{}"); } catch (e) {}
       function add(n, icon, text, href) { n = Number(n) || 0; var k = href; if (n <= (dis[k] || 0)) { if (n < (dis[k] || 0)) { dis[k] = n; } n = 0; } else { n = n - (dis[k] || 0); } if (n > 0) out.push({ n: n, icon: icon, text: text + (n > 1 ? " (" + n + ")" : ""), href: href, key: href }); }
       if (isT) {
-        add(r.student_msgs, "✉️", "رسائل جديدة من الطلاب", "admin.html#messages"); add(r.name_req, "✏️", "طلبات تغيير اسم", "account.html"); add(r.pay_req, "💳", "إيصالات وطلبات دفع", "admin.html#payments"); add(r.up_req, "🚀", "طلاب وافقوا على اختبارات الترقية", "admin.html#upgrades"); add(r.new_students, "🧑‍🎓", "طلاب جدد ينتظرون القبول", "admin.html#applications"); add(r.events, "🔑", "طلاب غيّروا كلمة المرور", "admin.html#events");
+        add(r.student_msgs, "✉️", "رسائل جديدة من الطلاب", "admin.html#messages"); add(r.name_req, "✏️", "طلبات تغيير اسم", "account.html"); add(r.pay_req, "💳", "إيصالات وطلبات دفع", "admin.html#payments"); add(r.up_req, "🚀", "طلاب وافقوا على اختبارات الترقية", "admin.html#upgrades"); add(r.events, "🔑", "طلاب غيّروا كلمة المرور", "admin.html#events");
         if (KZ.profile.role === "teacher") { try { var pb = await sb.from("speaking_bookings").select("id", { count: "exact", head: true }).eq("status", "pending"); add(pb.count, "📅", "طلبات حجز حصص محادثة", "admin.html#bookings"); var po = await sb.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "pending"); add(po.count, "💬", "آراء طلاب بانتظار الموافقة", "admin.html#opinions"); } catch (e) {} }
       } else {
         add(r.teacher_msgs, "✉️", "رسالة جديدة من معلمك", "messages.html"); add(r.fr_req, "🤝", "طلب صداقة جديد", "friends.html"); add(r.fr_msgs, "💬", "رسالة جديدة من صديق", "friends.html");
@@ -699,8 +699,8 @@
   KZ.notifyStart = function () {
     if (KZ._notif) return; KZ._notif = true;
     var base = document.title.replace(/^(d+)s*/, "");
-    var LAB = { teacher_msgs: "رسالة جديدة من معلمك", fr_req: "طلب صداقة جديد", fr_msgs: "رسالة جديدة من صديق", student_msgs: "رسالة جديدة من طالب", name_req: "طلب تغيير اسم", new_students: "طالب جديد ينتظر القبول" };
-    var LINK = { teacher_msgs: "messages.html", fr_req: "friends.html", fr_msgs: "friends.html", student_msgs: "admin.html#messages", name_req: "account.html", new_students: "admin.html#students" };
+    var LAB = { teacher_msgs: "رسالة جديدة من معلمك", fr_req: "طلب صداقة جديد", fr_msgs: "رسالة جديدة من صديق", student_msgs: "رسالة جديدة من طالب", name_req: "طلب تغيير اسم" };
+    var LINK = { teacher_msgs: "messages.html", fr_req: "friends.html", fr_msgs: "friends.html", student_msgs: "admin.html#messages", name_req: "account.html" };
     var bell = document.getElementById("bellBtn");
     function bellState() { if (!bell) return; if (!("Notification" in window) || Notification.permission === "granted" || Notification.permission === "denied") bell.hidden = true; else bell.hidden = false; }
     if (bell) bell.addEventListener("click", async function () { try { await Notification.requestPermission(); } catch (e) {} bellState(); if (Notification.permission === "granted") { var ok = await KZ.pushSubscribe(); KZ.toast(ok ? "تم تفعيل الإشعارات 🔔 ستصلك حتى والتطبيق مغلق." : "تم تفعيل الإشعارات (تعمل والتطبيق مفتوح)."); } });
@@ -718,7 +718,7 @@
       document.title = (total ? "(" + total + ") " : "") + base;
       badge("messages.html", Number(r.teacher_msgs) || 0);
       badge("friends.html", (Number(r.fr_req) || 0) + (Number(r.fr_msgs) || 0));
-      badge("admin.html", (Number(r.student_msgs) || 0) + (Number(r.new_students) || 0));
+      badge("admin.html", Number(r.student_msgs) || 0);
       badge("account.html", Number(r.name_req) || 0);
       var key = "kz-notif-" + (KZ.user ? KZ.user.id : ""), old = {}; try { old = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) {}
       Object.keys(r).forEach(function (k) {
