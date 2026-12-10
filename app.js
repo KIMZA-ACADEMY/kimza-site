@@ -2335,7 +2335,7 @@
   function go(url) { if (!url) return; if (/^https?:/i.test(url)) window.open(url, "_blank", "noopener"); else location.href = url; }
   async function popups() {
     if (!KZ.profile || KZ.profile.role !== "student") return;
-    var L = (await KZ.myNotices()).filter(function (n) { return n.popup && !later(n.id) && !(n.action_url && n.action_url.split("#")[0].split("?")[0] === here); });
+    var L = (await KZ.myNotices()).filter(function (n) { return n.popup && !later(n.id) && !(n.action_url && !/#do=/.test(n.action_url) && n.action_url.split("#")[0].split("?")[0] === here); });
     var i = 0;
     function next() {
       var n = L[i++]; if (!n) return;
@@ -2794,4 +2794,27 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     }
     return r;
   };
+})();
+
+
+/* ===== "#do=<action>" links: a notice / message button can open any on-page tool (opinion, look, board, tour, routines, search) ===== */
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  function click(id) { var e = document.getElementById(id); if (e) e.click(); }
+  var ACT = {
+    opinion: function () { KZ.openOpinion && KZ.openOpinion(); },
+    look: function () { KZ.openLook && KZ.openLook(); },
+    board: function () { KZ.openBoard && KZ.openBoard(); },
+    tour: function () { KZ.startTour && KZ.startTour(); },
+    routines: function () { KZ.openRoutines && KZ.openRoutines(); },
+    search: function () { KZ.openSearch && KZ.openSearch(); },
+    todo: function () { click("kzTodo"); }, recorder: function () { click("kzrFab"); }, timer: function () { click("kzTimFab"); }, pen: function () { click("kzPen"); }
+  };
+  function run() {
+    var m = /#do=(\w+)/.exec(location.hash); if (!m || !ACT[m[1]]) return;
+    var go = ACT[m[1]], tries = 0;
+    (function wait() { if (!KZ.user && tries++ < 40) return setTimeout(wait, 300); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(go, 400); })();
+  }
+  window.addEventListener("hashchange", run);
+  if (document.readyState === "complete") run(); else window.addEventListener("load", run);
 })();

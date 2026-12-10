@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxi4pvrp">
-<link rel="stylesheet" href="app.css?v=mxi4pvrp">
+<link rel="stylesheet" href="site.css?v=mxi6eoss">
+<link rel="stylesheet" href="app.css?v=mxi6eoss">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxi4pvrp"></script>
-<script src="portal-i18n.js?v=mxi4pvrp"></script>
-<script src="i18n.js?v=mxi4pvrp"></script>
+<script src="app.js?v=mxi6eoss"></script>
+<script src="portal-i18n.js?v=mxi6eoss"></script>
+<script src="i18n.js?v=mxi6eoss"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2568,9 +2568,9 @@
     var nm = await nameMap();
     var grs = (await sb.from("student_groups").select("id,name").order("name")).data || [];
     var list = (await sb.from("notices").select("*").order("created_at", { ascending: false }).limit(60)).data || [];
-    var AUD = { all: "كل الطلاب", unpaid: "من لم يدفع", "new": "الطلاب الجدد", level: "مستوى", group: "مجموعة", user: "طالب معيّن" };
-    var DEST = [["payments.html", "💳 صفحة الدفع"], ["account.html", "👤 حسابي (الاسم وكلمة المرور)"], ["dashboard.html#lessons", "📚 دروسي"], ["tasks.html", "✅ مهامي"], ["schedule.html", "🗳 مواعيد الحصص والتصويت"], ["review.html", "🃏 مراجعة الكلمات"], ["messages.html", "💬 رسائلي"], ["exams.html", "📝 الامتحانات"], ["live.html", "🎥 الحصص المباشرة"], ["skills.html", "✍️ الكتابة والمحادثة"], ["quran.html", "📖 القرآن والأذكار"], ["library.html", "📚 المكتبة"], ["examprep.html", "🎯 IELTS / TOEFL"], ["", "— بلا زر —"], ["custom", "🔗 رابط آخر أكتبه"]];
-    var TPL = [["💳 تذكير بالدفع", "نذكّرك بدفع اشتراك هذا الشهر. اضغط الزر لترى طريقة الدفع وترسل صورة الإيصال.", "payments.html", "ادفع الآن", "unpaid"], ["✏️ صحّح اسمك", "اكتب اسمك الكامل الصحيح حتى يظهر في الشهادة.", "account.html", "تعديل الاسم", "all"], ["🗳 صوّت على موعد الحصة", "اختر الأوقات المناسبة لك قبل نهاية اليوم.", "schedule.html", "صوّت الآن", "all"], ["📝 لديك واجب", "حلّ واجب درس اليوم قبل الحصة القادمة.", "dashboard.html#lessons", "افتح الدرس", "all"]];
+    var AUD = { all: "كل الطلاب", unpaid: "من لم يدفع", paid: "من دفع", no_opinion: "من لم يشارك رأيه بعد", "new": "الطلاب الجدد", level: "مستوى", group: "مجموعة", user: "طالب معيّن" };
+    var DEST = [["dashboard.html#do=opinion", "⭐ شارك رأيك في الأكاديمية (يفتح نافذة الرأي)"], ["payments.html", "💳 صفحة الدفع"], ["account.html", "👤 حسابي (الاسم وكلمة المرور)"], ["dashboard.html", "🏠 الرئيسية"], ["dashboard.html#lessons", "📚 دروسي"], ["tasks.html", "✅ مهامي"], ["schedule.html", "🗳 مواعيد الحصص والتصويت"], ["review.html", "🃏 مراجعة الكلمات"], ["flashcards.html", "🗂 البطاقات"], ["messages.html", "💬 رسائلي (مراسلة المعلم)"], ["friends.html", "🤝 أصدقائي"], ["community.html", "👥 المجتمع"], ["attendance.html", "🗓 الحضور"], ["certificates.html", "🎓 الشهادات"], ["exams.html", "📝 الامتحانات"], ["live.html", "🎥 الحصص المباشرة"], ["skills.html", "✍️ الكتابة والمحادثة"], ["speaking.html", "🎤 المحادثة"], ["quran.html", "📖 القرآن والأذكار"], ["library.html", "📚 المكتبة والنوادي"], ["brain.html", "🧠 ألعاب الذهن"], ["examprep.html", "🎯 IELTS / TOEFL"], ["dashboard.html#do=look", "🎨 مظهري (الألوان وحجم الخط)"], ["dashboard.html#do=board", "🧑‍🏫 السبورة"], ["dashboard.html#do=tour", "❓ جولة تعريفية بالموقع"], ["dashboard.html#do=routines", "🔁 روتيني اليومي"], ["dashboard.html#do=search", "🔎 البحث في الموقع"], ["speedtest.html", "🌐 اختبار الإنترنت"], ["faq.html", "❔ الأسئلة الشائعة"], ["", "— بلا زر —"], ["custom", "🔗 رابط آخر أكتبه"]];
+    var TPL = [["⭐ شاركنا رأيك", "رأيك يهمنا ويساعد طلاباً آخرين أن يعرفوا تجربتك مع الأكاديمية. اضغط الزر واكتب رأيك في دقيقة واحدة.", "dashboard.html#do=opinion", "شارك رأيك", "no_opinion"], ["💳 تذكير بالدفع", "نذكّرك بدفع اشتراك هذا الشهر. اضغط الزر لترى طريقة الدفع وترسل صورة الإيصال.", "payments.html", "ادفع الآن", "unpaid"], ["✏️ صحّح اسمك", "اكتب اسمك الكامل الصحيح حتى يظهر في الشهادة.", "account.html", "تعديل الاسم", "all"], ["🗳 صوّت على موعد الحصة", "اختر الأوقات المناسبة لك قبل نهاية اليوم.", "schedule.html", "صوّت الآن", "all"], ["📝 لديك واجب", "حلّ واجب درس اليوم قبل الحصة القادمة.", "dashboard.html#lessons", "افتح الدرس", "all"]];
     var audTxt = function (n) { if (n.audience === "level") return "مستوى " + (n.aud_value || ""); if (n.audience === "group") { var g = grs.filter(function (x) { return String(x.id) === n.aud_value; })[0]; return "مجموعة: " + (g ? g.name : "؟"); } if (n.audience === "user") { var u = nm.map[n.aud_value]; return u ? u.full_name : "طالب"; } return AUD[n.audience]; };
     var h = '<div class="tile" style="border:2px solid var(--gold)"><h2 style="margin-top:0">📌 تنبيه بزر إجراء</h2><p class="muted">يظهر للطالب نافذة عند كل دخول، وفي لوحته «مطلوب منك»، ويصله إشعار على جواله. يبقى حتى يضغط «تم» (إن سمحتَ بها) أو تؤكد أنت أنه أنجزه، أو تغلق التنبيه.</p>' +
       '<div class="btns">' + TPL.map(function (t, i) { return '<button type="button" class="btn btn-ghost sm" data-nt="' + i + '">' + esc(t[0]) + "</button>"; }).join("") + '</div>' +
