@@ -8,30 +8,30 @@
       start: "ابدأ الفحص", again: "أعد الفحص", running: "جارٍ الفحص... لا تغلق الصفحة",
       s_ping: "فحص زمن الاستجابة...", s_down: "فحص سرعة التنزيل...", s_up: "فحص سرعة الرفع...",
       ping: "زمن الاستجابة", jitter: "تذبذب الاتصال", down: "سرعة التنزيل", up: "سرعة الرفع", ms: "ملّي ثانية", mbps: "ميغابت/ث", na: "غير متاح",
-      v_great: "ممتاز ✅ اتصالك مناسب جداً للحصص المباشرة (Zoom وGoogle Meet) مع تشغيل الكاميرا والمايك.",
-      v_good: "جيد 👍 اتصالك مناسب للحصص المباشرة. للأفضل أغلق التطبيقات والتحميلات الأخرى أثناء الحصة.",
-      v_limited: "مقبول بحذر ⚠️ ستتمكن من الحضور، لكن الأفضل إيقاف الكاميرا والاعتماد على الصوت، وقد ينقطع الفيديو أحياناً.",
-      v_bad: "ضعيف ❌ اتصالك الحالي غير مناسب للفيديو المباشر. جرّب شبكة أخرى أو اقترب من الراوتر أو أعد الفحص في وقت الحصة.",
+      v_great: "ممتاز ✅ اتصالك يفتح مكالمة الفيديو (Zoom وGoogle Meet) بسهولة، حتى مع تشغيل كاميرتك والمايك.",
+      v_good: "مناسب 👍 اتصالك يكفي لحضور الحصة براحة (الكاميرا مغلقة والمايك يعمل). أغلق التحميلات والتطبيقات الأخرى أثناء الحصة.",
+      v_limited: "الحد الأدنى ⚠️ اتصالك يكفي بالكاد لفتح المكالمة. ستحضر، لكن قد يتقطّع الفيديو أحياناً، فأغلق الكاميرا وكل ما يستهلك الإنترنت.",
+      v_bad: "أقل من الحد الأدنى ❌ اتصالك الحالي لا يكفي لفتح مكالمة فيديو. جرّب شبكة أخرى أو اقترب من الراوتر أو أعد الفحص في وقت الحصة.",
       note_up: "لم نتمكن من فحص الرفع (قد تكون الشبكة تمنع الخدمة)، والنتيجة مبنية على التنزيل وزمن الاستجابة.",
       note_fb: "تعذّر الوصول لخادم الفحص الخارجي، فاستخدمنا خادم أكاديميتنا (نتيجة تقريبية).",
       tips: "نصائح قبل الحصة", t1: "اجلس قريباً من الراوتر، وأغلق التحميلات والتطبيقات الثقيلة.", t2: "اجعل الجهاز موصولاً بالشاحن، وأغلق التبويبات الأخرى.",
       t3: "إن كان الإنترنت ضعيفاً: أوقف الكاميرا وأبقِ الصوت فقط، وهذا يكفي للتعلم.", t4: "أعد الفحص في وقت الحصة نفسه، فالسرعة تتغير حسب الازدحام.",
-      need: "المطلوب تقريباً لحصة جماعية بالفيديو: تنزيل 2.5 ميغابت/ث أو أكثر، ورفع 1.2 أو أكثر، وزمن استجابة أقل من 250 ملّي ثانية.",
+      need: "الحد الأدنى لفتح مكالمة فيديو (وكاميرتك مغلقة): تنزيل 0.8 ميغابت/ث، ورفع 0.15، وزمن استجابة أقل من 600 ملّي ثانية. المريح: تنزيل 1.5 فأكثر ورفع 0.4 فأكثر.",
       data: "يستهلك الفحص نحو 10 إلى 30 ميغابايت من باقتك."
     },
     en: {
       start: "Start the test", again: "Test again", running: "Testing... keep this page open",
       s_ping: "Checking latency...", s_down: "Checking download speed...", s_up: "Checking upload speed...",
       ping: "Latency", jitter: "Jitter", down: "Download", up: "Upload", ms: "ms", mbps: "Mbps", na: "n/a",
-      v_great: "Excellent ✅ Your connection is great for live classes (Zoom and Google Meet) with camera and mic on.",
-      v_good: "Good 👍 Your connection works for live classes. For best results close other apps and downloads during class.",
-      v_limited: "Borderline ⚠️ You can attend, but turn the camera off and rely on audio; video may freeze at times.",
-      v_bad: "Weak ❌ This connection is not suitable for live video. Try another network, move closer to the router, or test again at class time.",
+      v_great: "Excellent ✅ Your connection opens a video call (Zoom, Google Meet) easily, even with your camera on.",
+      v_good: "Suitable 👍 Your connection is enough to attend comfortably (camera off, mic on). Close other downloads and apps during class.",
+      v_limited: "Bare minimum ⚠️ Your connection barely opens the call. You can attend but video may freeze; keep the camera off and close anything that uses data.",
+      v_bad: "Below the minimum ❌ This connection is not enough to open a video call. Try another network, move closer to the router, or test again at class time.",
       note_up: "We could not test upload (your network may block the service); the result uses download and latency.",
       note_fb: "The external test server was unreachable, so we used our own server (approximate result).",
       tips: "Tips before class", t1: "Sit close to the router and close heavy downloads and apps.", t2: "Plug the device in and close other tabs.",
       t3: "If the connection is weak: turn the camera off and keep audio only, that is enough to learn.", t4: "Test again at class time; speed changes with congestion.",
-      need: "Roughly needed for a group video class: 2.5 Mbps download or more, 1.2 Mbps upload or more, latency under 250 ms.",
+      need: "Minimum to open a video call (camera off): 0.8 Mbps download, 0.15 upload, latency under 600 ms. Comfortable: 1.5+ download and 0.4+ upload.",
       data: "The test uses about 10 to 30 MB of your data."
     }
   };
@@ -109,15 +109,16 @@
     }, 200);
   }
 
+  // Minimum to JOIN a Zoom / Meet class with the student's camera OFF: receive the teacher's video (~1 Mbps) and send audio only (~0.1 Mbps).
   function verdict(r) {
     var d = r.down, u = r.up, p = r.ping, j = r.jitter, lvl;
     if (d == null) return "bad";
-    var upOk = u == null ? d : u;
-    if (d >= 5 && upOk >= 2 && p < 150 && j < 30) lvl = 3;
-    else if (d >= 2.5 && upOk >= 1.2 && p < 250) lvl = 2;
-    else if (d >= 1 && upOk >= 0.6 && p < 500) lvl = 1;
+    var upOk = u == null ? 0.5 : u; // upload unknown: assume enough for audio
+    if (d >= 3 && upOk >= 1.2 && p < 250) lvl = 3;        // camera on is fine too
+    else if (d >= 1.5 && upOk >= 0.4 && p < 350) lvl = 2; // comfortable class, camera off
+    else if (d >= 0.8 && upOk >= 0.15 && p < 600) lvl = 1; // bare minimum
     else lvl = 0;
-    if (lvl > 1 && (p > 300 || j > 70)) lvl = 1;
+    if (lvl > 1 && j > 120) lvl = 1;
     return ["bad", "limited", "good", "great"][lvl];
   }
   function fmt(v, d) { return v == null ? L.na : (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toString(); }
