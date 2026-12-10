@@ -234,7 +234,11 @@
     a.innerHTML = (ar ? "ابدأ اختبار المستوى المجاني" : "Free placement test") + "<small style='font-size:10px;font-weight:500;color:#F8F4E9'>" + (ar ? "10 دقائق فقط" : "only 10 minutes") + "</small>";
     var d = document.createElement("a"); d.href = "login.html?demo=1"; d.style.cssText = base + "background:#0B1F44;color:#FFC93C";
     d.innerHTML = (ar ? "👀 الحساب التجريبي" : "👀 Demo account") + "<small style='font-size:10px;font-weight:500;color:#F8F4E9'>" + (ar ? "شاهد التجربة من الداخل" : "see it from inside") + "</small>";
-    box.appendChild(a); box.appendChild(d);
+    var n = document.createElement("a"); n.href = "speedtest.html"; n.style.cssText = base + "background:#1b5e3b;color:#fff";
+    n.innerHTML = (ar ? "🌐 اختبر إنترنتي" : "🌐 Test my internet") + "<small style='font-size:10px;font-weight:500;color:#F8F4E9'>" + (ar ? "مناسب للحصص؟" : "good for class?") + "</small>";
+    box.appendChild(a); box.appendChild(d); box.appendChild(n);
+    var st = document.createElement("style"); st.textContent = "@media(max-width:560px){#ptShortcut{gap:5px!important}#ptShortcut a{padding:6px 9px!important;font-size:11.5px!important}#ptShortcut small{display:none!important}}";
+    document.head.appendChild(st);
     document.body.appendChild(box);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mk); else mk();
