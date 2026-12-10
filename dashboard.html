@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxi2yyk5">
-<link rel="stylesheet" href="app.css?v=mxi2yyk5">
+<link rel="stylesheet" href="site.css?v=mxi37bii">
+<link rel="stylesheet" href="app.css?v=mxi37bii">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxi2yyk5"></script>
-<script src="portal-i18n.js?v=mxi2yyk5"></script>
+<script src="app.js?v=mxi37bii"></script>
+<script src="portal-i18n.js?v=mxi37bii"></script>
 
 <script>
 (async function () {
@@ -138,12 +138,23 @@
   if (prof.must_change_password) {
     html += '<div class="infobox"><strong>غيّر كلمة المرور المؤقتة الآن</strong><div class="form" style="margin-top:10px"><div><label for="np">كلمة مرور جديدة (8 أحرف على الأقل)</label><input id="np" type="password" dir="ltr" autocomplete="new-password"></div><div><button class="btn btn-primary sm" id="npBtn" type="button">حفظ كلمة المرور</button></div></div></div>';
   }
-  if (prof.status === "pending") html += '<div class="infobox" id="kzPend">🎉 أهلاً بك! أنهيت اختبار تحديد المستوى وطلبك الآن عند المعلم للموافقة. عندما يقبلك ستُفتح لك الدروس هنا. يمكنك الآن تغيير كلمة المرور من الأعلى.<br><br><b>⏰ موعد حصة مستواك (' + esc(prof.level || "") + '):</b> <span id="kzPendTime">...</span> بتوقيت مكة المكرمة.<div id="kzPendQ" style="margin-top:10px">هل هذا الموعد مناسب لك؟<div class="btns" style="margin-top:8px"><button class="btn btn-primary sm" type="button" data-pt="1">✅ نعم، يناسبني، أكمل الدفع</button> <button class="btn btn-ghost sm" type="button" data-pt="0">⏰ لا يناسبني، أضفوني لقائمة الانتظار</button></div></div><div id="kzPendA" style="margin-top:8px"></div><br>💬 تستطيع التواصل مع المعلم الآن من صفحة «رسائلي» حتى قبل الدفع.<br>🌐 وتستطيع التأكد أن إنترنتك مناسب للحصص المباشرة (Zoom / Meet) من <a href="speedtest.html" target="_blank" rel="noopener">اختبار الإنترنت</a>.<div class="btns" style="margin-top:8px"><a class="btn btn-primary sm" href="messages.html">💬 راسل المعلم</a> <a class="btn btn-ghost sm" href="speedtest.html" target="_blank" rel="noopener">🌐 اختبر إنترنتي</a></div></div>';
+  if (prof.status === "pending") html += '<div class="infobox" id="kzPend" style="line-height:1.9"><h2 style="margin:0 0 6px">أهلاً وسهلاً ' + esc(prof.full_name || "") + ' 👋</h2>🎓 مستواك هو <b>' + esc(prof.level || "") + '</b>.<br>⏰ والوقت المتوفر الآن في الأكاديمية لمستواك هو: <b id="kzPendTime">...</b> بتوقيت مكة المكرمة.<br><br><b>هل هذا الوقت مناسب لك؟</b><div class="btns" style="margin-top:8px"><button class="btn btn-primary" type="button" data-pt="1">✅ نعم، مناسب · الانتقال إلى خيارات الدفع</button><button class="btn btn-ghost" type="button" data-pt="0">⏰ لا يناسبني · الانتقال إلى قائمة الانتظار</button><button class="btn danger" type="button" data-pt="del">🗑 حذف حسابي</button></div><div id="kzPendA" style="margin-top:10px"></div><p class="muted" style="margin:10px 0 0;font-size:.92rem">• إذا كان الوقت مناسباً: أكمل إجراءات الدفع، وسنتواصل معك مباشرة بعد وصول معلومات الدفع.<br>• إذا لم يناسبك: نضعك في قائمة الانتظار، وعندما ينضم عدد من الطلاب الذين لا يناسبهم الموعد نفتح تصويتاً لاختيار الوقت الأنسب لأغلبيتكم، وبعدها تكمل إجراءات الدفع.<br>• أو يمكنك حذف حسابك تلقائياً.</p><div class="btns" style="margin-top:8px"><a class="btn btn-ghost sm" href="messages.html">💬 راسل المعلم</a> <a class="btn btn-ghost sm" href="speedtest.html" target="_blank" rel="noopener">🌐 اختبر إنترنتي</a></div></div>';
   if (prof.status === "pending" && prof.level) {
-    sb.from("site_texts").select("ar").eq("key", "class." + prof.level).maybeSingle().then(function (r) { var n = 0; (function put() { var e = document.getElementById("kzPendTime"); if (!e) { if (n++ < 20) setTimeout(put, 300); return; } e.innerHTML = '<b>' + esc((r.data && r.data.ar) || "يُحدَّد قريباً") + '</b>'; })(); });
-    function pendShow(ok) { var a = document.getElementById("kzPendA"); if (!a) return; a.innerHTML = ok ? '✅ ممتاز! تابع الآن عملية الدفع من صفحة «الدفع» وابدأ تجربتك التعليمية. <a class="btn btn-primary sm" href="payments.html">المتابعة للدفع ←</a>' : '⏰ تمت إضافتك إلى قائمة الانتظار. عندما ينضم عدد كافٍ من الطلاب الذين لا يناسبهم الموعد سنفتح تصويتاً لاختيار وقت يناسبكم، وسنخبرك. ويمكنك تغيير اختيارك في أي وقت بالضغط على أحد الزرين.'; }
+    sb.from("site_texts").select("ar").eq("key", "class." + prof.level).maybeSingle().then(function (r) { var n = 0; (function put() { var e = document.getElementById("kzPendTime"); if (!e) { if (n++ < 20) setTimeout(put, 300); return; } e.textContent = (r.data && r.data.ar) || "يُحدَّد قريباً"; })(); });
+    function pendShow(ok) { var a = document.getElementById("kzPendA"); if (!a) return; a.innerHTML = ok ? '✅ ممتاز! أكمل الآن إجراءات الدفع وسنتواصل معك مباشرة بعد وصول المعلومات. <a class="btn btn-primary sm" href="payments.html">الانتقال إلى خيارات الدفع ←</a>' : '⏰ تم وضعك في قائمة الانتظار. سنخبرك عندما نفتح التصويت. ويمكنك تغيير اختيارك في أي وقت.'; }
     if (prof.place_time_ok === true || prof.place_time_ok === false) setTimeout(function () { pendShow(prof.place_time_ok); }, 400);
-    document.addEventListener("click", async function (e) { var b = e.target.closest && e.target.closest("[data-pt]"); if (!b) return; var ok = b.getAttribute("data-pt") === "1"; b.disabled = true; try { await sb.rpc("placement_answer", { p_user: prof.username, p_ok: ok }); } catch (x) {} b.disabled = false; pendShow(ok); });
+    document.addEventListener("click", async function (e) {
+      var b = e.target.closest && e.target.closest("[data-pt]"); if (!b) return; var v = b.getAttribute("data-pt");
+      if (v === "del") {
+        if (!confirm("سيتم حذف حسابك نهائياً ولن تتمكن من استرجاعه. هل أنت متأكد؟")) return;
+        b.disabled = true; var d = await sb.rpc("delete_my_pending_account");
+        if (d.data === true) { try { await sb.auth.signOut(); } catch (x) {} alert("تم حذف حسابك. يمكنك العودة وإجراء الاختبار متى شئت."); location.href = "index.html"; }
+        else { b.disabled = false; KZ.toast("تعذّر حذف الحساب الآن. تواصل مع المعلم.", true); }
+        return;
+      }
+      var ok = v === "1"; b.disabled = true; try { await sb.rpc("placement_answer", { p_user: prof.username, p_ok: ok }); } catch (x) {} b.disabled = false; pendShow(ok);
+      if (ok) setTimeout(function () { location.href = "payments.html"; }, 1500);
+    });
   }
   if (prof.status === "pending") html += '<div id="kzPayM"></div>';
   else if (prof.status !== "active") html += '<div class="warnbox">حسابك ليس نشطاً حالياً، لذلك قد لا تظهر بعض المواد. تواصل مع المعلم.</div>';

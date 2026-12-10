@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxi2yyf6">
+<link rel="stylesheet" href="site.css?v=mxi37bd5">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -115,13 +115,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxi2yyf6"></script>
+<script src="i18n.js?v=mxi37bd5"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxi2yyf6"></script>
-<script src="site.js?v=mxi2yyf6"></script>
+<script src="site-config.js?v=mxi37bd5"></script>
+<script src="site.js?v=mxi37bd5"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="placement-data.js?v=mxi2yyf6"></script>
+<script src="placement-data.js?v=mxi37bd5"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -287,13 +287,19 @@
     var en = window.KIMZA_LANG && window.KIMZA_LANG() === "en";
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     var first = (name || "").split(/\s+/)[0] || "";
-    // the class time is NOT shown here: the student finds it inside the site after logging in (with the "does it suit me" choice)
+    // the level and the class time are NOT shown here: the student sees them inside the account after logging in
     var txt = en
-      ? "Welcome, " + first + "! 🎉\nYour account is ready ✅ and your level is " + level + ".\n\nPlease log in: press \"Student login\" at the top of the site and sign in with these details:\nUsername: " + user + "\nTemporary password: Kimza2026Demo\n\nInside the site you will find your class time. If the time does not suit you, we add you to a waiting list and a vote is opened to choose a suitable time. If it suits you, continue with the payment and start your learning journey.\n\n💬 You can message the teacher from \"My messages\" even before paying.\n🌐 You can also check that your internet suits live classes with the free internet test."
-      : "أهلاً " + first + "! 🎉\nتم إنشاء حسابك بنجاح ✅ ومستواك: " + level + ".\n\nيرجى تسجيل الدخول من الموقع: اضغط على «دخول الطلاب» في أعلى الموقع، وسجّل الدخول بالبيانات التالية:\nاسم المستخدم: " + user + "\nكلمة المرور المؤقتة: Kimza2026Demo\n\nوفي الموقع ستجد توقيت حصة مستواك. وإذا لم يكن الوقت مناسباً لك فنضيفك إلى قائمة الانتظار ويتم التصويت من خلالها. أما إذا كان الوقت مناسباً فيمكنك الاستمرار بإجراء عملية الدفع وخوض التجربة التعليمية.\n\n💬 تستطيع التواصل مع المعلم من «رسائلي» حتى قبل الدفع.\n🌐 وتستطيع التأكد أن إنترنتك مناسب للحصص المباشرة من اختبار الإنترنت المجاني.";
+      ? "Welcome, " + first + "! 🎉\nYour account is ready ✅\n\nCopy your details below, then press the \"Log in now\" button to find out your level and your class time inside your account.\n\nUsername: " + user + "\nTemporary password: Kimza2026Demo"
+      : "أهلاً " + first + "! 🎉\nتم إنشاء حسابك بنجاح ✅\n\nانسخ معلوماتك التالية، ثم اضغط على زر «تسجيل الدخول» لتتعرّف على مستواك ووقت الحصة لمستواك داخل حسابك.\n\nاسم المستخدم: " + user + "\nكلمة المرور المؤقتة: Kimza2026Demo";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false;
-    box.innerHTML = '<div class="card" style="border:2px solid var(--gold,#D4AF37);padding:16px;white-space:pre-wrap;line-height:1.9;font-size:1.05rem">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><a class="btn btn-primary" href="login.html">' + (en ? "Student login" : "دخول الطلاب") + ' ←</a><a class="btn btn-ghost" href="speedtest.html" target="_blank" rel="noopener">' + (en ? "🌐 Test my internet" : "🌐 اختبر إنترنتي") + "</a></div>";
+    box.innerHTML = '<div class="card" style="border:2px solid var(--gold,#D4AF37);padding:16px;white-space:pre-wrap;line-height:1.9;font-size:1.05rem">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
+    var cp = document.getElementById("ptCopy");
+    if (cp) cp.onclick = function () {
+      var t = (en ? "KIMZA Academy\nUsername: " : "أكاديمية كيمزا\nاسم المستخدم: ") + user + (en ? "\nTemporary password: " : "\nكلمة المرور المؤقتة: ") + "Kimza2026Demo";
+      function ok() { cp.textContent = en ? "✅ Copied" : "✅ تم النسخ"; }
+      try { navigator.clipboard.writeText(t).then(ok, function () { window.prompt(en ? "Copy:" : "انسخ:", t); }); } catch (e) { window.prompt(en ? "Copy:" : "انسخ:", t); }
+    };
   }
 
 
