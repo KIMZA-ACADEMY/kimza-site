@@ -428,3 +428,7 @@ html[data-motion="off"] *{animation:none!important;transition:none!important}
   .app-nav .links::-webkit-scrollbar{display:none}
   .app-nav .links a,.app-nav .links button,.app-nav .links .who{flex:0 0 auto;white-space:nowrap}
 }
+
+/* logo never squeezed by a long menu */
+.app-nav .wrap>a:first-child{flex:none}
+.app-nav .wrap>a:first-child img{flex:none;width:auto;height:40px;max-width:none;object-fit:contain}

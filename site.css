@@ -449,3 +449,7 @@ html{scrollbar-color:#B8963A transparent;scrollbar-width:thin}
 .st-v{margin:14px 0;padding:14px 16px;border-radius:14px;font-weight:700;line-height:1.8;border:2px solid}
 .st-great{background:rgba(46,160,67,.12);border-color:#2ea043}.st-good{background:rgba(46,160,67,.08);border-color:#5fb870}
 .st-limited{background:rgba(212,175,55,.15);border-color:#D4AF37}.st-bad{background:rgba(198,40,40,.12);border-color:#c62828}
+
+/* logo never squeezed by a long menu */
+header.nav .logo,.nav .logo{flex:none;width:auto;max-width:none;object-fit:contain}
+header.nav .wrap>a:first-child{flex:none}
