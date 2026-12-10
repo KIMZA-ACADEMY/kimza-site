@@ -2720,8 +2720,8 @@ KZ.lessonSwitcher = async function (currentId, prof) {
    nothing is written to the database, and the device limit does not apply. */
 (function () {
   var KZ = window.KZ; if (!KZ) return;
-  var HIDE = ["p_library", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule", "w_opinion", "w_proposals", "w_notes", "homework_sync"];
-  var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "p_tasks"];
+  var HIDE = ["w_opinion", "w_proposals", "w_notes", "homework_sync"];
+  var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "p_tasks", "p_library", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule"];
   KZ.isDemo = function () {
     if (KZ.profile) return KZ.profile.username === "demo";
     try { var l = JSON.parse(localStorage.getItem("kz-prof-lite") || "{}"); return l.username === "demo"; } catch (e) { return false; }
