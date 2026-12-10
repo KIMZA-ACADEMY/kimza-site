@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxfdwaaj">
-<link rel="stylesheet" href="app.css?v=mxfdwaaj">
+<link rel="stylesheet" href="site.css?v=mxi7f7gf">
+<link rel="stylesheet" href="app.css?v=mxi7f7gf">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxfdwaaj"></script>
-<script src="portal-i18n.js?v=mxfdwaaj"></script>
-<script src="quran-data.js?v=mxfdwaaj"></script>
+<script src="app.js?v=mxi7f7gf"></script>
+<script src="portal-i18n.js?v=mxi7f7gf"></script>
+<script src="quran-data.js?v=mxi7f7gf"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -68,11 +68,11 @@
     if (!S.mushaf_id || !mushafs.some(function (m) { return m.id === S.mushaf_id; })) {
       var d = mushafs.filter(function (m) { return m.is_default; })[0] || mushafs[0]; S.mushaf_id = d ? d.id : null;
     }
-    readerPage = Math.max(1, Math.min(604, S.read_pos || 1));
+    readerPage = Math.max(1, Math.min(604, S.last_page || S.read_pos || 1));
   }
   async function saveSettings(patch) {
     Object.assign(S, patch || {});
-    var row = {}; Object.keys(DEF).forEach(function (k) { row[k] = S[k]; }); row.user_id = uid; row.updated_at = new Date().toISOString();
+    var row = {}; Object.keys(DEF).forEach(function (k) { row[k] = S[k]; }); row.user_id = uid; row.updated_at = new Date().toISOString(); row.last_page = S.last_page || null; row.last_mark = S.last_mark || null;
     var r = await sb.from("quran_settings").upsert(row);
     if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return false; }
     return true;
@@ -282,9 +282,10 @@
   }
 
   // ---------- 2) mushaf reader ----------
-  var readSess = null;
+  var readSess = null, lineMode = false;
   function vMushaf(v, opt) {
     if (opt.page) readerPage = opt.page;
+    var freeRead = !!opt.free;
     readSess = opt.read ? { t0: Date.now(), from: S.read_pos, to: opt.read[1] } : null;
     readerHL = opt.hl || null;
     var m = mushaf();
@@ -305,23 +306,57 @@
     document.getElementById("rdFs").onclick = function () { var b = document.getElementById("rdBox"); try { if (document.fullscreenElement) document.exitFullscreen(); else (b.requestFullscreen || b.webkitRequestFullscreen).call(b); } catch (e) {} };
     document.getElementById("rdSw").onchange = function () { try { localStorage.setItem("kz-q-swipe", this.checked ? "1" : "0"); } catch (e) {} KZ.toast(this.checked ? "التقليب باللمس يعمل (اسحب بقوة لليمين أو اليسار)." : "التقليب بالأزرار فقط."); };
     document.addEventListener("fullscreenchange", function () { applyZoom(); });
+    // ---- auto-saved resume point (every page turn) and the line marker inside a sheet ----
+    var lastT = null, svT = null;
+    function flashSaved() { var e = document.getElementById("rdSv"); if (!e) return; e.textContent = "✔ حُفظ موضعك"; clearTimeout(svT); svT = setTimeout(function () { var x = document.getElementById("rdSv"); if (x) x.textContent = ""; }, 2200); }
+    function persistLast() {
+      clearTimeout(lastT);
+      lastT = setTimeout(async function () {
+        var r = await sb.from("quran_settings").upsert({ user_id: uid, last_page: S.last_page || null, last_mark: S.last_mark || null, updated_at: new Date().toISOString() });
+        if (r.error) { await saveSettings({}); } else flashSaved();
+      }, 600);
+    }
+    function autoSaveLast(p) { if (S.last_page === p) return; S.last_page = p; persistLast(); }
+    function setupLine(m, sh, p) {
+      var pg = document.getElementById("rdPage"), btn = document.getElementById("rdLn"); if (!pg || !btn) return;
+      function cur() { return S.last_mark && S.last_mark.m === m.id && S.last_mark.sheet === sh ? S.last_mark : null; }
+      function draw() {
+        var o = pg.querySelector(".qz-line"); if (o) o.remove();
+        var k = cur(); if (!k) return;
+        var u = document.createElement("u"); u.className = "qz-line"; u.style.top = (k.y * 100) + "%"; u.innerHTML = "<span>📍 وصلتُ هنا ✕</span>";
+        u.querySelector("span").onclick = function (e) { e.stopPropagation(); setMark(null); KZ.toast("أُزيلت علامة السطر."); };
+        pg.appendChild(u);
+      }
+      function setMark(k) { S.last_mark = k; if (k) S.last_page = k.page; persistLast(); draw(); }
+      function paint() { btn.style.outline = lineMode ? "2px solid var(--gold)" : ""; pg.style.cursor = lineMode ? "crosshair" : ""; }
+      draw(); paint();
+      var k0 = cur(); if (k0) setTimeout(function () { var ln = pg.querySelector(".qz-line"); if (ln) ln.scrollIntoView({ block: "center", behavior: "smooth" }); }, 350);
+      btn.onclick = function () { lineMode = !lineMode; paint(); if (lineMode) KZ.toast("اضغط على السطر الذي وصلتَ إليه في الصورة."); };
+      pg.addEventListener("click", function (e) {
+        if (!lineMode) return; if (e.target.closest && e.target.closest(".qz-line span")) return;
+        var r = pg.getBoundingClientRect(), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+        lineMode = false; paint(); setMark({ m: m.id, sheet: sh, page: p, y: Math.round(y * 1000) / 1000 });
+        KZ.toast("📍 حُفظ سطرك. ستبدأ منه المرة القادمة.");
+      });
+    }
     function show(p) {
-      p = Math.max(1, Math.min(604, p)); readerPage = p;
+      p = Math.max(1, Math.min(604, p)); readerPage = p; autoSaveLast(p);
+      if (freeRead) { try { localStorage.setItem(freeKey(), String(p)); } catch (e) {} }
       var box = document.getElementById("rdBox"); document.getElementById("rdP").value = p;
       if (!m) { box.innerHTML = '<div class="warnbox">لا يوجد مصحف متاح بعد.' + (isT ? " ارفع مصحفاً من تبويب «إدارة»." : " سيضيفه المعلم قريباً.") + "</div>"; return; }
       var sh = sheetOf(p, m), sp = sheetPages(sh, m), have = sh <= (m.uploaded || 0);
       var hl = readerHL && m.per_sheet <= 1 && Math.floor(readerHL[0] / 4) + 1 === p ? readerHL : null;
       var band = hl ? '<div class="qz-band" style="top:' + (6 + (hl[0] % 4) * 22) + "%;height:" + (Math.min(4, hl[1] - (p - 1) * 4) - hl[0] % 4) * 22 + '%"></div>' : "";
-      box.innerHTML = '<div class="qz-pagebar"><button type="button" class="btn btn-ghost sm" id="rdPrev" aria-label="الصفحة السابقة">→ السابقة</button><div style="text-align:center"><strong>' + esc(pageLabel(p)) + "</strong>" + (m.per_sheet > 1 ? '<div class="muted" style="font-size:.85rem">هذه الصورة تضم الصفحات ' + sp[0] + "–" + sp[1] + "</div>" : "") + '<div class="muted" style="font-size:.85rem">الحزب ' + hizbOf(p) + '</div><div class="qz-zbtn" style="justify-content:center"><button type="button" class="btn btn-ghost sm" id="rdZo" aria-label="تصغير">−</button><span id="rdZv">100%</span><button type="button" class="btn btn-ghost sm" id="rdZi" aria-label="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rdFs2" aria-label="ملء الشاشة">⛶</button></div></div><button type="button" class="btn btn-ghost sm" id="rdNext" aria-label="الصفحة التالية">التالية ←</button></div>' +
+      box.innerHTML = '<div class="qz-pagebar"><button type="button" class="btn btn-ghost sm" id="rdPrev" aria-label="الصفحة السابقة">→ السابقة</button><div style="text-align:center"><strong>' + esc(pageLabel(p)) + "</strong>" + (m.per_sheet > 1 ? '<div class="muted" style="font-size:.85rem">هذه الصورة تضم الصفحات ' + sp[0] + "–" + sp[1] + "</div>" : "") + '<div class="muted" style="font-size:.85rem">الحزب ' + hizbOf(p) + '</div><div class="qz-zbtn" style="justify-content:center"><button type="button" class="btn btn-ghost sm" id="rdZo" aria-label="تصغير">−</button><span id="rdZv">100%</span><button type="button" class="btn btn-ghost sm" id="rdZi" aria-label="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rdFs2" aria-label="ملء الشاشة">⛶</button><button type="button" class="btn btn-ghost sm" id="rdLn" title="ضع علامة على السطر الذي وصلتَ إليه">📍 السطر</button></div></div><button type="button" class="btn btn-ghost sm" id="rdNext" aria-label="الصفحة التالية">التالية ←</button></div>' +
         (have ? '<div class="qz-zwrap" id="rdWrap"><div class="qz-page" id="rdPage">' + band + '<img id="rdImg" alt="صفحة ' + p + ' من المصحف" src="' + imgUrl(m, sh) + '"></div></div>' : '<div class="warnbox">صفحات هذا المصحف لم تُرفع كاملة بعد (' + (m.uploaded || 0) + " من " + m.sheets + ").</div>") +
         (hl ? '<p class="muted" style="text-align:center;font-size:.85rem">الشريط الذهبي يقرّب موضع المقطع في الصفحة (تقريبي).</p>' : "") +
-        '<div class="qz-bm"><span>🔖 علامة القراءة: ص <strong>' + S.read_pos + '</strong>' + (readSess ? " · هدفك اليوم حتى ص " + readSess.to : "") + '</span><div class="btns"><button type="button" class="btn btn-primary sm" id="rdBm">🔖 توقفتُ عند هذه الصفحة</button>' + (p !== S.read_pos ? '<button type="button" class="btn btn-ghost sm" id="rdGoBm">↩ اذهب لعلامتي</button>' : "") + "</div></div>" +
+        '<div class="qz-bm"><span>🔖 علامة القراءة: ص <strong>' + S.read_pos + '</strong>' + (readSess ? " · هدفك اليوم حتى ص " + readSess.to : "") + ' <small id="rdSv" class="muted"></small></span><div class="btns"><button type="button" class="btn btn-primary sm" id="rdBm">🔖 توقفتُ عند هذه الصفحة</button>' + (p !== S.read_pos ? '<button type="button" class="btn btn-ghost sm" id="rdGoBm">↩ اذهب لعلامتي</button>' : "") + "</div></div>" +
         repBox(p);
       document.getElementById("rdBm").onclick = function () { setBookmark(p); };
       var gb = document.getElementById("rdGoBm"); if (gb) gb.onclick = function () { show(S.read_pos); };
       document.getElementById("rdPrev").onclick = function () { show(m.per_sheet > 1 ? sp[0] - 1 : p - 1); };
       document.getElementById("rdNext").onclick = function () { show(m.per_sheet > 1 ? sp[1] + 1 : p + 1); };
-      bindReps(box);
+      bindReps(box); if (have) setupLine(m, sh, p);
       document.getElementById("rdZi").onclick = function () { setZoom(qZoom + 0.25); };
       document.getElementById("rdZo").onclick = function () { setZoom(qZoom - 0.25); };
       document.getElementById("rdFs2").onclick = function () { document.getElementById("rdFs").click(); };
@@ -472,8 +507,16 @@
     var mem = effMode() === "memorize" || effMode() === "both";
     if (!mem) { w.innerHTML = '<div class="infobox">وضعك الحالي لا يشمل الحفظ. غيّره من «إعداداتي».</div>'; return; }
     var P = plan();
-    var target = P.newRuns;
-    var h = '<div class="tile"><h2 style="margin-top:0">🧠 حفظ اليوم</h2>';
+    var target = P.newRuns, ovq = null;
+    try { var ov0 = localStorage.getItem(newFromKey()); if (ov0 !== null && ov0 !== "") ovq = +ov0; } catch (e) {}
+    if (ovq !== null && P.todo.length) { w.innerHTML = '<div class="infobox">🔁 أتمم مراجعة اليوم أولاً، ثم يبدأ حفظك من المكان الذي اخترتَه.</div><div class="btns"><button type="button" class="btn btn-primary" id="ovRv">ابدأ المراجعة</button><button type="button" class="btn btn-ghost" id="ovCancel">إلغاء اختيار المكان</button></div>'; document.getElementById("ovRv").onclick = function () { vMemo(w.parentNode, { part: "review" }); }; document.getElementById("ovCancel").onclick = function () { try { localStorage.removeItem(newFromKey()); } catch (e) {} vMemo(w.parentNode, { part: "new" }); }; return; }
+    if (ovq !== null) {
+      var cv = covered(), nOv = Math.max(1, S.new_quarters || 2), q0 = Math.max(0, Math.min(2415, ovq)); while (q0 < 2416 && cv[q0]) q0++;
+      var run = []; for (var qq = q0; qq < 2416 && run.length < nOv; qq++) { if (cv[qq]) break; run.push(qq); }
+      target = run.length ? [[run[0], run[run.length - 1] + 1]] : [];
+      P = Object.assign({}, P, { newRuns: target, newMin: nOv * S.min_new_page / 4, nq: nOv, why: "حفظ من مكان اخترتَه." });
+    }
+    var h = '<div class="tile"><h2 style="margin-top:0">🧠 حفظ اليوم' + (ovq !== null ? ' <span class="badge">من مكان اخترتَه</span>' : '') + '</h2>' + (ovq !== null ? '<p class="muted" style="margin:0 0 6px">ترتيب حفظك الأصلي لم يتغيّر. <button type="button" class="btn btn-ghost sm" id="ovCancel2">العودة إلى الترتيب الأصلي</button></p>' : '');
     if (!target.length) h += '<p>' + esc(P.doneNew ? "أنجزت حفظ اليوم. بارك الله فيك! يمكنك حفظ المزيد إن شئت من الأسفل." : (P.why || "لا حفظ جديد مقرر اليوم.")) + "</p>";
     else h += '<p>المقرر لك اليوم: <strong>' + target.map(function (r) { return esc(qLabel(r[0], r[1])); }).join(" + ") + '</strong> · نحو ' + Math.ceil(P.newMin) + ' دقيقة</p><p class="muted">' + esc(surahsOn(Math.floor(target[0][0] / 4) + 1).join("، ")) + "</p>" +
       '<ol class="qz-steps"><li>اقرأ المقطع من المصحف قراءة صحيحة (ويُفضّل أن تسمعه من قارئ متقن).</li><li>كرّر كل سطر حتى تحفظه، ثم اربط الأسطر ببعضها.</li><li>سمّع المقطع كاملاً غيباً، واستعمل عدّاد التكرار.</li><li>أعد تسميعه مرة أخرى قبل النوم (تثبيت أول).</li></ol>' +
@@ -482,6 +525,7 @@
       '<div class="form" style="margin-top:10px"><label for="nwAmt">كم حفظتَ من المقرر؟</label><select id="nwAmt">' + qOptions(target) + '</select><div class="btns"><button type="button" class="btn btn-primary" id="nwDone">✅ حفظتُه، أضفه لمحفوظي</button></div></div>';
     h += '</div><div class="tile" style="margin-top:12px"><h3>➕ حفظت شيئاً آخر؟</h3><p class="muted">سجّل مقطعاً حفظته خارج الخطة (متصلاً بما قبله أو في موضع آخر).</p>' + rangeForm("nx") + '<div class="btns"><button type="button" class="btn btn-ghost" id="nxAdd">أضف لمحفوظي</button></div></div>';
     w.innerHTML = h; bindReps(w); bindRange("nx");
+    var oc2 = document.getElementById("ovCancel2"); if (oc2) oc2.onclick = function () { try { localStorage.removeItem(newFromKey()); } catch (e) {} vMemo(w.parentNode, { part: "new" }); };
     var t0 = tmGet("new"), tick = null;
     var tm = document.getElementById("nwTm");
     function runNew() { if (tm) { tm.disabled = true; tm.textContent = "⏱ التوقيت يعمل"; } var upd = function () { var s = Math.round((Date.now() - t0) / 1000); var el = document.getElementById("nwT"); if (el) el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); else clearInterval(tick); }; upd(); tick = setInterval(upd, 1000); }
@@ -495,7 +539,8 @@
       dn.disabled = true;
       var ok = await addSegments(runs, "new"); if (!ok) { dn.disabled = false; return; }
       var last = runs[runs.length - 1][1] - 1;
-      var patch = { new_q: advanceFrom(last) };
+      var patch = ovq !== null ? {} : { new_q: advanceFrom(last) };
+      try { localStorage.removeItem(newFromKey()); } catch (e) {}
       tmSet("new", null);
       if (t0 && mins > 1) { var per = mins / (nq / 4); patch.min_new_page = Math.max(3, Math.min(300, S.min_new_page * 0.7 + per * 0.3)); }
       await saveSettings(patch);
@@ -840,7 +885,7 @@
       ".qz-pagebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}",
       ".qz-page{position:relative;max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#fff}",
       ".qz-inv .qz-page img{filter:invert(1) hue-rotate(180deg)}.qz-inv .qz-page{background:#111}",
-      ".qz-page img{display:block;width:100%;height:auto}#rdBox:fullscreen{background:#111;overflow:auto;padding:10px}#rdBox:fullscreen .qz-page{max-width:min(100%,calc(100vh*0.68))}",
+      ".qz-page{position:relative}.qz-line{position:absolute;left:0;right:0;height:0;border-top:3px solid #FFC93C;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 0 16px rgba(255,201,60,.8);z-index:4;display:block}.qz-line span{position:absolute;right:6px;top:-34px;background:#FFC93C;color:#0B1F44;padding:3px 12px;border-radius:14px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.35)}.qz-page img{display:block;width:100%;height:auto}#rdBox:fullscreen{background:#111;overflow:auto;padding:10px}#rdBox:fullscreen .qz-page{max-width:min(100%,calc(100vh*0.68))}",
       ".qz-zwrap{overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border-radius:12px}#rdBox:fullscreen .qz-zwrap{max-height:calc(100vh - 110px)}",
       ".qz-zbtn{display:flex;align-items:center;gap:4px}.qz-zbtn span{min-width:44px;text-align:center;font-size:.85rem}",
       ".qz-band{position:absolute;left:3%;right:3%;border:3px solid var(--gold);border-radius:10px;background:rgba(212,175,55,.12);pointer-events:none}",
@@ -875,13 +920,21 @@
   function actKey() { return "kz-q-act-" + uid; }
   function getAct() { try { return JSON.parse(localStorage.getItem(actKey()) || "null"); } catch (e) { return null; } }
   function setAct(o) { try { if (o) localStorage.setItem(actKey(), JSON.stringify(o)); else localStorage.removeItem(actKey()); } catch (e) {} }
-  var GOALS = [["read", "📖", "قراءة", "أقرأ من علامتي"], ["recite", "🗣️", "تسميع", "أسمّع محفوظي من المصحف"], ["revise", "🔁", "مراجعة", "أراجع المقاطع المستحقة"], ["memorize", "🧠", "حفظ", "أراجع أولاً ثم أحفظ"]];
-  var GNAME = { read: "قراءة", recite: "تسميع", revise: "مراجعة", memorize: "حفظ" };
+  var GOALS = [["read", "📖", "أتابع ختمتي", "من علامتي حيث توقفتُ"], ["memorize", "🧠", "أتابع حفظي", "أراجع أولاً ثم أكمل الحفظ من حيث توقفتُ"], ["free_read", "📜", "تلاوة حرّة", "من سورة أو صفحة أختارها، وعلامة ختمتي تبقى كما هي"], ["free_mem", "🎯", "حفظ من مكان أختاره", "سورة أو صفحة، بعد إتمام المراجعة"], ["recite", "🗣️", "تسميع", "أسمّع محفوظي من المصحف"], ["revise", "🔁", "مراجعة", "أراجع المقاطع المستحقة"]];
+  var GNAME = { read: "ختمتي", recite: "تسميع", revise: "مراجعة", memorize: "حفظي", free_read: "تلاوة حرّة", free_mem: "حفظ مختار" };
   var qBeepCtx = null;
   function qBeep() { try { qBeepCtx = qBeepCtx || new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(function (d) { var o = qBeepCtx.createOscillator(), g = qBeepCtx.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g); g.connect(qBeepCtx.destination); o.start(qBeepCtx.currentTime + d); o.stop(qBeepCtx.currentTime + d + 0.25); }); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
-  function openGoal(goal) {
+  function freeKey() { return "kz-q-free-" + uid; }
+  function newFromKey() { return "kz-q-newfrom-" + uid; }
+  function openGoal(goal, from) {
     var P = plan();
     if (goal === "read") { go("mushaf", { page: S.read_pos || 1 }); return; }
+    if (goal === "free_read") { var fp = from || (function () { try { return +localStorage.getItem(freeKey()) || 0; } catch (e) { return 0; } })() || S.last_page || 1; go("mushaf", { page: fp, free: true }); return; }
+    if (goal === "free_mem") {
+      try { if (from) localStorage.setItem(newFromKey(), String((Math.max(1, Math.min(604, from)) - 1) * 4)); } catch (e) {}
+      if (P.todo.length) { KZ.toast("🔁 أتمم مراجعة اليوم أولاً، ثم نبدأ الحفظ من المكان الذي اخترته."); go("memo", { part: "review" }); } else go("memo", { part: "new" });
+      return;
+    }
     if (goal === "recite") { var s0 = P.todo[0] || segs[segs.length - 1]; go("mushaf", { page: s0 ? Math.floor(s0.q_from / 4) + 1 : (S.read_pos || 1) }); return; }
     if (goal === "revise") { go("memo", { part: "review" }); return; }
     if (P.todo.length) { KZ.toast("🔁 نراجع أولاً ثم نحفظ الجديد، بإذن الله."); go("memo", { part: "review" }); } else go("memo", { part: "new" });
@@ -901,7 +954,7 @@
       var left = Math.round(a.min * 60 - (Date.now() - a.t0) / 1000);
       if (left <= 0) { clearInterval(qTick); finishAct(true); return; }
       el.innerHTML = '<span>⏱ ' + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " · " + GNAME[a.goal] + '</span><button type="button" class="btn btn-ghost sm" id="qzActGo" style="color:#F8F4E9;border-color:#D4AF37" title="الذهاب إلى الصفحة">↗</button><button type="button" class="btn btn-ghost sm" id="qzActEnd" style="color:#F8F4E9;border-color:#D4AF37" title="إنهاء الجلسة">⏹</button>';
-      el.querySelector("#qzActGo").onclick = function () { openGoal(a.goal); };
+      el.querySelector("#qzActGo").onclick = function () { openGoal(a.goal, a.from); };
       el.querySelector("#qzActEnd").onclick = function () { finishAct(false); };
     }
     draw(); qTick = setInterval(draw, 1000);
@@ -912,28 +965,47 @@
     if (timeUp) { qBeep(); KZ.toast("⏱ انتهى وقتك. تقبّل الله منك 🤍"); }
     askSession(true);
   }
-  function startAct(min, goal) {
-    setAct({ t0: Date.now(), min: min, goal: goal });
-    setSess({ min: min, mode: (goal === "read" || goal === "recite") ? "read" : "memorize" });
-    runAct(); updSessBtn(); openGoal(goal);
+  function startAct(min, goal, from) {
+    setAct({ t0: Date.now(), min: min, goal: goal, from: from || null });
+    setSess({ min: min, mode: (goal === "read" || goal === "recite" || goal === "free_read") ? "read" : "memorize" });
+    runAct(); updSessBtn(); openGoal(goal, from);
   }
   function askSession(again) {
     var old = document.getElementById("qzAsk"); if (old) old.remove();
-    var tot = Math.round(qtot()), MINS = [5, 10, 15, 20, 30, 45, 60], min = 10, goal = (again ? null : (sess() && sess().mode === "read" ? "read" : "memorize")) || "read";
+    var fromS = "", fromP = "", tot = Math.round(qtot()), MINS = [5, 10, 15, 20, 30, 45, 60], min = 10, goal = (again ? null : (sess() && sess().mode === "read" ? "read" : "memorize")) || "read";
     var m = document.createElement("div"); m.id = "qzAsk"; m.style.cssText = "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px;overflow:auto";
+    function fromHtml() {
+      if (goal !== "free_read" && goal !== "free_mem") return "";
+      var lastFree = 0; try { lastFree = +localStorage.getItem(freeKey()) || 0; } catch (e) {}
+      return '<div style="margin-top:10px;border:1px dashed var(--gold);border-radius:12px;padding:10px"><div style="font-weight:700;margin-bottom:6px">' + (goal === "free_read" ? "📜 من أين تريد أن تقرأ؟" : "🎯 من أين تريد أن تحفظ؟") + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label style="flex:1;min-width:150px;font-size:.85rem">السورة<select id="qaS" data-nosearch style="width:100%"><option value="">—</option>' + QD.surahs.map(function (x, i) { return '<option value="' + i + '"' + (String(i) === String(fromS) ? " selected" : "") + ">" + (i + 1) + ". " + esc(x[0]) + "</option>"; }).join("") + '</select></label>' +
+        '<label style="width:110px;font-size:.85rem">أو الصفحة<input id="qaP" type="number" min="1" max="604" value="' + esc(String(fromP)) + '" placeholder="1-604" style="width:100%"></label></div>' +
+        (goal === "free_read" && lastFree ? '<div style="margin-top:8px"><button type="button" class="btn btn-ghost sm" id="qaFree">↩ أكمل قراءتي الحرّة الأخيرة (ص ' + lastFree + ')</button></div>' : "") +
+        (goal === "free_mem" ? '<p class="muted" style="font-size:.85rem;margin:8px 0 0">لا يبدأ الحفظ الجديد قبل أن تُتمّ مراجعة اليوم. ترتيب حفظك الأصلي لا يتغيّر.</p>' : "") + '</div>';
+    }
+    function pickFrom() { var p = +fromP; if (p >= 1 && p <= 604) return p; if (fromS !== "") return QD.surahs[+fromS][2]; return 0; }
     function draw() {
       m.innerHTML = '<div style="background:var(--surface);color:var(--text);border:2px solid var(--gold);border-radius:18px;padding:16px;width:min(460px,96vw);max-height:calc(100vh - 24px);overflow:auto" role="dialog" aria-label="جلسة القرآن">' +
         '<div class="row" style="border:0;padding:0"><strong style="font-size:1.15rem">' + (again ? "هل تريد أن تزيد؟" : "كم وقتك الآن مع القرآن؟") + '</strong><button type="button" class="btn btn-ghost sm" id="qaX" aria-label="إغلاق">✕</button></div>' +
         (tot ? '<p class="muted" style="margin:6px 0">قضيتَ اليوم نحو ' + tot + ' دقيقة مع القرآن. ما شاء الله 🌿</p>' : '<p class="muted" style="margin:6px 0">اختر وقتك وما تريد، وسيبدأ العدّاد وتفتح الصفحة مباشرة.</p>') +
         '<div style="font-weight:700;margin:8px 0 4px">⏱ الوقت</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + MINS.map(function (x) { return '<button type="button" class="btn ' + (x === min ? "btn-primary" : "btn-ghost") + ' sm" data-m="' + x + '">' + x + ' د</button>'; }).join("") + '<input id="qaC" type="number" min="1" max="240" placeholder="غير ذلك" style="width:90px"></div>' +
-        '<div style="font-weight:700;margin:12px 0 4px">ماذا تريد الآن؟</div><div style="display:grid;gap:6px">' + GOALS.map(function (g) { return '<button type="button" class="btn ' + (g[0] === goal ? "btn-primary" : "btn-ghost") + '" data-g="' + g[0] + '" style="text-align:start">' + g[1] + " " + g[2] + ' <span class="muted" style="font-weight:400;font-size:.85rem">— ' + g[3] + '</span></button>'; }).join("") + '</div>' +
+        '<div style="font-weight:700;margin:12px 0 4px">ماذا تريد الآن؟</div><div style="display:grid;gap:6px">' + GOALS.map(function (g) { return '<button type="button" class="btn ' + (g[0] === goal ? "btn-primary" : "btn-ghost") + '" data-g="' + g[0] + '" style="text-align:start">' + g[1] + " " + g[2] + ' <span class="muted" style="font-weight:400;font-size:.85rem">— ' + g[3] + '</span></button>'; }).join("") + '</div>' + fromHtml() +
         '<div class="btns" style="margin-top:14px"><button type="button" class="btn btn-primary" id="qaGo" ' + (goal ? "" : "disabled") + '>▶ ابدأ</button><button type="button" class="btn btn-ghost" id="qaNo">' + (again ? "ليس الآن" : "تصفّح فقط") + '</button></div></div>';
       m.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { min = +b.getAttribute("data-m"); draw(); }; });
       var c = m.querySelector("#qaC"); c.oninput = function () { var v = Math.max(1, Math.min(240, +c.value || 0)); if (v) min = v; };
       m.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { goal = b.getAttribute("data-g"); var cv = c.value; draw(); m.querySelector("#qaC").value = cv; }; });
       var close = function () { m.remove(); };
       m.querySelector("#qaX").onclick = close; m.querySelector("#qaNo").onclick = close;
-      m.querySelector("#qaGo").onclick = function () { if (!goal) return; close(); startAct(min, goal); };
+      var sS = m.querySelector("#qaS"), pP = m.querySelector("#qaP"), fr = m.querySelector("#qaFree");
+      if (sS) sS.onchange = function () { fromS = sS.value; fromP = ""; if (pP) pP.value = ""; };
+      if (pP) pP.oninput = function () { fromP = pP.value; if (sS && pP.value) { sS.value = ""; fromS = ""; } };
+      if (fr) fr.onclick = function () { close(); startAct(min, "free_read", 0); };
+      m.querySelector("#qaGo").onclick = function () {
+        if (!goal) return;
+        var fp = (goal === "free_read" || goal === "free_mem") ? pickFrom() : 0;
+        if (goal === "free_mem" && !fp) { KZ.toast("اختر السورة أو اكتب رقم الصفحة التي تريد أن تحفظ منها.", true); return; }
+        close(); startAct(min, goal, fp);
+      };
     }
     m.addEventListener("pointerdown", function (e) { if (e.target === m) m.remove(); });
     draw(); document.body.appendChild(m);
