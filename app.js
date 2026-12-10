@@ -2714,7 +2714,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
 (function () {
   var KZ = window.KZ; if (!KZ) return;
   var HIDE = ["p_library", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule", "w_opinion", "w_proposals", "w_notes", "homework_sync"];
-  var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "certificates", "p_tasks"];
+  var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "p_tasks"];
   KZ.isDemo = function () {
     if (KZ.profile) return KZ.profile.username === "demo";
     try { var l = JSON.parse(localStorage.getItem("kz-prof-lite") || "{}"); return l.username === "demo"; } catch (e) { return false; }
@@ -2734,12 +2734,35 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     try { var c = await KZ.sb.from("site_texts").select("ar").eq("key", "demo.cfg").maybeSingle(); if (c.data && c.data.ar) CFG = JSON.parse(c.data.ar) || {}; } catch (e) {}
     var all = HIDE.concat(LOCK).concat(Object.keys(CFG));
     all.forEach(function (k) { KZ.features[k] = mode(k) !== "hide"; });
-    ["kzBell", "kzBellP", "kzTodo", "kzTodoP"].forEach(function (i) { var e = document.getElementById(i); if (e) e.remove(); });
+    ["kzBell", "kzBellP"].forEach(function (i) { var e = document.getElementById(i); if (e) e.remove(); });
     var sb = KZ.sb;
     // nothing is saved for the shared demo account
     var fake = function () { var p = new Proxy(function () {}, { get: function (t, k) { if (k === "then") return function (ok) { return Promise.resolve({ data: null, error: null }).then(ok); }; return function () { return p; }; }, apply: function () { return p; } }); return p; };
     var of = sb.from.bind(sb);
-    sb.from = function (t) { var q = of(t); ["insert", "update", "upsert", "delete"].forEach(function (m) { q[m] = fake; }); return q; };
+    // the to-do list works for the demo visitor, but only inside his own browser (localStorage), never in the shared database
+    function todoQ() {
+      var st = { op: "select", vals: null, filt: [], sel: false, single: false }, q = {}, KEY = "kz-demo-todos";
+      function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+      function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+      q.select = function () { st.sel = true; return q; }; q.order = function () { return q; }; q.single = function () { st.single = true; return q; };
+      q.insert = function (v) { st.op = "insert"; st.vals = Array.isArray(v) ? v : [v]; return q; };
+      q.update = function (v) { st.op = "update"; st.vals = v; return q; };
+      q.delete = function () { st.op = "delete"; return q; };
+      q.eq = function (c, v) { st.filt.push(function (r) { return String(r[c]) === String(v); }); return q; };
+      q.in = function (c, a) { st.filt.push(function (r) { return a.map(String).indexOf(String(r[c])) >= 0; }); return q; };
+      function match(r) { return st.filt.every(function (f) { return f(r); }); }
+      q.then = function (ok, bad) {
+        var all = load(), out = null;
+        if (st.op === "insert") { out = st.vals.map(function (v, i) { return { id: Date.now() + i, body: v.body, done: !!v.done, pos: v.pos == null ? all.length + i : v.pos }; }); save(all.concat(out)); }
+        else if (st.op === "update") { all.forEach(function (r) { if (match(r)) Object.keys(st.vals).forEach(function (k) { r[k] = st.vals[k]; }); }); save(all); out = all.filter(match); }
+        else if (st.op === "delete") { save(all.filter(function (r) { return !match(r); })); out = []; }
+        else out = all.filter(match).sort(function (a, b) { return (a.pos - b.pos) || (a.id - b.id); });
+        var data = st.op === "select" || st.sel ? (st.single ? out[0] || null : out) : null;
+        return Promise.resolve({ data: data, error: null }).then(ok, bad);
+      };
+      return q;
+    }
+    sb.from = function (t) { if (t === "todos") return todoQ(); var q = of(t); ["insert", "update", "upsert", "delete"].forEach(function (m) { q[m] = fake; }); return q; };
     var WR = /^(track|set_|log_|submit|start_|save_|claim|ping|release|kick|mark|answer|student_|vote_proposal|quran_(mark|rate|rep)|brain_add|notice_done|push_|request|send|cast|issue|teacher|owner|decide|room_(sub|unsub|mark)|club_join|lib_|register)/;
     var orpc = sb.rpc.bind(sb);
     sb.rpc = function (n, a) { if (WR.test(n)) return Promise.resolve({ data: null, error: null }); return orpc(n, a); };
@@ -2747,7 +2770,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     try { sb.auth.updateUser = function () { return Promise.resolve({ data: null, error: { message: "demo" } }); }; } catch (e) {}
   };
   // floating tools that only make sense for a real account
-  ["mountBellButton", "mountTodoButton", "pushAsk"].forEach(function (n) { var o = KZ[n]; if (typeof o !== "function") return; KZ[n] = function () { if (KZ.isDemo()) return; return o.apply(KZ, arguments); }; });
+  ["mountBellButton", "pushAsk"].forEach(function (n) { var o = KZ[n]; if (typeof o !== "function") return; KZ[n] = function () { if (KZ.isDemo()) return; return o.apply(KZ, arguments); }; });
   // header: 🔒 on restricted links + a thin "demo" bar
   var os2 = KZ.shell;
   KZ.shell = function () {
