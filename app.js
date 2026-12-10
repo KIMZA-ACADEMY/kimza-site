@@ -633,8 +633,10 @@
         '<div class="look-row" style="display:block"><strong>🖼️ نقوش الخلفية</strong><div class="btns" style="margin-top:6px">' + KZ.TEX.map(function (t) { return '<button type="button" class="btn ' + ((L.tex || "none") === t[0] ? "btn-primary" : "btn-ghost") + ' sm" data-tex="' + t[0] + '">' + t[2] + " " + t[1] + "</button>"; }).join("") + '</div><div class="btns" style="margin-top:6px"><span class="muted">الوضوح:</span><button class="btn btn-ghost sm" data-texo="0.1" type="button">خفيف</button><button class="btn btn-ghost sm" data-texo="0.18" type="button">متوسط</button><button class="btn btn-ghost sm" data-texo="0.32" type="button">واضح</button></div></div>' +
         '<div class="look-row"><strong>حجم الخط</strong><div class="btns"><button class="btn btn-ghost sm" data-fs="0.92" type="button">أصغر</button><button class="btn btn-ghost sm" data-fs="1" type="button">عادي</button><button class="btn btn-ghost sm" data-fs="1.12" type="button">أكبر</button><button class="btn btn-ghost sm" data-fs="1.25" type="button">كبير جداً</button><button class="btn btn-ghost sm" data-fs="1.4" type="button">ضخم</button></div></div>' +
         '<div class="look-row"><strong>الحركة والتأثيرات</strong><div class="btns"><button class="btn ' + (L.motion === false ? "btn-ghost" : "btn-primary") + ' sm" data-mo="1" type="button">تشغيل</button><button class="btn ' + (L.motion === false ? "btn-primary" : "btn-ghost") + ' sm" data-mo="0" type="button">إيقاف</button></div></div>' +
+        '<div class="look-row" style="display:block"><strong>🧰 الأدوات الظاهرة على الشاشة</strong><p class="muted" style="margin:2px 0 6px;font-size:.85rem">أخفِ أي أداة لا تريدها، وأعدها متى شئت. يُحفظ اختيارك لحسابك على هذا الجهاز.</p><div id="lkTools"></div></div>' +
         '<div class="look-row"><strong>جرّب الاحتفال</strong><div class="btns"><button class="btn btn-ghost sm" id="lkC" type="button">🎉</button><button class="btn btn-ghost sm" id="lkR" type="button">إعادة الضبط</button></div></div></div>';
       ov.querySelector("#lkX").onclick = function () { ov.remove(); };
+      try { KZ.toolsUI(ov.querySelector("#lkTools")); } catch (e) {}
       ov.querySelectorAll("[data-pal]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ pal: Number(b.getAttribute("data-pal")) }); draw(); }; });
       ov.querySelectorAll("[data-tex]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ tex: b.getAttribute("data-tex") }); draw(); }; });
       ov.querySelectorAll("[data-texo]").forEach(function (b) { b.onclick = function () { KZ.saveLook({ texo: Number(b.getAttribute("data-texo")) }); }; });
@@ -1020,9 +1022,14 @@
 /* ===== double-click a English word (inside .kz-lookup / .kz-copyok) -> Arabic meaning + simple example ===== */
 (function () {
   var KZ = window.KZ; if (!KZ) return;
-  var cache = {}; try { cache = JSON.parse(localStorage.getItem("kz-dict") || "{}"); } catch (e) {}
-  function save() { try { var k = Object.keys(cache); if (k.length > 400) k.slice(0, 100).forEach(function (x) { delete cache[x]; }); localStorage.setItem("kz-dict", JSON.stringify(cache)); } catch (e) {} }
+  var cache = {}; try { cache = JSON.parse(localStorage.getItem("kz-dict2") || "{}"); } catch (e) {}
+  function save() { try { var k = Object.keys(cache); if (k.length > 400) k.slice(0, 100).forEach(function (x) { delete cache[x]; }); localStorage.setItem("kz-dict2", JSON.stringify(cache)); } catch (e) {} }
+  async function gt(text, sl, tl) { // Google translate (free endpoint): much more accurate for single words than MyMemory
+    try { var r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + sl + "&tl=" + tl + "&dt=t&q=" + encodeURIComponent(text)); var j = await r.json(); var t = (j && j[0] || []).map(function (x) { return x && x[0] || ""; }).join(""); return t && t.toLowerCase() !== text.toLowerCase() ? t : ""; } catch (e) { return ""; }
+  }
+  KZ._gt = gt;
   async function tr(text) {
+    var g1 = await gt(text, "en", "ar"); if (g1) return g1;
     try { var r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|ar"); var j = await r.json(); var t = j && j.responseData && j.responseData.translatedText; return t && !/MYMEMORY|QUERY LENGTH/i.test(t) ? t : ""; } catch (e) { return ""; }
   }
   async function lookup(w) {
@@ -2817,4 +2824,167 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   }
   window.addEventListener("hashchange", run);
   if (document.readyState === "complete") run(); else window.addEventListener("load", run);
+})();
+
+
+/* ===== floating tools: translator + add-word (teacher) + per-account on/off for every tool ===== */
+(function () {
+  var KZ = window.KZ; if (!KZ || !KZ.sb) return;
+  var sb = KZ.sb, esc = KZ.esc;
+  var TOOLS = [
+    { id: "board", ic: "🧑‍🏫", name: "السبورة", sel: ["#kzbFab"] },
+    { id: "recorder", ic: "🎙", name: "المسجّل الصوتي", sel: ["#kzrFab", "#kzrP"] },
+    { id: "bell", ic: "🔔", name: "الإشعارات", sel: ["#kzBell", "#kzBellP"] },
+    { id: "todo", ic: "✅", name: "قائمة المهام", sel: ["#kzTodo", "#kzTodoP"] },
+    { id: "pen", ic: "🖍", name: "القلم (التعليم على الشاشة)", sel: ["#kzPen", "#kzPenP", "#kzPenCv", "#kzPenDot"] },
+    { id: "timer", ic: "⏱", name: "المؤقت", sel: ["#kzTimFab"] },
+    { id: "translator", ic: "🔤", name: "المترجم", sel: ["#kzTrFab", "#kzTrP"] },
+    { id: "addword", ic: "➕", name: "إضافة كلمة (للمعلم)", sel: ["#kzAwFab"], teacher: true }
+  ];
+  var isTeacher = function () { return KZ.profile && KZ.profile.role === "teacher"; };
+  function KEY() { return "kz-tools-off-" + (KZ.user ? KZ.user.id : "x"); }
+  KZ.toolsOff = function () { try { return JSON.parse(localStorage.getItem(KEY()) || "[]"); } catch (e) { return []; } };
+  KZ.toolOn = function (id) { return KZ.toolsOff().indexOf(id) < 0; };
+  KZ.applyTools = function () {
+    var off = KZ.toolsOff(), css = TOOLS.filter(function (t) { return off.indexOf(t.id) >= 0; }).map(function (t) { return t.sel.join(","); }).join(",");
+    var st = document.getElementById("kzToolsOff"); if (!st) { st = document.createElement("style"); st.id = "kzToolsOff"; document.head.appendChild(st); }
+    st.textContent = css ? css + "{display:none!important}" : "";
+  };
+  // the on/off list inside «مظهري»
+  KZ.toolsUI = function (box) {
+    if (!box) return;
+    function draw() {
+      var off = KZ.toolsOff();
+      box.innerHTML = TOOLS.filter(function (t) { return !t.teacher || isTeacher(); }).map(function (t) {
+        var on = off.indexOf(t.id) < 0;
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><span>' + t.ic + " " + esc(t.name) + '</span><button type="button" class="btn ' + (on ? "btn-primary" : "btn-ghost") + ' sm" data-tl="' + t.id + '" aria-pressed="' + on + '">' + (on ? "✅ ظاهرة" : "🚫 مخفية") + "</button></div>";
+      }).join("");
+      box.querySelectorAll("[data-tl]").forEach(function (b) { b.onclick = function () {
+        var id = b.getAttribute("data-tl"), o = KZ.toolsOff(), i = o.indexOf(id);
+        if (i >= 0) o.splice(i, 1); else o.push(id);
+        try { localStorage.setItem(KEY(), JSON.stringify(o)); } catch (e) {}
+        KZ.applyTools(); draw();
+      }; });
+    }
+    draw();
+  };
+
+  // ---------- translator (English <-> Arabic, meaning + examples) ----------
+  async function trAr2En(text) {
+    var g1 = KZ._gt ? await KZ._gt(text, "ar", "en") : ""; if (g1) return g1;
+    try { var r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=ar|en"); var j = await r.json(); var t = j && j.responseData && j.responseData.translatedText; return t && !/MYMEMORY|QUERY LENGTH/i.test(t) ? t : ""; } catch (e) { return ""; }
+  }
+  function say(t) { try { if (KZ.speak) KZ.speak(t); else { var u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (e) {} }
+  KZ.translatorUI = function (box) {
+    box.innerHTML = '<div dir="rtl"><div style="display:flex;gap:6px"><input data-q dir="auto" autocomplete="off" placeholder="اكتب كلمة أو جملة (إنجليزي أو عربي)" style="flex:1;min-width:0"><button class="btn btn-primary sm" type="button" data-go>ترجم</button></div><div data-out class="muted" style="margin-top:10px;line-height:1.8">اكتب كلمة إنجليزية فتظهر لك: معناها بالعربية، وتعريفها، ومثال بالإنجليزية ومثال بالعربية. أو اكتب بالعربية فتظهر الترجمة الإنجليزية.</div></div>';
+    var q = box.querySelector("[data-q]"), out = box.querySelector("[data-out]");
+    function row(label, html) { return '<div style="margin-top:8px"><div class="muted" style="font-size:.8rem">' + label + "</div>" + html + "</div>"; }
+    async function go() {
+      var t = q.value.trim(); if (!t) return;
+      out.className = ""; out.innerHTML = '<span class="muted">جارٍ الترجمة...</span>';
+      var ar = /[؀-ۿ]/.test(t), h = "", word = null, enText = "";
+      if (ar) {
+        enText = await trAr2En(t);
+        h += row("بالإنجليزية", '<div dir="ltr" style="font-size:1.3rem;font-weight:800">' + esc(enText || "لم أجد ترجمة.") + (enText ? ' <button type="button" class="btn btn-ghost sm" data-say="' + esc(enText) + '">🔊</button>' : "") + "</div>");
+        if (/^[A-Za-z][A-Za-z'’-]{0,30}$/.test(enText)) word = enText;
+      } else if (/^[A-Za-z][A-Za-z'’-]{0,30}$/.test(t)) word = t;
+      else {
+        var a = KZ.translateAr ? await KZ.translateAr(t) : "";
+        h += row("بالعربية", '<div style="font-size:1.25rem;font-weight:800">' + esc(a || "لم أجد ترجمة.") + '</div><div dir="ltr" style="margin-top:4px">' + esc(t) + ' <button type="button" class="btn btn-ghost sm" data-say="' + esc(t) + '">🔊</button></div>');
+      }
+      var o = null;
+      if (word && KZ.wordLookup) {
+        o = await KZ.wordLookup(word);
+        h = row("المعنى بالعربية", '<div style="font-size:1.35rem;font-weight:800">' + esc(o.ar || "لم أجد ترجمة.") + '</div><div dir="ltr" style="margin-top:4px;font-weight:700">' + esc(word) + ' <button type="button" class="btn btn-ghost sm" data-say="' + esc(word) + '">🔊</button></div>') + h;
+        if (o.def) h += row("التعريف بالإنجليزية", '<div dir="ltr" style="opacity:.9">' + esc(o.def) + "</div>");
+        if (o.ex) h += row("مثال بالإنجليزية", '<div dir="ltr">' + esc(o.ex) + ' <button type="button" class="btn btn-ghost sm" data-say="' + esc(o.ex) + '">🔊</button></div>');
+        if (o.exAr) h += row("مثال بالعربية", '<div>' + esc(o.exAr) + "</div>");
+        if (!o.ex) h += row("مثال", '<div class="muted">لم أجد مثالاً لهذه الكلمة.</div>');
+        if (isTeacher()) h += '<div style="margin-top:10px"><button type="button" class="btn btn-ghost sm" data-add>➕ أضف هذه الكلمة لدرس</button></div>';
+      }
+      out.innerHTML = h;
+      out.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { say(b.getAttribute("data-say")); }; });
+      var ad = out.querySelector("[data-add]"); if (ad) ad.onclick = function () { KZ.openAddWord({ en: word, ar: o && o.ar, ex: o && o.ex, exAr: o && o.exAr }); };
+    }
+    box.querySelector("[data-go]").onclick = go;
+    q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    return q;
+  };
+  KZ.mountTranslatorButton = function () {
+    if (document.getElementById("kzTrFab") || !document.body) return;
+    var b = document.createElement("button"); b.id = "kzTrFab"; b.type = "button"; b.setAttribute("aria-label", "المترجم (اسحب لتحريكه)"); b.title = "المترجم"; b.textContent = "🔤";
+    b.style.cssText = "position:fixed;z-index:900;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.92";
+    document.body.appendChild(b);
+    KZ.dragFab(b, "kz-fab-tr", 60, function () { return Math.round(innerHeight * 0.42) + 156; });
+    b.addEventListener("click", function () {
+      var p = document.getElementById("kzTrP"); if (p) { p.remove(); return; }
+      p = document.createElement("div"); p.id = "kzTrP"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "المترجم");
+      p.style.cssText = "position:fixed;z-index:901;bottom:70px;inset-inline-start:16px;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow-y:auto;background:var(--surface,#0B1F44);color:var(--text,#F8F4E9);border:2px solid #D4AF37;border-radius:16px;padding:12px;box-shadow:0 12px 36px rgba(0,0,0,.45)";
+      p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🔤 المترجم</strong><button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></div><div data-b></div>';
+      document.body.appendChild(p);
+      var q = KZ.translatorUI(p.querySelector("[data-b]")); q.focus();
+      p.querySelector("[data-x]").onclick = function () { p.remove(); };
+    });
+  };
+
+  // ---------- add a word to a lesson (teacher): on every page ----------
+  KZ.openAddWord = async function (pre) {
+    pre = pre || {};
+    var old = document.getElementById("kzAwP"); if (old) old.remove();
+    var d = document.createElement("div"); d.id = "kzAwP"; d.setAttribute("role", "dialog");
+    d.style.cssText = "position:fixed;z-index:10001;bottom:70px;left:50%;transform:translateX(-50%);width:min(460px,94vw);background:var(--surface,#0B1F44);color:var(--text,#F8F4E9);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);max-height:calc(100dvh - 90px);overflow-y:auto";
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>➕ إضافة كلمة جديدة</strong><button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></div>' +
+      '<div class="form" dir="rtl"><div class="grid2"><div><label for="awL1">المستوى</label><select id="awL1" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div><div><label for="awN">الدرس</label><select id="awN" data-nosearch></select></div></div>' +
+      '<label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awG">✨ اقترح</button></div>' +
+      '<label for="awA">المعنى بالعربية</label><input id="awA" dir="rtl"><label for="awX1">مثال بالإنجليزية (اختياري)</label><input id="awX1" dir="ltr"><label for="awX2">ترجمة المثال (اختياري)</label><input id="awX2" dir="rtl">' +
+      '<div class="btns"><button type="button" class="btn btn-primary" id="awS">💾 أضف للدرس</button><span class="muted" id="awM"></span></div><p class="muted" style="font-size:.8rem;margin:6px 0 0">تصل الكلمة لبطاقات الطلاب الذين فُتحت لهم كلمات هذا الدرس.</p></div>';
+    document.body.appendChild(d);
+    var g = function (i) { return d.querySelector("#" + i); };
+    d.querySelector("[data-x]").onclick = function () { d.remove(); };
+    var lessons = [];
+    try { lessons = (await sb.from("lessons").select("id,level,num,title").order("level").order("num")).data || []; } catch (e) {}
+    var curId = new URLSearchParams(location.search).get("id"), cur = lessons.filter(function (l) { return l.id === curId; })[0];
+    function fillLessons() { var lv = g("awL1").value; g("awN").innerHTML = lessons.filter(function (l) { return l.level === lv; }).map(function (l) { return '<option value="' + l.num + '">الدرس ' + l.num + " · " + esc(l.title || "") + "</option>"; }).join(""); }
+    if (cur) g("awL1").value = cur.level; fillLessons(); if (cur) g("awN").value = String(cur.num);
+    g("awL1").onchange = fillLessons;
+    g("awE").value = pre.en || ""; g("awA").value = pre.ar || ""; g("awX1").value = pre.ex || ""; g("awX2").value = pre.exAr || "";
+    async function suggest() {
+      var w = g("awE").value.trim(); if (!w || !KZ.wordLookup) return;
+      g("awM").textContent = "جارٍ البحث...";
+      try { var o = await KZ.wordLookup(w); if (!g("awA").value) g("awA").value = o.ar || ""; if (!g("awX1").value) g("awX1").value = o.ex || ""; if (!g("awX2").value) g("awX2").value = o.exAr || ""; g("awM").textContent = o.ar ? "راجع الاقتراح وعدّله." : "لم أجد اقتراحاً."; } catch (e) { g("awM").textContent = ""; }
+    }
+    g("awG").onclick = suggest;
+    g("awE").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); suggest(); } });
+    g("awS").onclick = async function () {
+      var en = g("awE").value.trim(), ar = g("awA").value.trim(), lv = g("awL1").value, num = Number(g("awN").value);
+      if (!en) { g("awM").textContent = "اكتب الكلمة."; return; } if (!ar) { g("awM").textContent = "اكتب المعنى بالعربية."; return; } if (!num && num !== 0) { g("awM").textContent = "اختر الدرس."; return; }
+      var ex = await sb.from("flashcards").select("id").eq("level", lv).eq("lesson_num", num).ilike("english", en).limit(1);
+      if (ex.data && ex.data.length) { g("awM").textContent = "هذه الكلمة موجودة في الدرس من قبل."; return; }
+      this.disabled = true;
+      var r = await sb.from("flashcards").insert({ level: lv, lesson_num: num, english: en, arabic: ar, example_en: g("awX1").value.trim() || null, example_ar: g("awX2").value.trim() || null });
+      this.disabled = false;
+      if (r.error) { g("awM").textContent = "تعذر الحفظ: " + r.error.message; return; }
+      KZ.toast("أُضيفت «" + en + "» إلى " + lv + " · الدرس " + num + " ✔");
+      ["awE", "awA", "awX1", "awX2"].forEach(function (k) { g(k).value = ""; }); g("awM").textContent = "أضف كلمة أخرى أو أغلق."; g("awE").focus();
+      try { document.dispatchEvent(new CustomEvent("kz:word-added", { detail: { level: lv, num: num } })); } catch (e) {}
+    };
+    g("awE").focus();
+  };
+  KZ.mountAddWordButton = function () {
+    if (document.getElementById("kzAwFab") || !document.body || !isTeacher()) return;
+    var b = document.createElement("button"); b.id = "kzAwFab"; b.type = "button"; b.setAttribute("aria-label", "إضافة كلمة (اسحب لتحريكه)"); b.title = "إضافة كلمة لدرس"; b.textContent = "➕";
+    b.style.cssText = "position:fixed;z-index:900;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0;opacity:.92";
+    document.body.appendChild(b);
+    KZ.dragFab(b, "kz-fab-aw", 60, function () { return Math.round(innerHeight * 0.42) + 208; });
+    b.addEventListener("click", function () { var p = document.getElementById("kzAwP"); if (p) p.remove(); else KZ.openAddWord(); });
+  };
+
+  // mount on every portal page (same rule as the other floating tools)
+  if (!/(login|reset|verify|check)\.html/.test(location.pathname)) setInterval(function () {
+    try {
+      if (!KZ.user || !KZ.profile || !document.body) return;
+      if (KZ.profile.role === "student" && KZ.profile.status === "stopped") return;
+      KZ.mountTranslatorButton(); KZ.mountAddWordButton(); KZ.applyTools();
+    } catch (e) {}
+  }, 1500);
 })();
