@@ -69,6 +69,13 @@
       var fr = await sb.from("site_features").select("key,enabled");
       (fr.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; });
       if (prof.role === "student") { var fo = await sb.from("feature_overrides").select("key,enabled").eq("user_id", session.user.id); (fo.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; }); }
+      // a student still waiting for acceptance: everything is closed except messages, payment and the Quran page
+      if (prof.role === "student" && prof.status === "pending") {
+        var PEND_KEYS = ["review", "flashcards", "attendance", "speaking", "certificates", "lessons", "tests", "friends", "p_tasks", "skills", "p_skills", "exam_prep", "p_exams", "p_schedule", "p_live", "p_account", "p_community", "p_library", "p_brain"];
+        PEND_KEYS.forEach(function (k) { KZ.features[k] = false; });
+        ["p_messages", "p_payments", "p_quran"].forEach(function (k) { KZ.features[k] = true; });
+        KZ.pendingOnly = true;
+      }
     } catch (e) {}
     if (prof.role === "student") {
       var page = (location.pathname.split("/").pop() || "").replace(".html", "");
@@ -79,7 +86,7 @@
       if (key && !KZ.on(key)) {
         shell("");
         var ap = document.getElementById("app");
-        if (ap) ap.innerHTML = '<div class="tile" style="text-align:center;padding:36px"><div style="font-size:2.4rem">🔒</div><h2>هذه الميزة متوقفة مؤقتاً</h2><p class="muted">سيعيد المعلم تشغيلها قريباً.</p>' + (key === "portal" ? "" : '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p>') + "</div>";
+        if (ap) ap.innerHTML = '<div class="tile" style="text-align:center;padding:36px"><div style="font-size:2.4rem">🔒</div><h2>' + (KZ.pendingOnly ? 'تُفتح هذه الميزة بعد قبولك وإتمام الدفع' : 'هذه الميزة متوقفة مؤقتاً') + '</h2><p class="muted">' + (KZ.pendingOnly ? 'الآن يمكنك استخدام: الرئيسية، ورسائلي للتواصل مع المعلم، والدفع، والقرآن والأذكار.' : 'سيعيد المعلم تشغيلها قريباً.') + '</p>' + (key === "portal" ? "" : '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p>') + "</div>";
         return null;
       }
     }

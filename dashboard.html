@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxi3p6pt">
-<link rel="stylesheet" href="app.css?v=mxi3p6pt">
+<link rel="stylesheet" href="site.css?v=mxi457sn">
+<link rel="stylesheet" href="app.css?v=mxi457sn">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxi3p6pt"></script>
-<script src="portal-i18n.js?v=mxi3p6pt"></script>
+<script src="app.js?v=mxi457sn"></script>
+<script src="portal-i18n.js?v=mxi457sn"></script>
 
 <script>
 (async function () {
@@ -274,7 +274,7 @@
   if (prof.status === "pending") {
     var pendUp = function () { var pe = document.getElementById("kzPend"), hh = document.querySelector(".dhero"); if (pe && hh && hh.nextElementSibling !== pe) hh.insertAdjacentElement("afterend", pe); };
     pendUp(); setTimeout(pendUp, 1500); setTimeout(pendUp, 3500);
-    var ps = document.createElement("style"); ps.textContent = "#kzDaily,#kzOpCard,#kzQuranToday,.dh-streak{display:none!important}"; document.head.appendChild(ps);
+    var ps = document.createElement("style"); ps.textContent = "#kzDaily,#kzOpCard,#kzQuranToday,.dh-streak,.dh-acts{display:none!important}"; document.head.appendChild(ps);
   }
   // ----- my notes and goals (private, customisable) -----
   async function initNotes() {
