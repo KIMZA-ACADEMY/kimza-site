@@ -438,3 +438,14 @@ html{scrollbar-color:#B8963A transparent;scrollbar-width:thin}
 
 /* students' opinions */
 .voices-empty{display:none!important}.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}.voice{margin:0;background:var(--surface,#fff);border:1px solid var(--line,#e3dcc6);border-radius:16px;padding:18px 18px 14px;box-shadow:0 6px 20px rgba(11,31,68,.08);transition:transform .2s,box-shadow .2s}.voice:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,31,68,.14)}.voice .vstars{color:#D4AF37;font-size:20px;letter-spacing:2px}.voice blockquote{margin:8px 0 10px;line-height:1.9;font-size:1.02rem}.voice figcaption{font-weight:700;color:var(--muted,#555)}
+
+/* internet test page */
+.st-card{padding:22px;text-align:center}
+.st-status{min-height:1.6em;font-weight:700;color:var(--gold,#D4AF37)}
+.st-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}
+@media(min-width:620px){.st-grid{grid-template-columns:repeat(4,1fr)}}
+.st-t{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px;justify-content:center}
+.st-t b{font-size:1.7rem;line-height:1.2}.st-l{font-size:.85rem;opacity:.8}.st-u{font-size:.75rem;opacity:.7}
+.st-v{margin:14px 0;padding:14px 16px;border-radius:14px;font-weight:700;line-height:1.8;border:2px solid}
+.st-great{background:rgba(46,160,67,.12);border-color:#2ea043}.st-good{background:rgba(46,160,67,.08);border-color:#5fb870}
+.st-limited{background:rgba(212,175,55,.15);border-color:#D4AF37}.st-bad{background:rgba(198,40,40,.12);border-color:#c62828}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار الإنترنت · KIMZA Academy</title>
+<meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="site.css?v=mxi1f50p">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1F44">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")||"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="ar"?"rtl":"ltr")}catch(e){}</script>
+</head>
+<body data-title="title.speed">
+<a class="skip" href="#main"><span data-i18n="a11y.skip">تخطَّ إلى المحتوى</span></a>
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" aria-label="KIMZA Academy"><img class="logo" src="kimza-logo-gold.png" alt="KIMZA Academy"></a>
+    <nav class="nav-links" id="navLinks" aria-label="Main"><a href="index.html"><span data-i18n="nav.home">الرئيسية</span></a><a href="about.html"><span data-i18n="nav.about">عن الأكاديمية</span></a><a href="levels.html"><span data-i18n="nav.levels">المستويات</span></a><a href="courses.html"><span data-i18n="nav.courses">الدورات</span></a><a href="how-it-works.html"><span data-i18n="nav.how">كيف نتعلم</span></a><a href="placement.html"><span data-i18n="nav.placement">اختبار المستوى</span></a><a href="speedtest.html" aria-current="page"><span data-i18n="nav.speed">اختبار الإنترنت</span></a><a href="faq.html"><span data-i18n="nav.faq">الأسئلة الشائعة</span></a><a href="contact.html"><span data-i18n="nav.contact">تواصل معنا</span></a><a href="login.html"><span data-i18n="nav.login">دخول الطلاب</span></a></nav>
+    <div class="nav-tools">
+      <button class="icon-btn" id="langBtn" type="button" aria-label="Language">English</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme">&#9790;</button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-label="Menu">&#9776;</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="phero"><div class="wrap"><span class="eyebrow"><span data-i18n="sp.eye">مجاني · بلا تسجيل</span></span>
+  <h1><span data-i18n="sp.h1">هل إنترنتك مناسب للحصص المباشرة؟</span></h1>
+  <p class="lead"><span data-i18n="sp.lead">فحص سريع (نحو 20 ثانية) يقيس سرعة التنزيل والرفع وزمن الاستجابة، ويخبرك إن كان اتصالك مناسباً لـ Zoom وGoogle Meet قبل أن تشترك.</span></p></div></section>
+<section class="sec sec-cream"><div class="wrap" style="max-width:760px">
+<div class="card st-card">
+  <p class="muted" id="stNeed" style="margin-top:0"></p>
+  <div class="btns" style="justify-content:center;margin:14px 0"><button class="btn btn-primary" id="stGo" type="button" style="font-size:1.1rem;padding:12px 30px">ابدأ الفحص</button></div>
+  <p class="st-status" id="stStatus" aria-live="polite"></p>
+  <div class="st-grid" id="stRes" hidden><div class="st-t" id="stP"></div><div class="st-t" id="stJ"></div><div class="st-t" id="stD"></div><div class="st-t" id="stU"></div></div>
+  <div class="st-v" id="stV" hidden></div>
+  <p class="muted" id="stNote" style="text-align:center"></p>
+  <div id="stNext" hidden class="btns" style="justify-content:center;margin-top:10px"><a class="btn btn-ghost" href="placement.html"><span data-i18n="sp.next">ابدأ اختبار المستوى المجاني</span></a></div>
+  <p class="muted" id="stData" style="font-size:.85rem;text-align:center"></p>
+</div>
+<div class="card" style="margin-top:18px"><h3 id="stTipsH"></h3><ul id="stTips" style="line-height:2"></ul></div>
+</div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <img src="kimza-logo-gold.png" alt="KIMZA Academy">
+        <p><span data-i18n="foot.tag">Your English. Your Future.</span><br><span data-i18n="foot.tag2">Learn. Practise. Progress.</span></p>
+      </div>
+      <div>
+        <strong><span data-i18n="foot.links">روابط سريعة</span></strong><br>
+        <a href="levels.html"><span data-i18n="nav.levels2">المستويات</span></a><br>
+        <a href="placement.html"><span data-i18n="nav.placement2">اختبار المستوى</span></a><br>
+        <a href="register.html"><span data-i18n="nav.register">سجّل الآن</span></a><br>
+        <a href="faq.html"><span data-i18n="nav.faq2">الأسئلة الشائعة</span></a>
+      </div>
+      <div>
+        <strong><span data-i18n="foot.contact">تواصل معنا</span></strong><br>
+        <a href="https://www.instagram.com/kimza_academy/" rel="noopener" target="_blank">Instagram @kimza_academy</a>
+      </div>
+    </div>
+    <p class="copy">&copy; KIMZA Academy</p>
+  </div>
+</footer>
+<script src="i18n.js?v=mxi1f50p"></script>
+<script src="config.js"></script>
+<script src="site-config.js?v=mxi1f50p"></script>
+<script src="site.js?v=mxi1f50p"></script>
+<script src="supabase-lib.js"></script>
+<script src="config.js"></script>
+<script src="speedtest.js?v=mxi1f50p"></script>
+</body>
+</html>
