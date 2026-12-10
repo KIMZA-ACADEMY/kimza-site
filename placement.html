@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxi1f50p">
+<link rel="stylesheet" href="site.css?v=mxi2yyf6">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -115,13 +115,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxi1f50p"></script>
+<script src="i18n.js?v=mxi2yyf6"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxi1f50p"></script>
-<script src="site.js?v=mxi1f50p"></script>
+<script src="site-config.js?v=mxi2yyf6"></script>
+<script src="site.js?v=mxi2yyf6"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="placement-data.js?v=mxi1f50p"></script>
+<script src="placement-data.js?v=mxi2yyf6"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -283,26 +283,19 @@
 
   // ----- result: level + class time + "does the time suit you?" (texts edited by the teacher in site_texts)
   async function showPlace(level, name, user) {
-    var box = $("ptPlace"); if (!box || !sb) return;
-    var keys = ["place.msg", "place.yes", "place.no", "class." + level], tx = {};
-    var r = await sb.from("site_texts").select("key,ar,en").in("key", keys);
+    var box = $("ptPlace"); if (!box) return;
     var en = window.KIMZA_LANG && window.KIMZA_LANG() === "en";
-    (r.data || []).forEach(function (x) { tx[x.key] = (en && x.en) ? x.en : x.ar; });
-    if (!tx["place.msg"]) return;
-    var first = (name || "").split(/\s+/)[0] || "";
-    function fill(s) { return String(s || "").split("{name}").join(first).split("{level}").join(level).split("{time}").join(tx["class." + level] || "").split("{username}").join(user).split("{password}").join("Kimza2026Demo"); }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    var first = (name || "").split(/\s+/)[0] || "";
+    // the class time is NOT shown here: the student finds it inside the site after logging in (with the "does it suit me" choice)
+    var txt = en
+      ? "Welcome, " + first + "! 🎉\nYour account is ready ✅ and your level is " + level + ".\n\nPlease log in: press \"Student login\" at the top of the site and sign in with these details:\nUsername: " + user + "\nTemporary password: Kimza2026Demo\n\nInside the site you will find your class time. If the time does not suit you, we add you to a waiting list and a vote is opened to choose a suitable time. If it suits you, continue with the payment and start your learning journey.\n\n💬 You can message the teacher from \"My messages\" even before paying.\n🌐 You can also check that your internet suits live classes with the free internet test."
+      : "أهلاً " + first + "! 🎉\nتم إنشاء حسابك بنجاح ✅ ومستواك: " + level + ".\n\nيرجى تسجيل الدخول من الموقع: اضغط على «دخول الطلاب» في أعلى الموقع، وسجّل الدخول بالبيانات التالية:\nاسم المستخدم: " + user + "\nكلمة المرور المؤقتة: Kimza2026Demo\n\nوفي الموقع ستجد توقيت حصة مستواك. وإذا لم يكن الوقت مناسباً لك فنضيفك إلى قائمة الانتظار ويتم التصويت من خلالها. أما إذا كان الوقت مناسباً فيمكنك الاستمرار بإجراء عملية الدفع وخوض التجربة التعليمية.\n\n💬 تستطيع التواصل مع المعلم من «رسائلي» حتى قبل الدفع.\n🌐 وتستطيع التأكد أن إنترنتك مناسب للحصص المباشرة من اختبار الإنترنت المجاني.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false;
-    box.innerHTML = '<div class="card" style="border:2px solid var(--gold,#D4AF37);padding:16px;white-space:pre-wrap;line-height:1.9;font-size:1.05rem">' + esc(fill(tx["place.msg"])) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-primary" type="button" id="ptOk">' + (en ? "✅ Yes, it suits me" : "✅ نعم، يناسبني") + '</button><button class="btn btn-ghost" type="button" id="ptNo">' + (en ? "❌ No" : "❌ لا يناسبني") + "</button></div>";
-    function answer(ok) {
-      try { sb.rpc("placement_answer", { p_user: user, p_ok: ok }); } catch (e) {}
-      box.innerHTML = '<div class="card" style="border:2px solid var(--gold,#D4AF37);padding:16px;white-space:pre-wrap;line-height:1.9;font-size:1.05rem">' + esc(fill(tx[ok ? "place.yes" : "place.no"])) + (ok ? "\n\n" + esc(en
-          ? "⏰ Your level's class time: " + (tx["class." + level] || "to be announced") + " (Makkah time).\n💬 After you log in, the \"My messages\" page lets you talk to the teacher right away, even before paying.\n🌐 Want to be sure your internet suits live classes? Run the free internet test below before you pay."
-          : "⏰ موعد حصص مستواك: " + (tx["class." + level] || "يُحدَّد قريباً") + " (بتوقيت مكة المكرمة).\n💬 بعد تسجيل الدخول ستجد صفحة «رسائلي» للتواصل مع المعلم مباشرة، حتى قبل الدفع.\n🌐 هل تريد أن تتأكد أن إنترنتك مناسب للحصص المباشرة؟ جرّب اختبار الإنترنت المجاني أدناه قبل أن تدفع.") : "") + "</div>" + (ok ? '<div class="btns" style="justify-content:center;margin-top:10px"><a class="btn btn-primary" href="login.html">' + (en ? "Log in" : "الدخول إلى الموقع") + ' ←</a><a class="btn btn-ghost" href="speedtest.html" target="_blank" rel="noopener">' + (en ? "🌐 Test my internet" : "🌐 اختبر إنترنتي") + "</a></div>" : "");
-    }
-    $("ptOk").onclick = function () { answer(true); }; $("ptNo").onclick = function () { answer(false); };
+    box.innerHTML = '<div class="card" style="border:2px solid var(--gold,#D4AF37);padding:16px;white-space:pre-wrap;line-height:1.9;font-size:1.05rem">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><a class="btn btn-primary" href="login.html">' + (en ? "Student login" : "دخول الطلاب") + ' ←</a><a class="btn btn-ghost" href="speedtest.html" target="_blank" rel="noopener">' + (en ? "🌐 Test my internet" : "🌐 اختبر إنترنتي") + "</a></div>";
   }
+
 
   // ----- joining steps: 1 policies, 2 name and WhatsApp, 3 about the test
   function step(n) {
