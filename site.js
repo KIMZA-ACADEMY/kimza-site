@@ -227,12 +227,15 @@
   function mk() {
     if (document.getElementById("ptShortcut")) return;
     var ar = (window.KIMZA_LANG ? window.KIMZA_LANG() : "ar") !== "en";
-    var a = document.createElement("a"); a.id = "ptShortcut"; a.href = "placement.html";
-    a.innerHTML = (ar ? "ابدأ اختبار المستوى المجاني" : "Take the free placement test") + "<small>" + (ar ? "10 دقائق فقط" : "only 10 minutes") + "</small>";
-    a.style.cssText = "position:fixed;z-index:800;bottom:18px;inset-inline-start:50%;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 26px;border-radius:40px;background:#7a1530;color:#fff;border:2px solid #D4AF37;font:700 17px Tajawal,sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45);white-space:nowrap";
-    if (document.documentElement.dir === "ltr") a.style.transform = "translateX(-50%)";
-    a.querySelector("small").style.cssText = "font-size:12px;font-weight:500;color:#F8F4E9";
-    document.body.appendChild(a);
+    var box = document.createElement("div"); box.id = "ptShortcut";
+    box.style.cssText = "position:fixed;z-index:800;bottom:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:center;max-width:calc(100vw - 16px)";
+    var base = "display:flex;flex-direction:column;align-items:center;gap:0;padding:7px 14px;border-radius:30px;border:2px solid #D4AF37;font:700 13px/1.25 Tajawal,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap;";
+    var a = document.createElement("a"); a.href = "placement.html"; a.style.cssText = base + "background:#7a1530;color:#fff";
+    a.innerHTML = (ar ? "ابدأ اختبار المستوى المجاني" : "Free placement test") + "<small style='font-size:10px;font-weight:500;color:#F8F4E9'>" + (ar ? "10 دقائق فقط" : "only 10 minutes") + "</small>";
+    var d = document.createElement("a"); d.href = "login.html?demo=1"; d.style.cssText = base + "background:#0B1F44;color:#FFC93C";
+    d.innerHTML = (ar ? "👀 الحساب التجريبي" : "👀 Demo account") + "<small style='font-size:10px;font-weight:500;color:#F8F4E9'>" + (ar ? "شاهد التجربة من الداخل" : "see it from inside") + "</small>";
+    box.appendChild(a); box.appendChild(d);
+    document.body.appendChild(box);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mk); else mk();
 })();
@@ -293,7 +296,7 @@
     function show() {
       var ar = (document.documentElement.lang || "ar").indexOf("ar") === 0;
       var w = document.createElement("div");
-      w.style.cssText = "position:fixed;bottom:98px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:9998;display:flex;align-items:center;background:#0B1F44;border:2px solid #D4AF37;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:700 14px/1.4 Tajawal,Tahoma,Arial,sans-serif";
+      w.style.cssText = "position:fixed;bottom:70px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:9998;display:flex;align-items:center;background:#0B1F44;border:2px solid #D4AF37;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:700 14px/1.4 Tajawal,Tahoma,Arial,sans-serif";
       var a = document.createElement("a"); a.href = APK; a.setAttribute("download", APK);
       a.style.cssText = "color:#F8F4E9;text-decoration:none;padding:9px 6px 9px 16px";
       a.textContent = ar ? "📱 تحميل تطبيق الأندرويد" : "📱 Download the Android app";
