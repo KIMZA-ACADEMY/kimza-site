@@ -1096,11 +1096,23 @@
       b.innerHTML = KZ.lookupHtml(o); KZ.afterLookup(b);
     });
   }
+  KZ._sentOf = function (rg, w, t) {
+    var sentence = "";
+    try {
+      var tl = (t && t.closest ? t : (rg.startContainer.nodeType === 3 ? rg.startContainer.parentNode : rg.startContainer)).closest(".lb-tl"), nd = rg.startContainer, full, pos;
+      if (tl) { var spans = Array.prototype.slice.call(tl.querySelectorAll("span")).filter(function (x) { return !x.querySelector("span"); }), acc = 0; full = ""; var sp0 = nd.nodeType === 3 ? nd.parentNode : nd; spans.forEach(function (x) { if (x === sp0) acc = full.length; full += x.textContent + " "; }); pos = acc + (nd.nodeType === 3 ? rg.startOffset : 0); }
+      else { full = nd.nodeValue || ""; pos = rg.startOffset; }
+      var a = 0, b = full.length, i, j; for (i = pos - 1; i >= 0; i--) if (/[.!?]/.test(full.charAt(i))) { a = i + 1; break; } for (j = pos + w.length; j < full.length; j++) if (/[.!?]/.test(full.charAt(j))) { b = j + 1; break; }
+      sentence = full.slice(a, b).replace(/\s+/g, " ").trim();
+    } catch (e) {}
+    return sentence;
+  };
   document.addEventListener("dblclick", function (e) {
     var t = e.target; if (!t || !t.closest || !t.closest(".kz-lookup, .kz-copyok")) return;
     var sel = window.getSelection && window.getSelection(); if (!sel || !sel.rangeCount) return;
     var w = sel.toString().trim().replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""); if (!/^[A-Za-z][A-Za-z'’-]{0,30}$/.test(w)) return;
-    pop(sel.getRangeAt(0).getBoundingClientRect(), w);
+    var rg = sel.getRangeAt(0), sentence = KZ._sentOf(rg, w, t);
+    if (KZ.transPop) KZ.transPop(rg.getBoundingClientRect(), w, { sentence: sentence }); else pop(rg.getBoundingClientRect(), w);
   });
   document.addEventListener("mousedown", function (e) { var p = document.getElementById("kzLk"); if (p && !p.contains(e.target) && Date.now() - (p._t || 0) > 900) p.remove(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var p = document.getElementById("kzLk"); if (p) p.remove(); } });
@@ -2812,7 +2824,8 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var sel = window.getSelection && window.getSelection(); if (!sel || !sel.rangeCount || sel.isCollapsed) return;
     var txt = sel.toString().trim().replace(/\s+/g, " "); if (txt.length < 2 || txt.length > 400 || !/[A-Za-z]/.test(txt)) return;
     if (!host(sel.anchorNode) || !host(sel.focusNode)) return;
-    popT(sel.getRangeAt(0).getBoundingClientRect(), txt);
+    var single1 = /^[A-Za-z][A-Za-z'’-]{0,30}$/.test(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""));
+    popT(sel.getRangeAt(0).getBoundingClientRect(), txt, single1 && KZ._sentOf ? { sentence: KZ._sentOf(sel.getRangeAt(0), txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")) } : undefined);
   }
   document.addEventListener("mouseup", function (e) { if (e.target && e.target.closest && e.target.closest("#kzTr")) return; clearTimeout(tm); tm = setTimeout(show, 240); });
   document.addEventListener("touchend", function (e) { if (e.target && e.target.closest && e.target.closest("#kzTr")) return; clearTimeout(tm); tm = setTimeout(show, 500); });
