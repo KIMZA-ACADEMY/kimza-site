@@ -16,7 +16,7 @@
       note_fb: "تعذّر الوصول لخادم الفحص الخارجي، فاستخدمنا خادم أكاديميتنا (نتيجة تقريبية).",
       tips: "نصائح قبل الحصة", t1: "اجلس قريباً من الراوتر، وأغلق التحميلات والتطبيقات الثقيلة.", t2: "اجعل الجهاز موصولاً بالشاحن، وأغلق التبويبات الأخرى.",
       t3: "إن كان الإنترنت ضعيفاً: أوقف الكاميرا وأبقِ الصوت فقط، وهذا يكفي للتعلم.", t4: "أعد الفحص في وقت الحصة نفسه، فالسرعة تتغير حسب الازدحام.",
-      need: "الحد الأدنى لفتح مكالمة فيديو (وكاميرتك مغلقة): تنزيل 0.8 ميغابت/ث، ورفع 0.15، وزمن استجابة أقل من 600 ملّي ثانية. المريح: تنزيل 1.5 فأكثر ورفع 0.4 فأكثر.",
+      need: "الحد الأدنى لفتح مكالمة فيديو (وكاميرتك مغلقة): تنزيل 0.5 ميغابت/ث، ورفع 0.1، وزمن استجابة أقل من 900 ملّي ثانية (أضعف اتصال يفتح مكالمة بأقل جودة). المريح: تنزيل 1.5 فأكثر ورفع 0.4 فأكثر.",
       data: "يستهلك الفحص نحو 10 إلى 30 ميغابايت من باقتك."
     },
     en: {
@@ -31,7 +31,7 @@
       note_fb: "The external test server was unreachable, so we used our own server (approximate result).",
       tips: "Tips before class", t1: "Sit close to the router and close heavy downloads and apps.", t2: "Plug the device in and close other tabs.",
       t3: "If the connection is weak: turn the camera off and keep audio only, that is enough to learn.", t4: "Test again at class time; speed changes with congestion.",
-      need: "Minimum to open a video call (camera off): 0.8 Mbps download, 0.15 upload, latency under 600 ms. Comfortable: 1.5+ download and 0.4+ upload.",
+      need: "Minimum to open a video call (camera off): 0.5 Mbps download, 0.1 upload, latency under 900 ms (the weakest line that opens a call at the lowest quality). Comfortable: 1.5+ download and 0.4+ upload.",
       data: "The test uses about 10 to 30 MB of your data."
     }
   };
@@ -116,7 +116,7 @@
     var upOk = u == null ? 0.5 : u; // upload unknown: assume enough for audio
     if (d >= 3 && upOk >= 1.2 && p < 250) lvl = 3;        // camera on is fine too
     else if (d >= 1.5 && upOk >= 0.4 && p < 350) lvl = 2; // comfortable class, camera off
-    else if (d >= 0.8 && upOk >= 0.15 && p < 600) lvl = 1; // bare minimum
+    else if (d >= 0.5 && upOk >= 0.1 && p < 900) lvl = 1; // bare minimum: the weakest line that still opens a call at the lowest quality
     else lvl = 0;
     if (lvl > 1 && j > 120) lvl = 1;
     return ["bad", "limited", "good", "great"][lvl];

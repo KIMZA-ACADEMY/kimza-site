@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mx92on7c">
-<link rel="stylesheet" href="app.css?v=mx92on7c">
+<link rel="stylesheet" href="site.css?v=mxixu9nx">
+<link rel="stylesheet" href="app.css?v=mxixu9nx">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mx92on7c"></script>
-<script src="portal-i18n.js?v=mx92on7c"></script>
+<script src="app.js?v=mxixu9nx"></script>
+<script src="portal-i18n.js?v=mxixu9nx"></script>
 
 <script>
 (async function () {
@@ -209,7 +209,7 @@
     if (!state.slots.length) h += '<p class="muted">لم يضف المعلم مواعيد بعد.</p>';
     var pg = state.progress[MY];
     if (pg) h += '<div class="tile" style="margin-top:18px"><strong>تصويت فريقك</strong>: ' + pg.voted + " من " + pg.students + ' طالباً صوّتوا<div class="vt-bar" style="margin-top:8px"><i style="width:' + (pg.students ? Math.round(pg.voted / pg.students * 100) : 0) + "%;background:" + COL[MY] + '"></i></div></div>';
-    app.innerHTML = h;
+    app.innerHTML = h; mountTR();
     app.querySelectorAll("[data-lvsw]").forEach(function (b) { b.addEventListener("click", function () { MY = b.getAttribute("data-lvsw"); pickMine(); studentView(); }); });
     app.querySelectorAll("[data-s]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -262,11 +262,61 @@
       '<div style="margin-top:6px"><label for="tUsers"><strong>طلاب محدّدون</strong> (رقم أو اسم مستخدم، سطر لكل طالب)</label><textarea id="tUsers" rows="3" dir="ltr" placeholder="776258366&#10;784979244"></textarea></div>' +
       '<div class="muted" id="tAudNow" style="margin-top:6px">الحالي: ' + esc(audText(p)) + "</div></div>";
   }
+  // ---------- "the times do not suit me": student request + teacher list ----------
+  async function mountTR() {
+    var old = document.getElementById("trBox"); if (old) old.remove();
+    var box = document.createElement("div"); box.className = "tile"; box.id = "trBox"; box.style.marginTop = "18px"; app.appendChild(box);
+    var ST = { pending: ["⏳ بانتظار المعلم", "#b26a00"], accepted: ["✅ قُبل", "#2e7d32"], rejected: ["❌ لم يُقبل", "#c62828"] };
+    if (IS_T) {
+      var rq = (await sb.from("time_requests").select("*").order("created_at", { ascending: false }).limit(200)).data || [];
+      var ids = Array.from(new Set(rq.map(function (r) { return r.user_id; })));
+      var pr = ids.length ? ((await sb.from("profiles").select("id,full_name,username,phone,level").in("id", ids)).data || []) : [], who = {}; pr.forEach(function (x) { who[x.id] = x; });
+      var pend = rq.filter(function (r) { return r.status === "pending"; });
+      var h = '<h2 style="margin-top:0">🕒 طلبات «المواعيد لا تناسبني» (' + pend.length + " بانتظار ردّك)</h2>";
+      if (!rq.length) h += '<p class="muted">لا طلبات بعد. يظهر هنا ما يكتبه الطلاب حين لا يناسبهم الموعد.</p>';
+      LEVELS.forEach(function (lv) {
+        var l = rq.filter(function (r) { return (r.level || (who[r.user_id] || {}).level) === lv; }); if (!l.length) return;
+        h += '<h3 style="margin:14px 0 6px"><span class="vt-chip" style="background:' + COL[lv] + '">' + lv + "</span> (" + l.length + ")</h3>";
+        l.forEach(function (r) {
+          var w = who[r.user_id] || {}, num = (/^\d{8,}$/.test(w.phone || "") ? w.phone : (/^\d{8,}$/.test(w.username || "") ? w.username : "")), st = ST[r.status];
+          if (num && num.length <= 9) num = "967" + num;
+          h += '<div class="row" data-tr="' + r.id + '" style="align-items:flex-start"><div><strong>' + esc(w.full_name || "طالب") + '</strong> <span style="color:' + st[1] + ';font-weight:700">' + st[0] + '</span><div>الأوقات المناسبة له: ' + esc(r.times) + "</div>" + (r.note ? '<div class="muted">' + esc(r.note) + "</div>" : "") + (r.teacher_note ? '<div class="muted">ردّك: ' + esc(r.teacher_note) + "</div>" : "") + '<div class="muted" style="font-size:.8rem">' + new Date(r.created_at).toLocaleDateString("ar") + '</div></div><div class="btns">' +
+            (r.status === "pending" ? '<button class="btn btn-primary sm" data-d="accepted" type="button">✅ قبول</button><button class="btn btn-ghost sm" data-d="rejected" type="button">رفض</button>' : "") +
+            (num ? '<a class="btn btn-ghost sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + num + '">💬 واتساب</a>' : "") + '<button class="btn btn-ghost sm" data-del type="button" aria-label="حذف">🗑</button></div></div>';
+        });
+      });
+      box.innerHTML = h;
+      box.querySelectorAll("[data-tr]").forEach(function (row) {
+        var id = Number(row.getAttribute("data-tr"));
+        row.querySelectorAll("[data-d]").forEach(function (b) { b.onclick = async function () {
+          var note = prompt(b.getAttribute("data-d") === "accepted" ? "رسالة للطالب (اختياري)، مثل: سنفتح لك الساعة ... :" : "سبب عدم القبول (اختياري):"); if (note === null) return;
+          var r = await sb.from("time_requests").update({ status: b.getAttribute("data-d"), teacher_note: note || null }).eq("id", id);
+          if (r.error) { alert("تعذر الحفظ: " + r.error.message); return; } mountTR(); }; });
+        var dl = row.querySelector("[data-del]"); if (dl) dl.onclick = async function () { if (!confirm("حذف هذا الطلب؟")) return; await sb.from("time_requests").delete().eq("id", id); mountTR(); };
+      });
+      return;
+    }
+    var mine = (await sb.from("time_requests").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(5)).data || [];
+    var pending = mine.filter(function (r) { return r.status === "pending"; })[0];
+    var h2 = '<h2 style="margin-top:0">🕒 المواعيد المعروضة لا تناسبك؟</h2>';
+    if (pending) h2 += '<p>طلبك وصل للمعلم وهو ينظر فيه: <strong>' + esc(pending.times) + "</strong></p>";
+    else h2 += '<p class="muted" style="margin-top:0">اكتب الأوقات التي تناسبك فقط، وسيدرس المعلم طلبك ويردّ عليك.</p><button class="btn btn-ghost" id="trOpen" type="button">✍️ المواعيد لا تناسبني</button><div id="trForm" hidden style="margin-top:10px"><div class="form"><label for="trT">متى تناسبك الحصص؟ (أيام وساعات وبتوقيت أي بلد)</label><textarea id="trT" rows="3" maxlength="600" placeholder="مثال: الأحد والثلاثاء بعد الساعة 9 مساءً بتوقيت مكة"></textarea><label for="trN">ملاحظة (اختياري)</label><textarea id="trN" rows="2" maxlength="600"></textarea><div class="btns"><button class="btn btn-primary" id="trSend" type="button">إرسال للمعلم</button><span id="trMsg" class="muted"></span></div></div></div>';
+    var done = mine.filter(function (r) { return r.status !== "pending"; });
+    if (done.length) h2 += '<div style="margin-top:12px">' + done.map(function (r) { var st = ST[r.status]; return '<div class="row"><div><span style="color:' + st[1] + ';font-weight:700">' + st[0] + "</span> · " + esc(r.times) + (r.teacher_note ? '<div class="muted">ردّ المعلم: ' + esc(r.teacher_note) + "</div>" : "") + "</div></div>"; }).join("") + "</div>";
+    box.innerHTML = h2;
+    var op = document.getElementById("trOpen"); if (op) op.onclick = function () { document.getElementById("trForm").hidden = false; op.hidden = true; };
+    var sd = document.getElementById("trSend"); if (sd) sd.onclick = async function () {
+      var t = document.getElementById("trT").value.trim(), m = document.getElementById("trMsg"); if (t.length < 4) { m.textContent = "اكتب الأوقات التي تناسبك."; m.style.color = "#c62828"; return; }
+      sd.disabled = true; var r = await sb.from("time_requests").insert({ user_id: uid, times: t, note: document.getElementById("trN").value.trim() || null });
+      if (r.error) { m.textContent = /pending/.test(r.error.message) ? "لديك طلب قيد الانتظار." : "تعذر الإرسال: " + r.error.message; m.style.color = "#c62828"; sd.disabled = false; return; }
+      KZ.toast("وصل طلبك للمعلم ✔"); mountTR(); };
+  }
+
   function teacherView() {
     var p = state.poll, h = '<h1>مواعيد الحصص (لوحة المعلم)</h1>';
     h += '<div class="tile"><div class="row" style="border:0;padding:0"><div><label for="tSel">الاستفتاء</label><select id="tSel">' + state.polls.map(function (x) { return '<option value="' + x.id + '"' + (p && p.id === x.id ? " selected" : "") + ">" + esc(x.title) + " (" + ({ draft: "مسودة", open: "مفتوح", closed: "مغلق" }[x.status]) + ")</option>"; }).join("") + '</select></div>' +
       '<div class="btns"><button class="btn btn-primary" id="tNew" type="button">+ استفتاء جديد</button></div></div></div>';
-    if (!p) { app.innerHTML = h + '<p class="muted">لا يوجد استفتاء. أنشئ واحداً.</p>'; bindT(); return; }
+    if (!p) { app.innerHTML = h + '<p class="muted">لا يوجد استفتاء. أنشئ واحداً.</p>'; bindT(); mountTR(); return; }
     var dt = p.closes_at ? new Date(new Date(p.closes_at).getTime() - new Date(p.closes_at).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
     h += '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">إعدادات الاستفتاء</h2><div class="form">' +
       '<div><label for="tTitle">العنوان</label><input id="tTitle" value="' + esc(p.title) + '"></div>' +
@@ -316,7 +366,7 @@
       var vs = (state.votes || []).filter(function (v) { return v.slot_id === s.id; }); if (!vs.length) return "";
       return "<p><strong>" + esc(slotLabel(s)) + " (" + vs.length + "):</strong> " + vs.map(function (v) { return '<span class="vt-chip" style="background:' + COL[v.level] + '">' + esc(state.names[v.user_id] || "؟") + ' <button type="button" data-dv="' + s.id + "|" + v.user_id + '" title="حذف هذا الصوت" aria-label="حذف صوت ' + esc(state.names[v.user_id] || "") + '" style="background:rgba(0,0,0,.25);color:#fff;border:0;border-radius:50%;width:18px;height:18px;line-height:16px;cursor:pointer;margin-inline-start:4px">×</button></span>'; }).join(" ") + "</p>";
     }).join("") : "") + (function () { var ids = Array.from(new Set((state.votes || []).map(function (v) { return v.user_id; }))); return ids.length ? '<p style="margin-top:10px"><label>حذف كل أصوات طالب: <select id="dvAll"><option value="">— اختر —</option>' + ids.map(function (i) { return '<option value="' + i + '">' + esc(state.names[i] || "؟") + "</option>"; }).join("") + '</select></label> <button class="btn btn-ghost sm" id="dvAllBtn" type="button">حذف</button></p><p class="muted" style="margin:0">اضغط × بجانب اسم الطالب لحذف صوته في ذلك الموعد فقط. يستطيع الطالب التصويت من جديد بعد الحذف.</p>' : ""; })() + "</div>";
-    app.innerHTML = h; bindT();
+    app.innerHTML = h; bindT(); mountTR();
   }
 
   function bindT() {

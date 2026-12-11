@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxi37bd5">
+<link rel="stylesheet" href="site.css?v=mxixu9fo">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,9 +35,24 @@
   <p class="lead"><span data-i18n="pt.lead">اختبار قصير في القراءة والمفردات والقواعد يساعدنا على اقتراح مستوى البداية المناسب لك.</span></p></div></section>
 <section class="sec sec-cream"><div class="wrap" style="max-width:780px">
   <div class="card" id="ptIntro">
-    <div class="steps" id="ptSteps"><span class="on">1</span><span>2</span><span>3</span></div>
-    <div id="st1">
-      <h3><span data-i18n="pt.s1.h">الخطوة 1: الالتزام والسياسات</span></h3>
+    <div class="steps" id="ptSteps"><span class="on">1</span><span>2</span><span>3</span><span>4</span></div>
+    <div id="st0">
+      <h3><span data-i18n="pt.s0.h">الخطوة 1: افحص إنترنتك</span></h3>
+      <p class="muted"><span data-i18n="pt.s0.p">قبل أن تسجّل، تأكّد أن إنترنتك يكفي لفتح مكالمة فيديو (Zoom / Google Meet) لحضور الحصص. الفحص مجاني ويستغرق نحو 20 ثانية. والمطلوب هو الحد الأدنى فقط: أضعف اتصال يفتح مكالمة بأقل جودة ممكنة، فلا تقلق إن كان إنترنتك عادياً.</span></p>
+      <div class="st-card">
+        <p class="muted" id="stNeed" style="margin-top:0"></p>
+        <div class="btns" style="justify-content:center;margin:12px 0"><button class="btn btn-primary" id="stGo" type="button">ابدأ الفحص</button></div>
+        <p class="st-status" id="stStatus" aria-live="polite"></p>
+        <div class="st-grid" id="stRes" hidden><div class="st-t" id="stP"></div><div class="st-t" id="stJ"></div><div class="st-t" id="stD"></div><div class="st-t" id="stU"></div></div>
+        <div class="st-v" id="stV" hidden></div>
+        <p class="muted" id="stNote" style="text-align:center"></p>
+        <p class="muted" id="stData" style="font-size:.85rem;text-align:center"></p>
+        <details style="margin-top:8px"><summary id="stTipsH" style="cursor:pointer;font-weight:700"></summary><ul id="stTips" style="line-height:1.9"></ul></details>
+      </div>
+      <div id="stNext" hidden class="btns" style="justify-content:center;margin-top:12px"><button class="btn btn-primary" id="ptNext0" type="button"><span data-i18n="pt.next">التالي</span></button></div>
+    </div>
+    <div id="st1" hidden>
+      <h3><span data-i18n="pt.s1.h">الخطوة 2: الالتزام والسياسات</span></h3>
       <p class="muted"><span data-i18n="pt.s1.p">الانضمام إلى الأكاديمية التزام متبادل. اقرأ ما يلي قبل أن تتابع:</span></p>
       <ul class="plist">
         <li><span data-i18n="pt.s1.a">الالتزام بحضور الحصص في مواعيدها وأداء الواجبات.</span></li>
@@ -55,7 +70,7 @@
       <div class="btns"><button class="btn btn-primary" id="ptNext1" type="button" disabled><span data-i18n="pt.next">التالي</span></button></div>
     </div>
     <div id="st2" hidden>
-      <h3><span data-i18n="pt.s2.h">الخطوة 2: بياناتك</span></h3>
+      <h3><span data-i18n="pt.s2.h">الخطوة 3: بياناتك</span></h3>
       <p class="muted"><span data-i18n="pt.s2.p">اكتب اسمك الحقيقي كما تريده أن يظهر في نظامنا وعلى شهادتك لاحقاً. ورقم واتساب صحيح نتواصل معك عليه.</span></p>
       <div class="form">
         <div><label for="ptName"><span data-i18n="pt.name2">الاسم الكامل (إجباري)</span></label><input id="ptName" autocomplete="name" maxlength="120"></div>
@@ -65,7 +80,7 @@
       </div>
     </div>
     <div id="st3" hidden>
-      <h3><span data-i18n="pt.s3.h">الخطوة 3: عن الاختبار</span></h3>
+      <h3><span data-i18n="pt.s3.h">الخطوة 4: عن الاختبار</span></h3>
       <ul class="plist">
         <li><span data-i18n="pt.s3.a">الاختبار مجاني ويستغرق نحو 10 دقائق (25 سؤالاً). بعض الأسئلة صعبة عمداً حتى نضعك في المستوى الصحيح تماماً، فلا تقلق إن لم تعرف كل شيء.</span></li>
         <li><span data-i18n="pt.s3.b">أسئلة اختيار من متعدد فقط، في المفردات والقواعد، وتبدأ سهلة وتصعب تدريجياً.</span></li>
@@ -115,13 +130,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxi37bd5"></script>
+<script src="i18n.js?v=mxixu9fo"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxi37bd5"></script>
-<script src="site.js?v=mxi37bd5"></script>
+<script src="site-config.js?v=mxixu9fo"></script>
+<script src="site.js?v=mxixu9fo"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="placement-data.js?v=mxi37bd5"></script>
+<script src="speedtest.js?v=mxixu9fo"></script>
+<script src="placement-data.js?v=mxixu9fo"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -305,14 +321,15 @@
 
   // ----- joining steps: 1 policies, 2 name and WhatsApp, 3 about the test
   function step(n) {
-    ["st1", "st2", "st3"].forEach(function (id, i) { $(id).hidden = (i + 1) !== n; });
+    ["st0", "st1", "st2", "st3"].forEach(function (id, i) { $(id).hidden = (i + 1) !== n; });
     document.querySelectorAll("#ptSteps span").forEach(function (s, i) { s.className = (i + 1) <= n ? "on" : ""; });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   $("ptAgree").addEventListener("change", function () { $("ptNext1").disabled = !$("ptAgree").checked; });
-  $("ptNext1").addEventListener("click", function () { step(2); });
-  $("ptBack2").addEventListener("click", function () { step(1); });
-  $("ptBack3").addEventListener("click", function () { step(2); });
+  $("ptNext0").addEventListener("click", function () { step(2); });
+  $("ptNext1").addEventListener("click", function () { step(3); });
+  $("ptBack2").addEventListener("click", function () { step(2); });
+  $("ptBack3").addEventListener("click", function () { step(3); });
   $("ptNoHelp").addEventListener("change", function () { $("ptStart").disabled = !$("ptNoHelp").checked; });
   function asciiDigits(t) { return String(t || "").replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 1776; }); }
   // the number without the country code (Yemen 967 and the other common codes), digits only
@@ -328,7 +345,7 @@
     if (name.split(" ").length < 2 || name.length < 5) msg = ar ? "اكتب اسمك الكامل الحقيقي (اسمان على الأقل)." : "Write your real full name (at least two names).";
     else if (!/^\d{7,15}$/.test(wa)) msg = ar ? "اكتب رقم واتساب صحيحاً (أرقام فقط، مع رمز الدولة أو بدونه)." : "Enter a valid WhatsApp number (digits only, with or without the country code).";
     if (msg) { er.textContent = msg; er.hidden = false; return; }
-    er.hidden = true; $("ptName").value = name; $("ptContact").value = wa; step(3);
+    er.hidden = true; $("ptName").value = name; $("ptContact").value = wa; step(4);
   });
 
   $("ptStart").addEventListener("click", function () {
