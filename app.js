@@ -1033,8 +1033,8 @@
     try { var r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|ar"); var j = await r.json(); var t = j && j.responseData && j.responseData.translatedText; return t && !/MYMEMORY|QUERY LENGTH/i.test(t) ? t : ""; } catch (e) { return ""; }
   }
   async function lookup(w) {
-    var key = w.toLowerCase(); if (cache[key]) return cache[key];
-    var out = { ar: "", ex: "", exAr: "", def: "" };
+    var key = w.toLowerCase(); if (cache[key] && cache[key].v === 2) return cache[key];
+    var out = { ar: "", ex: "", exAr: "", def: "", syn: [], uses: [], v: 2 };
     try { // 1) the academy's own cards
       var c = await KZ.sb.from("flashcards").select("arabic,example_en,example_ar").ilike("english", key).limit(1);
       if (c.data && c.data[0]) { out.ar = c.data[0].arabic || ""; out.ex = c.data[0].example_en || ""; out.exAr = c.data[0].example_ar || ""; }
@@ -1042,19 +1042,31 @@
     if (!out.ar) out.ar = await tr(key);
     try { // 2) simple English example + definition
       var r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(key)); var j = await r.json();
-      if (Array.isArray(j)) { loop: for (var i = 0; i < j.length; i++) for (var m = 0; m < (j[i].meanings || []).length; m++) for (var d = 0; d < (j[i].meanings[m].definitions || []).length; d++) { var df = j[i].meanings[m].definitions[d]; if (!out.def) out.def = df.definition || ""; if (!out.ex && df.example) out.ex = df.example; if (out.def && out.ex) break loop; } }
+      if (Array.isArray(j)) { for (var i = 0; i < j.length; i++) for (var m = 0; m < (j[i].meanings || []).length; m++) { var mm = j[i].meanings[m], d0 = (mm.definitions || [])[0];
+        (mm.synonyms || []).forEach(function (x) { if (out.syn.indexOf(x) < 0 && out.syn.length < 8) out.syn.push(x); });
+        (mm.definitions || []).forEach(function (df) { (df.synonyms || []).forEach(function (x) { if (out.syn.indexOf(x) < 0 && out.syn.length < 8) out.syn.push(x); }); if (!out.def) out.def = df.definition || ""; if (!out.ex && df.example) out.ex = df.example; });
+        if (d0 && out.uses.length < 4) out.uses.push({ pos: mm.partOfSpeech || "", def: d0.definition || "", ex: d0.example || "" }); } }
     } catch (e) {}
+    if (out.syn.length < 3) { try { var rs = await fetch("https://api.datamuse.com/words?rel_syn=" + encodeURIComponent(key) + "&max=8"); var js = await rs.json(); (js || []).forEach(function (x) { if (out.syn.indexOf(x.word) < 0 && out.syn.length < 8) out.syn.push(x.word); }); } catch (e) {} }
     if (out.ex && !out.exAr) out.exAr = await tr(out.ex);
     if (out.ar || out.ex) { cache[key] = out; save(); }
     return out;
   }
   KZ.wordLookup = lookup; KZ.translateAr = tr;
+  KZ.lookupHtml = function (o) {
+    var h = o.ar ? '<div style="font-size:1.25rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(o.ar) + "</div>" : '<div class="muted">لم أجد ترجمة لهذه الكلمة.</div>';
+    if (o.syn && o.syn.length) h += '<div style="margin-top:8px"><b style="font-size:.8rem">مرادفات</b><div dir="ltr" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px">' + o.syn.map(function (x) { return '<span style="border:1px solid #D4AF37;border-radius:999px;padding:1px 9px;font-size:.82rem">' + KZ.esc(x) + "</span>"; }).join("") + "</div></div>";
+    var us = (o.uses && o.uses.length) ? o.uses : (o.def ? [{ pos: "", def: o.def, ex: o.ex }] : []);
+    if (us.length) h += '<div style="margin-top:8px"><b style="font-size:.8rem">الاستخدامات</b>' + us.map(function (u) { return '<div dir="ltr" style="margin-top:4px;font-size:.85rem">' + (u.pos ? '<i style="opacity:.7">' + KZ.esc(u.pos) + "</i> · " : "") + KZ.esc(u.def) + (u.ex ? '<div style="opacity:.8">“' + KZ.esc(u.ex) + "”</div>" : "") + "</div>"; }).join("") + "</div>";
+    if (o.ex && o.exAr) h += '<div style="margin-top:8px;border-top:1px dashed #c9c2ad;padding-top:6px"><div dir="ltr">' + KZ.esc(o.ex) + '</div><div style="direction:rtl;opacity:.85">' + KZ.esc(o.exAr) + "</div></div>";
+    return h;
+  };
   function pop(rect, w) {
     var old = document.getElementById("kzLk"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "kzLk"; d.setAttribute("role", "dialog");
     d.style.cssText = "position:fixed;z-index:10000;max-width:min(340px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:12px 14px;font-size:.95rem;line-height:1.5";
     d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.15rem">' + KZ.esc(w) + '</strong><span><button type="button" id="kzLkS" aria-label="نطق" style="border:0;background:none;cursor:pointer;font-size:1.1rem">🔊</button><button type="button" id="kzLkX" aria-label="إغلاق" style="border:0;background:none;cursor:pointer;font-size:1.1rem">✕</button></span></div><div id="kzLkB" class="muted">جارٍ البحث...</div>';
-    document.body.appendChild(d);
+    d._t = Date.now(); document.body.appendChild(d);
     var x = Math.min(window.innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.bottom + 8; if (y + d.offsetHeight > window.innerHeight - 10) y = Math.max(10, rect.top - d.offsetHeight - 8);
     d.style.left = x + "px"; d.style.top = y + "px";
     document.getElementById("kzLkX").onclick = function () { d.remove(); };
@@ -1062,9 +1074,7 @@
     lookup(w).then(function (o) {
       var b = document.getElementById("kzLkB"); if (!b) return;
       b.className = "";
-      b.innerHTML = (o.ar ? '<div style="font-size:1.25rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(o.ar) + "</div>" : '<div class="muted">لم أجد ترجمة لهذه الكلمة.</div>') +
-        (o.def ? '<div dir="ltr" style="margin-top:6px;font-size:.85rem;opacity:.8">' + KZ.esc(o.def) + "</div>" : "") +
-        (o.ex ? '<div style="margin-top:8px;border-top:1px dashed #c9c2ad;padding-top:6px"><div dir="ltr">' + KZ.esc(o.ex) + "</div>" + (o.exAr ? '<div style="direction:rtl;opacity:.85">' + KZ.esc(o.exAr) + "</div>" : "") + "</div>" : "");
+      b.innerHTML = KZ.lookupHtml(o);
     });
   }
   document.addEventListener("dblclick", function (e) {
@@ -1073,7 +1083,7 @@
     var w = sel.toString().trim().replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""); if (!/^[A-Za-z][A-Za-z'’-]{0,30}$/.test(w)) return;
     pop(sel.getRangeAt(0).getBoundingClientRect(), w);
   });
-  document.addEventListener("mousedown", function (e) { var p = document.getElementById("kzLk"); if (p && !p.contains(e.target)) p.remove(); });
+  document.addEventListener("mousedown", function (e) { var p = document.getElementById("kzLk"); if (p && !p.contains(e.target) && Date.now() - (p._t || 0) > 900) p.remove(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var p = document.getElementById("kzLk"); if (p) p.remove(); } });
 })();
 
@@ -2700,7 +2710,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     d.style.cssText = "position:fixed;z-index:10000;max-width:min(360px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
     d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>' +
       (opts && opts.sentence && opts.sentence !== txt ? '<button type="button" id="kzTrSen" style="margin-top:8px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer">🔤 ترجم الجملة كاملة</button>' : "");
-    d.style.touchAction = "manipulation"; document.body.appendChild(d);
+    d.style.touchAction = "manipulation"; d._t = Date.now(); document.body.appendChild(d);
     var sb2 = document.getElementById("kzTrSen"); if (sb2) sb2.onclick = function () { popT(rect, opts.sentence); };
     var x = Math.min(innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.top - d.offsetHeight - 8; if (y < 10) y = rect.bottom + 8;
     d.style.left = x + "px"; d.style.top = y + "px";
@@ -2712,6 +2722,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     if (KZ.speak) KZ.speak(txt);
     var single = /^[A-Za-z][A-Za-z'’-]{0,30}$/.test(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""));
     var p = single && KZ.wordLookup ? KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { return o && o.ar; }) : (KZ.translateAr ? KZ.translateAr(txt) : Promise.resolve(""));
+    if (single && KZ.wordLookup && KZ.lookupHtml) { KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { trAr = (o && o.ar) || ""; var b = document.getElementById("kzTrB"); if (!b || !o) return; b.className = ""; b.style.maxHeight = "50vh"; b.style.overflow = "auto"; b.innerHTML = KZ.lookupHtml(o); }); return; }
     p.then(function (ar) { trAr = ar || ""; var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
   }
   KZ.transPop = function (rect, txt, opts) { popT(rect, txt, opts); };
@@ -2754,7 +2765,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   }
   document.addEventListener("mouseup", function (e) { if (e.target && e.target.closest && e.target.closest("#kzTr")) return; clearTimeout(tm); tm = setTimeout(show, 240); });
   document.addEventListener("touchend", function (e) { if (e.target && e.target.closest && e.target.closest("#kzTr")) return; clearTimeout(tm); tm = setTimeout(show, 500); });
-  document.addEventListener("mousedown", function (e) { var p = document.getElementById("kzTr"); if (p && !p.contains(e.target)) p.remove(); });
+  document.addEventListener("mousedown", function (e) { var p = document.getElementById("kzTr"); if (p && !p.contains(e.target) && Date.now() - (p._t || 0) > 900) p.remove(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 })();
 

@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxir5kpr">
-<link rel="stylesheet" href="app.css?v=mxir5kpr">
+<link rel="stylesheet" href="site.css?v=mxirlwrs">
+<link rel="stylesheet" href="app.css?v=mxirlwrs">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxir5kpr"></script>
-<script src="portal-i18n.js?v=mxir5kpr"></script>
+<script src="app.js?v=mxirlwrs"></script>
+<script src="portal-i18n.js?v=mxirlwrs"></script>
 
 <script>
 (async function () {
@@ -371,7 +371,6 @@
     function drawFlags() {
       fgs.className = "lb-fgs sp-" + spine();
       fgs.innerHTML = myFlags().filter(function (f) { return f.page === st.page; }).map(function (f) { return '<div class="lb-fl" style="top:' + (f.y * 100) + '%"><u style="border-color:' + esc(f.color) + '"></u><i data-f="' + f.id + '" style="background:' + esc(f.color) + '"></i></div>'; }).join("");
-      if (st.max && st.max === st.page) fgs.insertAdjacentHTML("beforeend", '<div class="lb-pgmax">📌 آخر تقدّم لك</div>');
       if (st.mark && st.mark.page === st.page) { fgs.insertAdjacentHTML("beforeend", '<div class="lb-fl lb-mk2" style="top:' + (st.mark.y * 100) + '%"><u></u><span data-lmx>📍 وصلتُ هنا ✕</span></div>'); var lx = fgs.querySelector("[data-lmx]"); if (lx) lx.onclick = function (e) { e.stopPropagation(); setMark(null); KZ.toast("أُزيلت علامة السطر."); }; }
       fgs.querySelectorAll("[data-f]").forEach(function (b) {
         var f = meta.flags.filter(function (x) { return x.id === +b.getAttribute("data-f"); })[0];
@@ -583,7 +582,7 @@
       var hosts = [$("#rTL"), $("#rTL2")], H = null, hr = null, k;
       for (k = 0; k < hosts.length; k++) { var h = hosts[k]; if (!h || !h._kzTc) continue; var rr = h.getBoundingClientRect(); if (cx >= rr.left && cx <= rr.right && cy >= rr.top && cy <= rr.bottom) { H = h; hr = rr; break; } }
       if (!H || !window.pdfjsLib) return null;
-      var tcx = H._kzTc, items = tcx.items, vp = tcx.vp, px = cx - hr.left, py = cy - hr.top, best = null, bd = 1e9, M = pdfjsLib.Util.transform;
+      var tcx = H._kzTc, items = tcx.items, vp = tcx.vp, fz = (H.offsetWidth ? hr.width / H.offsetWidth : 1) || 1, px = (cx - hr.left) / fz, py = (cy - hr.top) / fz, best = null, bd = 1e9, M = pdfjsLib.Util.transform;
       var cvs = document.createElement("canvas").getContext("2d");
       var texts = [], offs = [], total = "";
       items.forEach(function (itm, i) { offs[i] = total.length; texts[i] = itm.str || ""; total += (itm.str || "") + (itm.hasEOL ? "\n" : " "); });
@@ -602,7 +601,7 @@
       var x1 = best.x + best.w * (cvs.measureText(s.slice(0, a)).width / full), x2 = best.x + best.w * (cvs.measureText(s.slice(0, b)).width / full);
       var pos = offs[best.i] + a, st0 = 0, en = total.length; for (var q = pos - 1; q >= 0; q--) if (/[.!?]/.test(total.charAt(q))) { st0 = q + 1; break; } for (var z = offs[best.i] + b; z < total.length; z++) if (/[.!?]/.test(total.charAt(z))) { en = z + 1; break; }
       var sentence = total.slice(st0, en).replace(/\s+/g, " ").trim();
-      return { word: word, sentence: sentence, host: H, l: x1, t: best.base - best.fs, w: x2 - x1, h: best.fs * 1.25, rect: { left: hr.left + x1, right: hr.left + x2, top: hr.top + best.base - best.fs, bottom: hr.top + best.base + best.fs * 0.25 } };
+      return { word: word, sentence: sentence, host: H, l: x1, t: best.base - best.fs, w: x2 - x1, h: best.fs * 1.25, rect: { left: hr.left + x1 * fz, right: hr.left + x2 * fz, top: hr.top + (best.base - best.fs) * fz, bottom: hr.top + (best.base + best.fs * 0.25) * fz } };
     }
     (function () {
       var down = null, box = stage;
