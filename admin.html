@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxiye6uw">
-<link rel="stylesheet" href="app.css?v=mxiye6uw">
+<link rel="stylesheet" href="site.css?v=mxj0l35l">
+<link rel="stylesheet" href="app.css?v=mxj0l35l">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxiye6uw"></script>
-<script src="portal-i18n.js?v=mxiye6uw"></script>
-<script src="i18n.js?v=mxiye6uw"></script>
+<script src="app.js?v=mxj0l35l"></script>
+<script src="portal-i18n.js?v=mxj0l35l"></script>
+<script src="i18n.js?v=mxj0l35l"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2339,7 +2339,7 @@
       var l = rq.filter(function (r) { return r.status === k; }); if (!l.length) return;
       h += '<div class="tile" style="margin-top:14px"><h3 style="margin-top:0">' + ST[k] + " (" + l.length + ")</h3>" + l.map(function (r) {
         var n = nm.map[r.user_id], lt = tests.filter(function (t) { return n && t.level === n.level; });
-        return '<div class="row" style="display:block"><b>' + who(r.user_id) + "</b>" +
+        return '<div class="row" style="display:block"><b>' + who(r.user_id) + "</b>" + (r.note ? '<div class="muted">' + esc(r.note) + "</div>" : "") +
           (k === "accepted" ? '<div class="muted" style="margin:6px 0">اختر الاختبارات التي تفتحها له وحده:</div><div style="display:flex;flex-wrap:wrap;gap:8px">' + lt.map(function (t) { return '<label><input type="checkbox" data-gt="' + r.user_id + '" value="' + esc(t.id) + '"> ' + esc(t.id) + "</label>"; }).join("") + '</div><button class="btn btn-primary sm" data-grant="' + r.user_id + '" type="button" style="margin-top:8px">افتح الاختبارات المحدّدة له</button>' : "") +
           (k === "testing" ? '<div class="btns" style="margin-top:6px"><button class="btn btn-primary sm" data-dec="' + r.id + '|1" type="button">✅ ترقية</button><button class="btn btn-ghost sm" data-dec="' + r.id + '|0" type="button">يبقى مكانه</button></div>' : "") + "</div>";
       }).join("") + "</div>";
