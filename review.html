@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxi8ke9i">
-<link rel="stylesheet" href="app.css?v=mxi8ke9i">
+<link rel="stylesheet" href="site.css?v=mxib4pqw">
+<link rel="stylesheet" href="app.css?v=mxib4pqw">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,19 +24,19 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxi8ke9i"></script>
-<script src="portal-i18n.js?v=mxi8ke9i"></script>
+<script src="app.js?v=mxib4pqw"></script>
+<script src="portal-i18n.js?v=mxib4pqw"></script>
 
 <script>
 (async function () {
-  var prof = await KZ.requireAuth("student");
+  var prof = await KZ.requireAuth(); var IS_TEACHER = prof && prof.role === "teacher";
   if (!prof) return;
   KZ.shell("review");
   var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app");
   var NEW_LIMIT = Infinity; // unlimited by default — teacher controls pace through lesson word releases
   try { var cfgR = (await sb.from("student_card_cfg").select("new_per_day").maybeSingle()).data; if (cfgR && cfgR.new_per_day != null && cfgR.new_per_day > 0) NEW_LIMIT = cfgR.new_per_day; } catch (e) {}
 
-  var cards = (await sb.from("flashcards").select("id,lesson_num,english,arabic,example_en,example_ar,image,audio,example_audio,kind").in("level", KZ.levelsOf(prof)).order("level").order("lesson_num").order("id")).data || [];
+  var cards = (await sb.from("flashcards").select("id,lesson_num,english,arabic,example_en,example_ar,image,audio,example_audio,kind").in("level", IS_TEACHER ? ["-"] : KZ.levelsOf(prof)).order("level").order("lesson_num").order("id")).data || [];
   var progRows = (await sb.from("card_progress").select("*")).data || [];
   var prog = {}; progRows.forEach(function (p) { prog[p.card_id] = p; });
   var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });
@@ -49,16 +49,16 @@
   try {
     var relFresh = cards.filter(function (c) { return !prog[c.id]; }).length;
     var relNewToday = progRows.filter(function (p) { return new Date(p.first_seen) >= startToday && byId[p.card_id]; }).length;
-    var ex = await sb.rpc("extra_cards", { p_levels: KZ.levelsOf(prof), p_allow_new: false });
+    var ex = IS_TEACHER ? { data: [] } : await sb.rpc("extra_cards", { p_levels: KZ.levelsOf(prof), p_allow_new: false });
     (ex.data || []).forEach(function (c) { if (!byId[c.id]) { c.extra = true; cards.push(c); byId[c.id] = c; } });
   } catch (e) {}
   // the student's own words (and words the teacher added for him): reviewed after the lesson cards
   try {
-    var pwr = (await sb.from("flashcards").select("id,lesson_num,english,arabic,example_en,example_ar,added_by").eq("owner_id", prof.id).order("id")).data || [];
+    var pwr = (await sb.from("flashcards").select("id,lesson_num,english,arabic,example_en,example_ar,image,audio,example_audio,kind,added_by").eq("owner_id", prof.id).order("id")).data || [];
     pwr.forEach(function (c) { if (!byId[c.id]) { c.personal = true; cards.push(c); byId[c.id] = c; } });
   } catch (e) {}
   if (!cards.length) {
-    app.innerHTML = '<h1>مراجعة البطاقات</h1><div class="tile"><p class="muted">لا توجد بطاقات بعد. تظهر بطاقات كل درس عندما يفتح المعلم «الكلمات» لذلك الدرس.</p></div>';
+    app.innerHTML = '<h1>' + (IS_TEACHER ? "🧑‍🏫 كلمات المعلم للمراجعة" : "مراجعة البطاقات") + '</h1><div class="tile"><p class="muted">' + (IS_TEACHER ? "لا توجد كلمات بعد. في تبويب «الكلمات» داخل أي درس اضغط ☆ الخافتة على الكلمة لتضيفها هنا، ولا يراها الطلاب." : "لا توجد بطاقات بعد. تظهر بطاقات كل درس عندما يفتح المعلم «الكلمات» لذلك الدرس.") + '</p></div>';
     return;
   }
 

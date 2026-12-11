@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxiao7a2">
-<link rel="stylesheet" href="app.css?v=mxiao7a2">
+<link rel="stylesheet" href="site.css?v=mxib4pqw">
+<link rel="stylesheet" href="app.css?v=mxib4pqw">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxiao7a2"></script>
-<script src="portal-i18n.js?v=mxiao7a2"></script>
+<script src="app.js?v=mxib4pqw"></script>
+<script src="portal-i18n.js?v=mxib4pqw"></script>
 
 <script>
 (async function () {
@@ -418,6 +418,29 @@
         box.querySelector("#fvT").onclick = flipSound;
       });
     };
+    // ---- book layout: one or two pages, language/direction, which side the first page sits on ----
+    var BK = "kz-lb-bk-" + it.id;
+    function bkGet() { try { var o = JSON.parse(localStorage.getItem(BK) || "null"); if (o) return o; } catch (e) {} return null; }
+    function bk() { return bkGet() || { sp: 1, dir: "ltr", first: "right" }; }
+    function spreadOn() { return bk().sp === 2; }
+    function spreadStart(p) { var b = bk(); if (b.first === "right") return p <= 1 ? 1 : (p % 2 === 0 ? p : p - 1); return p % 2 === 1 ? p : p - 1; }
+    function spreadSpan(start) { var b = bk(); if (b.first === "right" && start === 1) return 1; return start + 1 <= st.n ? 2 : 1; }
+    function bookDialog(first) {
+      var b = bk();
+      modal('<h3 style="margin-top:0">📚 شكل عرض هذا الكتاب</h3><p class="muted" style="margin-top:0">يُحفظ لهذا الكتاب فقط. يحدد كيف تُعرض الصفحات وكيف يكون التقليب.</p>' +
+        '<label style="font-weight:700">عدد الصفحات المعروضة</label><select id="bkSp" style="width:100%"><option value="1">صفحة واحدة</option><option value="2">صفحتان (مثل الكتاب المفتوح)</option></select>' +
+        '<label style="font-weight:700;margin-top:8px;display:block">لغة الكتاب واتجاه قراءته</label><select id="bkDir" style="width:100%"><option value="ltr">إنجليزي (من اليسار إلى اليمين)</option><option value="rtl">عربي (من اليمين إلى اليسار)</option></select>' +
+        '<label style="font-weight:700;margin-top:8px;display:block">أول صفحة في الكتاب (الغلاف أو الصفحة 1) تظهر على:</label><select id="bkFirst" style="width:100%"><option value="right">اليمين (وتكون وحدها، ثم تأتي الصفحات مزدوجة)</option><option value="left">اليسار (ويجاورها الصفحة 2)</option></select>' +
+        '<div class="btns" style="margin-top:12px"><button type="button" class="btn btn-primary" id="bkOk">حفظ</button><button type="button" class="btn btn-ghost" data-x>إلغاء</button></div>', function (box, close) {
+        box.querySelector("#bkSp").value = String(b.sp); box.querySelector("#bkDir").value = b.dir; box.querySelector("#bkFirst").value = b.first;
+        box.querySelector("#bkOk").onclick = function () {
+          var o = { sp: +box.querySelector("#bkSp").value, dir: box.querySelector("#bkDir").value, first: box.querySelector("#bkFirst").value };
+          try { localStorage.setItem(BK, JSON.stringify(o)); } catch (e) {} close(); st._lastPg = null; render();
+        };
+      });
+    }
+    $("#rSn").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rBk" title="عرض صفحة أو صفحتين، واتجاه الكتاب">📚</button>');
+    $("#rBk").onclick = function () { bookDialog(false); };
     function isInv() { return !!(el.classList.contains("lb-inv") || el.closest && el.closest(".lb-inv") || document.querySelector(".lb-inv")); }
     function flipAnim(snap, dir) {
       var box = $("#rPgBox"), left = spine() === "left", ang = left ? -112 : 112, W = cv.style.width, H = cv.style.height;
@@ -444,6 +467,7 @@
     }
 
     $("#rX").onclick = function () { history.back(); };
+    if (!bkGet()) setTimeout(function () { if (!bkGet()) bookDialog(true); }, 900);
     try {
       var pdfjs = await pdfLib();
       st.doc = await pdfjs.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: true }).promise;
@@ -452,19 +476,35 @@
     if (!it.pages && it.owner === uid) sb.from("lib_items").update({ pages: st.n }).eq("id", it.id).then(function () {});
     ((await sb.from("lib_ink").select("page,strokes").eq("user_id", uid).eq("item_id", it.id)).data || []).forEach(function (r) { st.ink[r.page] = r.strokes || []; });
 
+    async function renderSecond(W, dpr, vp1) {
+      var box2 = $("#rPgBox2"), b = bk();
+      if (!spreadOn()) { if (box2) box2.style.display = "none"; stage.style.direction = ""; stage.style.flexDirection = ""; stage.style.gap = ""; return; }
+      if (!box2) { box2 = document.createElement("div"); box2.id = "rPgBox2"; box2.className = "lb-pg"; box2.innerHTML = '<canvas id="rC2"></canvas>'; stage.appendChild(box2); }
+      box2.style.display = ""; stage.style.direction = "ltr"; stage.style.gap = "4px";
+      var span = spreadSpan(st.page), partner = span === 2 ? st.page + 1 : 0, c2 = box2.querySelector("canvas");
+      var alone = span === 1, reverse = (alone && st.page === 1 && b.first === "right") || (!alone && b.dir === "rtl");
+      stage.style.flexDirection = reverse ? "row-reverse" : "row";
+      c2.style.width = cv.style.width; c2.style.height = cv.style.height; c2.width = cv.width; c2.height = cv.height;
+      var x2 = c2.getContext("2d"); x2.clearRect(0, 0, c2.width, c2.height);
+      box2.style.visibility = partner ? "visible" : "hidden";
+      if (partner) { var pg2 = await st.doc.getPage(partner), v2 = pg2.getViewport({ scale: (W / pg2.getViewport({ scale: 1 }).width) * dpr }); c2.width = Math.round(v2.width); c2.height = Math.round(v2.height); c2.style.width = W + "px"; c2.style.height = (v2.height / dpr) + "px"; await pg2.render({ canvasContext: c2.getContext("2d"), viewport: v2 }).promise; }
+      c2.style.filter = stage.classList.contains("lb-inv") ? "invert(1) hue-rotate(180deg)" : "";
+      box2.style.background = stage.classList.contains("lb-inv") ? "#111" : "#fff";
+    }
     async function render() {
       if (st.rendering) { st.again = true; return; } st.rendering = true;
-      st.page = Math.max(1, Math.min(st.n, st.page)); $("#rPg").value = st.page;
+      st.page = Math.max(1, Math.min(st.n, st.page)); if (spreadOn()) st.page = spreadStart(st.page); $("#rPg").value = st.page;
       var prevPg = st._lastPg, snap = null, fdir = 0;
-      if (flipOn() && prevPg && Math.abs(st.page - prevPg) === 1 && cv.width > 10) { snap = document.createElement("canvas"); snap.width = cv.width; snap.height = cv.height; var sx = snap.getContext("2d"); if (isInv()) sx.filter = "invert(1) hue-rotate(180deg)"; sx.drawImage(cv, 0, 0); sx.filter = "none"; sx.drawImage(ink, 0, 0); fdir = st.page > prevPg ? 1 : -1; }
+      if (flipOn() && !spreadOn() && prevPg && Math.abs(st.page - prevPg) === 1 && cv.width > 10) { snap = document.createElement("canvas"); snap.width = cv.width; snap.height = cv.height; var sx = snap.getContext("2d"); if (isInv()) sx.filter = "invert(1) hue-rotate(180deg)"; sx.drawImage(cv, 0, 0); sx.filter = "none"; sx.drawImage(ink, 0, 0); fdir = st.page > prevPg ? 1 : -1; }
       if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; }
       var pg = await st.doc.getPage(st.page), vp1 = pg.getViewport({ scale: 1 });
-      var W = Math.min(stage.clientWidth - 92, 1100) * st.zoom, sc = W / vp1.width, dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: sc * dpr });
+      var W = (spreadOn() ? Math.min((stage.clientWidth - 100) / 2, 900) : Math.min(stage.clientWidth - 92, 1100)) * st.zoom, sc = W / vp1.width, dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: sc * dpr });
       cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.style.width = W + "px"; cv.style.height = (vp.height / dpr) + "px";
       ink.width = cv.width; ink.height = cv.height; ink.style.width = cv.style.width; ink.style.height = cv.style.height;
       await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
-      drawInk(); markState(); drawFlags(); if (snap) flipAnim(snap, fdir); if (st._goY != null) flashLine();
-      $("#rStat").textContent = "صفحة " + st.page + " من " + st.n + " · " + Math.round(st.page * 100 / st.n) + "%";
+      await renderSecond(W, dpr, vp1);
+      drawInk(); markState(); drawFlags(); if (snap) flipAnim(snap, fdir); if (spreadOn() && prevPg && prevPg !== st.page && flipOn()) { flipSound(); try { stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 320 }); } catch (e) {} } if (st._goY != null) flashLine();
+      $("#rStat").textContent = "صفحة " + st.page + (spreadOn() && spreadSpan(st.page) === 2 ? "-" + (st.page + 1) : "") + " من " + st.n + " · " + Math.round(st.page * 100 / st.n) + "%";
       st.rendering = false; save(false);
       if (st.again) { st.again = false; render(); }
     }
@@ -503,8 +543,8 @@
     el.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { st.color = b.getAttribute("data-c"); el.querySelectorAll("[data-c]").forEach(function (x) { x.classList.toggle("on", x === b); }); if (st.tool === "none" || st.tool === "eraser") setTool("pen"); }; });
     el.querySelector("[data-c]").classList.add("on");
     $("#rUn").onclick = function () { var a = st.ink[st.page]; if (a && a.length) { a.pop(); st.dirty[st.page] = 1; drawInk(); saveInk(); } };
-    $("#rPrev").onclick = function () { if (st.page > 1) { st.page--; render(); } };
-    $("#rNext").onclick = function () { if (st.page < st.n) { st.page++; render(); } };
+    $("#rPrev").onclick = function () { if (st.page > 1) { st.page = spreadOn() ? spreadStart(st.page - 1) : st.page - 1; render(); } };
+    $("#rNext").onclick = function () { var nx = spreadOn() ? st.page + spreadSpan(st.page) : st.page + 1; if (nx <= st.n) { st.page = nx; render(); } };
     $("#rPg").onchange = function () { st.page = +this.value || 1; render(); };
     $("#rZi").onclick = function () { st.zoom = Math.min(3, st.zoom + 0.25); render(); };
     $("#rZo").onclick = function () { st.zoom = Math.max(0.5, st.zoom - 0.25); render(); };
