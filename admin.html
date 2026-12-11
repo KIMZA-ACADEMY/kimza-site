@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxj0l35l">
-<link rel="stylesheet" href="app.css?v=mxj0l35l">
+<link rel="stylesheet" href="site.css?v=mxj15s52">
+<link rel="stylesheet" href="app.css?v=mxj15s52">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxj0l35l"></script>
-<script src="portal-i18n.js?v=mxj0l35l"></script>
-<script src="i18n.js?v=mxj0l35l"></script>
+<script src="app.js?v=mxj15s52"></script>
+<script src="portal-i18n.js?v=mxj15s52"></script>
+<script src="i18n.js?v=mxj15s52"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -70,7 +70,7 @@
   }
   function copy(text) { try { navigator.clipboard.writeText(text); KZ.toast("تم النسخ."); } catch (e) { KZ.toast("تعذر النسخ، انسخ يدوياً.", true); } }
   async function nameMap() {
-    var r = await sb.from("profiles").select("id,full_name,username,phone,level,status,role,completed_levels,vote_levels,pay_status,paid_until,delay_until,place_time_ok,created_at").eq("role", "student").order("full_name");
+    var r = await sb.from("profiles").select("id,full_name,username,phone,level,status,role,completed_levels,vote_levels,pay_status,paid_until,delay_until,place_time_ok,created_at,no_broadcast").eq("role", "student").order("full_name");
     var m = {}; (r.data || []).forEach(function (p) { m[p.id] = p; }); return { list: r.data || [], map: m };
   }
 
@@ -495,7 +495,7 @@
         '<td><select data-lv="' + p.id + '">' + opts(LEVELS, p.level) + '</select></td>' +
         '<td><select data-st="' + p.id + '">' + opts(Object.keys(ST).map(function (k) { return [k, ST[k]]; }), p.status) + '</select></td>' +
         '<td class="en">' + ((p.completed_levels || []).join(" ") || "—") + '</td><td>' + (abs[p.id] || 0) + (abs[p.id] > 3 ? ' <span class="badge bad">!</span>' : "") + '</td>' +
-        '<td><button class="btn btn-ghost sm" data-ac="' + p.id + '" type="button">المستويات والدروس</button> <button class="btn btn-ghost sm" data-ph="' + p.id + '" type="button" title="رقم واتساب: ' + esc(p.phone || "لا يوجد") + '">📞' + (p.phone || /^[0-9+]{8,}$/.test(p.username || "") ? "" : " ⚠️") + '</button> <button class="btn btn-ghost sm" data-tn="' + p.id + '" type="button">📝 ملاحظات</button> <button class="btn btn-ghost sm" data-rs="' + p.id + '" type="button">كلمة مرور جديدة</button> ' + (p.status === "stopped" ? '<button class="btn ok sm" data-react="' + p.id + '" type="button">♻️ إعادة التفعيل</button> <button class="btn danger sm" data-del="' + p.id + '" type="button">🗑 حذف نهائي</button>' : '<button class="btn btn-ghost sm" data-arch="' + p.id + '" type="button" title="يوقف الحساب ويخفيه عن الطالب وتبقى كل بياناته وتقدمه محفوظة">📦 أرشفة (حفظ التقدم)</button>') + '</td></tr>';
+        '<td><button class="btn btn-ghost sm" data-ac="' + p.id + '" type="button">المستويات والدروس</button> <button class="btn btn-ghost sm" data-ph="' + p.id + '" type="button" title="رقم واتساب: ' + esc(p.phone || "لا يوجد") + '">📞' + (p.phone || /^[0-9+]{8,}$/.test(p.username || "") ? "" : " ⚠️") + '</button> <button class="btn btn-ghost sm" data-tn="' + p.id + '" type="button">📝 ملاحظات</button> <button class="btn btn-ghost sm" data-nb="' + p.id + '" type="button" title="استثناء هذا الحساب من كل إعلانات وتنبيهات ومهام البث العام">' + (p.no_broadcast ? "🚫 مستثنى من البث" : "📢 يستلم البث") + '</button> <button class="btn btn-ghost sm" data-rs="' + p.id + '" type="button">كلمة مرور جديدة</button> ' + (p.status === "stopped" ? '<button class="btn ok sm" data-react="' + p.id + '" type="button">♻️ إعادة التفعيل</button> <button class="btn danger sm" data-del="' + p.id + '" type="button">🗑 حذف نهائي</button>' : '<button class="btn btn-ghost sm" data-arch="' + p.id + '" type="button" title="يوقف الحساب ويخفيه عن الطالب وتبقى كل بياناته وتقدمه محفوظة">📦 أرشفة (حفظ التقدم)</button>') + '</td></tr>';
     });
     h += "</tbody></table></div>";
     view.innerHTML = h;
@@ -509,6 +509,11 @@
       try { await fn({ action: "delete", user_id: id }); KZ.toast("تم الرفض وحُذف الحساب."); } catch (er) { KZ.toast("تعذر الرفض.", true); } VIEWS.students(); }); });
     $("bwBtn").addEventListener("click", function () { bulkWaDialog(nm); });
     $("lgBtn").addEventListener("click", loginsDialog);
+    view.querySelectorAll("[data-nb]").forEach(function (b) { b.addEventListener("click", async function () {
+      var id = b.getAttribute("data-nb"), cur = (nm.map[id] || {}).no_broadcast, to = !cur;
+      if (!confirm(to ? "استثناء هذا الحساب من كل ما ترسله للجميع (إعلانات، تنبيهات، مهام يومية، استفتاءات، حصص مباشرة، استبيانات)؟ لن يراها." : "إعادة هذا الحساب لاستقبال البث العام؟")) return;
+      var r = await sb.from("profiles").update({ no_broadcast: to }).eq("id", id);
+      if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return; } KZ.toast(to ? "استُثني الحساب ✔" : "عاد يستلم البث ✔"); VIEWS.students(); }); });
     view.querySelectorAll("[data-ph]").forEach(function (b) { b.addEventListener("click", async function () {
       var p = nm.map[b.getAttribute("data-ph")]; var v = prompt("رقم واتساب " + p.full_name + " (مع رمز الدولة أو بدونه):", p.phone || (/^[0-9+]{8,}$/.test(p.username || "") ? p.username : "")); if (v === null) return;
       var r = await sb.rpc("teacher_set_phone", { p_user: p.id, p_phone: v }); KZ.toast(r.error ? "تعذر الحفظ." : "حُفظ الرقم ✅", !!r.error); if (!r.error) p.phone = v.replace(/\D/g, ""); }); });
@@ -1034,7 +1039,7 @@
   VIEWS.news = async function () {
     var ns = (await sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(50)).data || [];
     var h = '<form class="tile form" id="nf"><h3>إعلان جديد</h3><div><label for="nt">العنوان</label><input id="nt" required maxlength="150"></div><div><label for="nb">التفاصيل</label><textarea id="nb"></textarea></div><div><label for="nl">لمن؟</label><select id="nl"><option value="">كل المستويات</option>' + opts(LEVELS) + '</select></div><div><button class="btn btn-primary" type="submit">نشر</button></div></form><h2 style="margin-top:24px">الإعلانات</h2><div class="tile">';
-    ns.forEach(function (n) { h += '<div class="row"><div><strong>' + esc(n.title) + '</strong> <span class="badge en">' + esc(n.level || "الكل") + '</span><div class="muted">' + esc(n.body || "") + '</div></div><button class="btn danger sm" data-dn="' + n.id + '" type="button">حذف</button></div>'; });
+    ns.forEach(function (n) { h += '<div class="row"><div><strong>' + esc(n.title) + '</strong> <span class="badge en">' + esc(n.level || "الكل") + '</span><div class="muted">' + esc(n.body || "") + '</div></div>' + '<button class="btn btn-ghost sm kz-excl" data-k="announcement" data-i="' + n.id + '" data-t="' + esc(n.title) + '" type="button" title="استثناء طلاب من هذا">🚫 استثناء</button> ' + '<button class="btn danger sm" data-dn="' + n.id + '" type="button">حذف</button></div>'; });
     h += "</div>";
     view.innerHTML = h;
     $("nf").addEventListener("submit", async function (e) {
@@ -2052,7 +2057,7 @@
       '<h3 style="margin-top:18px">المهام الحالية</h3><div class="tile form"><label for="dtW">عرض مهام طالب محدد</label><select id="dtW"><option value="">الكل</option>' + stOpts.replace('value="' + F.who + '"', 'value="' + F.who + '" selected') + '</select></div>';
     h += tasks.length ? tasks.map(function (t) {
       var ex = t.exam_id ? exams.filter(function (e) { return e.id === t.exam_id; })[0] : null;
-      return '<div class="tile" style="margin-top:8px;' + (t.active ? "" : "opacity:.55") + '"><div class="row" style="border:0;padding:0"><div><strong>' + (t.kind === "skill_exam" ? "📝 " : "✅ ") + esc(t.title) + '</strong> <span class="badge">' + aud(t) + '</span>' + (ex ? ' <span class="badge gold">' + esc(ex.title) + "</span>" : "") + '<div class="muted">' + esc(t.details || "") + (t.due_at ? " · التسليم " + new Date(t.due_at).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" }) : "") + " · أنجزها " + (dc[t.id] || 0) + '</div></div><div class="btns"><button class="btn btn-ghost sm" data-dted="' + t.id + '" type="button">تعديل</button><button class="btn btn-ghost sm" data-dtact="' + t.id + "|" + (t.active ? 0 : 1) + '" type="button">' + (t.active ? "إخفاء" : "تفعيل") + '</button><button class="btn btn-ghost sm" data-dtdel="' + t.id + '" type="button">🗑</button></div></div></div>';
+      return '<div class="tile" style="margin-top:8px;' + (t.active ? "" : "opacity:.55") + '"><div class="row" style="border:0;padding:0"><div><strong>' + (t.kind === "skill_exam" ? "📝 " : "✅ ") + esc(t.title) + '</strong> <span class="badge">' + aud(t) + '</span>' + (ex ? ' <span class="badge gold">' + esc(ex.title) + "</span>" : "") + '<div class="muted">' + esc(t.details || "") + (t.due_at ? " · التسليم " + new Date(t.due_at).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" }) : "") + " · أنجزها " + (dc[t.id] || 0) + '</div></div><div class="btns"><button class="btn btn-ghost sm" data-dted="' + t.id + '" type="button">تعديل</button><button class="btn btn-ghost sm" data-dtact="' + t.id + "|" + (t.active ? 0 : 1) + '" type="button">' + (t.active ? "إخفاء" : "تفعيل") + '</button>' + '<button class="btn btn-ghost sm kz-excl" data-k="dtask" data-i="' + t.id + '" data-t="' + esc(t.title) + '" type="button" title="استثناء طلاب من هذا">🚫 استثناء</button> ' + '<button class="btn btn-ghost sm" data-dtdel="' + t.id + '" type="button">🗑</button></div></div></div>';
     }).join("") : '<p class="muted">لا مهام بعد.</p>';
     view.innerHTML = h;
     function sync() { var a = $("dtA").value, k = $("dtK").value; $("dtLvW").hidden = a !== "level"; $("dtGrW").hidden = a !== "group"; $("dtUsW").hidden = a !== "users"; $("dtExW").hidden = k !== "skill_exam"; $("dtLkW").hidden = k === "skill_exam"; }
@@ -2635,6 +2640,49 @@
     $("evDel").addEventListener("click", async function () { await sb.from("teacher_events").delete().eq("seen", true); KZ.toast("تم."); VIEWS.events(); });
   };
 
+  // ================= "استثناء": exclude chosen students from ONE announcement / notice / daily task =================
+  async function exclDialog(kind, itemId, title) {
+    var nm = await nameMap(), grs = (await sb.from("student_groups").select("id,name").order("name")).data || [], gm = {};
+    var bg = document.createElement("div"); bg.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;overflow:auto";
+    document.body.appendChild(bg);
+    var cur = [];
+    async function load() { cur = ((await sb.from("item_excl").select("user_id").eq("kind", kind).eq("item_id", itemId)).data || []).map(function (x) { return x.user_id; }); draw(); }
+    async function addIds(ids) {
+      ids = ids.filter(function (id) { return cur.indexOf(id) < 0; }); if (!ids.length) { KZ.toast("لا جديد للإضافة."); return; }
+      var r = await sb.from("item_excl").upsert(ids.map(function (id) { return { kind: kind, item_id: itemId, user_id: id }; }), { onConflict: "kind,item_id,user_id", ignoreDuplicates: true });
+      if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return; } KZ.toast("استُثني " + ids.length + " ✔"); load();
+    }
+    function nameOf(id) { var p = nm.map[id]; return p ? p.full_name + " · " + (p.level || "") : id; }
+    function draw() {
+      bg.innerHTML = '<div role="dialog" aria-modal="true" style="background:var(--surface,#fff);color:var(--text,#111);max-width:560px;width:100%;border-radius:18px;padding:18px;border:2px solid #D4AF37;max-height:90vh;overflow:auto"><h3 style="margin:0 0 4px">🚫 استثناء من «' + esc(title || "") + '»</h3><p class="muted" style="margin-top:0">من تضيفه هنا لن يرى هذا العنصر وإن كان موجَّهاً للجميع. لا يتغير شيء لدى الباقين. (المجموعة أو المستوى يُحوَّلان إلى طلابهما الحاليين؛ من ينضم لاحقاً لا يُستثنى تلقائياً.)</p>' +
+        '<div><b>المستثنون الآن (' + cur.length + ')</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">' + (cur.length ? cur.map(function (id) { return '<span class="badge" style="padding:3px 10px">' + esc(nameOf(id)) + ' <button type="button" data-rm="' + id + '" style="border:0;background:none;color:inherit;cursor:pointer" aria-label="إزالة">✕</button></span>'; }).join("") : '<span class="muted">لا أحد.</span>') + '</div></div>' +
+        '<div style="margin-top:8px"><label>ابحث عن طالب</label><input id="exQ" placeholder="الاسم أو الرقم" style="width:100%"><div id="exR" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>' +
+        '<div class="grid2" style="margin-top:8px"><div><label>مجموعة كاملة</label><select id="exG" data-nosearch><option value="">— اختر —</option>' + grs.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + "</option>"; }).join("") + '</select> <button type="button" class="btn btn-ghost sm" id="exGA">إضافة</button></div>' +
+        '<div><label>مستوى كامل</label><select id="exL" data-nosearch><option value="">— اختر —</option>' + LEVELS.map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select> <button type="button" class="btn btn-ghost sm" id="exLA">إضافة</button></div></div>' +
+        '<div class="btns" style="margin-top:12px"><button type="button" class="btn btn-primary" id="exX">تم</button>' + (cur.length ? '<button type="button" class="btn btn-ghost" id="exClr">إزالة كل الاستثناءات</button>' : "") + "</div></div>";
+      bg.querySelector("#exX").onclick = function () { bg.remove(); };
+      bg.querySelectorAll("[data-rm]").forEach(function (b) { b.onclick = async function () { await sb.from("item_excl").delete().eq("kind", kind).eq("item_id", itemId).eq("user_id", b.getAttribute("data-rm")); load(); }; });
+      var c = bg.querySelector("#exClr"); if (c) c.onclick = async function () { await sb.from("item_excl").delete().eq("kind", kind).eq("item_id", itemId); load(); };
+      var q = bg.querySelector("#exQ"), R = bg.querySelector("#exR"), nz = function (t) { return String(t || "").toLowerCase().replace(/[ًٌٍَُِّْـ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); };
+      q.oninput = function () {
+        var v = nz(q.value.trim()); if (v.length < 2) { R.innerHTML = ""; return; }
+        var hits = nm.list.filter(function (p) { return cur.indexOf(p.id) < 0 && nz(p.full_name + " " + (p.username || "")).indexOf(v) >= 0; }).slice(0, 12);
+        R.innerHTML = hits.map(function (p) { return '<button type="button" class="btn btn-ghost sm" data-a="' + p.id + '">➕ ' + esc(p.full_name) + " · " + esc(p.level || "") + "</button>"; }).join("") || '<span class="muted">لا نتائج.</span>';
+        R.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function () { addIds([b.getAttribute("data-a")]); }; });
+      };
+      bg.querySelector("#exGA").onclick = async function () {
+        var g = bg.querySelector("#exG").value; if (!g) return;
+        var ids = ((await sb.from("group_members").select("user_id").eq("group_id", Number(g))).data || []).map(function (x) { return x.user_id; }); addIds(ids);
+      };
+      bg.querySelector("#exLA").onclick = function () {
+        var l = bg.querySelector("#exL").value; if (!l) return;
+        addIds(nm.list.filter(function (p) { return p.level === l || (p.completed_levels || []).indexOf(l) >= 0; }).map(function (p) { return p.id; }));
+      };
+    }
+    load();
+  }
+  if (!window.__kzExclBound) { window.__kzExclBound = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".kz-excl"); if (!b) return; e.preventDefault(); exclDialog(b.getAttribute("data-k"), Number(b.getAttribute("data-i")), b.getAttribute("data-t")); }); }
+
   // ================= Notices with an action button =================
   VIEWS.notices = async function () {
     var nm = await nameMap();
@@ -2651,7 +2699,7 @@
       '<div class="grid2"><div><label for="ntA">لمن؟</label><select id="ntA" data-nosearch>' + Object.keys(AUD).map(function (k) { return '<option value="' + k + '">' + AUD[k] + "</option>"; }).join("") + '</select><div id="ntV"></div></div><div><label>ماذا يظهر للطالب؟</label><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="ntLater" checked> زر «ذكّرني لاحقاً»</label><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="ntDone"> زر «تم» (يُغلقه الطالب بنفسه)</label><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="ntPop" checked> نافذة منبثقة عند كل دخول</label></div></div>' +
       '<div class="btns"><button class="btn btn-primary" type="submit">📌 أرسل التنبيه</button></div></form></div>';
     h += '<h2 style="margin-top:18px">التنبيهات</h2>' + (list.length ? list.map(function (n) {
-      return '<div class="tile" style="margin-top:8px' + (n.active ? "" : ";opacity:.55") + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(n.title) + '</strong> <span class="badge">' + esc(audTxt(n)) + "</span>" + (n.active ? "" : ' <span class="badge bad">مغلق</span>') + '<div class="muted" style="font-size:.85rem">' + (n.action_url ? "زر: " + esc(n.action_label || "انتقل") + " → " + esc(n.action_url) : "بلا زر") + " · " + new Date(n.created_at).toLocaleDateString("ar") + '</div></div><div class="btns"><button class="btn btn-ghost sm" type="button" data-nw="' + n.id + '">👥 من أنجز</button><button class="btn btn-ghost sm" type="button" data-nc="' + n.id + '">' + (n.active ? "⏹ إغلاق" : "▶ إعادة فتح") + '</button><button class="btn danger sm" type="button" data-nx="' + n.id + '">🗑</button></div></div><div data-nl="' + n.id + '"></div></div>';
+      return '<div class="tile" style="margin-top:8px' + (n.active ? "" : ";opacity:.55") + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(n.title) + '</strong> <span class="badge">' + esc(audTxt(n)) + "</span>" + (n.active ? "" : ' <span class="badge bad">مغلق</span>') + '<div class="muted" style="font-size:.85rem">' + (n.action_url ? "زر: " + esc(n.action_label || "انتقل") + " → " + esc(n.action_url) : "بلا زر") + " · " + new Date(n.created_at).toLocaleDateString("ar") + '</div></div><div class="btns"><button class="btn btn-ghost sm" type="button" data-nw="' + n.id + '">👥 من أنجز</button><button class="btn btn-ghost sm" type="button" data-nc="' + n.id + '">' + (n.active ? "⏹ إغلاق" : "▶ إعادة فتح") + '</button>' + '<button class="btn btn-ghost sm kz-excl" data-k="notice" data-i="' + n.id + '" data-t="' + esc(n.title) + '" type="button" title="استثناء طلاب من هذا">🚫 استثناء</button> ' + '<button class="btn danger sm" type="button" data-nx="' + n.id + '">🗑</button></div></div><div data-nl="' + n.id + '"></div></div>';
     }).join("") : '<p class="muted">لا تنبيهات بعد.</p>');
     view.innerHTML = h;
     var A = $("ntA"), D = $("ntD");
