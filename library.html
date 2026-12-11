@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxiak3so">
-<link rel="stylesheet" href="app.css?v=mxiak3so">
+<link rel="stylesheet" href="site.css?v=mxiao7a2">
+<link rel="stylesheet" href="app.css?v=mxiao7a2">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxiak3so"></script>
-<script src="portal-i18n.js?v=mxiak3so"></script>
+<script src="app.js?v=mxiao7a2"></script>
+<script src="portal-i18n.js?v=mxiao7a2"></script>
 
 <script>
 (async function () {
@@ -418,6 +418,7 @@
         box.querySelector("#fvT").onclick = flipSound;
       });
     };
+    function isInv() { return !!(el.classList.contains("lb-inv") || el.closest && el.closest(".lb-inv") || document.querySelector(".lb-inv")); }
     function flipAnim(snap, dir) {
       var box = $("#rPgBox"), left = spine() === "left", ang = left ? -112 : 112, W = cv.style.width, H = cv.style.height;
       var wrap = document.createElement("div"); wrap.className = "lb-flipwrap"; wrap.style.width = W; wrap.style.height = H;
@@ -428,7 +429,7 @@
       else {
         var und = snap; und.className = "lb-under"; wrap.appendChild(und);
         face = document.createElement("canvas"); face.width = cv.width; face.height = cv.height; face.style.cssText = "width:" + W + ";height:" + H;
-        var fx = face.getContext("2d"); fx.drawImage(cv, 0, 0); fx.drawImage(ink, 0, 0);
+        var fx = face.getContext("2d"); if (isInv()) fx.filter = "invert(1) hue-rotate(180deg)"; fx.drawImage(cv, 0, 0); fx.filter = "none"; fx.drawImage(ink, 0, 0);
       }
       face.style.cssText = "width:" + W + ";height:" + H + ";display:block"; leaf.appendChild(face); leaf.appendChild(shade); wrap.appendChild(leaf); box.appendChild(wrap);
       if (dir < 0) { var cvs = wrap.querySelector(".lb-under"); cvs.style.cssText = "width:" + W + ";height:" + H + ";position:absolute;left:0;top:0"; }
@@ -455,7 +456,7 @@
       if (st.rendering) { st.again = true; return; } st.rendering = true;
       st.page = Math.max(1, Math.min(st.n, st.page)); $("#rPg").value = st.page;
       var prevPg = st._lastPg, snap = null, fdir = 0;
-      if (flipOn() && prevPg && Math.abs(st.page - prevPg) === 1 && cv.width > 10) { snap = document.createElement("canvas"); snap.width = cv.width; snap.height = cv.height; var sx = snap.getContext("2d"); sx.drawImage(cv, 0, 0); sx.drawImage(ink, 0, 0); fdir = st.page > prevPg ? 1 : -1; }
+      if (flipOn() && prevPg && Math.abs(st.page - prevPg) === 1 && cv.width > 10) { snap = document.createElement("canvas"); snap.width = cv.width; snap.height = cv.height; var sx = snap.getContext("2d"); if (isInv()) sx.filter = "invert(1) hue-rotate(180deg)"; sx.drawImage(cv, 0, 0); sx.filter = "none"; sx.drawImage(ink, 0, 0); fdir = st.page > prevPg ? 1 : -1; }
       if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; }
       var pg = await st.doc.getPage(st.page), vp1 = pg.getViewport({ scale: 1 });
       var W = Math.min(stage.clientWidth - 92, 1100) * st.zoom, sc = W / vp1.width, dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: sc * dpr });
