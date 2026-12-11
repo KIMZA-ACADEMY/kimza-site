@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxiak3so">
-<link rel="stylesheet" href="app.css?v=mxiak3so">
+<link rel="stylesheet" href="site.css?v=mxiedxw5">
+<link rel="stylesheet" href="app.css?v=mxiedxw5">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxiak3so"></script>
-<script src="portal-i18n.js?v=mxiak3so"></script>
-<script src="i18n.js?v=mxiak3so"></script>
+<script src="app.js?v=mxiedxw5"></script>
+<script src="portal-i18n.js?v=mxiedxw5"></script>
+<script src="i18n.js?v=mxiedxw5"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -720,13 +720,19 @@
   // ================= Tests =================
   var testLevel = "A1";
   VIEWS.tests = async function () {
-    var r = await sb.from("tests").select("id,kind,minutes,is_open").eq("level", testLevel);
+    var r = await sb.from("tests").select("id,kind,minutes,is_open,opens_at,closes_at").eq("level", testLevel);
     var ts = (r.data || []).sort(function (a, b) { var o = { weekly: 1, monthly: 2, final: 3 }; return (o[a.kind] - o[b.kind]) || a.id.localeCompare(b.id); });
+    function loc(iso) { if (!iso) return ""; var d = new Date(iso), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
+    function iso(v) { return v ? new Date(v).toISOString() : null; }
     var h = '<div class="form" style="max-width:240px"><label for="lv">المستوى</label><select id="lv">' + opts(LEVELS, testLevel) + "</select></div>";
-    h += '<p class="muted">افتح الاختبار في وقته. العدّاد يبدأ للطالب عندما يضغط «ابدأ»، ويُصحَّح الاختبار على الخادم.</p><div class="tile">';
+    h += '<p class="muted">افتح الاختبار يدوياً بالزر، أو حدّد له «يفتح تلقائياً من ... إلى ...». <strong>المدة</strong> هي ما يملكه الطالب بعد أن يضغط «ابدأ»، ولا يتجاوز العدّاد وقت الإغلاق. يُصحَّح الاختبار على الخادم. الأوقات بتوقيت جهازك.</p>';
+    h += '<details class="tile" style="margin-bottom:12px"><summary><strong>⚙️ تعديل جماعي</strong> (لعدة اختبارات دفعة واحدة)</summary><div class="form"><div class="grid2"><div><label for="bkK">النوع</label><select id="bkK"><option value="all">كل الأنواع</option><option value="weekly">الأسبوعية</option><option value="monthly">الشهرية</option><option value="final">النهائي</option></select></div><div><label for="bkL">المستوى</label><select id="bkL"><option value="' + testLevel + '">' + testLevel + ' فقط</option><option value="all">كل المستويات</option></select></div></div><div class="grid2"><div><label for="bkM">المدة بالدقائق (اتركها فارغة بلا تغيير)</label><input id="bkM" type="number" min="1" max="300"></div><div></div></div><div class="grid2"><div><label for="bkO">يفتح تلقائياً في</label><input id="bkO" type="datetime-local"></div><div><label for="bkC">يُغلق تلقائياً في</label><input id="bkC" type="datetime-local"></div></div><div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="bkGo" type="button">تطبيق</button><button class="btn btn-ghost" id="bkClr" type="button">مسح الجدولة فقط</button></div></div></details>';
+    h += '<div class="tile">';
     ts.forEach(function (t) {
-      h += '<div class="row"><div><strong>' + KIND[t.kind] + '</strong> <span class="muted en">' + esc(t.id) + "</span> · " + t.minutes + " دقيقة</div>" +
-        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button></div>";
+      var sch = (t.opens_at ? " · ⏰ يفتح " + new Date(t.opens_at).toLocaleString("ar") : "") + (t.closes_at ? " · ⏳ يُغلق " + new Date(t.closes_at).toLocaleString("ar") : "");
+      h += '<div class="row" style="flex-wrap:wrap;gap:8px"><div><strong>' + KIND[t.kind] + '</strong> <span class="muted en">' + esc(t.id) + "</span>" + (sch ? '<div class="muted" style="font-size:.85rem">' + sch + "</div>" : "") + "</div>" +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input data-tm="' + esc(t.id) + '" type="number" min="1" max="300" value="' + t.minutes + '" style="width:72px" aria-label="المدة بالدقائق" title="المدة بالدقائق"> د <input data-to2="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.opens_at) + '" title="يفتح تلقائياً في" style="width:190px"><input data-tc="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.closes_at) + '" title="يُغلق تلقائياً في" style="width:190px"><button class="btn btn-ghost sm" data-sv="' + esc(t.id) + '" type="button">💾 حفظ</button>' +
+        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button></div></div>";
     });
     h += "</div>";
     view.innerHTML = h;
@@ -734,6 +740,21 @@
     view.querySelectorAll("[data-tg]").forEach(function (b) { b.addEventListener("click", async function () {
       var r2 = await sb.from("tests").update({ is_open: b.getAttribute("data-to") === "1" }).eq("id", b.getAttribute("data-tg"));
       if (r2.error) KZ.toast("تعذر الحفظ.", true); VIEWS.tests(); }); });
+    view.querySelectorAll("[data-sv]").forEach(function (b) { b.addEventListener("click", async function () {
+      var id = b.getAttribute("data-sv"), m = Number(view.querySelector('[data-tm="' + id + '"]').value), o = view.querySelector('[data-to2="' + id + '"]').value, c = view.querySelector('[data-tc="' + id + '"]').value;
+      if (!(m >= 1 && m <= 300)) { KZ.toast("المدة من 1 إلى 300 دقيقة.", true); return; }
+      if (o && c && new Date(c) <= new Date(o)) { KZ.toast("وقت الإغلاق يجب أن يكون بعد وقت الفتح.", true); return; }
+      var r3 = await sb.from("tests").update({ minutes: m, opens_at: iso(o), closes_at: iso(c) }).eq("id", id);
+      if (r3.error) { KZ.toast("تعذر الحفظ: " + r3.error.message, true); return; } KZ.toast("حُفظ ✔"); VIEWS.tests(); }); });
+    function bulk(clear) { return async function () {
+      var k = $("bkK").value, l = $("bkL").value, m = $("bkM").value, o = $("bkO").value, c = $("bkC").value, patch = {};
+      if (clear) { patch = { opens_at: null, closes_at: null }; }
+      else { if (m) { if (!(Number(m) >= 1 && Number(m) <= 300)) { KZ.toast("المدة من 1 إلى 300.", true); return; } patch.minutes = Number(m); } if (o) patch.opens_at = iso(o); if (c) patch.closes_at = iso(c); if (o && c && new Date(c) <= new Date(o)) { KZ.toast("وقت الإغلاق يجب أن يكون بعد وقت الفتح.", true); return; } }
+      if (!Object.keys(patch).length) { KZ.toast("لم تحدد شيئاً لتغييره.", true); return; }
+      if (!confirm("تطبيق التغيير على " + (k === "all" ? "كل الأنواع" : KIND[k]) + " في " + (l === "all" ? "كل المستويات" : l) + "؟")) return;
+      var q = sb.from("tests").update(patch); if (k !== "all") q = q.eq("kind", k); q = l === "all" ? q.neq("id", "") : q.eq("level", l);
+      var rr = await q; if (rr.error) { KZ.toast("تعذر الحفظ: " + rr.error.message, true); return; } KZ.toast("طُبّق ✔"); VIEWS.tests(); }; }
+    $("bkGo").addEventListener("click", bulk(false)); $("bkClr").addEventListener("click", bulk(true));
   };
 
   // ================= Results (homework and tests) =================
