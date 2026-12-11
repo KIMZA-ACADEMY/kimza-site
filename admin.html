@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxi6eoss">
-<link rel="stylesheet" href="app.css?v=mxi6eoss">
+<link rel="stylesheet" href="site.css?v=mxiak3so">
+<link rel="stylesheet" href="app.css?v=mxiak3so">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxi6eoss"></script>
-<script src="portal-i18n.js?v=mxi6eoss"></script>
-<script src="i18n.js?v=mxi6eoss"></script>
+<script src="app.js?v=mxiak3so"></script>
+<script src="portal-i18n.js?v=mxiak3so"></script>
+<script src="i18n.js?v=mxiak3so"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -77,7 +77,7 @@
   // ----- shell: 6 groups, each with its own tabs -----
   var GROUPS = [
     ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
-    ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
+    ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
     ["🎨", "الموقع والتصميم", ["placetext", "designer", "texts", "courses", "themes", "features"]],
@@ -89,7 +89,7 @@
   if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
-  TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.audit = "🕵️ مراقبة المراسلات";
+  TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.slang = "🗣️ كلام الشارع"; TNAME.audit = "🕵️ مراقبة المراسلات";
   function groupOf(name) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][2].indexOf(name) >= 0) return i; return 0; }
   app.innerHTML = '<h1>لوحة المعلم</h1><div class="agroups" id="agroups" role="tablist">' +
     GROUPS.map(function (g, i) { return g[2].some(canTab) ? '<button type="button" data-g="' + i + '" aria-selected="false"><span aria-hidden="true">' + g[0] + "</span> " + g[1] + "</button>" : ""; }).join("") +
@@ -2216,6 +2216,45 @@
       if (r.error) { KZ.toast("تعذر الإتاحة.", true); return; }
       $("ceRes").innerHTML = "✅ أُتيحت " + r.data + " بطاقة" + (r.data ? " وأُرسل التنبيه للطلاب." : " (لا توجد كلمات متبقية جديدة أو سبق إتاحتها)."); setTimeout(function () { VIEWS.cardextra(); }, 2500);
     });
+  };
+
+  // ---------- street expressions: hidden by default, teacher opens them ----------
+  VIEWS.slang = async function () {
+    var nm = await nameMap();
+    var groups = (await sb.from("student_groups").select("id,name").order("name")).data || [];
+    var rules = (await sb.from("slang_open").select("*").order("id", { ascending: false })).data || [];
+    var gName = {}; groups.forEach(function (g) { gName[g.id] = g.name; });
+    var uName = {}; nm.list.forEach(function (p) { uName[p.id] = p.full_name; });
+    var LV = ["A1", "A2", "B1", "B2", "C1"];
+    var h = '<h2>🗣️ كلام الشارع والأمثال: إخفاء وإتاحة</h2><div class="infobox">كل التعبيرات <strong>مخفية عن الطلاب افتراضياً</strong> (في صفحة الدرس وفي المراجعة). أنت تفتحها لمن تريد: للجميع أو لمجموعة أو لطلاب محددين، لمستوى وأسابيع/دروس معينة. القاعدة الأخص تغلب: الطالب ثم المجموعة ثم الجميع. "إخفاء" يصنع قاعدة تمنع (مثلاً: افتح للجميع ثم أخفِ عن مجموعة). حذف القاعدة يعيد الوضع السابق.</div>' +
+      '<div class="tile form"><div class="grid2"><div><label for="slA">لمن؟</label><select id="slA" data-nosearch><option value="all">كل الطلاب</option><option value="group">مجموعة</option><option value="user">طلاب محددون</option></select></div>' +
+      '<div><label for="slLv">المستوى</label><select id="slLv" data-nosearch>' + LV.map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div></div>' +
+      '<div id="slGrW" hidden><label for="slGr">المجموعة</label><select id="slGr">' + groups.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + "</option>"; }).join("") + '</select></div>' +
+      '<div id="slUsW" hidden><label for="slUs">الطلاب (Ctrl لاختيار أكثر من واحد)</label><select id="slUs" multiple size="8">' + nm.list.map(function (p) { return '<option value="' + p.id + '">' + esc(p.full_name) + " (" + esc(p.level || "") + ")</option>"; }).join("") + '</select></div>' +
+      '<div class="grid2"><div><label for="slWk">أسبوع جاهز</label><select id="slWk" data-nosearch><option value="">اختر أسبوعاً</option><option value="all">كل المستوى (1-32)</option>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (w) { return '<option value="' + w + '">الأسبوع ' + w + " (الدروس " + ((w - 1) * 4 + 1) + "-" + (w * 4) + ")</option>"; }).join("") + '</select></div><div class="grid2"><div><label for="slFr">من درس</label><input id="slFr" type="number" min="1" max="32" value="1"></div><div><label for="slTo">إلى درس</label><input id="slTo" type="number" min="1" max="32" value="4"></div></div></div>' +
+      '<div class="btns" style="margin-top:10px"><button class="btn btn-primary" id="slOpen" type="button">✅ إتاحة</button> <button class="btn btn-ghost" id="slHide" type="button">🙈 إخفاء</button></div><div id="slRes" class="muted"></div></div>' +
+      '<h3 style="margin-top:18px">القواعد الحالية (' + rules.length + ')</h3>' +
+      (rules.length ? rules.map(function (r) {
+        var who = r.scope === "all" ? "كل الطلاب" : r.scope === "group" ? "مجموعة: " + esc(gName[r.scope_value] || "؟") : "طالب: " + esc(uName[r.scope_value] || "؟");
+        return '<div class="row tile" style="margin-top:6px"><span>' + (r.open ? "✅ مفتوح" : "🙈 مخفي") + " · <strong>" + r.level + "</strong> · الدروس " + r.lesson_from + "-" + r.lesson_to + " · " + who + '</span><button class="btn btn-ghost sm" data-sdel="' + r.id + '" type="button">حذف</button></div>';
+      }).join("") : '<p class="muted">لا توجد قواعد: كل التعبيرات مخفية عن كل الطلاب.</p>');
+    view.innerHTML = h;
+    function sync() { var a = $("slA").value; $("slGrW").hidden = a !== "group"; $("slUsW").hidden = a !== "user"; }
+    $("slA").addEventListener("change", sync); sync();
+    $("slWk").addEventListener("change", function () { var w = $("slWk").value; if (!w) return; if (w === "all") { $("slFr").value = 1; $("slTo").value = 32; } else { $("slFr").value = (Number(w) - 1) * 4 + 1; $("slTo").value = Number(w) * 4; } });
+    async function save(open) {
+      var a = $("slA").value, fr = Number($("slFr").value), to = Number($("slTo").value), lv = $("slLv").value;
+      if (!(fr >= 1 && to >= fr && to <= 32)) { KZ.toast("تأكد من أرقام الدروس.", true); return; }
+      var vals = a === "all" ? [null] : a === "group" ? [$("slGr").value] : Array.from($("slUs").selectedOptions).map(function (o) { return o.value; });
+      if (!vals.length || (a !== "all" && !vals[0])) { KZ.toast("اختر المجموعة أو الطلاب.", true); return; }
+      var rows = vals.map(function (v) { return { scope: a, scope_value: v, level: lv, lesson_from: fr, lesson_to: to, open: open }; });
+      var r = await sb.from("slang_open").insert(rows);
+      if (r.error) { KZ.toast("تعذر الحفظ.", true); return; }
+      KZ.toast(open ? "تمت الإتاحة" : "تم الإخفاء"); VIEWS.slang();
+    }
+    $("slOpen").addEventListener("click", function () { save(true); });
+    $("slHide").addEventListener("click", function () { save(false); });
+    view.querySelectorAll("[data-sdel]").forEach(function (b) { b.addEventListener("click", async function () { await sb.from("slang_open").delete().eq("id", b.getAttribute("data-sdel")); VIEWS.slang(); }); });
   };
 
   // ---------- IELTS/TOEFL free resources (links shown to students) ----------
