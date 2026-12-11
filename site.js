@@ -371,17 +371,6 @@
       var arts = hero.querySelectorAll(".hero-art,.device,.rings,[class*='ring']"); 
       if (arts.length) window.addEventListener("scroll", function () { var y = Math.min(300, window.scrollY || 0); for (var i = 0; i < arts.length; i++) arts[i].style.transform = "translate3d(0," + (y * (.06 + i * .01)) + "px,0)"; }, { passive: true });
     }
-    // 3) feature belt under the hero (home only); placed after the page blocks finished re-ordering
-    function placeBelt() {
-      var h2 = document.querySelector(".hero2,.hero"); if (!h2 || !/^(index.html)?$/.test(p)) return;
-      var old = document.querySelector(".kz-belt"); if (old) old.remove();
-      var ar = (window.KIMZA_LANG ? window.KIMZA_LANG() : "ar") !== "en";
-      var words = ar ? ["حصص مباشرة مع معلم", "A1 · A2 · B1 · B2 · C1", "قصص مسموعة", "مراجعة ذكية للكلمات", "مكتبة وأندية قراءة", "مجتمع طلاب", "شهادة إتمام لكل مستوى", "واجب يُصحَّح فوراً", "تطبيق للأندرويد"] : ["Live classes with a teacher", "A1 · A2 · B1 · B2 · C1", "Audio stories", "Smart word review", "Library & reading clubs", "Student community", "Certificate for every level", "Instantly graded homework", "Android app"];
-      var belt = document.createElement("div"); belt.className = "kz-belt"; belt.setAttribute("aria-hidden", "true");
-      var html = ""; for (var k = 0; k < 2; k++) html += "<span>" + words.join("</span><span>") + "</span>";
-      belt.innerHTML = '<div class="kz-belt-t">' + html + "</div>"; h2.parentNode.insertBefore(belt, h2.nextSibling);
-    }
-    if (document.readyState === "complete") setTimeout(placeBelt, 700); else window.addEventListener("load", function () { setTimeout(placeBelt, 700); });
     // 4) spotlight on cards (desktop)
     if (window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
       document.addEventListener("pointermove", function (e) { var c = e.target.closest && e.target.closest(".card"); if (c) { var r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); } }, { passive: true });
@@ -396,4 +385,56 @@
       document.querySelectorAll(".sec .grid > *,.sec .cards > *,.sec .grid3 > *,.sec .grid2 > *").forEach(function (el, i) { if (el.classList.contains("faq")) return; el.classList.add("kz-rv-up"); el.style.transitionDelay = ((i % 6) * 90) + "ms"; io.observe(el); });
     } catch (e) {}
   });
+})();
+/* ===== luxury rail (v2) ===== */
+(function () {
+  if (window.__kzRail) return; window.__kzRail = 1;
+  var p = (location.pathname.split("/").pop() || "index.html");
+  if (!/^(index\.html)?$/.test(p)) return;
+  var F = [
+    { i: "🎥", c: ["#d4af37", "#8a6d1f"], img: "dashboard", ar: ["حصص مباشرة مع معلم", "تتكلم أنت، ويصحّح لك المعلم"], en: ["Live classes with a teacher", "You speak, the teacher guides"], dar: "حصص مباشرة عبر الإنترنت مع معلمك وزملاء مستواك، تبدأ بمراجعة سريعة ثم شرح ثم تمارين ومحادثة تتكلم فيها أنت. لا تُسجَّل الحصص، فحضورك هو الفرق. وكل ما يخص الدرس ينتظرك في حسابك بعد الحصة.", den: "Live online classes with your teacher and classmates: a quick review, an explanation, then exercises and speaking where YOU talk. Classes are not recorded, so being there makes the difference. Everything about the lesson waits in your account afterwards." },
+    { i: "🪜", c: ["#7a0f2d", "#3d0716"], img: "placement", ar: ["٥ مستويات A1 → C1", "من الصفر حتى الاحتراف"], en: ["5 levels A1 → C1", "From zero to confident"], dar: "خمسة مستويات على الإطار الأوروبي (CEFR)، لكل مستوى شهران وفي نهايته اختبار. ابدأ باختبار تحديد المستوى المجاني (أقل من 10 دقائق) لتعرف مكانك الحقيقي، وتصعد درجة بعد درجة.", den: "Five levels on the European framework (CEFR), two months each, ending with an exam. Start with the free placement test (under 10 minutes) to find your true place, then climb rung by rung." },
+    { i: "🎧", c: ["#2b6cb0", "#14335c"], img: "story", ar: ["قصص مسموعة", "تسمع وتكرر وتتقن النطق"], en: ["Audio stories", "Listen, repeat, speak clearly"], dar: "كل درس فيه قصة قصيرة مسموعة مع ترجمتها. تستمع وتكرّر مع المتحدث (Shadowing)، فيتحسن نطقك وإيقاعك وسرعة فهمك، والموقع يعدّ مرات استماعك تلقائياً.", den: "Every lesson has a short audio story with its translation. Listen and repeat with the speaker (shadowing) to improve your pronunciation, rhythm and listening speed; the site counts your listens automatically." },
+    { i: "🧠", c: ["#2f9e5b", "#145230"], img: "review", ar: ["مراجعة ذكية للكلمات", "لا تنسى ما تعلّمته"], en: ["Smart word review", "Never forget what you learn"], dar: "بطاقات بالصورة والصوت تُرجع لك الكلمة قبل أن تنساها: ما تنساه يعود قريباً وما تعرفه يتباعد. تحفظ أكثر في وقت أقل بنفس فكرة أفضل تطبيقات الحفظ.", den: "Cards with pictures and audio bring each word back right before you forget it: what you forget returns soon, what you know returns later. Remember more in less time, using the idea behind the best memorisation apps." },
+    { i: "✍️", c: ["#b26a00", "#5b3500"], img: "homework", ar: ["واجب يُصحَّح فوراً", "ترى خطأك وسببه في لحظته"], en: ["Instantly graded homework", "See each mistake and why"], dar: "واجب قصير (نحو 15 دقيقة) يُصحَّح في الحال، وتظهر قاعدة كل جملة بصيغتها ومتى تُستعمل. تعيده للتدرّب، وتُحتسب درجة المحاولة الأولى.", den: "A short homework (about 15 minutes) graded on the spot, with the rule of each sentence shown: its form and when to use it. Redo it to practise; the first attempt's score counts." },
+    { i: "📊", c: ["#6b46c1", "#2f1d63"], img: "dashboard", ar: ["لوحتك اليومية", "مهام واضحة وإنجازات"], en: ["Your daily dashboard", "Clear tasks and achievements"], dar: "تفتح حسابك فتعرف ماذا تفعل اليوم: واجب وقصة ومراجعة، مع إنجازات وتحدٍّ يومي ولوحة للمتميّزين وإشعارات تذكّرك. حماس يومي بلا ضغط.", den: "Open your account and know what to do today: homework, story and review, with achievements, a daily challenge, a leaderboard and reminders. Daily motivation without pressure." },
+    { i: "📚", c: ["#0f766e", "#073b37"], ar: ["مكتبة وأندية قراءة", "اقرأ وتناقش مع زملائك"], en: ["Library & reading clubs", "Read and discuss together"], dar: "كتب وقصص مناسبة لمستواك تقرؤها داخل الموقع: تظلّل وتكتب ملاحظاتك وتضغط على أي كلمة فتعرف معناها. واقترح نادي قراءة لكتاب تحبه ليتابع أعضاؤه تقدّم بعضهم.", den: "Books and stories suited to your level, read inside the site: highlight, take notes and tap any word to see its meaning. Propose a reading club for a book you love so members follow each other's progress." },
+    { i: "🎭", c: ["#c2410c", "#5a1d06"], ar: ["مجتمع طلاب", "شخصيتك ولقبك وأصدقاؤك"], en: ["Student community", "Your character, nickname, friends"], dar: "غرف نقاش، وشخصية ولقب تختارهما بنفسك، وأصدقاء من زملاء صفك، وتقترح أفكاراً وفعاليات وتصوّت على اقتراحات الأكاديمية. بيئة تشجّعك على الكلام.", den: "Discussion rooms, a character and nickname you choose, friends from your class; propose ideas and events and vote on the academy's suggestions. An environment that encourages you to speak." },
+    { i: "🕌", c: ["#166534", "#08301a"], ar: ["القرآن والأذكار", "وردك اليومي في مكان واحد"], en: ["Quran & adhkar", "Your daily routine in one place"], dar: "مصحف للقراءة، ومتابعة للحفظ والمراجعة بجدول ذكي، وأذكار الصباح والمساء وبعد الصلاة وأدعية. تظهر لك إن فعّلتها الإدارة لحسابك.", den: "A mushaf to read, memorisation and review tracking with a smart schedule, and morning, evening and after-prayer adhkar and duas. It appears when the administration enables it for your account." },
+    { i: "🎓", c: ["#d4af37", "#6b5314"], ar: ["شهادة إتمام", "بتحقق QR لكل مستوى"], en: ["Completion certificate", "With QR verification"], dar: "عند إكمال المستوى بنجاح تحصل على شهادة أنيقة بالإنجليزية عليها اسمك ومستواك وتوقيع الإدارة ورمز QR يتحقق منه أي أحد من الموقع. وهناك شهادات تميّز للمجتهدين.", den: "On completing a level successfully you receive an elegant English certificate with your name, level, the director's signature and a QR code anyone can verify on the site. There are also excellence certificates for diligent students." },
+    { i: "🔤", c: ["#0e7490", "#063847"], ar: ["مترجم وأدوات", "سبورة ومسجّل صوت ومؤقّت"], en: ["Translator & tools", "Whiteboard, recorder, timer"], dar: "اضغط على أي كلمة فتظهر ترجمتها ومعناها وأمثلتها، ومعك سبورة خاصة ومسجّل صوت لتسمع نفسك ومؤقّت وقائمة مهام وألعاب ذهنية لتنشيط التركيز.", den: "Tap any word for its translation, meaning and examples; you also get a personal whiteboard, a voice recorder to hear yourself, a timer, a to-do list and brain games to sharpen focus." },
+    { i: "📱", c: ["#1d4ed8", "#0b1f4d"], img: "dashboard", ar: ["تطبيق على جوالك", "يعمل بسهولة مع الإنترنت الضعيف"], en: ["App on your phone", "Works well on weak internet"], dar: "تطبيق أندرويد، وفي آيفون تضيف الموقع للشاشة الرئيسية فيعمل كتطبيق. ومواد الدروس لها نسخ خفيفة للإنترنت الضعيف، وتنبيهات تصلك حتى والموقع مغلق.", den: "An Android app, and on iPhone you add the site to your home screen so it works like an app. Lesson files have light versions for weak internet, and alerts reach you even when the site is closed." }
+  ];
+  function ready(fn) { if (document.readyState === "complete") fn(); else window.addEventListener("load", fn); }
+  function lang() { try { return (window.KIMZA_LANG && window.KIMZA_LANG() === "en") ? "en" : "ar"; } catch (e) { return "ar"; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function place() {
+    var h2 = document.querySelector(".hero2,.hero"); if (!h2) return;
+    var old = document.querySelector(".kz-belt,.kz-rail"); if (old) old.remove();
+    var L = lang(), en = L === "en";
+    function card(f, k) { return '<button type="button" class="kz-chip" data-k="' + k + '" style="--c1:' + f.c[0] + ';--c2:' + f.c[1] + '"><span class="kz-ico">' + f.i + '</span><span class="kz-ct"><b>' + esc(f[L][0]) + '</b><small>' + esc(f[L][1]) + '</small></span><span class="kz-go" aria-hidden="true">' + (en ? "→" : "←") + '</span></button>'; }
+    var idx = F.map(function (_, i) { return i; }), a = idx.filter(function (i) { return i % 2 === 0; }), b = idx.filter(function (i) { return i % 2 === 1; });
+    function row(list, cls) { var h = list.map(function (i) { return card(F[i], i); }).join(""); return '<div class="kz-rrow ' + cls + '"><div class="kz-rt">' + h + h + "</div></div>"; }
+    var rail = document.createElement("section"); rail.className = "kz-rail"; rail.setAttribute("aria-label", en ? "What you get" : "ماذا ستجد");
+    rail.innerHTML = '<div class="kz-rtitle"><span>' + (en ? "Discover what waits for you" : "اكتشف ما ينتظرك") + '</span><small>' + (en ? "Tap any card to see it" : "اضغط على أي بطاقة لتراها") + "</small></div>" + row(a, "kz-l") + row(b, "kz-r");
+    h2.parentNode.insertBefore(rail, h2.nextSibling);
+    rail.addEventListener("click", function (e) { var c = e.target.closest(".kz-chip"); if (c) openDlg(+c.getAttribute("data-k")); });
+  }
+  var dlg = null, lastFocus = null;
+  function openDlg(k) {
+    var f = F[k], L = lang(), en = L === "en"; lastFocus = document.activeElement;
+    if (dlg) dlg.remove();
+    var phone = f.img ? '<div class="kz-ph"><i class="kz-notch"></i><img alt="" loading="eager" src="kz-shot-' + f.img + '.jpg"></div>' : '<div class="kz-ph kz-art" style="--c1:' + f.c[0] + ';--c2:' + f.c[1] + '"><span>' + f.i + '</span></div>';
+    dlg = document.createElement("div"); dlg.className = "kz-dlg"; dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true");
+    dlg.innerHTML = '<div class="kz-dbox" style="--c1:' + f.c[0] + ';--c2:' + f.c[1] + '"><button type="button" class="kz-dx" aria-label="' + (en ? "Close" : "إغلاق") + '">✕</button><div class="kz-dgrid"><div class="kz-dtxt"><div class="kz-dtag">' + f.i + "</div><h3>" + esc(f[L][0]) + "</h3><p class=\"kz-dsub\">" + esc(f[L][1]) + "</p><p>" + esc(en ? f.den : f.dar) + '</p><div class="kz-dact"><a class="btn btn-primary" href="login.html?demo=1">' + (en ? "Try it in the demo account" : "جرّبها في الحساب التجريبي") + '</a><a class="btn btn-ghost" href="placement.html">' + (en ? "Free placement test" : "اختبار المستوى المجاني") + '</a></div></div><div class="kz-dvis">' + phone + "</div></div></div>";
+    document.body.appendChild(dlg); document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(function () { dlg.classList.add("kz-on"); });
+    function close() { if (!dlg) return; var d = dlg; dlg = null; d.classList.remove("kz-on"); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", key); setTimeout(function () { d.remove(); }, 260); try { lastFocus && lastFocus.focus(); } catch (e) {} }
+    function key(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", key);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest(".kz-dx")) close(); });
+    var x = dlg.querySelector(".kz-dx"); if (x) x.focus();
+  }
+  ready(function () { setTimeout(place, 700); });
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-lang],#langBtn,.lang-btn")) setTimeout(place, 350); });
 })();
