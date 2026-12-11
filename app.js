@@ -2694,12 +2694,14 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   var tm = null;
   function host(n) { n = n && n.nodeType === 3 ? n.parentNode : n; return n && n.closest ? n.closest(".kz-lookup, .kz-copyok") : null; }
   function close() { var o = document.getElementById("kzTr"); if (o) o.remove(); }
-  function popT(rect, txt) {
+  function popT(rect, txt, opts) {
     close(); var o = document.getElementById("kzLk"); if (o) o.remove();
     var d = document.createElement("div"); d.id = "kzTr"; d.setAttribute("role", "dialog");
     d.style.cssText = "position:fixed;z-index:10000;max-width:min(360px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
-    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>';
-    document.body.appendChild(d);
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>' +
+      (opts && opts.sentence && opts.sentence !== txt ? '<button type="button" id="kzTrSen" style="margin-top:8px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer">🔤 ترجم الجملة كاملة</button>' : "");
+    d.style.touchAction = "manipulation"; document.body.appendChild(d);
+    var sb2 = document.getElementById("kzTrSen"); if (sb2) sb2.onclick = function () { popT(rect, opts.sentence); };
     var x = Math.min(innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.top - d.offsetHeight - 8; if (y < 10) y = rect.bottom + 8;
     d.style.left = x + "px"; d.style.top = y + "px";
     document.getElementById("kzTrX").onclick = close;
@@ -2712,7 +2714,38 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var p = single && KZ.wordLookup ? KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { return o && o.ar; }) : (KZ.translateAr ? KZ.translateAr(txt) : Promise.resolve(""));
     p.then(function (ar) { trAr = ar || ""; var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
   }
-  KZ.transPop = function (rect, txt) { popT(rect, txt); };
+  KZ.transPop = function (rect, txt, opts) { popT(rect, txt, opts); };
+  // phones / tablets: ONE tap on an English word shows its translation (no need to select anything)
+  var tap0 = null;
+  function wordRangeAt(x, y) {
+    var r = null, n, off;
+    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
+    else if (document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(x, y); if (cp) { r = document.createRange(); r.setStart(cp.offsetNode, cp.offset); } }
+    if (!r || !r.startContainer || r.startContainer.nodeType !== 3) return null;
+    n = r.startContainer; off = r.startOffset; var s = n.nodeValue, a = off, b = off, W = /[A-Za-z'’-]/;
+    if (!W.test(s.charAt(a)) && W.test(s.charAt(a - 1))) { a--; b--; }
+    if (!W.test(s.charAt(a))) return null;
+    while (a > 0 && W.test(s.charAt(a - 1))) a--; while (b < s.length && W.test(s.charAt(b))) b++;
+    var w = s.slice(a, b).replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""); if (!/^[A-Za-z][A-Za-z'’-]{0,30}$/.test(w)) return null;
+    var rg = document.createRange(); rg.setStart(n, a); rg.setEnd(n, b);
+    var rc = rg.getBoundingClientRect(); // the tap must really be on the word (not on empty space beside it)
+    if (x < rc.left - 6 || x > rc.right + 6 || y < rc.top - 6 || y > rc.bottom + 6) return null;
+    var full = n.nodeValue, i1 = a, i2 = b, st = 0, en = full.length; // sentence = the text node around the word, cut at . ! ?
+    for (var i = i1 - 1; i >= 0; i--) if (/[.!?]/.test(full.charAt(i))) { st = i + 1; break; }
+    for (var j = i2; j < full.length; j++) if (/[.!?]/.test(full.charAt(j))) { en = j + 1; break; }
+    return { word: w, rect: rc, sentence: full.slice(st, en).trim().replace(/\s+/g, " ") };
+  }
+  document.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; tap0 = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
+  document.addEventListener("pointerup", function (e) {
+    if (e.pointerType === "mouse" || !tap0 || tap0.id !== e.pointerId) return; var t0 = tap0; tap0 = null;
+    if (Date.now() - t0.t > 450 || Math.abs(e.clientX - t0.x) > 10 || Math.abs(e.clientY - t0.y) > 10) return;
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest("#kzTr,button,a,input,textarea,select,label,[data-f],.lb-tl")) return; // the PDF text layer has its own tap code in the library
+    if (!t.closest(".kz-lookup, .kz-copyok")) return;
+    var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;
+    var o = wordRangeAt(e.clientX, e.clientY); if (!o) return;
+    popT(o.rect, o.word, { sentence: o.sentence });
+  }, true);
   function show() {
     var sel = window.getSelection && window.getSelection(); if (!sel || !sel.rangeCount || sel.isCollapsed) return;
     var txt = sel.toString().trim().replace(/\s+/g, " "); if (txt.length < 2 || txt.length > 400 || !/[A-Za-z]/.test(txt)) return;

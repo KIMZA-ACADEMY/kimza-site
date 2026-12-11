@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxig2gis">
-<link rel="stylesheet" href="app.css?v=mxig2gis">
+<link rel="stylesheet" href="site.css?v=mxir2okp">
+<link rel="stylesheet" href="app.css?v=mxir2okp">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxig2gis"></script>
-<script src="portal-i18n.js?v=mxig2gis"></script>
+<script src="app.js?v=mxir2okp"></script>
+<script src="portal-i18n.js?v=mxir2okp"></script>
 
 <script>
 (async function () {
@@ -46,7 +46,7 @@
   function flipOn() { try { return localStorage.getItem("kz-lb-flip") !== "0"; } catch (e) { return true; } }
   async function loadMeta() {
     var r = await Promise.all([
-      sb.from("lib_item_prefs").select("item_id,cover,title").eq("user_id", uid),
+      sb.from("lib_item_prefs").select("item_id,cover,title,fav").eq("user_id", uid),
       sb.from("lib_flags").select("*").eq("user_id", uid).order("page").range(0, 999),
       sb.from("lib_flag_types").select("*").eq("user_id", uid).order("pos").order("id")
     ]);
@@ -158,20 +158,33 @@
     var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
     var r = await Promise.all([
       sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,cover").in("kind", ["pdf", "audio"]).eq("status", "approved").in("visibility", ["shared", "club"]).order("created_at", { ascending: false }).range(0, 999),
-      sb.from("lib_progress").select("item_id,page,pages,pos").eq("user_id", uid)
+      sb.from("lib_progress").select("item_id,page,max_page,pages,pos").eq("user_id", uid)
     ]);
     var items = r[0].data || [], prog = {}; (r[1].data || []).forEach(function (p) { prog[p.item_id] = p; });
-    v.innerHTML = '<div class="lb-bar"><input id="bkQ" placeholder="🔎 ابحث بعنوان أو مؤلف" style="flex:1;min-width:180px"><select id="bkS" data-nosearch>' + secOptions(null, true) + '</select><button type="button" class="btn btn-ghost" id="bkReq">📝 اطلب كتاباً</button></div><div id="bkL" class="lb-grid"></div>';
+    var favOnly = false; try { favOnly = sessionStorage.getItem("lb-fav") === "1"; } catch (e) {}
+    v.innerHTML = '<div class="lb-bar"><input id="bkQ" placeholder="🔎 ابحث بعنوان أو مؤلف" style="flex:1;min-width:180px"><select id="bkS" data-nosearch>' + secOptions(null, true) + '</select><button type="button" class="btn btn-ghost" id="bkFav">⭐ المفضلة</button><button type="button" class="btn btn-ghost" id="bkReq">📝 اطلب كتاباً</button></div><div id="bkL" class="lb-grid"></div>';
     function draw() {
       var q = document.getElementById("bkQ").value.trim().toLowerCase(), s = +document.getElementById("bkS").value || null;
-      var list = items.filter(function (i) { return (!s || i.section_id === s) && (!q || (i.title + " " + (i.author || "")).toLowerCase().indexOf(q) >= 0); });
+      document.getElementById("bkFav").classList.toggle("on", favOnly);
+      var list = items.filter(function (i) { return (!s || i.section_id === s) && (!favOnly || isFav(i.id)) && (!q || (i.title + " " + (i.author || "")).toLowerCase().indexOf(q) >= 0); });
+      if (favOnly && !list.length) { document.getElementById("bkL").innerHTML = '<p class="muted">لا كتب في المفضلة بعد. اضغط ☆ على أي كتاب لإضافته.</p>'; return; }
       document.getElementById("bkL").innerHTML = list.length ? list.map(function (i) { return bookCard(i, prog[i.id]); }).join("") : '<p class="muted">لا كتب هنا بعد. اطلب من المعلم إضافة كتاب تريده.</p>';
       bindCards(document.getElementById("bkL"));
     }
-    document.getElementById("bkQ").oninput = draw; document.getElementById("bkS").onchange = draw; draw();
+    document.getElementById("bkQ").oninput = draw; document.getElementById("bkS").onchange = draw;
+    document.getElementById("bkFav").onclick = function () { favOnly = !favOnly; try { sessionStorage.setItem("lb-fav", favOnly ? "1" : "0"); } catch (e) {} draw(); };
+    draw();
     document.getElementById("bkReq").onclick = requestForm;
   }
-  function pct(i, p) { if (!p) return 0; if (i.kind === "audio") return 0; var n = p.pages || i.pages; return n ? Math.min(100, Math.round(p.page * 100 / n)) : 0; }
+  function pct(i, p) { if (!p) return 0; if (i.kind === "audio") return 0; var n = p.pages || i.pages; return n ? Math.min(100, Math.round((p.max_page || p.page) * 100 / n)) : 0; }
+  function isFav(id) { var p = meta.prefs[id]; return !!(p && p.fav); }
+  async function toggleFav(id) {
+    var v = !isFav(id), r = await sb.from("lib_item_prefs").upsert({ user_id: uid, item_id: id, fav: v, updated_at: new Date().toISOString() });
+    if (r.error) { KZ.toast("تعذر الحفظ", true); return; }
+    meta.prefs[id] = Object.assign(meta.prefs[id] || { item_id: id }, { fav: v }); KZ.toast(v ? "⭐ أُضيف إلى المفضلة" : "أُزيل من المفضلة");
+    document.querySelectorAll('[data-fav="' + id + '"]').forEach(function (b) { b.textContent = v ? "⭐" : "☆"; b.classList.toggle("on", v); });
+    if (sessionStorage.getItem("lb-fav") === "1" && !v) route();
+  }
   function itemTitle(i) { var pr = meta.prefs[i.id]; return (pr && pr.title) || i.title; }
   function bookVis(i, p) {
     itemCache[i.id] = i;
@@ -185,14 +198,15 @@
   }
   function bookCard(i, p) {
     var pc = pct(i, p);
-    return '<div class="tile lb-card"><div class="lb-cov">' + bookVis(i, p) + '<div class="lb-bt">' + esc(itemTitle(i)) + "</div></div><div class=\"lb-cb\">" + (i.author ? '<div class="muted">' + esc(i.author) + "</div>" : "") +
+    return '<div class="tile lb-card"><div class="lb-cov"><button type="button" class="lb-fav' + (isFav(i.id) ? " on" : "") + '" data-fav="' + i.id + '" aria-label="مفضلة" title="أضف إلى المفضلة">' + (isFav(i.id) ? "⭐" : "☆") + "</button>" + bookVis(i, p) + '<div class="lb-bt">' + esc(itemTitle(i)) + "</div></div><div class=\"lb-cb\">" + (i.author ? '<div class="muted">' + esc(i.author) + "</div>" : "") +
       '<div class="muted" style="font-size:.8rem">' + esc(secName(i.section_id)) + (i.pages ? " · " + i.pages + " صفحة" : "") + (i.visibility === "private" ? " · 🔒 خاص بك" : i.visibility === "club" ? " · 👥 لنادٍ" : "") + "</div>" +
       (i.description ? '<p class="lb-desc">' + esc(i.description) + "</p>" : "") +
-      (p ? '<div class="lb-bar2"><i style="width:' + pc + '%"></i></div><div class="muted" style="font-size:.8rem">' + (i.kind === "audio" ? "توقفتَ عند " + Math.floor((p.pos || 0) / 60) + " دقيقة" : "توقفتَ عند صفحة " + p.page + (pc ? " (" + pc + "%)" : "")) + "</div>" : "") +
+      (p ? '<div class="lb-bar2"><i style="width:' + pc + '%"></i></div><div class="muted" style="font-size:.8rem">' + (i.kind === "audio" ? "توقفتَ عند " + Math.floor((p.pos || 0) / 60) + " دقيقة" : "📌 وصلتَ إلى صفحة " + (p.max_page || p.page) + (pc ? " (" + pc + "%)" : "")) + "</div>" : "") +
       '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" data-read="' + i.id + '">' + (p ? "▶ أكمل" : i.kind === "audio" ? "🎧 استمع" : "📖 اقرأ") + "</button>" + (i.kind === "pdf" ? '<button type="button" class="btn btn-ghost sm" data-cov="' + i.id + '">✏️ الغلاف</button>' : "") + "</div></div></div>";
   }
   function bindCards(root) {
     root.querySelectorAll("[data-read]").forEach(function (b) { b.onclick = function () { location.hash = "read=" + b.getAttribute("data-read"); }; });
+    root.querySelectorAll("[data-fav]").forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); toggleFav(+b.getAttribute("data-fav")); }; });
     root.querySelectorAll("[data-cov]").forEach(function (b) { b.onclick = function () { coverDialog(+b.getAttribute("data-cov")); }; });
     root.querySelectorAll(".lb-tab").forEach(function (t) { t.onclick = function () { sessionStorage.setItem("lb-goto", t.getAttribute("data-pg")); sessionStorage.setItem("lb-goto-y", t.getAttribute("data-y")); location.hash = "read=" + t.getAttribute("data-it"); }; });
   }
@@ -211,17 +225,19 @@
   async function vShelf() {
     var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
     var r = await Promise.all([
-      sb.from("lib_progress").select("item_id,page,pages,pos,updated_at").eq("user_id", uid).order("updated_at", { ascending: false }),
+      sb.from("lib_progress").select("item_id,page,max_page,pages,pos,updated_at").eq("user_id", uid).order("updated_at", { ascending: false }),
       sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,file_path,cover").eq("owner", uid).in("kind", ["pdf", "audio"]).order("created_at", { ascending: false }),
       sb.from("lib_marks").select("id,item_id,page,kind,body,created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(300),
       sb.from("lib_requests").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(20)
     ]);
     var prog = r[0].data || [], mine = r[1].data || [], marks = r[2].data || [], reqs = r[3].data || [];
-    var ids = Array.from(new Set(prog.map(function (p) { return p.item_id; }).concat(marks.map(function (m) { return m.item_id; }))));
+    var favIds = Object.keys(meta.prefs).filter(function (k) { return meta.prefs[k].fav; }).map(Number);
+    var ids = Array.from(new Set(prog.map(function (p) { return p.item_id; }).concat(marks.map(function (m) { return m.item_id; })).concat(favIds)));
     var items = {}; mine.forEach(function (i) { items[i.id] = i; });
     if (ids.length) ((await sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,cover").in("id", ids)).data || []).forEach(function (i) { items[i.id] = i; });
     var pm = {}; prog.forEach(function (p) { pm[p.item_id] = p; });
-    var h = "<h2>📖 أكمل القراءة</h2>" + (prog.length ? '<div class="lb-grid">' + prog.filter(function (p) { return items[p.item_id]; }).map(function (p) { return bookCard(items[p.item_id], p); }).join("") + "</div>" : '<p class="muted">لم تبدأ قراءة كتاب بعد. افتح كتاباً من «المكتبة».</p>');
+    var h = "<h2>⭐ مفضلتي</h2>" + (favIds.filter(function (id) { return items[id]; }).length ? '<div class="lb-grid">' + favIds.filter(function (id) { return items[id]; }).map(function (id) { return bookCard(items[id], pm[id]); }).join("") + "</div>" : '<p class="muted">اضغط ☆ على غلاف أي كتاب في «المكتبة» ليظهر هنا.</p>');
+    h += "<h2>📖 أكمل القراءة</h2>" + (prog.length ? '<div class="lb-grid">' + prog.filter(function (p) { return items[p.item_id]; }).map(function (p) { return bookCard(items[p.item_id], p); }).join("") + "</div>" : '<p class="muted">لم تبدأ قراءة كتاب بعد. افتح كتاباً من «المكتبة».</p>');
     h += '<h2>🔒 كتبي الخاصة</h2><p class="muted" style="margin-top:0">كتب ترفعها لنفسك فقط، لا يراها غيرك.</p>';
     if (canUpload) h += '<div class="tile">' + uploadForm("my", true) + "</div>";
     else h += '<p class="muted">رفع الكتب الخاصة غير مفعّل لحسابك. يمكنك أن تطلب من المعلم إضافة كتاب إلى المكتبة.</p>';
@@ -276,6 +292,24 @@
   }
   var _pdf = null;
   async function pdfLib() { if (_pdf) return _pdf; await KZ.loadScript("pdf.min.js"); _pdf = window.pdfjsLib; _pdf.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js"; return _pdf; }
+  // the first page of every PDF book is its cover (360x540 JPEG, like uploaded covers)
+  async function coverFromDoc(doc) {
+    var pg = await doc.getPage(1), v1 = pg.getViewport({ scale: 1 }), s = Math.max(360 / v1.width, 540 / v1.height), vp = pg.getViewport({ scale: s });
+    var c = document.createElement("canvas"); c.width = 360; c.height = 540; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 360, 540);
+    var t = document.createElement("canvas"); t.width = Math.round(vp.width); t.height = Math.round(vp.height);
+    await pg.render({ canvasContext: t.getContext("2d"), viewport: vp }).promise;
+    x.drawImage(t, (360 - t.width) / 2, 0); // a portrait page is cropped from the top (keeps the title), a wide one is centred
+    return c.toDataURL("image/jpeg", 0.8);
+  }
+  async function autoCoverFor(it, doc) {
+    try {
+      if (it.cover || (meta.prefs[it.id] && meta.prefs[it.id].cover)) return;
+      var data = await coverFromDoc(doc), r;
+      if (isT || it.owner === uid) r = await sb.from("lib_items").update({ cover: data }).eq("id", it.id);
+      else { r = await sb.from("lib_item_prefs").upsert({ user_id: uid, item_id: it.id, cover: data, updated_at: new Date().toISOString() }); meta.prefs[it.id] = Object.assign(meta.prefs[it.id] || {}, { cover: data }); }
+      if (!r.error) it.cover = data;
+    } catch (e) {}
+  }
 
   // ---------- 3) reader (PDF with bookmarks, notes and drawing; audio with resume) ----------
   var RD = null;
@@ -318,7 +352,9 @@
 
   async function pdfReader(el, it, url, pr, marks, goto, clubIds) {
     var COLORS = ["#e53935", "#1e88e5", "#43a047", "#111111", "#fdd835", "#8e24aa"];
-    var st = { page: Math.max(1, +(goto || (pr.mark && pr.mark.page) || pr.page || 1)), mark: pr.mark || null, lm: false, n: it.pages || 0, zoom: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
+    var autoProg = function () { try { return localStorage.getItem("kz-lb-auto") !== "0"; } catch (e) { return true; } };
+    var maxP = pr.max_page != null ? +pr.max_page || 0 : +pr.page || 0; // older rows had no furthest page: their last page is the best guess
+    var st = { max: maxP, page: Math.max(1, +(goto || Math.max((pr.mark && pr.mark.page) || 0, maxP) || 1)), mark: pr.mark || null, lm: false, n: it.pages || 0, zoom: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
     el.innerHTML = '<div class="lb-rtop"><button type="button" class="btn btn-ghost sm" id="rX">✕</button><strong class="lb-rt">' + esc(it.title) + '</strong>' +
       '<div class="lb-tools"><button type="button" class="btn btn-ghost sm" id="rPrev" title="الصفحة السابقة">→</button><input id="rPg" type="number" min="1" value="' + st.page + '"><span id="rN" class="muted"></span><button type="button" class="btn btn-ghost sm" id="rNext" title="الصفحة التالية">←</button>' +
       '<button type="button" class="btn btn-ghost sm" id="rZo" title="تصغير">−</button><button type="button" class="btn btn-ghost sm" id="rZi" title="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rInv" title="عكس ألوان الصفحة (أبيض ⇄ أسود)">🌓</button>' +
@@ -335,6 +371,7 @@
     function drawFlags() {
       fgs.className = "lb-fgs sp-" + spine();
       fgs.innerHTML = myFlags().filter(function (f) { return f.page === st.page; }).map(function (f) { return '<div class="lb-fl" style="top:' + (f.y * 100) + '%"><u style="border-color:' + esc(f.color) + '"></u><i data-f="' + f.id + '" style="background:' + esc(f.color) + '"></i></div>'; }).join("");
+      if (st.max && st.max === st.page) fgs.insertAdjacentHTML("beforeend", '<div class="lb-pgmax">📌 آخر تقدّم لك</div>');
       if (st.mark && st.mark.page === st.page) { fgs.insertAdjacentHTML("beforeend", '<div class="lb-fl lb-mk2" style="top:' + (st.mark.y * 100) + '%"><u></u><span data-lmx>📍 وصلتُ هنا ✕</span></div>'); var lx = fgs.querySelector("[data-lmx]"); if (lx) lx.onclick = function (e) { e.stopPropagation(); setMark(null); KZ.toast("أُزيلت علامة السطر."); }; }
       fgs.querySelectorAll("[data-f]").forEach(function (b) {
         var f = meta.flags.filter(function (x) { return x.id === +b.getAttribute("data-f"); })[0];
@@ -536,12 +573,56 @@
       st.doc = await pdfjs.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: true, disableFontFace: true }).promise;
     } catch (e) { $("#rStat").textContent = "تعذر فتح الكتاب: " + (e.message || e); return; }
     st.n = st.doc.numPages; $("#rN").textContent = "/ " + st.n; $("#rPg").max = st.n;
+    autoCoverFor(it, st.doc);
     if (!it.pages && it.owner === uid) sb.from("lib_items").update({ pages: st.n }).eq("id", it.id).then(function () {});
     ((await sb.from("lib_ink").select("page,strokes").eq("user_id", uid).eq("item_id", it.id)).data || []).forEach(function (r) { st.ink[r.page] = r.strokes || []; });
 
+    function statusTxt() { var s = $("#rStat"); if (!s || !st.n) return; s.textContent = "صفحة " + st.page + (spreadOn() && spreadSpan(st.page) === 2 ? "-" + (st.page + 1) : "") + " من " + st.n + " · " + Math.round(st.page * 100 / st.n) + "%" + (st.max ? " · 📌 آخر تقدم: ص " + st.max : ""); }
+    // ---- one tap on a word (phone / tablet / pen) -> translation. Uses the PDF's own word positions, not the DOM, so it is exact. ----
+    function wordAtTap(cx, cy) {
+      var hosts = [$("#rTL"), $("#rTL2")], H = null, hr = null, k;
+      for (k = 0; k < hosts.length; k++) { var h = hosts[k]; if (!h || !h._kzTc) continue; var rr = h.getBoundingClientRect(); if (cx >= rr.left && cx <= rr.right && cy >= rr.top && cy <= rr.bottom) { H = h; hr = rr; break; } }
+      if (!H || !window.pdfjsLib) return null;
+      var tcx = H._kzTc, items = tcx.items, vp = tcx.vp, px = cx - hr.left, py = cy - hr.top, best = null, bd = 1e9, M = pdfjsLib.Util.transform;
+      var cvs = document.createElement("canvas").getContext("2d");
+      var texts = [], offs = [], total = "";
+      items.forEach(function (itm, i) { offs[i] = total.length; texts[i] = itm.str || ""; total += (itm.str || "") + (itm.hasEOL ? "\n" : " "); });
+      items.forEach(function (itm, i) {
+        if (!itm.str || !itm.str.trim()) return; var m = M(vp.transform, itm.transform); if (Math.abs(m[1]) > 0.01) return; // horizontal text only
+        var fs = Math.hypot(m[2], m[3]) || 10, w = itm.width * tcx.scale, x = m[4], base = m[5];
+        var dx = px < x ? x - px : px > x + w ? px - x - w : 0, dy = py < base - fs ? base - fs - py : py > base + fs * 0.3 ? py - base - fs * 0.3 : 0, d = Math.hypot(dx, dy);
+        if (d < bd) { bd = d; best = { i: i, x: x, w: w, base: base, fs: fs }; }
+      });
+      if (!best || bd > 14) return null;
+      var s = texts[best.i]; cvs.font = best.fs + "px serif"; var full = cvs.measureText(s).width || 1;
+      var rel = Math.max(0, Math.min(1, (px - best.x) / (best.w || 1))), ci = 0; for (ci = 0; ci < s.length; ci++) if (cvs.measureText(s.slice(0, ci + 1)).width / full >= rel) break; ci = Math.min(s.length - 1, ci);
+      var W = /[A-Za-z'’-]/, a = ci, b = ci; if (!W.test(s.charAt(a)) && W.test(s.charAt(a - 1))) { a--; b--; } if (!W.test(s.charAt(a))) return null;
+      while (a > 0 && W.test(s.charAt(a - 1))) a--; while (b < s.length && W.test(s.charAt(b))) b++;
+      var word = s.slice(a, b).replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""); if (!/^[A-Za-z][A-Za-z'’-]{0,30}$/.test(word)) return null;
+      var x1 = best.x + best.w * (cvs.measureText(s.slice(0, a)).width / full), x2 = best.x + best.w * (cvs.measureText(s.slice(0, b)).width / full);
+      var pos = offs[best.i] + a, st0 = 0, en = total.length; for (var q = pos - 1; q >= 0; q--) if (/[.!?]/.test(total.charAt(q))) { st0 = q + 1; break; } for (var z = offs[best.i] + b; z < total.length; z++) if (/[.!?]/.test(total.charAt(z))) { en = z + 1; break; }
+      var sentence = total.slice(st0, en).replace(/\s+/g, " ").trim();
+      return { word: word, sentence: sentence, host: H, l: x1, t: best.base - best.fs, w: x2 - x1, h: best.fs * 1.25, rect: { left: hr.left + x1, right: hr.left + x2, top: hr.top + best.base - best.fs, bottom: hr.top + best.base + best.fs * 0.25 } };
+    }
+    (function () {
+      var down = null, box = stage;
+      box.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" || !e.isPrimary) return; down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+      box.addEventListener("pointerup", function (e) {
+        if (e.pointerType === "mouse" || !down) return; var d = down; down = null;
+        if (st.tool !== "none" || st.flag || st.lm || Date.now() - d.t > 450 || Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;
+        if (e.target.closest && e.target.closest("[data-f],[data-lmx]")) return;
+        var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;
+        var o = wordAtTap(e.clientX, e.clientY); if (!o) return;
+        var old = o.host.parentNode.querySelector(".lb-wh"); if (old) old.remove();
+        var hl = document.createElement("div"); hl.className = "lb-wh"; hl.style.cssText = "left:" + o.l + "px;top:" + o.t + "px;width:" + o.w + "px;height:" + o.h + "px"; o.host.parentNode.appendChild(hl); setTimeout(function () { hl.remove(); }, 3500);
+        if (KZ.transPop) KZ.transPop(o.rect, o.word, { sentence: o.sentence });
+      });
+    })();
     async function textLayer(pgObj, scale, host, cvEl) {
       if (!host) return; host.innerHTML = ""; host.style.width = cvEl.style.width; host.style.height = cvEl.style.height;
-      try { var tc = await pgObj.getTextContent(), vpT = pgObj.getViewport({ scale: scale }); if (window.pdfjsLib && pdfjsLib.renderTextLayer) { var tk = pdfjsLib.renderTextLayer({ textContentSource: tc, container: host, viewport: vpT, textDivs: [] }); await tk.promise; } } catch (e) {}
+      host.style.setProperty("--scale-factor", String(scale)); // pdf.js 3.x positions every word with calc(var(--scale-factor) * ...): without it the words drift away from the picture
+      try { var tc = await pgObj.getTextContent(), vpT = pgObj.getViewport({ scale: scale });
+        host._kzTc = { items: tc.items, scale: scale, vp: vpT }; // kept for tap-to-translate (own geometry, independent of the DOM) if (window.pdfjsLib && pdfjsLib.renderTextLayer) { var tk = pdfjsLib.renderTextLayer({ textContentSource: tc, container: host, viewport: vpT, textDivs: [] }); await tk.promise; } } catch (e) {}
     }
     async function renderSecond(W, dpr, vp1) {
       var box2 = $("#rPgBox2"), b = bk();
@@ -572,7 +653,7 @@
       await textLayer(pg, sc, $("#rTL"), cv);
       await renderSecond(W, dpr, vp1);
       drawInk(); markState(); drawFlags(); if (snap) flipAnim(snap, fdir); if (spreadOn() && prevPg && prevPg !== st.page && flipOn()) { var newH = spreadHalves(); if (!(oldH && newH && kzTurnSpread(el, oldH, newH, (st.page > prevPg) === !!st._rev, flipSound))) { flipSound(); try { stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 320 }); } catch (e) {} } } if (st._goY != null) flashLine();
-      $("#rStat").textContent = "صفحة " + st.page + (spreadOn() && spreadSpan(st.page) === 2 ? "-" + (st.page + 1) : "") + " من " + st.n + " · " + Math.round(st.page * 100 / st.n) + "%";
+      statusTxt();
       st.rendering = false; save(false);
       if (st.again) { st.again = false; render(); }
     }
@@ -604,8 +685,23 @@
     function saveInk() { clearTimeout(inkT); inkT = setTimeout(flushInk, 900); }
     async function flushInk() { var ps = Object.keys(st.dirty); st.dirty = {}; for (var i = 0; i < ps.length; i++) { var p = +ps[i], s = st.ink[p] || []; if (s.length) await sb.from("lib_ink").upsert({ user_id: uid, item_id: it.id, page: p, strokes: s, updated_at: new Date().toISOString() }); else await sb.from("lib_ink").delete().eq("user_id", uid).eq("item_id", it.id).eq("page", p); } }
     var lastSaved = 0;
-    function save(force) { if (!force && st.page === lastSaved) return; lastSaved = st.page; sb.from("lib_progress").upsert({ user_id: uid, item_id: it.id, page: st.page, pages: st.n, updated_at: new Date().toISOString() }).then(function () {}); syncClubs(clubIds, st.page); if (force) flushInk(); }
+    // progress = the FURTHEST page reached. Going back (or jumping to a sticky note) never lowers it.
+    function save(force) {
+      var grew = false; if (autoProg() && st.page > st.max) { st.max = st.page; grew = true; }
+      if (!force && st.page === lastSaved && !grew) return; lastSaved = st.page;
+      sb.from("lib_progress").upsert({ user_id: uid, item_id: it.id, page: st.page, max_page: st.max || st.page, pages: st.n, updated_at: new Date().toISOString() }).then(function () {}); if (grew) { updMax(); } syncClubs(clubIds, st.page); if (force) flushInk(); }
     RD.save = save;
+    // ---- furthest-page progress: button "آخر تقدم", auto / manual saving ----
+    $("#rLm").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rMx" title="اذهب إلى آخر صفحة وصلتَ إليها">📌 آخر تقدم</button><button type="button" class="btn btn-ghost sm" id="rAu" title="حفظ التقدم: تلقائي أو يدوي"></button>');
+    function updMax() { var b = $("#rMx"); if (b) b.textContent = "📌 آخر تقدم" + (st.max ? " (ص " + st.max + ")" : ""); var a = $("#rAu"); if (a) { a.textContent = autoProg() ? "💾 تلقائي" : "💾 يدوي"; a.classList.toggle("on", autoProg()); } statusTxt(); drawFlags(); if (!$("#rSide").hidden) side(); }
+    $("#rMx").onclick = function () { if (!st.max) { KZ.toast("لم تتقدّم في هذا الكتاب بعد."); return; } st.page = st.max; render(); };
+    $("#rAu").onclick = function () {
+      if (autoProg()) { try { localStorage.setItem("kz-lb-auto", "0"); } catch (e) {} KZ.toast("الحفظ يدوي الآن: اضغط «📌 احفظ تقدمي» حين تريد."); }
+      else { try { localStorage.setItem("kz-lb-auto", "1"); } catch (e) {} KZ.toast("الحفظ تلقائي: كل صفحة أبعد تُحفظ وحدها."); save(false); }
+      updMax(); manualBtn();
+    };
+    function manualBtn() { var m = $("#rSv"); if (autoProg()) { if (m) m.remove(); return; } if (!m) { $("#rAu").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rSv" title="احفظ هذه الصفحة آخر تقدّم لك">📌 احفظ تقدمي</button>'); $("#rSv").onclick = function () { st.max = st.page; sb.from("lib_progress").upsert({ user_id: uid, item_id: it.id, page: st.page, max_page: st.max, pages: st.n, updated_at: new Date().toISOString() }).then(function () {}); updMax(); KZ.toast("📌 حُفظ تقدّمك عند صفحة " + st.max); }; } }
+    updMax(); manualBtn();
     function setTool(t) { st.tool = st.tool === t ? "none" : t; ink.style.pointerEvents = st.tool === "none" ? "none" : "auto"; ink.style.cursor = st.tool === "eraser" ? "cell" : st.tool === "none" ? "default" : "crosshair"; el.querySelectorAll("[data-tool]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tool") === st.tool); }); }
     el.querySelectorAll("[data-tool]").forEach(function (b) { b.onclick = function () { setTool(b.getAttribute("data-tool")); }; });
     el.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { st.color = b.getAttribute("data-c"); el.querySelectorAll("[data-c]").forEach(function (x) { x.classList.toggle("on", x === b); }); if (st.tool === "none" || st.tool === "eraser") setTool("pen"); }; });
@@ -636,6 +732,7 @@
       var s = $("#rSide"); marks.sort(function (a, b) { return a.page - b.page; });
       s.innerHTML = '<div class="row" style="border:0"><strong>📑 علاماتي وملاحظاتي</strong><button type="button" class="btn btn-ghost sm" id="sdX">✕</button></div>' + (marks.length ? marks.map(function (m) { return '<div class="lb-mk"><button type="button" class="btn btn-ghost sm" data-j="' + m.page + '">' + (m.kind === "note" ? "📝" : "🔖") + " ص " + m.page + "</button>" + (m.body ? '<div class="lb-mkb">' + esc(m.body) + "</div>" : "") + '<button type="button" class="btn btn-ghost sm" data-dm="' + m.id + '" aria-label="حذف">🗑</button></div>'; }).join("") : '<p class="muted">لا علامات بعد.</p>') +
         (Object.keys(st.ink).filter(function (p) { return (st.ink[p] || []).length; }).length ? '<p class="muted">✏️ صفحات فيها رسوماتك: ' + Object.keys(st.ink).filter(function (p) { return (st.ink[p] || []).length; }).map(function (p) { return '<a href="#" data-jp="' + p + '">' + p + "</a>"; }).join("، ") + "</p>" : "");
+      if (st.max) s.querySelector(".row").insertAdjacentHTML("afterend", '<div class="lb-mk" style="display:block"><button type="button" class="btn btn-ghost sm" data-j="' + st.max + '" style="border-inline-start:8px solid #D4AF37">📌 آخر تقدم: ص ' + st.max + "</button></div>");
       var fl = flagList(), tn = function (f) { var t = meta.types.filter(function (x) { return x.id === f.type_id; })[0]; return t ? t.name : ""; };
       s.querySelector(".row").insertAdjacentHTML("afterend", '<div class="lb-mk" style="display:block"><strong>🏷 اللواصق (' + fl.length + ')</strong> <button type="button" class="btn btn-ghost sm" id="sdFp">◀ السابق</button><button type="button" class="btn btn-ghost sm" id="sdFn">التالي ▶</button></div>' + (fl.length ? fl.map(function (f) { return '<div class="lb-mk"><button type="button" class="btn btn-ghost sm" data-fj="' + f.id + '" style="border-inline-start:8px solid ' + esc(f.color) + '">🏷 ص ' + f.page + '</button><div class="lb-mkb"><b>' + esc(tn(f)) + '</b>' + (f.note ? " · " + esc(f.note) : "") + '</div></div>'; }).join("") : '<p class="muted">لا لواصق بعد. استعمل زر «🏷 لاصق» ثم اضغط على السطر.</p>') + '<hr style="border:0;border-top:1px solid var(--line)">');
       s.querySelectorAll("[data-fj]").forEach(function (b) { b.onclick = function () { var f = fl.filter(function (x) { return x.id === +b.getAttribute("data-fj"); })[0]; if (f) jumpFlag(f); }; });
@@ -843,7 +940,9 @@
     var items = r[0].data || [], clubs = r[1].data || [], reqs = r[2].data || [], who = {}; (r[3].data || []).forEach(function (p) { who[p.id] = p.full_name; });
     var pl = items.filter(function (i) { return i.kind === "link" && i.status === "pending"; }), pc = clubs.filter(function (c) { return c.status === "pending"; }), pr = reqs.filter(function (q) { return q.status === "pending"; });
     var files = items.filter(function (i) { return i.kind !== "link"; }), used = files.reduce(function (t, i) { return t + (i.file_size || 0); }, 0);
+    var noCov = items.filter(function (i) { return i.kind === "pdf" && !i.cover && i.file_path; });
     var h = '<div class="tile">' + uploadForm("ad", false) + "</div>" +
+      '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🖼 أغلفة الكتب من صفحاتها الأولى</h3><p class="muted" style="margin-top:0">الصفحة الأولى من كل كتاب تصبح غلافه تلقائياً. الكتب التي وضعتَ لها غلافاً بنفسك لا تتغير. كتب بلا غلاف الآن: <b>' + noCov.length + '</b></p><div class="btns"><button type="button" class="btn btn-primary" id="cvAuto"' + (noCov.length ? "" : " disabled") + '>🖼 اصنع الأغلفة الآن</button><span class="muted" id="cvAutoM"></span></div></div>' +
       '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🔗 روابط بانتظار الموافقة (' + pl.length + ")</h3>" + (pl.length ? pl.map(function (l) { return '<div class="row" data-li="' + l.id + '"><div><strong>' + esc(l.title) + '</strong> <span class="muted">' + esc((LT[l.link_type] || LT.other)[1]) + " · من " + esc(who[l.owner] || "") + '</span><div><a href="' + esc(l.url) + '" target="_blank" rel="noopener" dir="ltr">' + esc(l.url.slice(0, 80)) + "</a></div>" + (l.description ? '<div class="muted">' + esc(l.description) + "</div>" : "") + '</div><div class="btns"><button type="button" class="btn btn-primary sm" data-ok>✅ نشر</button><button type="button" class="btn btn-ghost sm" data-no>رفض</button></div></div>'; }).join("") : '<p class="muted">لا شيء.</p>') + "</div>" +
       '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">👥 نوادٍ بانتظار الموافقة (' + pc.length + ")</h3>" + (pc.length ? pc.map(function (c) { return '<div class="row" data-ci="' + c.id + '"><div><strong>' + esc(c.title) + '</strong> <span class="muted">من ' + esc(who[c.created_by] || "") + (c.schedule ? " · " + esc(c.schedule) : "") + "</span>" + (c.description ? '<div class="muted">' + esc(c.description) + "</div>" : "") + '</div><div class="btns"><button type="button" class="btn btn-primary sm" data-ok>✅ موافقة</button><button type="button" class="btn btn-ghost sm" data-no>رفض</button><a class="btn btn-ghost sm" href="#club=' + c.id + '">عرض</a></div></div>'; }).join("") : '<p class="muted">لا شيء.</p>') + "</div>" +
       '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">📝 طلبات الكتب (' + pr.length + ")</h3>" + (reqs.length ? reqs.slice(0, 60).map(function (q) { return '<div class="row" data-ri="' + q.id + '"><div><strong>' + esc(q.title) + "</strong>" + (q.author ? " — " + esc(q.author) : "") + (q.for_club ? " 👥" : "") + ' <span class="muted">من ' + esc(who[q.user_id] || "") + "</span>" + (q.note ? '<div class="muted">' + esc(q.note) + "</div>" : "") + "</div>" + (q.status === "pending" ? '<div class="btns"><button type="button" class="btn btn-primary sm" data-ok>✔ أُضيف</button><button type="button" class="btn btn-ghost sm" data-no>رفض</button></div>' : '<span class="badge ' + (q.status === "done" ? "ok" : "bad") + '">' + (q.status === "done" ? "أُضيف" : "رُفض") + "</span>") + "</div>"; }).join("") : '<p class="muted">لا طلبات.</p>') + "</div>" +
@@ -852,6 +951,20 @@
       '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🗂 الأقسام</h3>' + sections.map(function (s) { return '<div class="row" data-si="' + s.id + '"><input data-n value="' + esc(s.name) + '" style="flex:1"><input data-p type="number" value="' + s.pos + '" style="width:70px"><label class="lb-ck"><input type="checkbox" data-a' + (s.active ? " checked" : "") + '> ظاهر</label><button type="button" class="btn btn-ghost sm" data-sv>حفظ</button></div>'; }).join("") + '<div class="lb-bar"><input id="nsN" placeholder="قسم جديد"><button type="button" class="btn btn-ghost sm" id="nsA">إضافة</button></div></div>';
     v.innerHTML = h;
     bindUpload(v, "ad", false, vAdmin);
+    v.querySelector("#cvAuto").onclick = async function () {
+      var btn = this, msg = v.querySelector("#cvAutoM"), ok = 0, bad = 0; btn.disabled = true;
+      var pdfjs = await pdfLib();
+      for (var k = 0; k < noCov.length; k++) {
+        var i = noCov[k]; msg.textContent = "جارٍ العمل… " + (k + 1) + " من " + noCov.length + " (نجح " + ok + ")";
+        try {
+          var su = await sb.storage.from("library").createSignedUrl(i.file_path, 600); if (su.error) throw su.error;
+          var d = await pdfjs.getDocument({ url: su.data.signedUrl, disableFontFace: true, disableAutoFetch: true, rangeChunkSize: 262144 }).promise;
+          var data = await coverFromDoc(d); d.destroy();
+          var r = await sb.from("lib_items").update({ cover: data }).eq("id", i.id); if (r.error) throw r.error; ok++;
+        } catch (e) { bad++; }
+      }
+      msg.textContent = "انتهى: " + ok + " غلاف جديد" + (bad ? " · تعذّر " + bad : ""); KZ.toast("🖼 تمت الأغلفة ✔");
+    };
     var note = function (t) { return prompt(t) || null; };
     v.querySelectorAll("[data-li]").forEach(function (row) { var id = +row.getAttribute("data-li");
       row.querySelector("[data-ok]").onclick = async function () { await sb.from("lib_items").update({ status: "approved" }).eq("id", id); KZ.toast("نُشر ✔"); vAdmin(); };
@@ -903,7 +1016,8 @@
       ".lb-tip{position:fixed;z-index:3000;background:#0B1F44;color:#fff;border:2px solid #FFC93C;border-radius:10px;padding:6px 10px;font-size:.85rem;white-space:pre-line;max-width:260px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}",
       ".lb-covedit{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.lb-covedit .lb-book{flex:none}.lb-covedit .form{flex:1;min-width:200px}",
       ".lb-fgs{position:absolute;inset:0;pointer-events:none;z-index:3}.lb-fl{position:absolute;left:0;right:0;height:0}.lb-fl u{position:absolute;left:0;right:0;top:0;border-top:2px dashed #888;opacity:.55}.lb-fl i{position:absolute;top:-9px;width:34px;height:18px;pointer-events:auto;cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,.4)}.sp-left .lb-fl i{right:-32px;border-radius:0 6px 6px 0}.sp-right .lb-fl i{left:-32px;border-radius:6px 0 0 6px}",
-      ".lb-tl{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:1;-webkit-user-select:text;user-select:text;text-align:initial}.lb-tl span,.lb-tl br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}.lb-tl ::selection{background:rgba(60,120,255,.35);color:transparent}.lb-tl span.markedContent{top:0;height:0}",
+      ".lb-fav{position:absolute;top:2px;inset-inline-start:2px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.15rem;cursor:pointer;line-height:1}.lb-fav.on{background:#D4AF37;color:#0B1F44}.lb-cov{position:relative}.lb-wh{position:absolute;background:rgba(212,175,55,.38);border-radius:3px;pointer-events:none;z-index:4;box-shadow:0 0 0 2px rgba(212,175,55,.7)}.lb-pgmax{position:absolute;top:6px;inset-inline-start:6px;background:#D4AF37;color:#0B1F44;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.35)}#bkFav.on{outline:2px solid #D4AF37}",
+      ".lb-tl{-webkit-text-size-adjust:none;text-size-adjust:none;position:absolute;inset:0;overflow:hidden;line-height:1;z-index:1;-webkit-user-select:text;user-select:text;text-align:initial}.lb-tl span,.lb-tl br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}.lb-tl ::selection{background:rgba(60,120,255,.35);color:transparent}.lb-tl span.markedContent{top:0;height:0}",
       ".lb-mk2 u{border-top:3px solid #FFC93C!important;opacity:1!important;box-shadow:0 0 12px rgba(255,201,60,.8)}.lb-mk2 span{position:absolute;inset-inline-end:6px;top:-26px;background:#0B1F44;color:#F8F4E9;padding:2px 9px;border-radius:8px;font-size:.8rem;pointer-events:auto;cursor:pointer;white-space:nowrap}",
       ".lb-flash u{border-top:4px solid #FFC93C;opacity:1;animation:lbf .8s ease-in-out infinite alternate;box-shadow:0 0 14px rgba(255,201,60,.9)}@keyframes lbf{from{opacity:.25}to{opacity:1}}",
       ".lb-sws{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lb-sw{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--line);border-radius:30px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.lb-sw i{width:16px;height:16px;border-radius:4px;display:block}.lb-sw.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}",
