@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxj56zvk">
-<link rel="stylesheet" href="app.css?v=mxj56zvk">
+<link rel="stylesheet" href="site.css?v=mxjcn4kk">
+<link rel="stylesheet" href="app.css?v=mxjcn4kk">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxj56zvk"></script>
-<script src="portal-i18n.js?v=mxj56zvk"></script>
-<script src="i18n.js?v=mxj56zvk"></script>
+<script src="app.js?v=mxjcn4kk"></script>
+<script src="portal-i18n.js?v=mxjcn4kk"></script>
+<script src="i18n.js?v=mxjcn4kk"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -79,13 +79,13 @@
     ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
-    ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
+    ["🎓", "الشهادات والمدفوعات", ["certs", "payments", "refunds"]],
     ["🎨", "الموقع والتصميم", ["placetext", "designer", "texts", "courses", "themes", "features"]],
     ["⚙️", "الإعدادات", ["settings", "devices", "staff", "audit"]]
   ];
   var TNAME = {}; TABS.forEach(function (t) { TNAME[t[0]] = t[1]; });
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
-  TNAME.autoexcl = "🚫 الاستثناء التلقائي"; TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
+  TNAME.refunds = "↩️ الحجز والاسترداد"; TNAME.autoexcl = "🚫 الاستثناء التلقائي"; TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
@@ -2688,6 +2688,30 @@
     load();
   }
   if (!window.__kzExclBound) { window.__kzExclBound = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".kz-excl"); if (!b) return; e.preventDefault(); exclDialog(b.getAttribute("data-k"), Number(b.getAttribute("data-i")), b.getAttribute("data-t")); }); }
+
+  // ================= New-student booking policy: waiting for payment, refunds, class-started flags =================
+  VIEWS.refunds = async function () {
+    var view = $("view"); view.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    var started = (await sb.rpc("started_levels")).data || [];
+    var rf = (await sb.from("refund_requests").select("*").order("created_at", { ascending: false }).limit(100)).data || [];
+    var pend = (await sb.from("profiles").select("id,full_name,username,phone,level,pay_status,decide_started_at,decide_until,created_at").eq("role", "student").eq("status", "pending").order("created_at", { ascending: false })).data || [];
+    var ids = pend.map(function (p) { return p.id; }), pr = ids.length ? ((await sb.from("payment_requests").select("user_id,status,kind").in("user_id", ids)).data || []) : [], paidSet = {};
+    pr.forEach(function (x) { if (x.kind === "receipt" && x.status !== "rejected") paidSet[x.user_id] = 1; });
+    var uids = rf.map(function (r) { return r.user_id; }), nm = {};
+    if (uids.length) ((await sb.from("profiles").select("id,full_name,username").in("id", uids)).data || []).forEach(function (p) { nm[p.id] = p; });
+    var LV = ["A1", "A2", "B1", "B2", "C1"], MT = { kuraimi: "بنك الكريمي", wahida: "حوالة موحدة" }, ST = { pending: "⏳ بانتظارك", done: "✅ تم التحويل", rejected: "❌ مرفوض" };
+    function dlOf(p) { if (!p.decide_started_at) return null; return new Date(p.decide_until || (new Date(p.decide_started_at).getTime() + 48 * 3600000)); }
+    view.innerHTML = '<h1>↩️ الحجز والاسترداد</h1>' +
+      '<div class="tile"><h2 style="margin-top:0">🚀 إعلان بدء الحصص لكل مستوى</h2><p class="muted" style="margin-top:0">بعد أن تعلن بدء حصص مستوى، <b>يُمنع استرداد المبلغ</b> لطلابه. فعّل المستوى فقط عند الإعلان الفعلي. وقبل ذلك يستطيع من دفع ولم تنعقد حصته خلال أسبوع أن يطلب الاسترداد.</p><div class="btns">' +
+      LV.map(function (l) { var on = started.indexOf(l) >= 0; return '<button type="button" class="btn ' + (on ? "btn-primary" : "btn-ghost") + '" data-st="' + l + '" data-on="' + (on ? 1 : 0) + '">' + l + (on ? " ✅ بدأت" : " لم تبدأ") + "</button>"; }).join("") + "</div></div>" +
+      '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">↩️ طلبات الاسترداد (' + rf.filter(function (r) { return r.status === "pending"; }).length + ' بانتظارك)</h2>' +
+      (rf.length ? rf.map(function (r) { var w = nm[r.user_id] || {}; return '<div class="row" data-rf="' + r.id + '" style="align-items:flex-start"><div><strong>' + esc(w.full_name || "طالب") + '</strong> <span class="badge">' + esc(r.level || "") + '</span> <b>' + ST[r.status] + '</b><div>' + esc(MT[r.method]) + ' · ' + esc(r.holder_name) + ' · <span dir="ltr">' + esc(r.account_no) + '</span>' + (r.phone ? ' · <span dir="ltr">' + esc(r.phone) + "</span>" : "") + '</div>' + (r.note ? '<div class="muted">' + esc(r.note) + "</div>" : "") + (r.teacher_note ? '<div class="muted">ملاحظتك: ' + esc(r.teacher_note) + "</div>" : "") + '<div class="muted" style="font-size:.8rem">' + new Date(r.created_at).toLocaleDateString("ar") + '</div></div><div class="btns">' + (r.status === "pending" ? '<button type="button" class="btn btn-primary sm" data-d="done">✅ تم التحويل</button><button type="button" class="btn btn-ghost sm" data-d="rejected">رفض</button>' : "") + "</div></div>"; }).join("") : '<p class="muted">لا طلبات.</p>') + "</div>" +
+      '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">⏳ الطلاب الجدد المنتظرون للدفع (' + pend.length + ')</h2><p class="muted" style="margin-top:0">من لم يدفع خلال 48 ساعة من أول دخول له يُحذف حسابه تلقائياً. تستطيع تمديد مهلة من يتعهد بالدفع.</p>' +
+      (pend.length ? pend.map(function (p) { var d = dlOf(p), paid = paidSet[p.id] || p.pay_status === "paid" || p.pay_status === "delayed"; return '<div class="row" data-u="' + p.id + '"><div><strong>' + esc(p.full_name || p.username) + '</strong> <span class="badge">' + esc(p.level || "") + '</span><div class="muted">' + (paid ? "✅ دفع أو أُجّل" : d ? "⏳ ينتهي: " + d.toLocaleString("ar") : "لم يسجّل الدخول بعد") + '</div></div><div class="btns"><button type="button" class="btn btn-ghost sm" data-x="1">+ يوم</button><button type="button" class="btn btn-ghost sm" data-x="3">+ 3 أيام</button></div></div>'; }).join("") : '<p class="muted">لا أحد.</p>') + "</div>";
+    view.querySelectorAll("[data-st]").forEach(function (b) { b.onclick = async function () { var on = b.getAttribute("data-on") !== "1", l = b.getAttribute("data-st"); if (on && !confirm("إعلان بدء حصص " + l + " يمنع استرداد المبلغ لطلاب هذا المستوى. متأكد؟")) return; var r = await sb.rpc("teacher_set_started", { p_level: l, p_on: on }); if (r.error) { alert("تعذر الحفظ: " + r.error.message); return; } VIEWS.refunds(); }; });
+    view.querySelectorAll("[data-rf] [data-d]").forEach(function (b) { b.onclick = async function () { var row = b.closest("[data-rf]"), note = prompt(b.getAttribute("data-d") === "done" ? "ملاحظة للطالب (اختياري)، مثل رقم الحوالة:" : "سبب الرفض (اختياري):"); if (note === null) return; var r = await sb.rpc("teacher_decide_refund", { p_id: Number(row.getAttribute("data-rf")), p_status: b.getAttribute("data-d"), p_note: note || null }); if (r.error) { alert("تعذر الحفظ: " + r.error.message); return; } VIEWS.refunds(); }; });
+    view.querySelectorAll("[data-u] [data-x]").forEach(function (b) { b.onclick = async function () { var r = await sb.rpc("teacher_extend_decision", { p_user: b.closest("[data-u]").getAttribute("data-u"), p_days: Number(b.getAttribute("data-x")) }); if (r.error) { alert("تعذر التمديد: " + r.error.message); return; } KZ.toast("تم التمديد ✔"); VIEWS.refunds(); }; });
+  };
 
   // ================= Automatic exclusion from general broadcasts (status + note tags) =================
   VIEWS.autoexcl = async function () {
