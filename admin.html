@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxj15s52">
-<link rel="stylesheet" href="app.css?v=mxj15s52">
+<link rel="stylesheet" href="site.css?v=mxj4y5hu">
+<link rel="stylesheet" href="app.css?v=mxj4y5hu">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxj15s52"></script>
-<script src="portal-i18n.js?v=mxj15s52"></script>
-<script src="i18n.js?v=mxj15s52"></script>
+<script src="app.js?v=mxj4y5hu"></script>
+<script src="portal-i18n.js?v=mxj4y5hu"></script>
+<script src="i18n.js?v=mxj4y5hu"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -78,14 +78,14 @@
   var GROUPS = [
     ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
-    ["💬", "التواصل والمهام", ["notices", "dtasks", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
+    ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments"]],
     ["🎨", "الموقع والتصميم", ["placetext", "designer", "texts", "courses", "themes", "features"]],
     ["⚙️", "الإعدادات", ["settings", "devices", "staff", "audit"]]
   ];
   var TNAME = {}; TABS.forEach(function (t) { TNAME[t[0]] = t[1]; });
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
-  TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
+  TNAME.autoexcl = "🚫 الاستثناء التلقائي"; TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
@@ -2682,6 +2682,30 @@
     load();
   }
   if (!window.__kzExclBound) { window.__kzExclBound = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".kz-excl"); if (!b) return; e.preventDefault(); exclDialog(b.getAttribute("data-k"), Number(b.getAttribute("data-i")), b.getAttribute("data-t")); }); }
+
+  // ================= Automatic exclusion from general broadcasts (status + note tags) =================
+  VIEWS.autoexcl = async function () {
+    var view = $("view"); view.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    var st = {}; ((await sb.from("teacher_settings").select("key,value").in("key", ["excl_pending", "excl_words"])).data || []).forEach(function (r) { st[r.key] = r.value; });
+    var pend = (st.excl_pending == null ? "1" : st.excl_pending) === "1", words = st.excl_words || "";
+    var lst = (await sb.rpc("teacher_excluded_list")).data || [];
+    var sug = ["غير مقبول", "طالب جديد", "قيد الانتظار", "لم يدفع", "متوقف"];
+    view.innerHTML = '<h1>🚫 الاستثناء التلقائي من الرسائل العامة</h1>' +
+      '<div class="tile"><p style="margin-top:0">الطالب المستثنى <strong>لا تصله</strong> الإعلانات والتنبيهات والمهام والاستفتاءات والحصص المباشرة العامة (الموجّهة للجميع أو لمستوى أو لمجموعة). وتصله الرسائل الموجّهة له وحده، وتنبيهات «الطلاب الجدد».</p>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="axP"' + (pend ? " checked" : "") + '> استثناء <strong>الطلاب الجدد</strong> (الذين لم تقبلهم بعد) دائماً</label>' +
+      '<label for="axW"><strong>أوسمة الاستثناء</strong> (كلمة أو عبارة في ملاحظاتك الخاصة عن الطالب، افصل بينها بفاصلة أو سطر جديد):</label>' +
+      '<textarea id="axW" rows="4" style="width:100%" placeholder="مثال: غير مقبول">' + esc(words) + '</textarea>' +
+      '<div style="margin:6px 0">أمثلة: ' + sug.map(function (s) { return '<button type="button" class="btn btn-ghost sm" data-s="' + esc(s) + '">+ ' + esc(s) + "</button> "; }).join("") + "</div>" +
+      '<p class="muted" style="margin:6px 0">كيف أضع وسماً لطالب؟ من «الطلاب» اضغط «📝 ملاحظات» عند الطالب واكتب فيها الكلمة نفسها (مثل: غير مقبول). وكل طالب في ملاحظاته هذه الكلمة يُستثنى تلقائياً، وإذا حذفتها يعود فوراً.</p>' +
+      '<div class="btns"><button class="btn btn-primary" id="axSave" type="button">حفظ</button> <span id="axMsg" class="muted"></span></div></div>' +
+      '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">المستثنون الآن (' + lst.length + ')</h2>' +
+      (lst.length ? lst.map(function (x) { return '<div class="row"><div><strong>' + esc(x.full_name || x.username) + '</strong> <span class="muted">' + esc(x.level || "") + " · " + esc(x.status) + '</span></div><span class="badge">' + esc(x.why) + "</span></div>"; }).join("") : '<p class="muted">لا أحد.</p>') + "</div>";
+    view.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { var t = $("axW"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + b.getAttribute("data-s"); }; });
+    $("axSave").onclick = async function () {
+      var r1 = await sb.from("teacher_settings").upsert({ key: "excl_pending", value: $("axP").checked ? "1" : "0" }), r2 = await sb.from("teacher_settings").upsert({ key: "excl_words", value: $("axW").value.trim() });
+      var m = $("axMsg"); if (r1.error || r2.error) { m.textContent = "تعذر الحفظ: " + ((r1.error || r2.error).message); m.style.color = "#c62828"; return; }
+      KZ.toast("تم الحفظ ✔"); VIEWS.autoexcl(); };
+  };
 
   // ================= Notices with an action button =================
   VIEWS.notices = async function () {
