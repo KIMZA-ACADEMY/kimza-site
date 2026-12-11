@@ -1056,8 +1056,17 @@
   var POS = { noun: "اسم", verb: "فعل", adjective: "صفة", adverb: "ظرف / حال", interjection: "أداة تعجّب", preposition: "حرف جر", conjunction: "أداة ربط", pronoun: "ضمير", determiner: "محدِّد", exclamation: "تعجّب", article: "أداة تعريف", numeral: "عدد", abbreviation: "اختصار", prefix: "سابقة", suffix: "لاحقة", phrase: "عبارة", "phrasal verb": "فعل مركّب", contraction: "اختصار", particle: "أداة" };
   function spBtn(t) { return ' <button type="button" data-sp="' + KZ.esc(t) + '" aria-label="استمع" title="استمع" style="border:0;background:none;cursor:pointer;font-size:1rem;padding:0 2px">🔊</button>'; }
   KZ.spBtn = spBtn;
+  // pop-ups: text colour is chosen from the REAL background colour, so it is always readable (dark bg -> light text, light bg -> dark text)
+  (function () { var st = document.createElement("style"); st.textContent = "#kzTr button,#kzLk button{color:inherit}#kzTr .muted,#kzLk .muted{color:inherit;opacity:.78}#kzTr a,#kzLk a{color:var(--kzc)}"; document.head.appendChild(st); })();
+  KZ.fitContrast = function (d) {
+    try {
+      var m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(d).backgroundColor || ""), c = m ? m[1].split(",").map(function (x) { return parseFloat(x); }) : [255, 255, 255];
+      var L = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, lum = 0.2126 * L(c[0]) + 0.7152 * L(c[1]) + 0.0722 * L(c[2]);
+      var dark = lum < 0.4; d.style.color = dark ? "#F8F4E9" : "#14171f"; d.style.setProperty("--kzc", dark ? "#F4D98A" : "#0B1F44"); d.style.borderColor = dark ? "#F4D98A" : "#D4AF37";
+    } catch (e) {}
+  };
   KZ.lookupHtml = function (o) {
-    var h = o.ar ? '<div style="font-size:1.25rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(o.ar) + "</div>" : '<div class="muted">لم أجد ترجمة لهذه الكلمة.</div>';
+    var h = o.ar ? '<div style="font-size:1.25rem;font-weight:800;color:var(--kzc,#0B1F44);direction:rtl">' + KZ.esc(o.ar) + "</div>" : '<div class="muted">لم أجد ترجمة لهذه الكلمة.</div>';
     if (o.syn && o.syn.length) h += '<div style="margin-top:8px"><b style="font-size:.8rem">مرادفات</b><div dir="ltr" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px">' + o.syn.map(function (x) { return '<span style="border:1px solid #D4AF37;border-radius:999px;padding:1px 9px;font-size:.82rem">' + KZ.esc(x) + "</span>"; }).join("") + "</div></div>";
     var us = (o.uses && o.uses.length) ? o.uses : (o.def ? [{ pos: "", def: o.def, ex: o.ex }] : []);
     if (us.length) h += '<div style="margin-top:8px"><b style="font-size:.8rem">الاستخدامات</b>' + us.map(function (u) { var pa = POS[(u.pos || "").toLowerCase()]; return '<div style="margin-top:6px;font-size:.85rem">' + (u.pos ? '<span style="font-weight:700">' + (pa ? KZ.esc(pa) + " · " : "") + '<i dir="ltr" style="opacity:.75;font-weight:400">' + KZ.esc(u.pos) + "</i></span>" : "") + '<div dir="ltr">' + KZ.esc(u.def) + '</div><div data-t="' + KZ.esc(u.def) + '" style="direction:rtl;opacity:.85"></div>' + (u.ex ? '<div dir="ltr" style="opacity:.85">“' + KZ.esc(u.ex) + "”" + spBtn(u.ex) + '</div><div data-t="' + KZ.esc(u.ex) + '" style="direction:rtl;opacity:.8"></div>' : "") + "</div>"; }).join("") + "</div>";
@@ -1076,7 +1085,7 @@
     var d = document.createElement("div"); d.id = "kzLk"; d.setAttribute("role", "dialog");
     d.style.cssText = "position:fixed;z-index:10000;max-width:min(340px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:12px 14px;font-size:.95rem;line-height:1.5";
     d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.15rem">' + KZ.esc(w) + '</strong><span><button type="button" id="kzLkS" aria-label="نطق" style="border:0;background:none;cursor:pointer;font-size:1.1rem">🔊</button><button type="button" id="kzLkX" aria-label="إغلاق" style="border:0;background:none;cursor:pointer;font-size:1.1rem">✕</button></span></div><div id="kzLkB" class="muted">جارٍ البحث...</div>';
-    d._t = Date.now(); document.body.appendChild(d);
+    d._t = Date.now(); document.body.appendChild(d); KZ.fitContrast(d);
     var x = Math.min(window.innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.bottom + 8; if (y + d.offsetHeight > window.innerHeight - 10) y = Math.max(10, rect.top - d.offsetHeight - 8);
     d.style.left = x + "px"; d.style.top = y + "px";
     document.getElementById("kzLkX").onclick = function () { d.remove(); };
@@ -2749,7 +2758,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     d.style.cssText = "position:fixed;z-index:10000;max-width:min(360px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
     d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>' +
       (opts && opts.sentence && opts.sentence !== txt ? '<button type="button" id="kzTrSen" style="margin-top:8px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer">🔤 ترجم الجملة كاملة</button>' : "");
-    d.style.touchAction = "manipulation"; d._t = Date.now(); document.body.appendChild(d);
+    d.style.touchAction = "manipulation"; d._t = Date.now(); document.body.appendChild(d); KZ.fitContrast(d);
     var sb2 = document.getElementById("kzTrSen"); if (sb2) sb2.onclick = function () { popT(rect, opts.sentence); };
     var x = Math.min(innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.top - d.offsetHeight - 8; if (y < 10) y = rect.bottom + 8;
     d.style.left = x + "px"; d.style.top = y + "px";
@@ -2765,7 +2774,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     try { new MutationObserver(function () { var r = d.getBoundingClientRect(); if (r.bottom > innerHeight - 10) d.style.top = Math.max(10, innerHeight - 10 - d.offsetHeight) + "px"; }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
     if (!single && txt.split(" ").length >= 3) analyseSentence(d, txt);
     if (single && KZ.wordLookup && KZ.lookupHtml) { KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { trAr = (o && o.ar) || ""; var b = document.getElementById("kzTrB"); if (!b || !o) return; b.className = ""; b.style.maxHeight = "50vh"; b.style.overflow = "auto"; b.innerHTML = KZ.lookupHtml(o); KZ.afterLookup(b); }); return; }
-    p.then(function (ar) { trAr = ar || ""; var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
+    p.then(function (ar) { trAr = ar || ""; var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:var(--kzc,#0B1F44);direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
   }
   KZ.transPop = function (rect, txt, opts) { popT(rect, txt, opts); };
   // phones / tablets: ONE tap on an English word shows its translation (no need to select anything)
