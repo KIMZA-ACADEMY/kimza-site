@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxiye6uw">
-<link rel="stylesheet" href="app.css?v=mxiye6uw">
+<link rel="stylesheet" href="site.css?v=mxja2ze4">
+<link rel="stylesheet" href="app.css?v=mxja2ze4">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxiye6uw"></script>
-<script src="portal-i18n.js?v=mxiye6uw"></script>
+<script src="app.js?v=mxja2ze4"></script>
+<script src="portal-i18n.js?v=mxja2ze4"></script>
 
 <script>
 (async function () {
@@ -379,7 +379,7 @@
     var COLORS = ["#e53935", "#1e88e5", "#43a047", "#111111", "#fdd835", "#8e24aa"];
     var autoProg = function () { try { return localStorage.getItem("kz-lb-auto") !== "0"; } catch (e) { return true; } };
     var maxP = pr.max_page != null ? +pr.max_page || 0 : +pr.page || 0; // older rows had no furthest page: their last page is the best guess
-    var st = { max: maxP, page: Math.max(1, +(goto || Math.max((pr.mark && pr.mark.page) || 0, maxP) || 1)), mark: pr.mark || null, lm: false, n: it.pages || 0, zoom: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
+    var st = { max: maxP, page: Math.max(1, +(goto || Math.max((pr.mark && pr.mark.page) || 0, maxP) || 1)), mark: pr.mark || null, lm: false, n: it.pages || 0, zoom: 1, s: 1, tx: 0, ty: 0, sharp: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
     el.innerHTML = '<div class="lb-rtop"><button type="button" class="btn btn-ghost sm" id="rX">✕</button><strong class="lb-rt">' + esc(it.title) + '</strong>' +
       '<div class="lb-tools"><button type="button" class="btn btn-ghost sm" id="rPrev" title="الصفحة السابقة">→</button><input id="rPg" type="number" min="1" value="' + st.page + '"><span id="rN" class="muted"></span><button type="button" class="btn btn-ghost sm" id="rNext" title="الصفحة التالية">←</button>' +
       '<button type="button" class="btn btn-ghost sm" id="rZo" title="تصغير">−</button><button type="button" class="btn btn-ghost sm" id="rZi" title="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rInv" title="عكس ألوان الصفحة (أبيض ⇄ أسود)">🌓</button>' +
@@ -633,7 +633,7 @@
       box.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" || !e.isPrimary) return; down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
       box.addEventListener("pointerup", function (e) {
         if (e.pointerType === "mouse" || !down) return; var d = down; down = null;
-        if (st.tool !== "none" || st.flag || st.lm || Date.now() - d.t > 450 || Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;
+        if (Date.now() < (st._gt || 0) || st.tool !== "none" || st.flag || st.lm || Date.now() - d.t > 450 || Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;
         if (e.target.closest && e.target.closest("[data-f],[data-lmx]")) return;
         var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;
         var o = wordAtTap(e.clientX, e.clientY); if (!o) return;
@@ -668,9 +668,11 @@
       st.page = Math.max(1, Math.min(st.n, st.page)); if (spreadOn()) st.page = spreadStart(st.page); $("#rPg").value = st.page;
       var prevPg = st._lastPg, snap = null, fdir = 0, oldH = spreadOn() && prevPg && cv.width > 10 ? spreadHalves() : null;
       if (flipOn() && !spreadOn() && prevPg && Math.abs(st.page - prevPg) === 1 && cv.width > 10) { snap = document.createElement("canvas"); snap.width = cv.width; snap.height = cv.height; var sx = snap.getContext("2d"); if (isInv()) sx.filter = "invert(1) hue-rotate(180deg)"; sx.drawImage(cv, 0, 0); sx.filter = "none"; sx.drawImage(ink, 0, 0); fdir = st.page > prevPg ? 1 : -1; }
-      if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; }
+      if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; if (st.s !== 1 || st.sharp !== 1) { st.s = 1; st.tx = 0; st.ty = 0; st.sharp = 1; applyView(); } }
       var pg = await st.doc.getPage(st.page), vp1 = pg.getViewport({ scale: 1 });
-      var W = (spreadOn() ? Math.min((stage.clientWidth - 100) / 2, 900) : Math.min(stage.clientWidth - 92, 1100)) * st.zoom, sc = W / vp1.width, dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: sc * dpr });
+      var W = (spreadOn() ? Math.min((stage.clientWidth - 100) / 2, 900) : Math.min(stage.clientWidth - 92, 1100)) * st.zoom, sc = W / vp1.width, dpr0 = Math.min(2, window.devicePixelRatio || 1), dpr = dpr0 * (st.sharp || 1);
+      { var capF = Math.sqrt(16e6 / Math.max(1, vp1.width * sc * dpr * vp1.height * sc * dpr)); if (capF < 1) dpr = Math.max(dpr0, dpr * capF); } // sharper pixels while zoomed in, within a memory limit
+      var vp = pg.getViewport({ scale: sc * dpr });
       cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.style.width = W + "px"; cv.style.height = (vp.height / dpr) + "px";
       ink.width = cv.width; ink.height = cv.height; ink.style.width = cv.style.width; ink.style.height = cv.style.height;
       await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
@@ -734,8 +736,34 @@
     $("#rPrev").onclick = function () { if (st.page > 1) { st.page = spreadOn() ? spreadStart(st.page - 1) : st.page - 1; render(); } };
     $("#rNext").onclick = function () { var nx = spreadOn() ? st.page + spreadSpan(st.page) : st.page + 1; if (nx <= st.n) { st.page = nx; render(); } };
     $("#rPg").onchange = function () { st.page = +this.value || 1; render(); };
-    $("#rZi").onclick = function () { st.zoom = Math.min(3, st.zoom + 0.25); render(); };
-    $("#rZo").onclick = function () { st.zoom = Math.max(0.5, st.zoom - 0.25); render(); };
+    // ---- natural zoom: the page is scaled like a picture (text and layout never change), you pan with a finger, and a tap on a word still translates it ----
+    function boxes() { return [$("#rPgBox"), $("#rPgBox2")].filter(function (b) { return b && b.style.display !== "none"; }); }
+    function captureBase() { var sr = stage.getBoundingClientRect(); st._o = boxes().map(function (b) { var r = b.getBoundingClientRect(); return { b: b, ox: r.left - sr.left, oy: r.top - sr.top }; }); }
+    function applyView() {
+      var s = st.s, z = s > 1.001; stage.classList.toggle("lb-zm", z);
+      (z ? (st._o || []).map(function (x) { return x.b; }) : [$("#rPgBox"), $("#rPgBox2")]).forEach(function (b) { if (b && !z) { b.style.transform = ""; b.style.transformOrigin = ""; } });
+      if (!z) return;
+      st._o.forEach(function (x) { x.b.style.transformOrigin = "0 0"; x.b.style.transform = "translate(" + ((s - 1) * x.ox + st.tx) + "px," + ((s - 1) * x.oy + st.ty) + "px) scale(" + s + ")"; });
+    }
+    function clampT() {
+      var s = st.s, L0 = 1e9, R0 = -1e9, T0 = 1e9, B0 = -1e9, pad = 20;
+      (st._o || []).forEach(function (x) { L0 = Math.min(L0, x.ox); R0 = Math.max(R0, x.ox + x.b.offsetWidth); T0 = Math.min(T0, x.oy); B0 = Math.max(B0, x.oy + x.b.offsetHeight); });
+      function c(t, a0, a1, v) { var mx = pad - s * a0, mn = v - pad - s * a1; return mn > mx ? (mn + mx) / 2 : Math.max(mn, Math.min(mx, t)); }
+      st.tx = c(st.tx, L0, R0, stage.clientWidth); st.ty = c(st.ty, T0, B0, stage.clientHeight);
+    }
+    var shT = null;
+    function sharpLater() { clearTimeout(shT); shT = setTimeout(function () { var f = st.s > 3 ? 3 : st.s > 1.5 ? 2 : 1; if (f !== st.sharp) { st.sharp = f; render(); } }, 380); }
+    function zoomAt(mx, my, ns) {
+      ns = Math.max(1, Math.min(5, ns)); if (st.s <= 1.001 && ns > 1.001) captureBase();
+      var vx = (mx - st.tx) / st.s, vy = (my - st.ty) / st.s;
+      if (ns <= 1.001) { st.s = 1; st.tx = 0; st.ty = 0; } else { st.s = ns; st.tx = mx - ns * vx; st.ty = my - ns * vy; clampT(); }
+      applyView(); sharpLater();
+    }
+    function zoomCenter(f) { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, st.s * f); }
+    $("#rZi").onclick = function () { zoomCenter(1.3); };
+    $("#rZo").onclick = function () { zoomCenter(1 / 1.3); };
+    $("#rZo").insertAdjacentHTML("beforebegin", '<button type="button" class="btn btn-ghost sm" id="rZr" title="الحجم الطبيعي">⤢</button>');
+    $("#rZr").onclick = function () { zoomAt(0, 0, 1); };
     (function () { var on = false; try { on = localStorage.getItem("kz-lb-inv") === "1"; } catch (e) {} function ap() { stage.classList.toggle("lb-inv", on); $("#rInv").style.outline = on ? "2px solid var(--gold)" : ""; } ap(); $("#rInv").onclick = function () { on = !on; try { localStorage.setItem("kz-lb-inv", on ? "1" : "0"); } catch (e) {} ap(); }; })();
     $("#rFs").onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {} };
     $("#rDl").onclick = function () { var c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; var x = c.getContext("2d"); x.drawImage(cv, 0, 0); x.drawImage(ink, 0, 0); c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = it.title.slice(0, 40) + " - ص" + st.page + ".png"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, "image/png"); };
@@ -772,19 +800,26 @@
     var swOn = function () { try { return localStorage.getItem("kz-lb-swipe") === "1"; } catch (e) { return false; } };
     $("#rSw").classList.toggle("on", swOn());
     $("#rSw").onclick = function () { var v = !swOn(); try { localStorage.setItem("kz-lb-swipe", v ? "1" : "0"); } catch (e) {} this.classList.toggle("on", v); KZ.toast(v ? "التقليب باللمس يعمل (اسحب بقوة)." : "التقليب بالأزرار فقط."); };
-    var t0 = null, pz = null, pg = $("#rPgBox");
+    var t0 = null, gest = null, pan = null;
+    function tmid(e) { var p = e.touches[0], q = e.touches[1], r = stage.getBoundingClientRect(); return { x: (p.clientX + q.clientX) / 2 - r.left, y: (p.clientY + q.clientY) / 2 - r.top, d: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY) || 1 }; }
     stage.addEventListener("touchstart", function (e) {
-      if (e.touches.length === 2) { var a = e.touches[0], b = e.touches[1]; pz = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: st.zoom, k: 1 }; t0 = null; return; }
-      if (st.tool !== "none" || e.touches.length !== 1 || pz) return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+      if (e.touches.length === 2) { var m = tmid(e); if (st.s <= 1.001) captureBase(); gest = { d: m.d, s: st.s, vx: (m.x - st.tx) / st.s, vy: (m.y - st.ty) / st.s }; st._gt = Date.now() + 450; t0 = null; pan = null; return; }
+      if (e.touches.length !== 1 || gest) return;
+      if (st.s > 1.001 && st.tool === "none") { pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: st.tx, ty: st.ty }; return; }
+      if (st.tool !== "none") return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
     }, { passive: true });
     stage.addEventListener("touchmove", function (e) {
-      if (!pz || e.touches.length !== 2) return; e.preventDefault();
-      var a = e.touches[0], b = e.touches[1]; pz.k = Math.max(0.5 / pz.z, Math.min(3 / pz.z, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pz.d));
-      pg.style.transformOrigin = "top center"; pg.style.transform = "scale(" + pz.k + ")";
+      if (gest && e.touches.length === 2) {
+        e.preventDefault(); var m = tmid(e), ns = Math.max(1, Math.min(5, gest.s * m.d / gest.d)); if (st.s <= 1.001 && ns > 1.001) captureBase();
+        if (ns <= 1.001) { st.s = 1; st.tx = 0; st.ty = 0; } else { st.s = ns; st.tx = m.x - ns * gest.vx; st.ty = m.y - ns * gest.vy; clampT(); }
+        applyView(); st._gt = Date.now() + 450; return;
+      }
+      if (pan && e.touches.length === 1) { e.preventDefault(); st.tx = pan.tx + e.touches[0].clientX - pan.x; st.ty = pan.ty + e.touches[0].clientY - pan.y; clampT(); applyView(); }
     }, { passive: false });
     stage.addEventListener("touchend", function (e) {
-      if (pz) { if (e.touches.length < 2) { var z = Math.max(0.5, Math.min(3, Math.round(pz.z * pz.k * 4) / 4)); pz = null; pg.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } } return; }
-      if (!t0 || !swOn() || st.zoom > 1) { t0 = null; return; }
+      if (gest) { if (e.touches.length < 2) { gest = null; pan = null; sharpLater(); } return; }
+      pan = null;
+      if (!t0 || !swOn() || st.s > 1.001) { t0 = null; return; }
       var t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
       if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 2.5 && dt < 700) { if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); }
     });
@@ -802,13 +837,10 @@
       else if (e.key === "End") { e.preventDefault(); st.page = st.n; render(); }
     };
     document.addEventListener("keydown", onKey);
-    var wz = null, wT = null;
     stage.addEventListener("wheel", function (e) {
-      if (!e.ctrlKey) return; e.preventDefault();
-      if (!wz) wz = { z: st.zoom, k: 1 };
-      wz.k = Math.max(0.5 / wz.z, Math.min(3 / wz.z, wz.k * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) / 150)));
-      pg.style.transformOrigin = "top center"; pg.style.transform = "scale(" + wz.k + ")";
-      clearTimeout(wT); wT = setTimeout(function () { var z = Math.max(0.5, Math.min(3, Math.round(wz.z * wz.k * 10) / 10)); wz = null; pg.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } }, 220);
+      var r = stage.getBoundingClientRect();
+      if (e.ctrlKey) { e.preventDefault(); zoomAt(e.clientX - r.left, e.clientY - r.top, st.s * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) / 150)); return; }
+      if (st.s > 1.001) { e.preventDefault(); st.tx -= e.deltaX; st.ty -= e.deltaY; clampT(); applyView(); }
     }, { passive: false });
     el.tabIndex = -1; el.focus();
     var rz = null; window.addEventListener("resize", function () { if (!RD || RD.el !== el) return; clearTimeout(rz); rz = setTimeout(render, 250); });
@@ -1037,7 +1069,7 @@
       ".lb-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-inline-start:auto}.lb-tools input{width:64px;padding:4px}.lb-tools .on{background:var(--gold);color:#111}.lb-sep{width:1px;height:24px;background:var(--line);margin:0 4px}",
       ".lb-col{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;cursor:pointer;padding:0;margin:0 1px}.lb-col.on{box-shadow:0 0 0 3px var(--gold)}",
       ".lb-inv #rC{filter:invert(1) hue-rotate(180deg)}.lb-inv .lb-pg{background:#111}",
-      ".lb-stage{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y}.lb-pg{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}.lb-pg canvas{display:block}.lb-ink{position:absolute;inset:0;pointer-events:none;touch-action:none}",
+      ".lb-stage{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y}.lb-pg{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}.lb-stage.lb-zm{overflow:hidden;touch-action:none}.lb-pg canvas{display:block}.lb-ink{position:absolute;inset:0;pointer-events:none;touch-action:none}",
       ".lb-side{position:absolute;top:56px;bottom:30px;inset-inline-start:8px;width:min(340px,86vw);overflow:auto;background:var(--surface);border:2px solid var(--gold);border-radius:14px;padding:10px;z-index:2}.lb-mk{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.lb-mkb{flex:1;font-size:.9rem;white-space:pre-line}",
       ".lb-status{text-align:center;padding:4px;font-size:.85rem;background:var(--surface);border-top:1px solid var(--line)}.lb-audio{max-width:640px;margin:20px auto;width:calc(100% - 24px)}",
       ".lb-card .lb-cov{width:128px;height:auto;flex:none;border:0;background:none;display:block;font-size:inherit}",
