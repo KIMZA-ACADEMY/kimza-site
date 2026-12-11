@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxic4vj5">
-<link rel="stylesheet" href="app.css?v=mxic4vj5">
+<link rel="stylesheet" href="site.css?v=mxiceko6">
+<link rel="stylesheet" href="app.css?v=mxiceko6">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxic4vj5"></script>
-<script src="portal-i18n.js?v=mxic4vj5"></script>
+<script src="app.js?v=mxiceko6"></script>
+<script src="portal-i18n.js?v=mxiceko6"></script>
 
 <script>
 (async function () {
@@ -318,7 +318,7 @@
 
   async function pdfReader(el, it, url, pr, marks, goto, clubIds) {
     var COLORS = ["#e53935", "#1e88e5", "#43a047", "#111111", "#fdd835", "#8e24aa"];
-    var st = { page: Math.max(1, +(goto || pr.page || 1)), n: it.pages || 0, zoom: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
+    var st = { page: Math.max(1, +(goto || (pr.mark && pr.mark.page) || pr.page || 1)), mark: pr.mark || null, lm: false, n: it.pages || 0, zoom: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
     el.innerHTML = '<div class="lb-rtop"><button type="button" class="btn btn-ghost sm" id="rX">✕</button><strong class="lb-rt">' + esc(it.title) + '</strong>' +
       '<div class="lb-tools"><button type="button" class="btn btn-ghost sm" id="rPrev" title="الصفحة السابقة">→</button><input id="rPg" type="number" min="1" value="' + st.page + '"><span id="rN" class="muted"></span><button type="button" class="btn btn-ghost sm" id="rNext" title="الصفحة التالية">←</button>' +
       '<button type="button" class="btn btn-ghost sm" id="rZo" title="تصغير">−</button><button type="button" class="btn btn-ghost sm" id="rZi" title="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rInv" title="عكس ألوان الصفحة (أبيض ⇄ أسود)">🌓</button>' +
@@ -330,10 +330,12 @@
     var cv = $("#rC"), ink = $("#rI"), ictx = ink.getContext("2d"), stage = $("#rSt");
     // ---- sticky flags (coloured tabs on a line), real page flip with paper sound ----
     var fgs = $("#rFgs"), gy = sessionStorage.getItem("lb-goto-y"); sessionStorage.removeItem("lb-goto-y"); st._goY = gy != null && gy !== "" ? +gy : null; st.flag = false;
+    if (st._goY == null && st.mark && !goto && st.mark.page === st.page) st._goY = st.mark.y;
     function myFlags() { return meta.flags.filter(function (f) { return f.item_id === it.id; }); }
     function drawFlags() {
       fgs.className = "lb-fgs sp-" + spine();
       fgs.innerHTML = myFlags().filter(function (f) { return f.page === st.page; }).map(function (f) { return '<div class="lb-fl" style="top:' + (f.y * 100) + '%"><u style="border-color:' + esc(f.color) + '"></u><i data-f="' + f.id + '" style="background:' + esc(f.color) + '"></i></div>'; }).join("");
+      if (st.mark && st.mark.page === st.page) { fgs.insertAdjacentHTML("beforeend", '<div class="lb-fl lb-mk2" style="top:' + (st.mark.y * 100) + '%"><u></u><span data-lmx>📍 وصلتُ هنا ✕</span></div>'); var lx = fgs.querySelector("[data-lmx]"); if (lx) lx.onclick = function (e) { e.stopPropagation(); setMark(null); KZ.toast("أُزيلت علامة السطر."); }; }
       fgs.querySelectorAll("[data-f]").forEach(function (b) {
         var f = meta.flags.filter(function (x) { return x.id === +b.getAttribute("data-f"); })[0];
         b.onclick = function (e) { e.stopPropagation(); flagDialog(f.id); };
@@ -346,6 +348,22 @@
       var pgb = $("#rPgBox"); stage.scrollTo({ top: Math.max(0, pgb.offsetTop + y * cv.getBoundingClientRect().height - stage.clientHeight / 3), behavior: "smooth" });
       setTimeout(function () { u.remove(); }, 4500);
     }
+    function setMark(k) { st.mark = k; sb.from("lib_progress").upsert({ user_id: uid, item_id: it.id, page: st.page, pages: st.n, mark: k, updated_at: new Date().toISOString() }).then(function () {}); drawFlags(); }
+    $("#rFg").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rLm" title="ضع علامة على السطر الذي وصلتَ إليه في هذا الكتاب">📍 السطر</button><button type="button" class="btn btn-ghost sm" id="rFp" title="اللاصق السابق">◀🏷</button><button type="button" class="btn btn-ghost sm" id="rFn" title="اللاصق التالي">🏷▶</button>');
+    $("#rLm").onclick = function () { st.lm = !st.lm; if (st.lm) { st.flag = false; paintFlagBtn(); KZ.toast("اضغط على السطر الذي وصلتَ إليه."); } $("#rLm").classList.toggle("on", st.lm); $("#rPgBox").style.cursor = st.lm ? "crosshair" : ""; };
+    $("#rPgBox").addEventListener("click", function (e) {
+      if (!st.lm) return; if (e.target.closest && e.target.closest("[data-lmx],[data-f]")) return;
+      var r = cv.getBoundingClientRect(), y = Math.max(0.005, Math.min(0.995, (e.clientY - r.top) / r.height));
+      st.lm = false; $("#rLm").classList.remove("on"); $("#rPgBox").style.cursor = ""; setMark({ page: st.page, y: Math.round(y * 1000) / 1000 }); KZ.toast("📍 حُفظ سطرك لهذا الكتاب. ستبدأ منه المرة القادمة.");
+    });
+    function flagList() { return myFlags().slice().sort(function (a, b) { return a.page - b.page || a.y - b.y; }); }
+    function jumpFlag(f) { st._goY = f.y; st.page = f.page; render(); }
+    function goFlag(dir) {
+      var l = flagList(); if (!l.length) { KZ.toast("لا لواصق في هذا الكتاب بعد."); return; }
+      var n = dir > 0 ? (l.filter(function (f) { return f.page > st.page; })[0] || l[0]) : (l.filter(function (f) { return f.page < st.page; }).pop() || l[l.length - 1]);
+      jumpFlag(n);
+    }
+    $("#rFp").onclick = function () { goFlag(-1); }; $("#rFn").onclick = function () { goFlag(1); };
     function paintFlagBtn() { $("#rFg").classList.toggle("on", st.flag); $("#rPgBox").style.cursor = st.flag ? "crosshair" : ""; }
     $("#rFg").onclick = function () { st.flag = !st.flag; if (st.flag && st.tool !== "none") setTool(st.tool); paintFlagBtn(); if (st.flag) KZ.toast("اضغط على السطر الذي تريد أن يخرج منه اللاصق."); };
     $("#rPgBox").addEventListener("click", function (e) {
@@ -597,6 +615,10 @@
       var s = $("#rSide"); marks.sort(function (a, b) { return a.page - b.page; });
       s.innerHTML = '<div class="row" style="border:0"><strong>📑 علاماتي وملاحظاتي</strong><button type="button" class="btn btn-ghost sm" id="sdX">✕</button></div>' + (marks.length ? marks.map(function (m) { return '<div class="lb-mk"><button type="button" class="btn btn-ghost sm" data-j="' + m.page + '">' + (m.kind === "note" ? "📝" : "🔖") + " ص " + m.page + "</button>" + (m.body ? '<div class="lb-mkb">' + esc(m.body) + "</div>" : "") + '<button type="button" class="btn btn-ghost sm" data-dm="' + m.id + '" aria-label="حذف">🗑</button></div>'; }).join("") : '<p class="muted">لا علامات بعد.</p>') +
         (Object.keys(st.ink).filter(function (p) { return (st.ink[p] || []).length; }).length ? '<p class="muted">✏️ صفحات فيها رسوماتك: ' + Object.keys(st.ink).filter(function (p) { return (st.ink[p] || []).length; }).map(function (p) { return '<a href="#" data-jp="' + p + '">' + p + "</a>"; }).join("، ") + "</p>" : "");
+      var fl = flagList(), tn = function (f) { var t = meta.types.filter(function (x) { return x.id === f.type_id; })[0]; return t ? t.name : ""; };
+      s.querySelector(".row").insertAdjacentHTML("afterend", '<div class="lb-mk" style="display:block"><strong>🏷 اللواصق (' + fl.length + ')</strong> <button type="button" class="btn btn-ghost sm" id="sdFp">◀ السابق</button><button type="button" class="btn btn-ghost sm" id="sdFn">التالي ▶</button></div>' + (fl.length ? fl.map(function (f) { return '<div class="lb-mk"><button type="button" class="btn btn-ghost sm" data-fj="' + f.id + '" style="border-inline-start:8px solid ' + esc(f.color) + '">🏷 ص ' + f.page + '</button><div class="lb-mkb"><b>' + esc(tn(f)) + '</b>' + (f.note ? " · " + esc(f.note) : "") + '</div></div>'; }).join("") : '<p class="muted">لا لواصق بعد. استعمل زر «🏷 لاصق» ثم اضغط على السطر.</p>') + '<hr style="border:0;border-top:1px solid var(--line)">');
+      s.querySelectorAll("[data-fj]").forEach(function (b) { b.onclick = function () { var f = fl.filter(function (x) { return x.id === +b.getAttribute("data-fj"); })[0]; if (f) jumpFlag(f); }; });
+      var sp1 = s.querySelector("#sdFp"), sn1 = s.querySelector("#sdFn"); if (sp1) sp1.onclick = function () { goFlag(-1); }; if (sn1) sn1.onclick = function () { goFlag(1); };
       s.querySelector("#sdX").onclick = function () { s.hidden = true; };
       s.querySelectorAll("[data-j]").forEach(function (b) { b.onclick = function () { st.page = +b.getAttribute("data-j"); render(); }; });
       s.querySelectorAll("[data-jp]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); st.page = +b.getAttribute("data-jp"); render(); }; });
@@ -860,6 +882,7 @@
       ".lb-tip{position:fixed;z-index:3000;background:#0B1F44;color:#fff;border:2px solid #FFC93C;border-radius:10px;padding:6px 10px;font-size:.85rem;white-space:pre-line;max-width:260px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}",
       ".lb-covedit{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.lb-covedit .lb-book{flex:none}.lb-covedit .form{flex:1;min-width:200px}",
       ".lb-fgs{position:absolute;inset:0;pointer-events:none;z-index:3}.lb-fl{position:absolute;left:0;right:0;height:0}.lb-fl u{position:absolute;left:0;right:0;top:0;border-top:2px dashed #888;opacity:.55}.lb-fl i{position:absolute;top:-9px;width:34px;height:18px;pointer-events:auto;cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,.4)}.sp-left .lb-fl i{right:-32px;border-radius:0 6px 6px 0}.sp-right .lb-fl i{left:-32px;border-radius:6px 0 0 6px}",
+      ".lb-mk2 u{border-top:3px solid #FFC93C!important;opacity:1!important;box-shadow:0 0 12px rgba(255,201,60,.8)}.lb-mk2 span{position:absolute;inset-inline-end:6px;top:-26px;background:#0B1F44;color:#F8F4E9;padding:2px 9px;border-radius:8px;font-size:.8rem;pointer-events:auto;cursor:pointer;white-space:nowrap}",
       ".lb-flash u{border-top:4px solid #FFC93C;opacity:1;animation:lbf .8s ease-in-out infinite alternate;box-shadow:0 0 14px rgba(255,201,60,.9)}@keyframes lbf{from{opacity:.25}to{opacity:1}}",
       ".lb-sws{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lb-sw{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--line);border-radius:30px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.lb-sw i{width:16px;height:16px;border-radius:4px;display:block}.lb-sw.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}",
       ".lb-tyr{display:flex;gap:8px;align-items:center;margin:6px 0}.lb-tyr input[type=color]{width:46px;height:36px;padding:0;border:0;background:none;cursor:pointer}.lb-tyr input:not([type=color]){flex:1}",
