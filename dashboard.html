@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjctf0c">
-<link rel="stylesheet" href="app.css?v=mxjctf0c">
+<link rel="stylesheet" href="site.css?v=mxjczhes">
+<link rel="stylesheet" href="app.css?v=mxjczhes">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjctf0c"></script>
-<script src="portal-i18n.js?v=mxjctf0c"></script>
+<script src="app.js?v=mxjczhes"></script>
+<script src="portal-i18n.js?v=mxjczhes"></script>
 
 <script>
 (async function () {
@@ -139,7 +139,21 @@
   if (prof.must_change_password) {
     html += '<div class="infobox"><strong>غيّر كلمة المرور المؤقتة الآن</strong><div class="form" style="margin-top:10px"><div><label for="np">كلمة مرور جديدة (8 أحرف على الأقل)</label><input id="np" type="password" dir="ltr" autocomplete="new-password"></div><div><button class="btn btn-primary sm" id="npBtn" type="button">حفظ كلمة المرور</button></div></div></div>';
   }
-  if (prof.status === "pending") html += '<div class="infobox" id="kzPend" style="line-height:1.9"><h2 style="margin:0 0 6px">أهلاً وسهلاً ' + esc(prof.full_name || "") + ' 👋</h2>🎓 مستواك هو <b>' + esc(prof.level || "") + '</b>.<br>⏰ والوقت المتوفر الآن في الأكاديمية لمستواك هو: <b id="kzPendTime">...</b> بتوقيت مكة المكرمة.<br><br><div id="kzDl" style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(178,106,0,.1);border:1px solid #b26a00;font-weight:700"></div><b>عليك اختيار أحد الخيارات الثلاثة التالية:</b><div class="btns" style="margin-top:8px"><button class="btn btn-primary" type="button" data-pt="1">✅ نعم، الوقت مناسب · أدفع وأحجز مقعدي</button><button class="btn btn-ghost" type="button" data-pt="0">⏰ لا يناسبني</button><button class="btn danger" type="button" data-pt="del">🗑 حذف حسابي</button></div><div id="kzAlt" hidden style="margin-top:12px;padding:12px;border:1px dashed var(--gold,#D4AF37);border-radius:12px"><b>اختر الأوقات التي تناسبك (بتوقيت مكة المكرمة):</b><p style="margin:6px 0;color:#b26a00;line-height:1.8">⚠️ اختيارك طلب وليس وعداً: <b>قد نعتمد وقتك وقد لا نستطيع</b>. نثبّت الوقت الذي يناسب أكبر عدد من الطلاب، وإن لم يُعتمد وقتك فستحتاج إلى الوقت الأساسي المعروض لك. فاختر فقط ما يناسبك فعلاً.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + ["10 صباحاً", "12 ظهراً", "4 عصراً", "6 مغرباً", "12 منتصف الليل"].map(function (t) { return '<label style="display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--line,#ccc);border-radius:999px;cursor:pointer"><input type="checkbox" data-alt="' + t + '"> ' + t + "</label>"; }).join("") + '</div><button class="btn btn-primary sm" type="button" id="kzAltSend">إرسال اختياري</button> <span id="kzAltMsg" class="muted"></span></div><div id="kzPendA" style="margin-top:10px"></div><div class="muted" style="margin:12px 0 0;font-size:.93rem;line-height:1.9"><b>📋 سياسة الحجز والاسترداد:</b><br>• الدفع يعني <b>حجز مقعدك</b> وإثبات جديتك. وإن لم تدفع خلال <b>48 ساعة</b> من أول دخول لك يُحذف حسابك تلقائياً.<br>• تنعقد الحصة عند اكتمال <b>7 طلاب</b> من مستواك في الموعد نفسه.<br>• إن لم تنعقد الحصة خلال <b>أسبوع</b> من دفعك فيمكنك طلب استرداد مبلغك (الكريمي أو حوالة موحدة)، وإلا تبقى في الانتظار حتى نبدأ، وعادة لا يزيد ذلك عن أسبوعين.<br>• بعد <b>إعلان بدء الحصص</b> لا يمكن استرداد المبلغ، فالمقعد محجوز لك.<br>• إن تعذّر عليك الدفع الآن فاطلب <b>تمديداً</b> بكتابة أسبابك بوضوح وتعهّدك بالدفع في تاريخ محدد (خلال 7 أيام)، وقد نوافق وقد لا نوافق. وإن لم تدفع في التاريخ الذي تعهدت به يُحذف حسابك. ولأي طلب آخر راسل الإدارة.</div><div id="kzRf" style="margin-top:8px"></div><div class="btns" style="margin-top:8px"><a class="btn btn-ghost sm" href="messages.html">💬 راسل الإدارة</a><button class="btn btn-ghost sm" type="button" id="kzExB">⏳ طلب تمديد (أتعهّد بالدفع)</button></div><div id="kzEx" style="margin-top:8px"></div><div style="display:none"></div></div>';
+  if (prof.status === "pending") html += '<div id="kzPend" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:18px;padding:20px;margin:0 0 18px;font-size:1.12rem;line-height:1.9;box-shadow:0 6px 22px rgba(0,0,0,.12)">' +
+    '<h2 style="margin:0 0 8px;font-size:1.45rem">أهلاً ' + esc(prof.full_name || "") + ' 👋</h2>' +
+    '<div style="font-size:1.15rem">🎓 مستواك: <b>' + esc(prof.level || "") + '</b><br>⏰ موعد حصصك: <b id="kzPendTime">...</b> <span style="font-size:.95rem;opacity:.8">(بتوقيت مكة المكرمة)</span></div>' +
+    '<div id="kzDl" style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff3e0;color:#7a3e00;border:1px solid #e0a040;font-weight:700;font-size:1.05rem"></div>' +
+    '<div style="font-weight:800;font-size:1.22rem;margin:10px 0 8px">اختر أحد الخيارات:</div>' +
+    '<div style="display:grid;gap:10px">' +
+      '<button class="btn btn-primary" type="button" data-pt="1" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">✅ الوقت مناسب · أدفع وأحجز مقعدي</button>' +
+      '<button class="btn btn-ghost" type="button" data-pt="0" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">⏰ لا يناسبني</button>' +
+      '<button class="btn danger" type="button" data-pt="del" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">🗑 حذف حسابي</button>' +
+    '</div>' +
+    '<div id="kzAlt" hidden style="margin-top:14px;padding:14px;border:2px dashed var(--gold,#D4AF37);border-radius:14px;background:var(--surface,#fff)"><div style="font-weight:800;font-size:1.12rem">اختر الأوقات التي تناسبك (بتوقيت مكة):</div><p style="margin:8px 0;color:#9a5b00;line-height:1.8;font-size:1.02rem">⚠️ اختيارك طلب وليس وعداً: <b>قد نعتمد وقتك وقد لا نستطيع</b>. وإن لم يُعتمد فستحتاج إلى الوقت الأساسي. اختر ما يناسبك فعلاً.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + ["10 صباحاً", "12 ظهراً", "4 عصراً", "6 مغرباً", "12 منتصف الليل"].map(function (t) { return '<label style="display:inline-flex;gap:8px;align-items:center;padding:10px 16px;border:1px solid var(--line,#bbb);border-radius:999px;cursor:pointer;font-size:1.05rem"><input type="checkbox" data-alt="' + t + '"> ' + t + "</label>"; }).join("") + '</div><button class="btn btn-primary" type="button" id="kzAltSend" style="font-size:1.05rem;padding:12px 20px">إرسال اختياري</button> <span id="kzAltMsg" class="muted"></span></div>' +
+    '<div id="kzPendA" style="margin-top:12px;font-size:1.08rem;line-height:1.9"></div>' +
+    '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:1.08rem">📋 سياسة الحجز والاسترداد</summary><div style="margin-top:8px;font-size:1.02rem;line-height:1.95">• الدفع <b>يحجز مقعدك</b>، ومن لم يدفع خلال <b>48 ساعة</b> من دخوله يُحذف حسابه.<br>• تنعقد الحصة عند اكتمال <b>7 طلاب</b> من مستواك في الموعد نفسه.<br>• إن لم تنعقد خلال <b>أسبوع</b> من دفعك يمكنك طلب استرداد مبلغك (الكريمي أو حوالة موحدة).<br>• بعد <b>إعلان بدء الحصص</b> لا استرداد.<br>• إن تعذّر الدفع الآن: اطلب <b>تمديداً</b> بأسباب واضحة وتعهّد بتاريخ دفع (خلال 7 أيام)، وقد نوافق وقد لا نوافق.</div></details>' +
+    '<div id="kzRf" style="margin-top:10px"></div><div id="kzEx" style="margin-top:8px"></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn btn-ghost" type="button" id="kzExB" style="font-size:1rem">⏳ طلب تمديد (أتعهّد بالدفع)</button><a class="btn btn-ghost" href="messages.html" style="font-size:1rem">💬 راسل الإدارة</a></div></div>';
   if (prof.status === "pending") (function () {
     function whenEl(id, fn) { var n = 0; (function t() { var e = document.getElementById(id); if (e) return fn(e); if (n++ < 30) setTimeout(t, 300); })(); }
     (async function () {

@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxjcn4dq">
+<link rel="stylesheet" href="site.css?v=mxjczh7j">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -130,14 +130,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxjcn4dq"></script>
+<script src="i18n.js?v=mxjczh7j"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxjcn4dq"></script>
-<script src="site.js?v=mxjcn4dq"></script>
+<script src="site-config.js?v=mxjczh7j"></script>
+<script src="site.js?v=mxjczh7j"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxjcn4dq"></script>
-<script src="placement-data.js?v=mxjcn4dq"></script>
+<script src="speedtest.js?v=mxjczh7j"></script>
+<script src="placement-data.js?v=mxjczh7j"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -306,10 +306,10 @@
     // the level and the class time are NOT shown here: the student sees them inside the account after logging in
     var txt = en
       ? "Welcome, " + first + "! 🎉\nYour account is ready ✅\n\nCopy your details below, then press the \"Log in now\" button to find out your level and your class time inside your account.\n\nUsername: " + user + "\nTemporary password: Kimza2026Demo"
-      : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\nتم إنشاء حسابك ✅\n\nهذه بيانات دخولك، انسخها الآن:\n\n👤 اسم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات بالترتيب:\n1️⃣ انسخ اسم المستخدم وكلمة المرور.\n2️⃣ اضغط زر «تسجيل الدخول» بالأسفل.\n3️⃣ الصق البيانات ثم ادخل، واختر كلمة مرور جديدة خاصة بك.\n4️⃣ سيظهر لك مستواك وموعد حصصك داخل حسابك:\n   • إن ناسبك الموعد اضغط «نعم، مناسب» وأكمل إجراءاتك.\n   • إن لم يناسبك اضغط «لا يناسبني» واختر من الأوقات المتاحة.\n\n⚠️ يجب أن تسجّل الدخول الآن لتكمل التسجيل.\n💡 اختر موعدك وادفع لتحجز مقعدك خلال 48 ساعة من دخولك، وإلا يُحذف حسابك تلقائياً. والدفع يُسترد إن لم تنعقد الحصة (التفاصيل داخل حسابك).";
+      : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 اسم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعدك، ثم اختر: مناسب، أو لا يناسبني، أو حذف الحساب.\n4️⃣ ادفع لتحجز مقعدك خلال 48 ساعة، وإلا يُحذف حسابك.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false;
-    box.innerHTML = '<div class="card" style="border:2px solid var(--gold,#D4AF37);padding:16px;white-space:pre-wrap;line-height:1.9;font-size:1.05rem">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
+    box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
     var cp = document.getElementById("ptCopy");
     if (cp) cp.onclick = function () {
       var t = (en ? "KIMZA Academy\nUsername: " : "أكاديمية كيمزا\nاسم المستخدم: ") + user + (en ? "\nTemporary password: " : "\nكلمة المرور المؤقتة: ") + "Kimza2026Demo";
