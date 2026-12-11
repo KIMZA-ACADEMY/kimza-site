@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxj4y5hu">
-<link rel="stylesheet" href="app.css?v=mxj4y5hu">
+<link rel="stylesheet" href="site.css?v=mxj56zvk">
+<link rel="stylesheet" href="app.css?v=mxj56zvk">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxj4y5hu"></script>
-<script src="portal-i18n.js?v=mxj4y5hu"></script>
-<script src="i18n.js?v=mxj4y5hu"></script>
+<script src="app.js?v=mxj56zvk"></script>
+<script src="portal-i18n.js?v=mxj56zvk"></script>
+<script src="i18n.js?v=mxj56zvk"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2645,8 +2645,8 @@
     var nm = await nameMap(), grs = (await sb.from("student_groups").select("id,name").order("name")).data || [], gm = {};
     var bg = document.createElement("div"); bg.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;overflow:auto";
     document.body.appendChild(bg);
-    var cur = [];
-    async function load() { cur = ((await sb.from("item_excl").select("user_id").eq("kind", kind).eq("item_id", itemId)).data || []).map(function (x) { return x.user_id; }); draw(); }
+    var cur = [], wcfg = { words: "", pending: false };
+    async function load() { cur = ((await sb.from("item_excl").select("user_id").eq("kind", kind).eq("item_id", itemId)).data || []).map(function (x) { return x.user_id; }); var wr = (await sb.from("item_excl_words").select("words,pending").eq("kind", kind).eq("item_id", itemId).maybeSingle()).data; wcfg = wr ? { words: wr.words || "", pending: !!wr.pending } : { words: "", pending: false }; draw(); }
     async function addIds(ids) {
       ids = ids.filter(function (id) { return cur.indexOf(id) < 0; }); if (!ids.length) { KZ.toast("لا جديد للإضافة."); return; }
       var r = await sb.from("item_excl").upsert(ids.map(function (id) { return { kind: kind, item_id: itemId, user_id: id }; }), { onConflict: "kind,item_id,user_id", ignoreDuplicates: true });
@@ -2659,8 +2659,14 @@
         '<div style="margin-top:8px"><label>ابحث عن طالب</label><input id="exQ" placeholder="الاسم أو الرقم" style="width:100%"><div id="exR" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>' +
         '<div class="grid2" style="margin-top:8px"><div><label>مجموعة كاملة</label><select id="exG" data-nosearch><option value="">— اختر —</option>' + grs.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + "</option>"; }).join("") + '</select> <button type="button" class="btn btn-ghost sm" id="exGA">إضافة</button></div>' +
         '<div><label>مستوى كامل</label><select id="exL" data-nosearch><option value="">— اختر —</option>' + LEVELS.map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select> <button type="button" class="btn btn-ghost sm" id="exLA">إضافة</button></div></div>' +
+        '<div style="margin-top:12px;padding:10px;border:1px dashed #D4AF37;border-radius:12px"><b>🏷 استثناء بحسب الملاحظات</b><p class="muted" style="margin:4px 0">كل طالب تحتوي ملاحظاتك الخاصة عنه إحدى هذه الكلمات لا يرى هذا العنصر (افصل بفاصلة أو سطر جديد).</p><textarea id="exW" rows="2" style="width:100%" placeholder="مثال: غير مقبول">' + esc(wcfg.words) + '</textarea><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="exP"' + (wcfg.pending ? " checked" : "") + '> استثناء <b>الطلاب الجدد</b> (غير المقبولين بعد)</label><button type="button" class="btn btn-ghost sm" id="exWS">حفظ</button> <span id="exWM" class="muted"></span></div>' +
         '<div class="btns" style="margin-top:12px"><button type="button" class="btn btn-primary" id="exX">تم</button>' + (cur.length ? '<button type="button" class="btn btn-ghost" id="exClr">إزالة كل الاستثناءات</button>' : "") + "</div></div>";
       bg.querySelector("#exX").onclick = function () { bg.remove(); };
+      bg.querySelector("#exWS").onclick = async function () {
+        var wv = bg.querySelector("#exW").value.trim(), pv = bg.querySelector("#exP").checked, m = bg.querySelector("#exWM");
+        var r = (wv || pv) ? await sb.from("item_excl_words").upsert({ kind: kind, item_id: itemId, words: wv, pending: pv }) : await sb.from("item_excl_words").delete().eq("kind", kind).eq("item_id", itemId);
+        if (r.error) { m.textContent = "تعذر الحفظ: " + r.error.message; m.style.color = "#c62828"; return; }
+        wcfg = { words: wv, pending: pv }; m.textContent = "تم الحفظ ✔"; m.style.color = "#2e7d32"; };
       bg.querySelectorAll("[data-rm]").forEach(function (b) { b.onclick = async function () { await sb.from("item_excl").delete().eq("kind", kind).eq("item_id", itemId).eq("user_id", b.getAttribute("data-rm")); load(); }; });
       var c = bg.querySelector("#exClr"); if (c) c.onclick = async function () { await sb.from("item_excl").delete().eq("kind", kind).eq("item_id", itemId); load(); };
       var q = bg.querySelector("#exQ"), R = bg.querySelector("#exR"), nz = function (t) { return String(t || "").toLowerCase().replace(/[ًٌٍَُِّْـ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); };
