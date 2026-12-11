@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxifems2">
-<link rel="stylesheet" href="app.css?v=mxifems2">
+<link rel="stylesheet" href="site.css?v=mxig2gis">
+<link rel="stylesheet" href="app.css?v=mxig2gis">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxifems2"></script>
-<script src="portal-i18n.js?v=mxifems2"></script>
+<script src="app.js?v=mxig2gis"></script>
+<script src="portal-i18n.js?v=mxig2gis"></script>
 
 <script>
 (async function () {
@@ -261,7 +261,7 @@
       this.disabled = true; msg.textContent = "جارٍ التجهيز...";
       try {
         var pages = null;
-        if (isPdf) { try { var pdfjs = await pdfLib(); var d = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise; pages = d.numPages; d.destroy(); } catch (e) {} }
+        if (isPdf) { try { var pdfjs = await pdfLib(); var d = await pdfjs.getDocument({ data: await f.arrayBuffer(), disableFontFace: true }).promise; pages = d.numPages; d.destroy(); } catch (e) {} }
         var path = (isT ? "t" : uid) + "/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7) + (isPdf ? ".pdf" : "." + ((f.name.split(".").pop() || "mp3").toLowerCase()));
         msg.textContent = "جارٍ الرفع... لا تغلق الصفحة"; g("P").style.width = "35%";
         var up = await sb.storage.from("library").upload(path, f, { contentType: isPdf ? "application/pdf" : f.type, cacheControl: "31536000" });
@@ -533,7 +533,7 @@
     if (!bkGet()) setTimeout(function () { if (!bkGet()) bookDialog(true); }, 900);
     try {
       var pdfjs = await pdfLib();
-      st.doc = await pdfjs.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: true }).promise;
+      st.doc = await pdfjs.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: true, disableFontFace: true }).promise;
     } catch (e) { $("#rStat").textContent = "تعذر فتح الكتاب: " + (e.message || e); return; }
     st.n = st.doc.numPages; $("#rN").textContent = "/ " + st.n; $("#rPg").max = st.n;
     if (!it.pages && it.owner === uid) sb.from("lib_items").update({ pages: st.n }).eq("id", it.id).then(function () {});
