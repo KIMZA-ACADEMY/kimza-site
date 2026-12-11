@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxibbmmq">
-<link rel="stylesheet" href="app.css?v=mxibbmmq">
+<link rel="stylesheet" href="site.css?v=mxic4vj5">
+<link rel="stylesheet" href="app.css?v=mxic4vj5">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxibbmmq"></script>
-<script src="portal-i18n.js?v=mxibbmmq"></script>
-<script src="quran-data.js?v=mxibbmmq"></script>
+<script src="app.js?v=mxic4vj5"></script>
+<script src="portal-i18n.js?v=mxic4vj5"></script>
+<script src="quran-data.js?v=mxic4vj5"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth();
@@ -317,8 +317,33 @@
     g("qbT").onclick = qFlipSound; g("qbX").onclick = function () { o.remove(); };
     g("qbOk").onclick = function () { try { localStorage.setItem(QBK, JSON.stringify({ sp: +g("qbSp").value, mode: g("qbMode").value, spine: g("qbSpine").value, snd: g("qbSnd").checked ? 1 : 0, anim: g("qbAn").checked ? 1 : 0 })); } catch (e) {} o.remove(); if (after) after(); };
   }
-  function qTurn(clone, dir, b, two) {
+  // real page turn for the two-page view: the page on one side swings over the middle (3D leaf)
+  function kzTurnSpread(host, oldH, newH, rightward, onStart) {
+    try {
+      if (!oldH || !newH || oldH.length < 2 || newH.length < 2) { return false; }
+      var o = oldH.slice().sort(function (a, b) { return a.r.left - b.r.left; }), nw = newH.slice().sort(function (a, b) { return a.r.left - b.r.left; });
+      var from = rightward ? o[0] : o[1], dest = rightward ? o[1] : o[0], backN = rightward ? nw[1] : nw[0];
+      var hold = document.createElement("div"); hold.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;z-index:2000;pointer-events:none";
+      function put(n, r, z) { n.removeAttribute && n.removeAttribute("id"); if (n.querySelectorAll) n.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); }); n.style.cssText += ";position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;max-width:none;margin:0;z-index:" + z + ";box-sizing:border-box"; return n; }
+      var cover = put(dest.n.cloneNode(true), dest.r, 1); hold.appendChild(cover);
+      var leaf = document.createElement("div"); leaf.style.cssText = "position:fixed;left:" + from.r.left + "px;top:" + from.r.top + "px;width:" + from.r.width + "px;height:" + from.r.height + "px;z-index:3;transform-style:preserve-3d;transform-origin:" + (rightward ? "right" : "left") + " center";
+      function face(n, r, back) { var f = n.cloneNode(true); f.removeAttribute("id"); if (f.querySelectorAll) f.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); }); f.style.cssText += ";position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 26px rgba(0,0,0,.55)" + (back ? ";transform:rotateY(180deg)" : ""); if (f.tagName === "CANVAS") { var c = document.createElement("canvas"); c.width = n.width; c.height = n.height; c.getContext("2d").drawImage(n, 0, 0); c.style.cssText = f.style.cssText; return c; } return f; }
+      leaf.appendChild(face(from.n, from.r, false)); leaf.appendChild(face(backN.n, from.r, true));
+      var wrap = document.createElement("div"); wrap.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;perspective:2400px;perspective-origin:50% 40%;z-index:2;pointer-events:none"; wrap.appendChild(leaf); hold.appendChild(wrap);
+      host.appendChild(hold);
+      var imgs = Array.prototype.slice.call(hold.querySelectorAll("img")), t0 = Date.now();
+      Promise.race([Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); })), new Promise(function (r) { setTimeout(r, 700); })]).then(function () {
+        if (onStart) onStart();
+        var an = leaf.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(" + (rightward ? 180 : -180) + "deg)" }], { duration: 1000, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
+        an.onfinish = an.oncancel = function () { hold.remove(); };
+      });
+      setTimeout(function () { hold.remove(); }, 2600);
+      return true;
+    } catch (e) { return false; }
+  }
+  function qTurn(clone, dir, b, two, oldH, newH, right) {
     var tgt = document.getElementById("rdSpread") || document.getElementById("rdPage"), box = document.getElementById("rdBox"); if (!tgt || !box) return;
+    if (two && b.anim && oldH && newH && kzTurnSpread(box, oldH, newH, right, function () { if (b.snd) qFlipSound(); })) return;
     if (b.snd) qFlipSound();
     if (!b.anim || !clone) return;
     var r = tgt.getBoundingClientRect(), br = box.getBoundingClientRect(), hold = document.createElement("div");
@@ -399,7 +424,7 @@
       var qb = qbk(), two = qb.sp === 2, sh = sheetOf(p, m);
       if (two) { var s0 = qStart(sh, qb); if (s0 !== sh) { sh = s0; p = sheetPages(sh, m)[0]; readerPage = p; document.getElementById("rdP").value = p; } }
       var span = two ? qSpan(sh, qb, m) : 1, sp = sheetPages(sh, m), have = sh <= (m.uploaded || 0);
-      var oldEl = document.getElementById("rdSpread") || document.getElementById("rdPage"), oldClone = oldEl && qPrev != null && qPrev !== p ? oldEl.cloneNode(true) : null, tdir = qPrev != null && p < qPrev ? -1 : 1;
+      var oldEl = document.getElementById("rdSpread") || document.getElementById("rdPage"), oldClone = oldEl && qPrev != null && qPrev !== p ? oldEl.cloneNode(true) : null, tdir = qPrev != null && p < qPrev ? -1 : 1, oldH = two && oldEl && oldEl.id === "rdSpread" ? Array.prototype.map.call(oldEl.children, function (c) { return { r: c.getBoundingClientRect(), n: c.cloneNode(true) }; }) : null;
       var hl = readerHL && m.per_sheet <= 1 && Math.floor(readerHL[0] / 4) + 1 === p ? readerHL : null;
       var band = hl ? '<div class="qz-band" style="top:' + (6 + (hl[0] % 4) * 22) + "%;height:" + (Math.min(4, hl[1] - (p - 1) * 4) - hl[0] % 4) * 22 + '%"></div>' : "";
       box.innerHTML = '<div class="qz-pagebar"><button type="button" class="btn btn-ghost sm" id="rdPrev" aria-label="الصفحة السابقة">→ السابقة</button><div style="text-align:center"><strong>' + esc(pageLabel(p)) + "</strong>" + (m.per_sheet > 1 ? '<div class="muted" style="font-size:.85rem">هذه الصورة تضم الصفحات ' + sp[0] + "–" + sp[1] + "</div>" : "") + '<div class="muted" style="font-size:.85rem">الحزب ' + hizbOf(p) + '</div><div class="qz-zbtn" style="justify-content:center"><button type="button" class="btn btn-ghost sm" id="rdZo" aria-label="تصغير">−</button><span id="rdZv">100%</span><button type="button" class="btn btn-ghost sm" id="rdZi" aria-label="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rdFs2" aria-label="ملء الشاشة">⛶</button><button type="button" class="btn btn-ghost sm" id="rdLn" title="ضع علامة على السطر الذي وصلتَ إليه">📍 السطر</button></div></div><button type="button" class="btn btn-ghost sm" id="rdNext" aria-label="الصفحة التالية">التالية ←</button></div>' +
@@ -411,7 +436,7 @@
       var gb = document.getElementById("rdGoBm"); if (gb) gb.onclick = function () { show(S.read_pos); };
       document.getElementById("rdPrev").onclick = function () { if (two) { var t = sh - 1; if (t >= 1) show(sheetPages(qStart(t, qb), m)[0]); } else show(m.per_sheet > 1 ? sp[0] - 1 : p - 1); };
       document.getElementById("rdNext").onclick = function () { if (two) { var n = sh + span; if (n <= (m.sheets || 604)) show(sheetPages(n, m)[0]); } else show(m.per_sheet > 1 ? sp[1] + 1 : p + 1); };
-      if (have && qPrev != null && qPrev !== p) qTurn(oldClone, tdir, qb, two);
+      if (have && qPrev != null && qPrev !== p) { var nsp = document.getElementById("rdSpread"), newH = nsp ? Array.prototype.map.call(nsp.children, function (c) { return { r: c.getBoundingClientRect(), n: c.cloneNode(true) }; }) : null; qTurn(oldClone, tdir, qb, two, oldH, newH, (tdir > 0) === qLowerRight(qb)); }
       qPrev = p;
       bindReps(box); if (have) setupLine(m, sh, p);
       document.getElementById("rdZi").onclick = function () { setZoom(qZoom + 0.25); };

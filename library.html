@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxib4pqw">
-<link rel="stylesheet" href="app.css?v=mxib4pqw">
+<link rel="stylesheet" href="site.css?v=mxic4vj5">
+<link rel="stylesheet" href="app.css?v=mxic4vj5">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxib4pqw"></script>
-<script src="portal-i18n.js?v=mxib4pqw"></script>
+<script src="app.js?v=mxic4vj5"></script>
+<script src="portal-i18n.js?v=mxic4vj5"></script>
 
 <script>
 (async function () {
@@ -441,6 +441,35 @@
     }
     $("#rSn").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rBk" title="عرض صفحة أو صفحتين، واتجاه الكتاب">📚</button>');
     $("#rBk").onclick = function () { bookDialog(false); };
+  // real page turn for the two-page view: the page on one side swings over the middle (3D leaf)
+  function kzTurnSpread(host, oldH, newH, rightward, onStart) {
+    try {
+      if (!oldH || !newH || oldH.length < 2 || newH.length < 2) { return false; }
+      var o = oldH.slice().sort(function (a, b) { return a.r.left - b.r.left; }), nw = newH.slice().sort(function (a, b) { return a.r.left - b.r.left; });
+      var from = rightward ? o[0] : o[1], dest = rightward ? o[1] : o[0], backN = rightward ? nw[1] : nw[0];
+      var hold = document.createElement("div"); hold.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;z-index:2000;pointer-events:none";
+      function put(n, r, z) { n.removeAttribute && n.removeAttribute("id"); if (n.querySelectorAll) n.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); }); n.style.cssText += ";position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;max-width:none;margin:0;z-index:" + z + ";box-sizing:border-box"; return n; }
+      var cover = put(dest.n.cloneNode(true), dest.r, 1); hold.appendChild(cover);
+      var leaf = document.createElement("div"); leaf.style.cssText = "position:fixed;left:" + from.r.left + "px;top:" + from.r.top + "px;width:" + from.r.width + "px;height:" + from.r.height + "px;z-index:3;transform-style:preserve-3d;transform-origin:" + (rightward ? "right" : "left") + " center";
+      function face(n, r, back) { var f = n.cloneNode(true); f.removeAttribute("id"); if (f.querySelectorAll) f.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); }); f.style.cssText += ";position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 26px rgba(0,0,0,.55)" + (back ? ";transform:rotateY(180deg)" : ""); if (f.tagName === "CANVAS") { var c = document.createElement("canvas"); c.width = n.width; c.height = n.height; c.getContext("2d").drawImage(n, 0, 0); c.style.cssText = f.style.cssText; return c; } return f; }
+      leaf.appendChild(face(from.n, from.r, false)); leaf.appendChild(face(backN.n, from.r, true));
+      var wrap = document.createElement("div"); wrap.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;perspective:2400px;perspective-origin:50% 40%;z-index:2;pointer-events:none"; wrap.appendChild(leaf); hold.appendChild(wrap);
+      host.appendChild(hold);
+      var imgs = Array.prototype.slice.call(hold.querySelectorAll("img")), t0 = Date.now();
+      Promise.race([Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); })), new Promise(function (r) { setTimeout(r, 700); })]).then(function () {
+        if (onStart) onStart();
+        var an = leaf.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(" + (rightward ? 180 : -180) + "deg)" }], { duration: 1000, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
+        an.onfinish = an.oncancel = function () { hold.remove(); };
+      });
+      setTimeout(function () { hold.remove(); }, 2600);
+      return true;
+    } catch (e) { return false; }
+  }
+    function halfSnap(src, withInk, inv) { var c = document.createElement("canvas"); c.width = src.width; c.height = src.height; var x = c.getContext("2d"); if (inv) x.filter = "invert(1) hue-rotate(180deg)"; x.drawImage(src, 0, 0); x.filter = "none"; if (withInk) x.drawImage(ink, 0, 0); return c; }
+    function spreadHalves() {
+      var b1 = $("#rPgBox"), b2 = $("#rPgBox2"), c2 = $("#rC2"), inv = isInv(); if (!b2 || b2.style.display === "none" || !c2 || !c2.width) return null;
+      return [{ r: b1.getBoundingClientRect(), n: halfSnap(cv, true, inv) }, { r: b2.getBoundingClientRect(), n: halfSnap(c2, false, inv) }];
+    }
     function isInv() { return !!(el.classList.contains("lb-inv") || el.closest && el.closest(".lb-inv") || document.querySelector(".lb-inv")); }
     function flipAnim(snap, dir) {
       var box = $("#rPgBox"), left = spine() === "left", ang = left ? -112 : 112, W = cv.style.width, H = cv.style.height;
@@ -483,7 +512,7 @@
       box2.style.display = ""; stage.style.direction = "ltr"; stage.style.gap = "4px";
       var span = spreadSpan(st.page), partner = span === 2 ? st.page + 1 : 0, c2 = box2.querySelector("canvas");
       var alone = span === 1, reverse = (alone && st.page === 1 && b.first === "right") || (!alone && b.dir === "rtl");
-      stage.style.flexDirection = reverse ? "row-reverse" : "row";
+      stage.style.flexDirection = reverse ? "row-reverse" : "row"; st._rev = reverse;
       c2.style.width = cv.style.width; c2.style.height = cv.style.height; c2.width = cv.width; c2.height = cv.height;
       var x2 = c2.getContext("2d"); x2.clearRect(0, 0, c2.width, c2.height);
       box2.style.visibility = partner ? "visible" : "hidden";
@@ -494,7 +523,7 @@
     async function render() {
       if (st.rendering) { st.again = true; return; } st.rendering = true;
       st.page = Math.max(1, Math.min(st.n, st.page)); if (spreadOn()) st.page = spreadStart(st.page); $("#rPg").value = st.page;
-      var prevPg = st._lastPg, snap = null, fdir = 0;
+      var prevPg = st._lastPg, snap = null, fdir = 0, oldH = spreadOn() && prevPg && cv.width > 10 ? spreadHalves() : null;
       if (flipOn() && !spreadOn() && prevPg && Math.abs(st.page - prevPg) === 1 && cv.width > 10) { snap = document.createElement("canvas"); snap.width = cv.width; snap.height = cv.height; var sx = snap.getContext("2d"); if (isInv()) sx.filter = "invert(1) hue-rotate(180deg)"; sx.drawImage(cv, 0, 0); sx.filter = "none"; sx.drawImage(ink, 0, 0); fdir = st.page > prevPg ? 1 : -1; }
       if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; }
       var pg = await st.doc.getPage(st.page), vp1 = pg.getViewport({ scale: 1 });
@@ -503,7 +532,7 @@
       ink.width = cv.width; ink.height = cv.height; ink.style.width = cv.style.width; ink.style.height = cv.style.height;
       await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
       await renderSecond(W, dpr, vp1);
-      drawInk(); markState(); drawFlags(); if (snap) flipAnim(snap, fdir); if (spreadOn() && prevPg && prevPg !== st.page && flipOn()) { flipSound(); try { stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 320 }); } catch (e) {} } if (st._goY != null) flashLine();
+      drawInk(); markState(); drawFlags(); if (snap) flipAnim(snap, fdir); if (spreadOn() && prevPg && prevPg !== st.page && flipOn()) { var newH = spreadHalves(); if (!(oldH && newH && kzTurnSpread(el, oldH, newH, (st.page > prevPg) === !!st._rev, flipSound))) { flipSound(); try { stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 320 }); } catch (e) {} } } if (st._goY != null) flashLine();
       $("#rStat").textContent = "صفحة " + st.page + (spreadOn() && spreadSpan(st.page) === 2 ? "-" + (st.page + 1) : "") + " من " + st.n + " · " + Math.round(st.page * 100 / st.n) + "%";
       st.rendering = false; save(false);
       if (st.again) { st.again = false; render(); }
