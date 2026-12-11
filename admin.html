@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjgh19i">
-<link rel="stylesheet" href="app.css?v=mxjgh19i">
+<link rel="stylesheet" href="site.css?v=mxjjzeyg">
+<link rel="stylesheet" href="app.css?v=mxjjzeyg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjgh19i"></script>
-<script src="portal-i18n.js?v=mxjgh19i"></script>
-<script src="i18n.js?v=mxjgh19i"></script>
+<script src="app.js?v=mxjjzeyg"></script>
+<script src="portal-i18n.js?v=mxjjzeyg"></script>
+<script src="i18n.js?v=mxjjzeyg"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -641,7 +641,7 @@
         h += '</div><div class="btns" style="margin-top:6px"><span class="muted" style="font-size:.85rem">الأزرار الظاهرة للطلاب:</span>';
         TABL.forEach(function (t) { var hid = (l.hidden_tabs || []).indexOf(t[0]) >= 0;
           h += '<button class="btn ' + (hid ? "btn-ghost" : "btn-primary") + ' sm" data-ht="' + esc(l.id) + "|" + t[0] + "|" + (hid ? "0" : "1") + '" type="button">' + (hid ? "🚫 " : "✓ ") + t[1] + "</button>"; });
-        h += '</div></div><div style="text-align:end"><a class="btn btn-primary sm" href="lesson.html?id=' + esc(l.id) + '">معاينة الدرس والواجب</a> <a class="btn btn-ghost sm" href="class.html?id=' + esc(l.id) + '">صفحة الحصة</a> <button class="btn btn-ghost sm" data-lf="' + esc(l.id) + '" type="button">ملفات الدرس</button>' +
+        h += '</div></div><div style="text-align:end"><a class="btn btn-primary sm" href="lesson.html?id=' + esc(l.id) + '">معاينة الدرس والواجب</a> <a class="btn btn-ghost sm" href="class.html?id=' + esc(l.id) + '">صفحة الحصة</a> <button class="btn btn-ghost sm" data-lf="' + esc(l.id) + '" type="button">ملفات الدرس</button> <button class="btn btn-ghost sm kz-excl" data-g="1" data-k="lesson" data-i="' + esc(l.id) + '" data-t="الدرس ' + l.num + '" type="button">🚫 استثناء</button>' +
           '<div style="margin-top:8px"><label class="btn btn-ghost sm" style="display:inline-flex;margin:0;cursor:pointer">' + (audioSet[l.id + ".mp3"] ? "استبدال الصوت" : "رفع الصوت") +
           '<input type="file" accept="audio/*" data-au="' + esc(l.id) + '" style="display:none"></label> ' + (audioSet[l.id + ".mp3"] ? '<span class="badge ok">الصوت مرفوع</span> <button class="btn danger sm" data-dau="' + esc(l.id) + '" type="button">حذف الصوت</button>' : '<span class="badge">لا صوت</span>') + "</div>" +
           '<div style="margin-top:8px"><label class="btn btn-ghost sm" style="display:inline-flex;margin:0;cursor:pointer">رفع صور القصة<input type="file" accept="image/*" multiple data-im="' + esc(l.id) + '" style="display:none"></label> <span class="muted" style="font-size:.85rem">تظهر مرتّبة حسب أسماء الملفات</span></div><div style="margin-top:8px"><label class="btn btn-primary sm" style="display:inline-flex;margin:0;cursor:pointer">رفع ملفات (PDF وغيره)<input type="file" multiple data-fup="' + esc(l.id) + '" style="display:none"></label> <label class="btn btn-primary sm" style="display:inline-flex;margin:0;cursor:pointer">رفع مجلد كامل<input type="file" webkitdirectory multiple data-fup="' + esc(l.id) + '" style="display:none"></label> ' + (fileCnt[l.id] ? '<span class="badge ok">' + fileCnt[l.id] + ' ملف في المجلد</span>' : '<span class="badge">لا ملفات</span>') + ' <span class="muted" style="font-size:.85rem">تظهر للطلاب في تبويب «المجلد»</span> ' + (imgSet[l.id] ? '<span class="badge ok">' + imgSet[l.id].length + ' صورة</span> <button class="btn danger sm" data-dim="' + esc(l.id) + '" type="button">حذف الصور</button>' : "") + '</div></div></div>';
@@ -737,7 +737,7 @@
       var sch = (t.opens_at ? " · ⏰ يفتح " + new Date(t.opens_at).toLocaleString("ar") : "") + (t.closes_at ? " · ⏳ يُغلق " + new Date(t.closes_at).toLocaleString("ar") : "");
       h += '<div class="row" style="flex-wrap:wrap;gap:8px"><div><strong>' + KIND[t.kind] + '</strong> <span class="muted en">' + esc(t.id) + "</span>" + (sch ? '<div class="muted" style="font-size:.85rem">' + sch + "</div>" : "") + "</div>" +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input data-tm="' + esc(t.id) + '" type="number" min="1" max="300" value="' + t.minutes + '" style="width:72px" aria-label="المدة بالدقائق" title="المدة بالدقائق"> د <input data-to2="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.opens_at) + '" title="يفتح تلقائياً في" style="width:190px"><input data-tc="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.closes_at) + '" title="يُغلق تلقائياً في" style="width:190px"><button class="btn btn-ghost sm" data-sv="' + esc(t.id) + '" type="button">💾 حفظ</button>' +
-        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button></div></div>";
+        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button> <button class=\"btn btn-ghost sm kz-excl\" data-g=\"1\" data-k=\"test\" data-i=\"" + esc(t.id) + "\" data-t=\"" + esc(t.id) + "\" type=\"button\">🚫 استثناء</button></div></div>";
     });
     h += "</div>";
     view.innerHTML = h;
@@ -2641,15 +2641,16 @@
   };
 
   // ================= "استثناء": exclude chosen students from ONE announcement / notice / daily task =================
-  async function exclDialog(kind, itemId, title) {
+  async function exclDialog(kind, itemId, title, gen) {
+    var TX = gen ? "access_excl" : "item_excl", TW = gen ? "access_excl_words" : "item_excl_words", CK = gen ? "item_key" : "item_id";
     var nm = await nameMap(), grs = (await sb.from("student_groups").select("id,name").order("name")).data || [], gm = {};
     var bg = document.createElement("div"); bg.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;overflow:auto";
     document.body.appendChild(bg);
     var cur = [], wcfg = { words: "", pending: false };
-    async function load() { cur = ((await sb.from("item_excl").select("user_id").eq("kind", kind).eq("item_id", itemId)).data || []).map(function (x) { return x.user_id; }); var wr = (await sb.from("item_excl_words").select("words,pending").eq("kind", kind).eq("item_id", itemId).maybeSingle()).data; wcfg = wr ? { words: wr.words || "", pending: !!wr.pending } : { words: "", pending: false }; draw(); }
+    async function load() { cur = ((await sb.from(TX).select("user_id").eq("kind", kind).eq(CK, itemId)).data || []).map(function (x) { return x.user_id; }); var wr = (await sb.from(TW).select("words,pending").eq("kind", kind).eq(CK, itemId).maybeSingle()).data; wcfg = wr ? { words: wr.words || "", pending: !!wr.pending } : { words: "", pending: false }; draw(); }
     async function addIds(ids) {
       ids = ids.filter(function (id) { return cur.indexOf(id) < 0; }); if (!ids.length) { KZ.toast("لا جديد للإضافة."); return; }
-      var r = await sb.from("item_excl").upsert(ids.map(function (id) { return { kind: kind, item_id: itemId, user_id: id }; }), { onConflict: "kind,item_id,user_id", ignoreDuplicates: true });
+      var r = await sb.from(TX).upsert(ids.map(function (id) { var o = { kind: kind, user_id: id }; o[CK] = itemId; return o; }), { onConflict: "kind," + CK + ",user_id", ignoreDuplicates: true });
       if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return; } KZ.toast("استُثني " + ids.length + " ✔"); load();
     }
     function nameOf(id) { var p = nm.map[id]; return p ? p.full_name + " · " + (p.level || "") : id; }
@@ -2664,11 +2665,11 @@
       bg.querySelector("#exX").onclick = function () { bg.remove(); };
       bg.querySelector("#exWS").onclick = async function () {
         var wv = bg.querySelector("#exW").value.trim(), pv = bg.querySelector("#exP").checked, m = bg.querySelector("#exWM");
-        var r = (wv || pv) ? await sb.from("item_excl_words").upsert({ kind: kind, item_id: itemId, words: wv, pending: pv }) : await sb.from("item_excl_words").delete().eq("kind", kind).eq("item_id", itemId);
+        var r = (wv || pv) ? await sb.from(TW).upsert((function () { var o = { kind: kind, words: wv, pending: pv }; o[CK] = itemId; return o; })()) : await sb.from(TW).delete().eq("kind", kind).eq(CK, itemId);
         if (r.error) { m.textContent = "تعذر الحفظ: " + r.error.message; m.style.color = "#c62828"; return; }
         wcfg = { words: wv, pending: pv }; m.textContent = "تم الحفظ ✔"; m.style.color = "#2e7d32"; };
-      bg.querySelectorAll("[data-rm]").forEach(function (b) { b.onclick = async function () { await sb.from("item_excl").delete().eq("kind", kind).eq("item_id", itemId).eq("user_id", b.getAttribute("data-rm")); load(); }; });
-      var c = bg.querySelector("#exClr"); if (c) c.onclick = async function () { await sb.from("item_excl").delete().eq("kind", kind).eq("item_id", itemId); load(); };
+      bg.querySelectorAll("[data-rm]").forEach(function (b) { b.onclick = async function () { await sb.from(TX).delete().eq("kind", kind).eq(CK, itemId).eq("user_id", b.getAttribute("data-rm")); load(); }; });
+      var c = bg.querySelector("#exClr"); if (c) c.onclick = async function () { await sb.from(TX).delete().eq("kind", kind).eq(CK, itemId); load(); };
       var q = bg.querySelector("#exQ"), R = bg.querySelector("#exR"), nz = function (t) { return String(t || "").toLowerCase().replace(/[ًٌٍَُِّْـ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); };
       q.oninput = function () {
         var v = nz(q.value.trim()); if (v.length < 2) { R.innerHTML = ""; return; }
@@ -2687,7 +2688,7 @@
     }
     load();
   }
-  if (!window.__kzExclBound) { window.__kzExclBound = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".kz-excl"); if (!b) return; e.preventDefault(); exclDialog(b.getAttribute("data-k"), Number(b.getAttribute("data-i")), b.getAttribute("data-t")); }); }
+  if (!window.__kzExclBound) { window.__kzExclBound = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".kz-excl"); if (!b) return; e.preventDefault(); var gk = b.hasAttribute("data-g"); exclDialog(b.getAttribute("data-k"), gk ? b.getAttribute("data-i") : Number(b.getAttribute("data-i")), b.getAttribute("data-t"), gk); }); }
 
   // ================= New-student booking policy: waiting for payment, refunds, class-started flags =================
   VIEWS.refunds = async function () {
