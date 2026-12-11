@@ -434,3 +434,7 @@ html[data-motion="off"] *{animation:none!important;transition:none!important}
 /* logo never squeezed by a long menu */
 .app-nav .wrap>a:first-child{flex:none}
 .app-nav .wrap>a:first-child img{flex:none;width:auto;height:40px;max-width:none;object-fit:contain}
+
+/* floating tools moved INTO a full-screen box (reader, whiteboard...) sit inside the zoomed #app: cancel the zoom so they keep their size and follow the finger */
+[data-kz-fsmoved]{zoom:calc(1 / var(--kz-fs,1))!important}
+[data-kz-fsmoved][id$="P"]{zoom:1!important}
