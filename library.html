@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxja2ze4">
-<link rel="stylesheet" href="app.css?v=mxja2ze4">
+<link rel="stylesheet" href="site.css?v=mxjajnrw">
+<link rel="stylesheet" href="app.css?v=mxjajnrw">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxja2ze4"></script>
-<script src="portal-i18n.js?v=mxja2ze4"></script>
+<script src="app.js?v=mxjajnrw"></script>
+<script src="portal-i18n.js?v=mxjajnrw"></script>
 
 <script>
 (async function () {
@@ -226,7 +226,7 @@
       '<div class="muted" style="font-size:.8rem">' + esc(secName(i.section_id)) + (i.pages ? " · " + i.pages + " صفحة" : "") + (i.visibility === "private" ? " · 🔒 خاص بك" : i.visibility === "club" ? " · 👥 لنادٍ" : "") + "</div>" +
       (i.description ? '<p class="lb-desc">' + esc(i.description) + "</p>" : "") +
       (p ? '<div class="lb-bar2"><i style="width:' + pc + '%"></i></div><div class="muted" style="font-size:.8rem">' + (i.kind === "audio" ? "توقفتَ عند " + Math.floor((p.pos || 0) / 60) + " دقيقة" : "📌 وصلتَ إلى صفحة " + (p.max_page || p.page) + (pc ? " (" + pc + "%)" : "")) + "</div>" : "") +
-      '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" data-read="' + i.id + '">' + (p ? "▶ أكمل" : i.kind === "audio" ? "🎧 استمع" : "📖 اقرأ") + "</button>" + (i.kind === "pdf" ? '<button type="button" class="btn btn-ghost sm" data-cov="' + i.id + '">✏️ الغلاف</button>' : "") + '<button type="button" class="btn btn-ghost sm" data-rv="' + i.id + '" data-rt="' + esc(itemTitle(i)) + '">⭐ قيّم / آراء</button>' + "</div></div></div>";
+      '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" data-read="' + i.id + '">' + (p ? "▶ أكمل" : i.kind === "audio" ? "🎧 استمع" : "📖 اقرأ") + "</button>" + (i.kind === "pdf" && (isT || i.visibility === "private") ? '<button type="button" class="btn btn-ghost sm" data-cov="' + i.id + '">✏️ الغلاف</button>' : "") + '<button type="button" class="btn btn-ghost sm" data-rv="' + i.id + '" data-rt="' + esc(itemTitle(i)) + '">⭐ قيّم / آراء</button>' + "</div></div></div>";
   }
   function bindCards(root) {
     root.querySelectorAll("[data-read]").forEach(function (b) { b.onclick = function () { location.hash = "read=" + b.getAttribute("data-read"); }; });
@@ -520,7 +520,7 @@
     }
     $("#rSn").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rBk" title="عرض صفحة أو صفحتين، واتجاه الكتاب">📚</button>');
     $("#rBk").onclick = function () { bookDialog(false); };
-    $("#rBk").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rCv" title="اجعل الصفحة الحالية غلاف هذا الكتاب">🖼 غلاف</button>');
+    $("#rBk").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rCv" title="اجعل الصفحة الحالية غلاف هذا الكتاب"' + (isT || it.owner === uid ? "" : ' style="display:none"') + '>🖼 غلاف</button>');
     $("#rCv").onclick = function () {
       var c = document.createElement("canvas"); c.width = 360; c.height = 540; var x = c.getContext("2d"), sc2 = Math.max(360 / cv.width, 540 / cv.height), dw = cv.width * sc2, dh = cv.height * sc2;
       x.fillStyle = "#fff"; x.fillRect(0, 0, 360, 540); x.drawImage(cv, (360 - dw) / 2, 0, dw, dh);
@@ -760,10 +760,15 @@
       applyView(); sharpLater();
     }
     function zoomCenter(f) { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, st.s * f); }
-    $("#rZi").onclick = function () { zoomCenter(1.3); };
-    $("#rZo").onclick = function () { zoomCenter(1 / 1.3); };
+    function zmode() { try { return localStorage.getItem("kz-lb-zmode") === "classic" ? "classic" : "natural"; } catch (e) { return "natural"; } }
+    $("#rZi").onclick = function () { if (zmode() === "classic") { st.zoom = Math.min(3, st.zoom + 0.25); render(); } else zoomCenter(1.3); };
+    $("#rZo").onclick = function () { if (zmode() === "classic") { st.zoom = Math.max(0.5, st.zoom - 0.25); render(); } else zoomCenter(1 / 1.3); };
     $("#rZo").insertAdjacentHTML("beforebegin", '<button type="button" class="btn btn-ghost sm" id="rZr" title="الحجم الطبيعي">⤢</button>');
-    $("#rZr").onclick = function () { zoomAt(0, 0, 1); };
+    $("#rZr").onclick = function () { zoomAt(0, 0, 1); if (st.zoom !== 1) { st.zoom = 1; render(); } };
+    $("#rZr").insertAdjacentHTML("beforebegin", '<button type="button" class="btn btn-ghost sm" id="rZm"></button>');
+    function zmLabel() { var c = zmode() === "classic"; $("#rZm").textContent = c ? "🔍 زوم: كلاسيكي" : "🔍 زوم: طبيعي"; $("#rZm").title = c ? "الزوم القديم: يكبّر الصفحة ويعيد ترتيبها (اضغط للتبديل إلى الزوم الطبيعي)" : "الزوم الطبيعي: يكبّر الصفحة كالصورة دون تغيّر النص (اضغط للتبديل إلى الزوم الكلاسيكي)"; }
+    zmLabel();
+    $("#rZm").onclick = function () { var c = zmode() === "classic"; try { localStorage.setItem("kz-lb-zmode", c ? "natural" : "classic"); } catch (e) {} zoomAt(0, 0, 1); var re = st.zoom !== 1; st.zoom = 1; zmLabel(); if (re) render(); KZ.toast(c ? "الزوم الطبيعي: الصفحة تكبر كالصورة وتحرّكها بإصبعك." : "الزوم الكلاسيكي: يكبّر الصفحة ويعيد ترتيبها."); };
     (function () { var on = false; try { on = localStorage.getItem("kz-lb-inv") === "1"; } catch (e) {} function ap() { stage.classList.toggle("lb-inv", on); $("#rInv").style.outline = on ? "2px solid var(--gold)" : ""; } ap(); $("#rInv").onclick = function () { on = !on; try { localStorage.setItem("kz-lb-inv", on ? "1" : "0"); } catch (e) {} ap(); }; })();
     $("#rFs").onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {} };
     $("#rDl").onclick = function () { var c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; var x = c.getContext("2d"); x.drawImage(cv, 0, 0); x.drawImage(ink, 0, 0); c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = it.title.slice(0, 40) + " - ص" + st.page + ".png"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, "image/png"); };
@@ -800,15 +805,24 @@
     var swOn = function () { try { return localStorage.getItem("kz-lb-swipe") === "1"; } catch (e) { return false; } };
     $("#rSw").classList.toggle("on", swOn());
     $("#rSw").onclick = function () { var v = !swOn(); try { localStorage.setItem("kz-lb-swipe", v ? "1" : "0"); } catch (e) {} this.classList.toggle("on", v); KZ.toast(v ? "التقليب باللمس يعمل (اسحب بقوة)." : "التقليب بالأزرار فقط."); };
-    var t0 = null, gest = null, pan = null;
+    var t0 = null, gest = null, pan = null, pz = null, pgc = $("#rPgBox");
     function tmid(e) { var p = e.touches[0], q = e.touches[1], r = stage.getBoundingClientRect(); return { x: (p.clientX + q.clientX) / 2 - r.left, y: (p.clientY + q.clientY) / 2 - r.top, d: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY) || 1 }; }
     stage.addEventListener("touchstart", function (e) {
+      if (zmode() === "classic") {
+        if (e.touches.length === 2) { var a0 = e.touches[0], b0 = e.touches[1]; pz = { d: Math.hypot(a0.clientX - b0.clientX, a0.clientY - b0.clientY), z: st.zoom, k: 1 }; t0 = null; return; }
+        if (st.tool !== "none" || e.touches.length !== 1 || pz) return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; return;
+      }
       if (e.touches.length === 2) { var m = tmid(e); if (st.s <= 1.001) captureBase(); gest = { d: m.d, s: st.s, vx: (m.x - st.tx) / st.s, vy: (m.y - st.ty) / st.s }; st._gt = Date.now() + 450; t0 = null; pan = null; return; }
       if (e.touches.length !== 1 || gest) return;
       if (st.s > 1.001 && st.tool === "none") { pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: st.tx, ty: st.ty }; return; }
       if (st.tool !== "none") return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
     }, { passive: true });
     stage.addEventListener("touchmove", function (e) {
+      if (zmode() === "classic") {
+        if (!pz || e.touches.length !== 2) return; e.preventDefault();
+        var a1 = e.touches[0], b1 = e.touches[1]; pz.k = Math.max(0.5 / pz.z, Math.min(3 / pz.z, Math.hypot(a1.clientX - b1.clientX, a1.clientY - b1.clientY) / pz.d));
+        pgc.style.transformOrigin = "top center"; pgc.style.transform = "scale(" + pz.k + ")"; return;
+      }
       if (gest && e.touches.length === 2) {
         e.preventDefault(); var m = tmid(e), ns = Math.max(1, Math.min(5, gest.s * m.d / gest.d)); if (st.s <= 1.001 && ns > 1.001) captureBase();
         if (ns <= 1.001) { st.s = 1; st.tx = 0; st.ty = 0; } else { st.s = ns; st.tx = m.x - ns * gest.vx; st.ty = m.y - ns * gest.vy; clampT(); }
@@ -817,6 +831,13 @@
       if (pan && e.touches.length === 1) { e.preventDefault(); st.tx = pan.tx + e.touches[0].clientX - pan.x; st.ty = pan.ty + e.touches[0].clientY - pan.y; clampT(); applyView(); }
     }, { passive: false });
     stage.addEventListener("touchend", function (e) {
+      if (zmode() === "classic") {
+        if (pz) { if (e.touches.length < 2) { var z = Math.max(0.5, Math.min(3, Math.round(pz.z * pz.k * 4) / 4)); pz = null; pgc.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } } return; }
+        if (!t0 || !swOn() || st.zoom > 1) { t0 = null; return; }
+        var tt = e.changedTouches[0], ddx = tt.clientX - t0.x, ddy = tt.clientY - t0.y, ddt = Date.now() - t0.t; t0 = null;
+        if (Math.abs(ddx) > 110 && Math.abs(ddx) > Math.abs(ddy) * 2.5 && ddt < 700) { if (ddx > 0) $("#rNext").click(); else $("#rPrev").click(); }
+        return;
+      }
       if (gest) { if (e.touches.length < 2) { gest = null; pan = null; sharpLater(); } return; }
       pan = null;
       if (!t0 || !swOn() || st.s > 1.001) { t0 = null; return; }
@@ -837,7 +858,15 @@
       else if (e.key === "End") { e.preventDefault(); st.page = st.n; render(); }
     };
     document.addEventListener("keydown", onKey);
+    var wz = null, wT = null;
     stage.addEventListener("wheel", function (e) {
+      if (zmode() === "classic") {
+        if (!e.ctrlKey) return; e.preventDefault(); if (!wz) wz = { z: st.zoom, k: 1 };
+        wz.k = Math.max(0.5 / wz.z, Math.min(3 / wz.z, wz.k * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) / 150)));
+        pgc.style.transformOrigin = "top center"; pgc.style.transform = "scale(" + wz.k + ")";
+        clearTimeout(wT); wT = setTimeout(function () { var z = Math.max(0.5, Math.min(3, Math.round(wz.z * wz.k * 10) / 10)); wz = null; pgc.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } }, 220);
+        return;
+      }
       var r = stage.getBoundingClientRect();
       if (e.ctrlKey) { e.preventDefault(); zoomAt(e.clientX - r.left, e.clientY - r.top, st.s * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) / 150)); return; }
       if (st.s > 1.001) { e.preventDefault(); st.tx -= e.deltaX; st.ty -= e.deltaY; clampT(); applyView(); }
