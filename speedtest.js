@@ -114,11 +114,11 @@
     var d = r.down, u = r.up, p = r.ping, j = r.jitter, lvl;
     if (d == null) return "bad";
     var upOk = u == null ? 0.5 : u; // upload unknown: assume enough for audio
-    if (d >= 3 && upOk >= 1.2 && p < 250) lvl = 3;        // camera on is fine too
-    else if (d >= 1.5 && upOk >= 0.4 && p < 350) lvl = 2; // comfortable class, camera off
+    if (d >= 3 && upOk >= 1.2 && p < 500) lvl = 3;        // camera on is fine too
+    else if (d >= 1.5 && upOk >= 0.4 && p < 700) lvl = 2; // comfortable class, camera off
     else if (d >= 0.5 && upOk >= 0.1 && p < 900) lvl = 1; // bare minimum: the weakest line that still opens a call at the lowest quality
     else lvl = 0;
-    if (lvl > 1 && j > 120) lvl = 1;
+    if (lvl > 1 && j > 300) lvl = 1;
     return ["bad", "limited", "good", "great"][lvl];
   }
   function fmt(v, d) { return v == null ? L.na : (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toString(); }
