@@ -2698,16 +2698,19 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     close(); var o = document.getElementById("kzLk"); if (o) o.remove();
     var d = document.createElement("div"); d.id = "kzTr"; d.setAttribute("role", "dialog");
     d.style.cssText = "position:fixed;z-index:10000;max-width:min(360px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
-    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>';
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>';
     document.body.appendChild(d);
     var x = Math.min(innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.top - d.offsetHeight - 8; if (y < 10) y = rect.bottom + 8;
     d.style.left = x + "px"; d.style.top = y + "px";
     document.getElementById("kzTrX").onclick = close;
+    var trAr = "";
+    document.getElementById("kzTrC").onclick = function () { try { navigator.clipboard.writeText(txt).then(function () { KZ.toast("📋 تم نسخ النص"); }, function () { KZ.toast("تعذر النسخ", true); }); } catch (e) { KZ.toast("تعذر النسخ", true); } };
+    document.getElementById("kzTrA").onclick = function () { if (KZ.openAddWord) KZ.openAddWord({ en: txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""), ar: trAr }); };
     document.getElementById("kzTrS").onclick = function () { KZ.speak ? KZ.speak(txt) : 0; };
     if (KZ.speak) KZ.speak(txt);
     var single = /^[A-Za-z][A-Za-z'’-]{0,30}$/.test(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""));
     var p = single && KZ.wordLookup ? KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { return o && o.ar; }) : (KZ.translateAr ? KZ.translateAr(txt) : Promise.resolve(""));
-    p.then(function (ar) { var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
+    p.then(function (ar) { trAr = ar || ""; var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:#0B1F44;direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
   }
   KZ.transPop = function (rect, txt) { popT(rect, txt); };
   function show() {
