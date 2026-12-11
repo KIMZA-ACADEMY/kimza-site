@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxjczh7j">
+<link rel="stylesheet" href="site.css?v=mxjghc3w">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -130,14 +130,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxjczh7j"></script>
+<script src="i18n.js?v=mxjghc3w"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxjczh7j"></script>
-<script src="site.js?v=mxjczh7j"></script>
+<script src="site-config.js?v=mxjghc3w"></script>
+<script src="site.js?v=mxjghc3w"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxjczh7j"></script>
-<script src="placement-data.js?v=mxjczh7j"></script>
+<script src="speedtest.js?v=mxjghc3w"></script>
+<script src="placement-data.js?v=mxjghc3w"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -291,7 +291,8 @@
     // the new student also appears in the teacher's applications list
     if (!res.error) await sb.from("applications").insert({ full_name: payload.full_name, phone: payload.contact, placement_level: r.level, current_level: r.level, status: "new" });
     // the person is registered at once as a PENDING student (number = username, shared temporary password); the teacher accepts or rejects
-    try { await sb.rpc("register_from_placement", { p_name: payload.full_name, p_user: localNum(payload.contact), p_level: r.level }); } catch (e) {}
+    var reg = null; try { reg = await sb.rpc("register_from_placement", { p_name: payload.full_name, p_user: localNum(payload.contact), p_level: r.level }); } catch (e) {}
+    if (reg && reg.data === "blocked") { var bx = $("ptPlace"); if (bx) { bx.hidden = false; bx.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid #c62828;border-radius:16px;padding:20px;font-size:1.15rem;line-height:2">' + blockedMsg() + "</div>"; } document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; }); return; }
     try { await sb.rpc("placement_phone", { p_user: localNum(payload.contact), p_phone: asciiDigits(payload.contact) }); } catch (e) {}
     $("ptSave").textContent = res.error ? T("js.notsaved") : "";
     try { await showPlace(r.level, payload.full_name, localNum(payload.contact)); } catch (e) {}
@@ -306,7 +307,7 @@
     // the level and the class time are NOT shown here: the student sees them inside the account after logging in
     var txt = en
       ? "Welcome, " + first + "! 🎉\nYour account is ready ✅\n\nCopy your details below, then press the \"Log in now\" button to find out your level and your class time inside your account.\n\nUsername: " + user + "\nTemporary password: Kimza2026Demo"
-      : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 اسم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعدك، ثم اختر: مناسب، أو لا يناسبني، أو حذف الحساب.\n4️⃣ ادفع لتحجز مقعدك خلال 48 ساعة، وإلا يُحذف حسابك.";
+      : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 اسم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعدك، ثم اختر: مناسب، أو لا يناسبني، أو حذف الحساب.\n4️⃣ ادفع لتحجز مقعدك خلال 48 ساعة، وإلا يُحذف حسابك ويُحظر رقمك.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false;
     box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
@@ -339,12 +340,15 @@
     if (d.length >= 11) for (var i = 0; i < codes.length; i++) { var c = codes[i]; if (d.indexOf(c) === 0 && d.length - c.length >= 7 && d.length - c.length <= 10) return d.slice(c.length); }
     return d;
   }
-  $("ptNext2").addEventListener("click", function () {
+  function blockedMsg() { return window.KIMZA_LANG() === "ar" ? "عذراً، هذا الرقم موجود في القائمة المحظورة بسبب تسجيل سابق لم يكتمل (لم يتم الدفع خلال المهلة). لفتح الحظر تواصل مع الإدارة على إنستغرام: @kimza_academy" : "Sorry, this number is on the blocked list because of an earlier registration that was not completed (no payment within the deadline). To lift the block, contact the administration on Instagram: @kimza_academy"; }
+  $("ptNext2").addEventListener("click", async function () {
     var name = $("ptName").value.trim().replace(/\s+/g, " "), wa = asciiDigits($("ptContact").value).replace(/[\s\-().]/g, "").replace(/\+/g, ""), er = $("ptErr");
     var ar = window.KIMZA_LANG() === "ar", msg = "";
     if (name.split(" ").length < 2 || name.length < 5) msg = ar ? "اكتب اسمك الكامل الحقيقي (اسمان على الأقل)." : "Write your real full name (at least two names).";
     else if (!/^\d{7,15}$/.test(wa)) msg = ar ? "اكتب رقم واتساب صحيحاً (أرقام فقط، مع رمز الدولة أو بدونه)." : "Enter a valid WhatsApp number (digits only, with or without the country code).";
     if (msg) { er.textContent = msg; er.hidden = false; return; }
+    var bl = false; try { if (sb) bl = (await sb.rpc("number_blocked", { p_user: localNum(wa) })).data === true; } catch (e) {}
+    if (bl) { er.textContent = blockedMsg(); er.hidden = false; return; }
     er.hidden = true; $("ptName").value = name; $("ptContact").value = wa; step(4);
   });
 
