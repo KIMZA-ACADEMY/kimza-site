@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxib4pqw">
-<link rel="stylesheet" href="app.css?v=mxib4pqw">
+<link rel="stylesheet" href="site.css?v=mxiye6uw">
+<link rel="stylesheet" href="app.css?v=mxiye6uw">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxib4pqw"></script>
-<script src="portal-i18n.js?v=mxib4pqw"></script>
+<script src="app.js?v=mxiye6uw"></script>
+<script src="portal-i18n.js?v=mxiye6uw"></script>
 
 <script>
 (async function () {
@@ -477,6 +477,7 @@
           answers: { first_score: p.first_score, final_score: p.final_score, self_corrections: p.self_corrections, mistakes: p.mistakes, answers: p.answers, name: p.name }
         };
         var saved = await KZ.saveHomework(row);
+        if (saved === "ok" || saved === "dup") setTimeout(askLessonRating, 900);
         if (saved === "ok") KZ.toast("✅ تم حفظ درجتك الأولى عند المعلم.");
         else if (saved === "dup") { /* a retake: only the first score counts and it is already saved */ }
         else KZ.toast("⚠️ لم تُحفظ درجتك بعد (مشكلة اتصال). ستُرسل تلقائياً عند عودة الإنترنت، لا تغلق الصفحة الآن.", true);
@@ -485,6 +486,24 @@
     });
     fr.addEventListener("load", function () { autoFit(fr); });
     fr.srcdoc = withMe(hwHtml);
+  }
+  // after the homework is submitted the student MUST rate the lesson from 1 to 5 (note optional)
+  var rateAsked = false;
+  async function askLessonRating() {
+    if (PV || rateAsked) return; rateAsked = true;
+    try { var ex = (await KZ.sb.from("lesson_ratings").select("id").eq("user_id", KZ.user.id).eq("lesson_id", id).maybeSingle()).data; if (ex) return; } catch (e) { return; }
+    var bg = document.createElement("div"); bg.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px";
+    bg.innerHTML = '<div role="dialog" aria-modal="true" style="background:var(--surface,#fff);color:var(--text,#111);max-width:440px;width:100%;border-radius:18px;padding:20px;border:2px solid #D4AF37"><h2 style="margin:0 0 6px">⭐ قيّم هذا الدرس</h2><p class="muted" style="margin:0 0 10px">قبل أن تكمل: كم تعطي هذا الدرس من 5؟ رأيك يساعدنا نحسّنه.</p><div id="lrSt" style="font-size:2.4rem;direction:ltr;text-align:center;letter-spacing:6px;cursor:pointer"></div><textarea id="lrN" rows="3" maxlength="1000" style="width:100%;margin-top:8px" placeholder="ملاحظة (اختيارية): ما الذي أعجبك؟ وما الذي كان صعباً أو ناقصاً؟"></textarea><div class="btns" style="margin-top:10px"><button type="button" class="btn btn-primary" id="lrS" disabled>إرسال التقييم</button><span id="lrM" class="muted"></span></div></div>';
+    document.body.appendChild(bg);
+    var pick = 0, st = bg.querySelector("#lrSt"), sd = bg.querySelector("#lrS"), m = bg.querySelector("#lrM"), fails = 0;
+    function paint() { st.innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<span data-s="' + i + '" style="color:' + (i <= pick ? "#D4AF37" : "#9a9a9a") + '">' + (i <= pick ? "★" : "☆") + "</span>"; }).join(""); st.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { pick = +b.getAttribute("data-s"); sd.disabled = false; paint(); }; }); }
+    paint();
+    sd.onclick = async function () {
+      sd.disabled = true; m.textContent = "جارٍ الإرسال...";
+      var r = await KZ.sb.from("lesson_ratings").upsert({ user_id: KZ.user.id, lesson_id: id, stars: pick, note: bg.querySelector("#lrN").value.trim() || null }, { onConflict: "user_id,lesson_id" });
+      if (r.error) { fails++; m.textContent = "تعذر الإرسال، حاول مرة أخرى."; sd.disabled = false; if (fails >= 2 && !bg.querySelector("#lrSkip")) { var sk = document.createElement("button"); sk.type = "button"; sk.id = "lrSkip"; sk.className = "btn btn-ghost sm"; sk.textContent = "لاحقاً"; sk.onclick = function () { rateAsked = false; bg.remove(); }; bg.querySelector(".btns").appendChild(sk); } return; }
+      KZ.toast("شكراً لتقييمك ✔"); bg.remove();
+    };
   }
   document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-t")); }); });
   show(first);

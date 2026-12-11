@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxiedxw5">
-<link rel="stylesheet" href="app.css?v=mxiedxw5">
+<link rel="stylesheet" href="site.css?v=mxiye6uw">
+<link rel="stylesheet" href="app.css?v=mxiye6uw">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxiedxw5"></script>
-<script src="portal-i18n.js?v=mxiedxw5"></script>
-<script src="i18n.js?v=mxiedxw5"></script>
+<script src="app.js?v=mxiye6uw"></script>
+<script src="portal-i18n.js?v=mxiye6uw"></script>
+<script src="i18n.js?v=mxiye6uw"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2567,7 +2567,19 @@
   };
 
   // ---------- lesson feedback (survey) analysis ----------
-  VIEWS.feedback = async function () {
+  async function lessonRatingsBlock() {
+    var host = document.getElementById("view"); if (!host) return;
+    var rt = (await sb.from("lesson_ratings").select("*").order("created_at", { ascending: false }).limit(1000)).data || [];
+    var ids = Array.from(new Set(rt.map(function (r) { return r.lesson_id; }))), ls = ids.length ? ((await sb.from("lessons").select("id,title,level,num").in("id", ids)).data || []) : [], L = {}; ls.forEach(function (x) { L[x.id] = x; });
+    var nm = await nameMap(), by = {}; rt.forEach(function (r) { (by[r.lesson_id] = by[r.lesson_id] || []).push(r); });
+    var rows = Object.keys(by).map(function (k) { var a = by[k], avg = a.reduce(function (t, r) { return t + r.stars; }, 0) / a.length; return { id: k, n: a.length, avg: avg }; }).sort(function (a, b) { return a.avg - b.avg; });
+    var box = document.createElement("div"); box.className = "tile"; box.style.marginTop = "14px";
+    box.innerHTML = '<h2 style="margin-top:0">⭐ تقييم الدروس بعد الواجب (إجباري من 5)</h2>' + (rows.length ? '<p class="muted" style="margin-top:0">مرتّبة من الأدنى تقييماً إلى الأعلى. ' + rt.length + " تقييماً.</p>" + rows.map(function (r) { var l = L[r.id] || {}; return '<div class="row"><span><b>' + esc((l.level || "") + " " + (l.num != null ? "L" + String(l.num).padStart(2, "0") : "")) + "</b> " + esc(l.title || "") + '</span><span style="color:#D4AF37;direction:ltr">' + (Math.round(r.avg * 10) / 10) + " ★ <span class=\"muted\">(" + r.n + ")</span></span></div>"; }).join("") + '<h3>آخر الملاحظات</h3>' + rt.filter(function (r) { return r.note; }).slice(0, 30).map(function (r) { var l = L[r.lesson_id] || {}; return '<div class="row" style="align-items:flex-start"><div><b>' + esc(nm[r.user_id] || "") + '</b> <span style="color:#D4AF37;direction:ltr">' + "★".repeat(r.stars) + "</span> <span class=\"muted\">" + esc((l.level || "") + " " + (l.title || "")) + "</span><div>" + esc(r.note) + "</div></div></div>"; }).join("") : '<p class="muted">لا تقييمات بعد. تظهر هنا حين يحلّ الطلاب الواجب.</p>');
+    host.appendChild(box);
+  }
+  var _fbOrig;
+  VIEWS.feedback = async function () { await _fbOrig(); await lessonRatingsBlock(); };
+  _fbOrig = async function () {
     var nm = await nameMap();
     var ls = (await sb.rpc("feedback_lessons")).data || [], st = (await sb.rpc("feedback_students")).data || [];
     var notes = (await sb.from("lesson_feedback").select("user_id,lesson_id,note,wants,created_at").order("created_at", { ascending: false }).limit(40)).data || [];
