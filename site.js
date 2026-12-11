@@ -334,3 +334,66 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
+
+/* ===== luxury layer (wow) ===== */
+(function () {
+  if (window.__kzWow) return; window.__kzWow = 1;
+  var reduce = false; try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var lite = false; try { lite = (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ""))) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2); } catch (e) {}
+  var p = (location.pathname.split("/").pop() || "index.html");
+  if (document.body && document.body.classList.contains("app")) return;
+  function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
+  ready(function () {
+    // 1) scroll progress bar
+    var bar = document.createElement("div"); bar.className = "kz-prog"; document.body.appendChild(bar);
+    var nav = document.querySelector(".nav"), tk = false;
+    function onScroll() { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; var h = document.documentElement, m = (h.scrollHeight - h.clientHeight) || 1; bar.style.transform = "scaleX(" + Math.min(1, (window.scrollY || h.scrollTop) / m) + ")"; if (nav) nav.classList.toggle("kz-glass", (window.scrollY || 0) > 20); }); }
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    if (reduce) return;
+    // 2) hero: aurora + gold dust
+    var hero = document.querySelector(".hero2,.hero");
+    if (hero) {
+      var au = document.createElement("div"); au.className = "kz-aurora"; hero.insertBefore(au, hero.firstChild);
+      if (!lite) {
+        var cv = document.createElement("canvas"); cv.className = "kz-dust"; hero.insertBefore(cv, au.nextSibling);
+        var cx = cv.getContext("2d"), W = 0, H = 0, ps = [], dpr = Math.min(1.5, window.devicePixelRatio || 1), run = true, N = window.innerWidth < 700 ? 22 : 44;
+        function size() { var r = hero.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+        function mk() { return { x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, vx: (Math.random() - .5) * .18, vy: -(Math.random() * .35 + .08), a: Math.random() * .6 + .2, t: Math.random() * 6.28 }; }
+        size(); for (var i = 0; i < N; i++) ps.push(mk());
+        window.addEventListener("resize", function () { size(); }, { passive: true });
+        try { new IntersectionObserver(function (es) { run = es[0].isIntersecting; if (run) frame(); }).observe(hero); } catch (e) {}
+        document.addEventListener("visibilitychange", function () { run = !document.hidden; if (run) frame(); });
+        var going = false;
+        function frame() { if (going || !run) return; going = true; (function loop() { if (!run) { going = false; return; } cx.clearRect(0, 0, W, H); for (var i = 0; i < ps.length; i++) { var q = ps[i]; q.x += q.vx; q.y += q.vy; q.t += .02; if (q.y < -6) { q.y = H + 6; q.x = Math.random() * W; } if (q.x < -6) q.x = W + 6; if (q.x > W + 6) q.x = -6; var al = q.a * (.55 + .45 * Math.sin(q.t)); var g = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r * 5); g.addColorStop(0, "rgba(255,226,140," + al + ")"); g.addColorStop(1, "rgba(212,175,55,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(q.x, q.y, q.r * 5, 0, 6.2832); cx.fill(); } requestAnimationFrame(loop); })(); }
+        frame();
+      }
+      // subtle parallax on the hero artefacts
+      var arts = hero.querySelectorAll(".hero-art,.device,.rings,[class*='ring']"); 
+      if (arts.length) window.addEventListener("scroll", function () { var y = Math.min(300, window.scrollY || 0); for (var i = 0; i < arts.length; i++) arts[i].style.transform = "translate3d(0," + (y * (.06 + i * .01)) + "px,0)"; }, { passive: true });
+    }
+    // 3) feature belt under the hero (home only); placed after the page blocks finished re-ordering
+    function placeBelt() {
+      var h2 = document.querySelector(".hero2,.hero"); if (!h2 || !/^(index.html)?$/.test(p)) return;
+      var old = document.querySelector(".kz-belt"); if (old) old.remove();
+      var ar = (window.KIMZA_LANG ? window.KIMZA_LANG() : "ar") !== "en";
+      var words = ar ? ["حصص مباشرة مع معلم", "A1 · A2 · B1 · B2 · C1", "قصص مسموعة", "مراجعة ذكية للكلمات", "مكتبة وأندية قراءة", "مجتمع طلاب", "شهادة إتمام لكل مستوى", "واجب يُصحَّح فوراً", "تطبيق للأندرويد"] : ["Live classes with a teacher", "A1 · A2 · B1 · B2 · C1", "Audio stories", "Smart word review", "Library & reading clubs", "Student community", "Certificate for every level", "Instantly graded homework", "Android app"];
+      var belt = document.createElement("div"); belt.className = "kz-belt"; belt.setAttribute("aria-hidden", "true");
+      var html = ""; for (var k = 0; k < 2; k++) html += "<span>" + words.join("</span><span>") + "</span>";
+      belt.innerHTML = '<div class="kz-belt-t">' + html + "</div>"; h2.parentNode.insertBefore(belt, h2.nextSibling);
+    }
+    if (document.readyState === "complete") setTimeout(placeBelt, 700); else window.addEventListener("load", function () { setTimeout(placeBelt, 700); });
+    // 4) spotlight on cards (desktop)
+    if (window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      document.addEventListener("pointermove", function (e) { var c = e.target.closest && e.target.closest(".card"); if (c) { var r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); } }, { passive: true });
+      var gl = document.createElement("div"); gl.className = "kz-glow"; document.body.appendChild(gl);
+      var gx = 0, gy = 0, gt = false; document.addEventListener("pointermove", function (e) { gx = e.clientX; gy = e.clientY; gl.style.opacity = 1; if (!gt) { gt = true; requestAnimationFrame(function () { gt = false; gl.style.transform = "translate3d(" + gx + "px," + gy + "px,0)"; }); } }, { passive: true });
+      document.addEventListener("mouseleave", function () { gl.style.opacity = 0; });
+    }
+    // 5) staggered reveal for grids and section headings
+    try {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("kz-in"); io.unobserve(en.target); } }); }, { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+      document.querySelectorAll(".sec").forEach(function (s, i) { if (i > 0) io.observe(s); });
+      document.querySelectorAll(".sec .grid > *,.sec .cards > *,.sec .grid3 > *,.sec .grid2 > *").forEach(function (el, i) { if (el.classList.contains("faq")) return; el.classList.add("kz-rv-up"); el.style.transitionDelay = ((i % 6) * 90) + "ms"; io.observe(el); });
+    } catch (e) {}
+  });
+})();
