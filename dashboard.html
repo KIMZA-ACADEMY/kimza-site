@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjgh19i">
-<link rel="stylesheet" href="app.css?v=mxjgh19i">
+<link rel="stylesheet" href="site.css?v=mxkdxrd8">
+<link rel="stylesheet" href="app.css?v=mxkdxrd8">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjgh19i"></script>
-<script src="portal-i18n.js?v=mxjgh19i"></script>
+<script src="app.js?v=mxkdxrd8"></script>
+<script src="portal-i18n.js?v=mxkdxrd8"></script>
 
 <script>
 (async function () {
@@ -143,7 +143,7 @@
     '<h2 style="margin:0 0 8px;font-size:1.45rem">أهلاً ' + esc(prof.full_name || "") + ' 👋</h2>' +
     '<div style="font-size:1.15rem">🎓 مستواك: <b>' + esc(prof.level || "") + '</b><br>⏰ موعد حصصك: <b id="kzPendTime">...</b> <span style="font-size:.95rem;opacity:.8">(بتوقيت مكة المكرمة)</span></div>' +
     '<div id="kzDl" style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff3e0;color:#7a3e00;border:1px solid #e0a040;font-weight:700;font-size:1.05rem"></div>' +
-    '<div style="font-weight:800;font-size:1.22rem;margin:10px 0 8px">اختر أحد الخيارات:</div>' +
+    '<div id="kzMust" style="margin:10px 0;padding:12px 14px;border-radius:12px;background:#fdecea;color:#b71c1c;border:2px solid #c62828;font-weight:800;line-height:1.8">⚠️ يجب أن تختار أحد الخيارات أدناه، وإلا سيتم حذف حسابك تلقائياً بعد هذه الجلسة.</div><div style="font-weight:800;font-size:1.22rem;margin:10px 0 8px">اختر أحد الخيارات:</div>' +
     '<div style="display:grid;gap:10px">' +
       '<button class="btn btn-primary" type="button" data-pt="1" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">✅ الوقت مناسب · أدفع وأحجز مقعدي</button>' +
       '<button class="btn btn-ghost" type="button" data-pt="0" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">⏰ لا يناسبني</button>' +
@@ -151,15 +151,15 @@
     '</div>' +
     '<div id="kzAlt" hidden style="margin-top:14px;padding:14px;border:2px dashed var(--gold,#D4AF37);border-radius:14px;background:var(--surface,#fff)"><div style="font-weight:800;font-size:1.12rem">اختر الأوقات التي تناسبك (بتوقيت مكة):</div><p style="margin:8px 0;color:#9a5b00;line-height:1.8;font-size:1.02rem">⚠️ اختيارك طلب وليس وعداً: <b>قد نعتمد وقتك وقد لا نستطيع</b>. وإن لم يُعتمد فستحتاج إلى الوقت الأساسي. اختر ما يناسبك فعلاً.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + ["10 صباحاً", "12 ظهراً", "4 عصراً", "6 مغرباً", "12 منتصف الليل"].map(function (t) { return '<label style="display:inline-flex;gap:8px;align-items:center;padding:10px 16px;border:1px solid var(--line,#bbb);border-radius:999px;cursor:pointer;font-size:1.05rem"><input type="checkbox" data-alt="' + t + '"> ' + t + "</label>"; }).join("") + '</div><button class="btn btn-primary" type="button" id="kzAltSend" style="font-size:1.05rem;padding:12px 20px">إرسال اختياري</button> <span id="kzAltMsg" class="muted"></span></div>' +
     '<div id="kzPendA" style="margin-top:12px;font-size:1.08rem;line-height:1.9"></div>' +
-    '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:1.08rem">📋 سياسة الحجز والاسترداد</summary><div style="margin-top:8px;font-size:1.02rem;line-height:1.95">• الدفع <b>يحجز مقعدك</b>، ومن لم يدفع خلال <b>48 ساعة</b> من دخوله يُحذف حسابه <b>ويُحظر رقمه</b>، فلا يسجّل من جديد إلا بقرار الإدارة (تواصل معها على إنستغرام @kimza_academy).<br>• تنعقد الحصة عند اكتمال <b>7 طلاب</b> من مستواك في الموعد نفسه.<br>• إن لم تنعقد خلال <b>أسبوع</b> من دفعك يمكنك طلب استرداد مبلغك (الكريمي أو حوالة موحدة).<br>• بعد <b>إعلان بدء الحصص</b> لا استرداد.<br>• إن تعذّر الدفع الآن: اطلب <b>تمديداً</b> بأسباب واضحة وتعهّد بتاريخ دفع (خلال 7 أيام). الإقبال كبير والقبول ليس سهلاً، وقد نرفض طلبك، فلا تعتمد عليه.</div></details>' +
+    '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:1.08rem">📋 سياسة الحجز والاسترداد</summary><div style="margin-top:8px;font-size:1.02rem;line-height:1.95">• الدفع <b>يحجز مقعدك</b>، ومن لم يدفع خلال <b>يومين</b> من دخوله يُحذف حسابه <b>ويُحظر رقمه</b>، فلا يسجّل من جديد إلا بقرار الإدارة (تواصل معها على إنستغرام @kimza_academy).<br>• تنعقد الحصة عند اكتمال <b>7 طلاب</b> من مستواك في الموعد نفسه.<br>• إن لم تنعقد خلال <b>أسبوع</b> من دفعك يمكنك طلب استرداد مبلغك (الكريمي أو حوالة موحدة).<br>• بعد <b>إعلان بدء الحصص</b> لا استرداد.<br>• إن تعذّر الدفع الآن: اطلب <b>تمديداً</b> بأسباب واضحة وتعهّد بتاريخ دفع (خلال 7 أيام). الإقبال كبير والقبول ليس سهلاً، وقد نرفض طلبك، فلا تعتمد عليه.</div></details>' +
     '<div id="kzRf" style="margin-top:10px"></div><div id="kzEx" style="margin-top:8px"></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn btn-ghost" type="button" id="kzExB" style="font-size:1rem">⏳ طلب تمديد (أتعهّد بالدفع)</button><a class="btn btn-ghost" href="messages.html" style="font-size:1rem">💬 راسل الإدارة</a></div></div>';
   if (prof.status === "pending") (function () {
     function whenEl(id, fn) { var n = 0; (function t() { var e = document.getElementById(id); if (e) return fn(e); if (n++ < 30) setTimeout(t, 300); })(); }
     (async function () {
       var d = null; try { d = (await sb.rpc("start_decision")).data; } catch (x) {} if (!d || !d.pending) return;
-      var end = new Date(d.deadline).getTime();
-      whenEl("kzDl", function (e) { function tick() { if (d.paid) { e.innerHTML = "✅ تم استلام دفعتك وحُجز مقعدك. نخبرك فور اكتمال الحصة."; return; } var ms = end - Date.now(); if (ms <= 0) { e.innerHTML = "⌛ انتهت مهلتك، وقد يُحذف حسابك في أي لحظة. أكمل الدفع الآن أو راسل الإدارة."; return; } e.innerHTML = "⏳ مهلة القرار والدفع: باقٍ <span style=\"color:#c62828\">" + Math.floor(ms / 3600000) + " ساعة و " + Math.floor(ms % 3600000 / 60000) + " دقيقة</span>، وإلا يُحذف حسابك ويُحظر رقمك."; } tick(); setInterval(tick, 60000); });
+      var end = new Date(d.deadline).getTime(); if (d.chosen) { var mu0 = document.getElementById("kzMust"); if (mu0) mu0.hidden = true; }
+      whenEl("kzDl", function (e) { function tick() { if (d.paid) { e.innerHTML = "✅ تم استلام دفعتك وحُجز مقعدك. نخبرك فور اكتمال الحصة."; return; } var ms = end - Date.now(); if (!d.chosen && !(prof.place_time_ok === true || prof.place_time_ok === false)) { e.innerHTML = "⏳ اختر أحد الخيارات أدناه الآن، وإلا يُحذف حسابك تلقائياً بعد قليل."; return; } if (ms <= 0) { e.innerHTML = "⌛ انتهت مهلتك، وقد يُحذف حسابك في أي لحظة. أكمل الدفع الآن أو راسل الإدارة."; return; } e.innerHTML = "⏳ مهلة القرار والدفع: باقٍ <span style=\"color:#c62828\">" + Math.floor(ms / 3600000) + " ساعة و " + Math.floor(ms % 3600000 / 60000) + " دقيقة</span>، وإلا يُحذف حسابك ويُحظر رقمك."; } tick(); setInterval(tick, 60000); });
     })();
     (async function () {
       var ex = null; try { ex = (await sb.from("extension_requests").select("*").order("created_at", { ascending: false }).limit(1)).data; } catch (x) {} ex = ex && ex[0];
@@ -223,7 +223,7 @@
   })();
   if (prof.status === "pending" && prof.level) {
     sb.from("site_texts").select("ar").eq("key", "class." + prof.level).maybeSingle().then(function (r) { var n = 0; (function put() { var e = document.getElementById("kzPendTime"); if (!e) { if (n++ < 20) setTimeout(put, 300); return; } e.textContent = (r.data && r.data.ar) || "يُحدَّد قريباً"; })(); });
-    function pendShow(ok) { var a = document.getElementById("kzPendA"); if (!a) return; a.innerHTML = ok ? '✅ ممتاز! أكمل الآن إجراءات الدفع وسنتواصل معك مباشرة بعد وصول المعلومات. <a class="btn btn-primary sm" href="payments.html">الانتقال إلى خيارات الدفع ←</a>' : '⏰ وصلت أوقاتك للإدارة. قد نعتمد وقتك وقد لا نستطيع، وإن لم يُعتمد فستحتاج إلى الوقت الأساسي المعروض لك. لتحجز مقعدك ادفع الآن وإلا يُحذف حسابك ويُحظر رقمك بعد 48 ساعة. <a class="btn btn-primary sm" href="payments.html">الانتقال إلى الدفع ←</a>'; }
+    function pendShow(ok) { var mu = document.getElementById("kzMust"); if (mu) mu.hidden = true; var a = document.getElementById("kzPendA"); if (!a) return; a.innerHTML = ok ? '✅ ممتاز! أكمل الآن إجراءات الدفع وسنتواصل معك مباشرة بعد وصول المعلومات. <a class="btn btn-primary sm" href="payments.html">الانتقال إلى خيارات الدفع ←</a>' : '⏰ وصلت أوقاتك للإدارة. قد نعتمد وقتك وقد لا نستطيع، وإن لم يُعتمد فستحتاج إلى الوقت الأساسي المعروض لك. لتحجز مقعدك ادفع الآن وإلا يُحذف حسابك ويُحظر رقمك بعد يومين. <a class="btn btn-primary sm" href="payments.html">الانتقال إلى الدفع ←</a>'; }
     if (prof.place_time_ok === true || prof.place_time_ok === false) setTimeout(function () { pendShow(prof.place_time_ok); }, 400);
     document.addEventListener("click", async function (e) {
       if (e.target && e.target.id === "kzAltSend") {

@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjjzeyg">
-<link rel="stylesheet" href="app.css?v=mxjjzeyg">
+<link rel="stylesheet" href="site.css?v=mxkdxrd8">
+<link rel="stylesheet" href="app.css?v=mxkdxrd8">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjjzeyg"></script>
-<script src="portal-i18n.js?v=mxjjzeyg"></script>
-<script src="i18n.js?v=mxjjzeyg"></script>
+<script src="app.js?v=mxkdxrd8"></script>
+<script src="portal-i18n.js?v=mxkdxrd8"></script>
+<script src="i18n.js?v=mxkdxrd8"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2710,7 +2710,7 @@
       '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">↩️ طلبات الاسترداد (' + rf.filter(function (r) { return r.status === "pending"; }).length + ' بانتظارك)</h2>' +
       (rf.length ? rf.map(function (r) { var w = nm[r.user_id] || {}; return '<div class="row" data-rf="' + r.id + '" style="align-items:flex-start"><div><strong>' + esc(w.full_name || "طالب") + '</strong> <span class="badge">' + esc(r.level || "") + '</span> <b>' + ST[r.status] + '</b><div>' + esc(MT[r.method]) + ' · ' + esc(r.holder_name) + ' · <span dir="ltr">' + esc(r.account_no) + '</span>' + (r.phone ? ' · <span dir="ltr">' + esc(r.phone) + "</span>" : "") + '</div>' + (r.note ? '<div class="muted">' + esc(r.note) + "</div>" : "") + (r.teacher_note ? '<div class="muted">ملاحظتك: ' + esc(r.teacher_note) + "</div>" : "") + '<div class="muted" style="font-size:.8rem">' + new Date(r.created_at).toLocaleDateString("ar") + '</div></div><div class="btns">' + (r.status === "pending" ? '<button type="button" class="btn btn-primary sm" data-d="done">✅ تم التحويل</button><button type="button" class="btn btn-ghost sm" data-d="rejected">رفض</button>' : "") + "</div></div>"; }).join("") : '<p class="muted">لا طلبات.</p>') + "</div>" +
       '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">⏳ طلبات التمديد مع التعهد (' + ext.filter(function (r) { return r.status === "pending"; }).length + ' بانتظارك)</h2><p class="muted" style="margin-top:0">كل طالب كتب أسبابه وتعهّد بالدفع في تاريخ محدد. عند الموافقة تتأجل مهلته إلى ذلك التاريخ، وإن لم يدفع حتى نهاية ذلك اليوم يُحذف حسابه تلقائياً.</p>' + (ext.length ? ext.map(function (r) { var w = enm[r.user_id] || {}; var ES = { pending: "⏳ بانتظارك", approved: "✅ موافَق", rejected: "❌ مرفوض" }; return '<div class="row" data-ex="' + r.id + '" style="align-items:flex-start"><div><strong>' + esc(w.full_name || "طالب") + '</strong> <span class="badge">' + esc(r.level || "") + '</span> <b>' + ES[r.status] + '</b><div>الأسباب: ' + esc(r.reason) + '</div><div>📅 تعهّد بالدفع في: <b>' + esc(r.promised_date) + '</b>' + (r.contact ? ' · <span dir="ltr">' + esc(r.contact) + '</span>' : "") + '</div>' + (r.teacher_note ? '<div class="muted">ملاحظتك: ' + esc(r.teacher_note) + '</div>' : "") + '</div><div class="btns">' + (r.status === "pending" ? '<button type="button" class="btn btn-primary sm" data-e="1">✅ موافقة</button><button type="button" class="btn btn-ghost sm" data-e="0">رفض</button>' : "") + '</div></div>'; }).join("") : '<p class="muted">لا طلبات.</p>') + '</div>' +
-      '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">⏳ الطلاب الجدد المنتظرون للدفع (' + pend.length + ')</h2><p class="muted" style="margin-top:0">من لم يدفع خلال 48 ساعة من أول دخول له يُحذف حسابه تلقائياً. تستطيع تمديد مهلة من يتعهد بالدفع.</p>' +
+      '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">⏳ الطلاب الجدد المنتظرون للدفع (' + pend.length + ')</h2><p class="muted" style="margin-top:0">من لم يدفع خلال يومين من اختياره يُحذف حسابه تلقائياً. تستطيع تمديد مهلة من يتعهد بالدفع.</p>' +
       (pend.length ? pend.map(function (p) { var d = dlOf(p), paid = paidSet[p.id] || p.pay_status === "paid" || p.pay_status === "delayed"; return '<div class="row" data-u="' + p.id + '"><div><strong>' + esc(p.full_name || p.username) + '</strong> <span class="badge">' + esc(p.level || "") + '</span><div class="muted">' + (paid ? "✅ دفع أو أُجّل" : d ? "⏳ ينتهي: " + d.toLocaleString("ar") : "لم يسجّل الدخول بعد") + '</div></div><div class="btns"><button type="button" class="btn btn-ghost sm" data-x="1">+ يوم</button><button type="button" class="btn btn-ghost sm" data-x="3">+ 3 أيام</button></div></div>'; }).join("") : '<p class="muted">لا أحد.</p>') + "</div>";
     var blk = (await sb.from("blocked_numbers").select("*").order("blocked_at", { ascending: false }).limit(300)).data || [];
     view.insertAdjacentHTML("beforeend", '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">🚫 الأرقام المحظورة (' + blk.length + ')</h2><p class="muted" style="margin-top:0">من حُذف حسابه تلقائياً لأنه لم يدفع في المهلة يُحظر رقمه ولا يستطيع إجراء اختبار المستوى من جديد حتى ترفع الحظر. يتواصل معكم على إنستغرام ثم ترفع الحظر من هنا.</p>' +
