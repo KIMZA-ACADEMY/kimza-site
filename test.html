@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxj0l35l">
-<link rel="stylesheet" href="app.css?v=mxj0l35l">
+<link rel="stylesheet" href="site.css?v=mxku1ric">
+<link rel="stylesheet" href="app.css?v=mxku1ric">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxj0l35l"></script>
-<script src="portal-i18n.js?v=mxj0l35l"></script>
+<script src="app.js?v=mxku1ric"></script>
+<script src="portal-i18n.js?v=mxku1ric"></script>
 
 <script>
 (async function () {
@@ -43,8 +43,28 @@
   var a = await sb.from("test_attempts").select("submitted_at,score,total").eq("test_id", id).maybeSingle();
 
   function resultView(score, total, note) {
-    app.innerHTML = '<div class="tile" style="text-align:center"><h1>' + esc(KINDS[test.kind]) + '</h1><p class="result" style="font-size:2rem">النتيجة: ' + score + ' من ' + total + '</p>' + (note ? '<p class="muted">' + note + "</p>" : "") + '<p><a class="btn btn-primary" href="dashboard.html">العودة</a></p></div>';
+    app.innerHTML = '<div class="tile" style="text-align:center"><h1>' + esc(KINDS[test.kind]) + '</h1><p class="result" style="font-size:2rem">النتيجة: ' + score + ' من ' + total + '</p>' + (note ? '<p class="muted">' + note + "</p>" : "") + '<p><a class="btn btn-primary" href="dashboard.html">العودة</a></p></div><div id="kzRev"></div>';
+    if (typeof total === "number" && total > 0) loadReview();
   }
+  async function loadReview() {
+    var box = document.getElementById("kzRev"); if (!box) return;
+    var r; try { r = await sb.rpc("test_review", { p_test_id: id }); } catch (e) { return; }
+    var d = r && r.data; if (!d || d.status !== "ok") return;
+    var items = d.items || [], wrong = items.filter(function (x) { return x.given !== x.correct; });
+    if (!items.length) return;
+    var h = '<div class="tile" style="margin-top:16px;text-align:start"><h2 style="margin-top:0">📋 راجع إجاباتك</h2>';
+    if (!wrong.length) h += '<p style="font-weight:700">🎉 أجبت على كل الأسئلة إجابة صحيحة، ما شاء الله!</p>';
+    else h += '<p class="muted">أخطأت في <strong>' + wrong.length + '</strong> من ' + items.length + ' سؤالاً. هذه الأسئلة مع الإجابة الصحيحة، ذاكرها جيداً:</p>';
+    h += wrong.map(function (x) {
+      var o = x.options || [];
+      return '<div style="margin:12px 0;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px"><p class="muted" style="margin:0">سؤال ' + x.n + '</p><p dir="auto" style="font-weight:700;margin:6px 0">' + esc(x.q) + '</p>' +
+        '<p dir="auto" style="margin:4px 0;color:#c62828">❌ إجابتك: ' + (x.given === null || x.given === undefined ? 'لم تجب' : esc(o[x.given] || '')) + '</p>' +
+        '<p dir="auto" style="margin:4px 0;color:#2e7d32">✅ الصحيح: ' + esc(o[x.correct] || '') + '</p>' +
+        (x.explain ? '<p class="muted" dir="auto" style="margin:6px 0 0">💡 ' + esc(x.explain) + '</p>' : '') + '</div>';
+    }).join('');
+    box.innerHTML = h + '</div>';
+  }
+
   if (a.data && a.data.submitted_at) { resultView(a.data.score, a.data.total, "تم تسليم هذا الاختبار."); return; }
   if (!test.is_open && !(a.data)) { app.innerHTML = '<h1>الاختبار مغلق</h1><p class="muted">سيفتحه المعلم في وقته.</p><p><a href="dashboard.html">العودة</a></p>'; return; }
 
