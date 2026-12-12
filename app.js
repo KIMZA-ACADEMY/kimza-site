@@ -2911,7 +2911,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var r = os2.apply(KZ, arguments);
     if (KZ.profile && KZ.profile.username === "demo") {
       var MAP = { "review.html": "review", "flashcards.html": "flashcards", "attendance.html": "attendance", "speaking.html": "speaking", "certificates.html": "certificates", "tasks.html": "p_tasks", "messages.html": "p_messages", "skills.html": "p_skills", "examprep.html": "exam_prep", "exams.html": "p_exams", "friends.html": "friends", "schedule.html": "p_schedule", "live.html": "p_live", "payments.html": "p_payments", "account.html": "p_account", "community.html": "p_community", "quran.html": "p_quran", "library.html": "p_library", "brain.html": "p_brain" };
-      document.querySelectorAll("#appHeader nav.links a").forEach(function (a) { var h = a.getAttribute("href"); if (MAP[h] && (mode(MAP[h]) === "lock" || mode(MAP[h]) === "blur") && !/🔒/.test(a.textContent)) a.textContent = a.textContent + " 🔒"; });
+      document.querySelectorAll("#appHeader nav.links a").forEach(function (a) { var h = a.getAttribute("href"); if (MAP[h] && mode(MAP[h]) === "lock" && !/🔒/.test(a.textContent)) a.textContent = a.textContent + " 🔒"; });
       if (!document.getElementById("kzDemoBar")) {
         var b = document.createElement("div"); b.id = "kzDemoBar";
         b.style.cssText = "background:linear-gradient(90deg,#7a1530,#0B1F44);color:#fff;text-align:center;padding:10px 12px;font:700 14px Tajawal,sans-serif;position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.3)";
