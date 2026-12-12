@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxkii5yt">
+<link rel="stylesheet" href="site.css?v=mxkk25uf">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -74,7 +74,7 @@
       <p class="muted"><span data-i18n="pt.s2.p">اكتب اسمك الحقيقي كما تريده أن يظهر في نظامنا وعلى شهادتك لاحقاً. ورقم واتساب صحيح نتواصل معك عليه.</span></p>
       <div class="form">
         <div><label for="ptName"><span data-i18n="pt.name2">الاسم الكامل (إجباري)</span></label><input id="ptName" autocomplete="name" maxlength="120"></div>
-        <div><label for="ptContact"><span data-i18n="pt.wa">رقم واتساب (مع رمز الدولة أو بدونه، إجباري)</span></label><input id="ptContact" inputmode="tel" dir="ltr" maxlength="25" placeholder="7XX XXX XXX  /  +967 7XX XXX XXX"></div>
+        <div><label for="ptContact"><span data-i18n="pt.wa">رقم واتساب (مع رمز الدولة أو بدونه، إجباري)</span></label><input id="ptContact" inputmode="tel" dir="ltr" maxlength="25" placeholder="202 555 0123  /  +1 202 555 0123"></div>
         <div id="ptErr" class="msg bad" role="alert" hidden></div>
         <div class="btns"><button class="btn btn-ghost" id="ptBack2" type="button"><span data-i18n="pt.back">رجوع</span></button><button class="btn btn-primary" id="ptNext2" type="button"><span data-i18n="pt.next">التالي</span></button></div>
       </div>
@@ -130,14 +130,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxkii5yt"></script>
+<script src="i18n.js?v=mxkk25uf"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxkii5yt"></script>
-<script src="site.js?v=mxkii5yt"></script>
+<script src="site-config.js?v=mxkk25uf"></script>
+<script src="site.js?v=mxkk25uf"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxkii5yt"></script>
-<script src="placement-data.js?v=mxkii5yt"></script>
+<script src="speedtest.js?v=mxkk25uf"></script>
+<script src="placement-data.js?v=mxkk25uf"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -306,15 +306,15 @@
     var first = (name || "").split(/\s+/)[0] || "";
     // the level and the class time are NOT shown here: the student sees them inside the account after logging in
     var txt = en
-      ? "Welcome, " + first + "! 🎉\nYour account is ready ✅\n\nCopy your details below, then press the \"Log in now\" button to find out your level and your class time inside your account.\n\nUsername: " + user + "\nTemporary password: Kimza2026Demo"
-      : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 اسم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعد حصصك، ثم تخبرنا هل الوقت مناسب لك.
+      ? "Welcome, " + first + "! 🎉\nYour account is ready ✅\n\nCopy your details below, then press the \"Log in now\" button to find out your level and your class time inside your account.\n\nUser number: " + user + "\nTemporary password: Kimza2026Demo"
+      : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 رقم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعد حصصك، ثم تخبرنا هل الوقت مناسب لك.
 4️⃣ إن كان مناسباً، تدفع لتحجز مقعدك خلال يومين.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false; var hm = document.getElementById("ptHome"); if (hm) hm.hidden = false;
     box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
     var cp = document.getElementById("ptCopy");
     if (cp) cp.onclick = function () {
-      var t = (en ? "KIMZA Academy\nUsername: " : "أكاديمية كيمزا\nاسم المستخدم: ") + user + (en ? "\nTemporary password: " : "\nكلمة المرور المؤقتة: ") + "Kimza2026Demo";
+      var t = (en ? "KIMZA Academy\nUser number: " : "أكاديمية كيمزا\nرقم المستخدم: ") + user + (en ? "\nTemporary password: " : "\nكلمة المرور المؤقتة: ") + "Kimza2026Demo";
       function ok() { cp.textContent = en ? "✅ Copied" : "✅ تم النسخ"; }
       try { navigator.clipboard.writeText(t).then(ok, function () { window.prompt(en ? "Copy:" : "انسخ:", t); }); } catch (e) { window.prompt(en ? "Copy:" : "انسخ:", t); }
     };
@@ -334,7 +334,7 @@
   $("ptBack3").addEventListener("click", function () { step(3); });
   $("ptNoHelp").addEventListener("change", function () { $("ptStart").disabled = !$("ptNoHelp").checked; });
   function asciiDigits(t) { return String(t || "").replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 1776; }); }
-  // the number without the country code (Yemen 967 and the other common codes), digits only
+  // the number without the country code (common country codes), digits only
   function localNum(raw) {
     var d = asciiDigits(raw).replace(/[^0-9]/g, ""); if (d.indexOf("00") === 0) d = d.slice(2);
     var codes = ["967", "966", "971", "965", "968", "974", "973", "962", "963", "964", "961", "218", "212", "213", "216", "249", "225", "20", "90", "44", "1"];

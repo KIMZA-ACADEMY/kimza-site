@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxi06z1b">
-<link rel="stylesheet" href="app.css?v=mxi06z1b">
+<link rel="stylesheet" href="site.css?v=mxkk2015">
+<link rel="stylesheet" href="app.css?v=mxkk2015">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -25,7 +25,7 @@
     <img src="kimza-logo-gold.png" alt="KIMZA Academy" style="height:64px;background:#0B1F44;padding:8px 18px;border-radius:10px;margin-bottom:14px">
     <h1 style="font-size:1.6rem">تسجيل الدخول</h1>
     <form id="form" class="form" style="margin:auto;text-align:start">
-      <div><label for="u">اسم المستخدم</label><input id="u" autocomplete="username" dir="ltr" required></div>
+      <div><label for="u">رقم المستخدم</label><input id="u" autocomplete="username" dir="ltr" required></div>
       <div><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" dir="ltr" required></div>
       <div id="err" class="msg bad" hidden></div>
       <button class="btn btn-primary" id="btn" type="submit">دخول</button>
@@ -37,8 +37,8 @@
   </div></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxi06z1b"></script>
-<script src="portal-i18n.js?v=mxi06z1b"></script>
+<script src="app.js?v=mxkk2015"></script>
+<script src="portal-i18n.js?v=mxkk2015"></script>
 
 <script>
 (function () {
@@ -73,7 +73,7 @@
     $("btn").disabled = true; $("err").hidden = true;
     var r = await sb.auth.signInWithPassword({ email: email, password: $("p").value });
     $("btn").disabled = false;
-    if (r.error) { $("err").hidden = false; $("err").textContent = "اسم المستخدم أو كلمة المرور غير صحيحة."; return; }
+    if (r.error) { $("err").hidden = false; $("err").textContent = "رقم المستخدم أو كلمة المرور غير صحيحة."; return; }
     go();
   });
 })();
