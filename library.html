@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjpl0tv">
-<link rel="stylesheet" href="app.css?v=mxjpl0tv">
+<link rel="stylesheet" href="site.css?v=mxjpvmep">
+<link rel="stylesheet" href="app.css?v=mxjpvmep">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjpl0tv"></script>
-<script src="portal-i18n.js?v=mxjpl0tv"></script>
+<script src="app.js?v=mxjpvmep"></script>
+<script src="portal-i18n.js?v=mxjpvmep"></script>
 
 <script>
 (async function () {
@@ -860,17 +860,18 @@
     $("#rRv").onclick = function () { reviewsDialog(it.id, it.title); };
     $("#rLs").onclick = function () { var s = $("#rSide"); s.hidden = !s.hidden; if (!s.hidden) side(); };
     // swipe is OFF by default (too sensitive); two-finger pinch zooms, also in fullscreen
-    var swOn = function () { try { return localStorage.getItem("kz-lb-swipe") === "1"; } catch (e) { return false; } };
+    var swOn = function () { try { return localStorage.getItem("kz-lb-swipe") !== "0"; } catch (e) { return true; } };
     $("#rSw").classList.toggle("on", swOn());
     $("#rSw").onclick = function () { var v = !swOn(); try { localStorage.setItem("kz-lb-swipe", v ? "1" : "0"); } catch (e) {} this.classList.toggle("on", v); KZ.toast(v ? "التقليب باللمس يعمل (اسحب بقوة)." : "التقليب بالأزرار فقط."); };
     var gm = function () { try { return localStorage.getItem("kz-lb-gm") === "two"; } catch (e) { return false; } };
     $("#rSw").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost sm" id="rGm" title="طريقة اللمس: إصبع أو إصبعان"></button>');
-    function gmApply() { var g = gm(); $("#rGm").textContent = g ? "✌️" : "☝️"; $("#rGm").classList.toggle("on", g); stage.classList.toggle("lb-gm2", g); }
+    function gmApply() { var g = gm(); g = g || zmode() === "natural"; var g0 = gm(); $("#rGm").textContent = g0 ? "✌️" : "☝️"; $("#rGm").classList.toggle("on", g0); stage.classList.toggle("lb-gm2", g); }
     gmApply();
     $("#rGm").onclick = function () { var v = !gm(); try { localStorage.setItem("kz-lb-gm", v ? "two" : "one"); } catch (e) {} gmApply(); KZ.toast(v ? "✌️ وضع الإصبعين: إصبع واحد = تقليب الصفحات (اسحب يميناً/يساراً)، وإصبعان = تحريك الصفحة وتكبيرها." : "☝️ وضع الإصبع الواحد: إصبع واحد يحرّك الصفحة."); };
     var t0 = null, gest = null, pan = null, pz = null, pgc = $("#rPgBox");
     function tmid(e) { var p = e.touches[0], q = e.touches[1], r = stage.getBoundingClientRect(); return { x: (p.clientX + q.clientX) / 2 - r.left, y: (p.clientY + q.clientY) / 2 - r.top, d: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY) || 1 }; }
     stage.addEventListener("touchstart", function (e) {
+      gmApply();
       if (zmode() === "classic") {
         if (e.touches.length === 2) { var a0 = e.touches[0], b0 = e.touches[1]; pz = { d: Math.hypot(a0.clientX - b0.clientX, a0.clientY - b0.clientY), z: st.zoom, k: 1 }; t0 = null; return; }
         if (st.tool !== "none" || e.touches.length !== 1 || pz) return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; return;
@@ -898,14 +899,14 @@
         if (pz) { if (e.touches.length < 2) { var z = Math.max(0.5, Math.min(3, Math.round(pz.z * pz.k * 4) / 4)); pz = null; pgc.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } } return; }
         if (!t0 || !(swOn() || gm()) || (st.zoom > 1 && !gm())) { t0 = null; return; }
         var tt = e.changedTouches[0], ddx = tt.clientX - t0.x, ddy = tt.clientY - t0.y, ddt = Date.now() - t0.t; t0 = null;
-        if (Math.abs(ddx) > (gm() ? 50 : 110) && Math.abs(ddx) > Math.abs(ddy) * (gm() ? 1.4 : 2.5) && ddt < (gm() ? 800 : 700)) { if (ddx > 0) $("#rNext").click(); else $("#rPrev").click(); }
+        if (Math.abs(ddx) > 50 && Math.abs(ddx) > Math.abs(ddy) * 1.4 && ddt < 800) { if (ddx > 0) $("#rNext").click(); else $("#rPrev").click(); }
         return;
       }
       if (gest) { if (e.touches.length < 2) { gest = null; pan = null; sharpLater(); } return; }
       pan = null;
       if (!t0 || !(swOn() || gm()) || (st.s > 1.001 && !gm())) { t0 = null; return; }
       var t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
-      if (Math.abs(dx) > (gm() ? 50 : 110) && Math.abs(dx) > Math.abs(dy) * (gm() ? 1.4 : 2.5) && dt < (gm() ? 800 : 700)) { var keep = st.s > 1.001 ? { s: st.s, tx: st.tx, ty: st.ty } : null; if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); if (keep) { var tries = 0; (function w() { if (tries++ < 3 || st.rendering) { if (tries < 40) { setTimeout(w, 100); return; } } if (st.s > 1.001) return; st.s = keep.s; captureBase(); st.tx = keep.tx; st.ty = keep.ty; clampT(); applyView(); sharpLater(); })(); } }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 800) { var keep = st.s > 1.001 ? { s: st.s, tx: st.tx, ty: st.ty } : null; if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); if (keep) { var tries = 0; (function w() { if (tries++ < 3 || st.rendering) { if (tries < 40) { setTimeout(w, 100); return; } } if (st.s > 1.001) return; st.s = keep.s; captureBase(); st.tx = keep.tx; st.ty = keep.ty; clampT(); applyView(); sharpLater(); })(); } }
     });
     // keyboard (works wherever the focus is while this reader is open) and trackpad pinch / Ctrl+mouse wheel zoom
     var onKey = function (e) {
