@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjqhv0q">
-<link rel="stylesheet" href="app.css?v=mxjqhv0q">
+<link rel="stylesheet" href="site.css?v=mxjqshgj">
+<link rel="stylesheet" href="app.css?v=mxjqshgj">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjqhv0q"></script>
-<script src="portal-i18n.js?v=mxjqhv0q"></script>
+<script src="app.js?v=mxjqshgj"></script>
+<script src="portal-i18n.js?v=mxjqshgj"></script>
 
 <script>
 (async function () {
@@ -887,7 +887,7 @@
       }
       if (e.touches.length === 2) { var m = tmid(e); if (st.s <= 1.001) captureBase(); gest = { d: m.d, s: st.s, vx: (m.x - st.tx) / st.s, vy: (m.y - st.ty) / st.s }; st._gt = Date.now() + 450; t0 = null; pan = null; return; }
       if (e.touches.length !== 1 || gest) return;
-      if (st.s > 1.001 && st.tool === "none") { if (gm()) { t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; return; } pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: st.tx, ty: st.ty }; return; }
+      if (st.s > 1.001 && st.tool === "none") { if (gm()) { t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; pan = { x: t0.x, y: t0.y, tx: st.tx, ty: st.ty, g: true, lock: null }; return; } pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: st.tx, ty: st.ty }; return; }
       if (st.tool !== "none") return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
     }, { passive: true });
     stage.addEventListener("touchcancel", function () { gest = null; pan = null; pz = null; t0 = null; }, { passive: true });
@@ -902,7 +902,9 @@
         if (ns <= 1.001) { st.s = 1; st.tx = 0; st.ty = 0; } else { st.s = ns; st.tx = m.x - ns * gest.vx; st.ty = m.y - ns * gest.vy; clampT(); }
         applyView(); st._gt = Date.now() + 450; return;
       }
-      if (pan && e.touches.length === 1) { e.preventDefault(); st.tx = pan.tx + e.touches[0].clientX - pan.x; st.ty = pan.ty + e.touches[0].clientY - pan.y; clampT(); applyView(); }
+      if (pan && e.touches.length === 1) { e.preventDefault(); var mdx = e.touches[0].clientX - pan.x, mdy = e.touches[0].clientY - pan.y;
+        if (pan.g) { /* two-finger mode, zoomed in: the free axis scrolls with one finger, the flip axis turns pages */ if (!pan.lock && Math.hypot(mdx, mdy) > 8) { var vert = Math.abs(mdy) >= Math.abs(mdx); pan.lock = (axis() === "v" ? !vert : vert) ? "free" : "flip"; } if (pan.lock === "free") { if (axis() === "v") st.tx = pan.tx + mdx; else st.ty = pan.ty + mdy; clampT(); applyView(); } return; }
+        st.tx = pan.tx + mdx; st.ty = pan.ty + mdy; clampT(); applyView(); }
     }, { passive: false });
     stage.addEventListener("touchend", function (e) {
       if (zmode() === "classic") {
