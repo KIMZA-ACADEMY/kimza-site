@@ -5,34 +5,34 @@
   function $(id) { return document.getElementById(id); }
   var X = {
     ar: {
-      start: "ابدأ الفحص", again: "أعد الفحص", running: "جارٍ الفحص... لا تغلق الصفحة",
-      s_ping: "فحص زمن الاستجابة...", s_down: "فحص سرعة التنزيل...", s_up: "فحص سرعة الرفع...",
+      start: "افحص إنترنتي", again: "أعد الفحص", running: "جارٍ الفحص... لا تغلق الصفحة",
+      s_ping: "جارٍ الفحص...", s_down: "جارٍ الفحص...", s_up: "جارٍ الفحص...",
       ping: "زمن الاستجابة", jitter: "تذبذب الاتصال", down: "سرعة التنزيل", up: "سرعة الرفع", ms: "ملّي ثانية", mbps: "ميغابت/ث", na: "غير متاح",
       v_great: "ممتاز ✅ اتصالك يفتح مكالمة الفيديو (Zoom وGoogle Meet) بسهولة، حتى مع تشغيل كاميرتك والمايك.",
       v_good: "مناسب 👍 اتصالك يكفي لحضور الحصة براحة (الكاميرا مغلقة والمايك يعمل). أغلق التحميلات والتطبيقات الأخرى أثناء الحصة.",
       v_limited: "الحد الأدنى ⚠️ اتصالك يكفي بالكاد لفتح المكالمة. ستحضر، لكن قد يتقطّع الفيديو أحياناً، فأغلق الكاميرا وكل ما يستهلك الإنترنت.",
       v_bad: "أقل من الحد الأدنى ❌ اتصالك الحالي لا يكفي لفتح مكالمة فيديو. جرّب شبكة أخرى أو اقترب من الراوتر أو أعد الفحص في وقت الحصة.",
-      note_up: "لم نتمكن من فحص الرفع (قد تكون الشبكة تمنع الخدمة)، والنتيجة مبنية على التنزيل وزمن الاستجابة.",
-      note_fb: "تعذّر الوصول لخادم الفحص الخارجي، فاستخدمنا خادم أكاديميتنا (نتيجة تقريبية).",
+      note_up: "",
+      note_fb: "",
       tips: "نصائح قبل الحصة", t1: "اجلس قريباً من الراوتر، وأغلق التحميلات والتطبيقات الثقيلة.", t2: "اجعل الجهاز موصولاً بالشاحن، وأغلق التبويبات الأخرى.",
       t3: "إن كان الإنترنت ضعيفاً: أوقف الكاميرا وأبقِ الصوت فقط، وهذا يكفي للتعلم.", t4: "أعد الفحص في وقت الحصة نفسه، فالسرعة تتغير حسب الازدحام.",
-      need: "الحد الأدنى لفتح مكالمة فيديو (وكاميرتك مغلقة): تنزيل 0.5 ميغابت/ث، ورفع 0.1، وزمن استجابة أقل من 900 ملّي ثانية (أضعف اتصال يفتح مكالمة بأقل جودة). المريح: تنزيل 1.5 فأكثر ورفع 0.4 فأكثر.",
-      data: "يستهلك الفحص نحو 10 إلى 30 ميغابايت من باقتك."
+      need: "",
+      data: ""
     },
     en: {
-      start: "Start the test", again: "Test again", running: "Testing... keep this page open",
-      s_ping: "Checking latency...", s_down: "Checking download speed...", s_up: "Checking upload speed...",
+      start: "Check my internet", again: "Test again", running: "Testing... keep this page open",
+      s_ping: "Testing...", s_down: "Testing...", s_up: "Testing...",
       ping: "Latency", jitter: "Jitter", down: "Download", up: "Upload", ms: "ms", mbps: "Mbps", na: "n/a",
       v_great: "Excellent ✅ Your connection opens a video call (Zoom, Google Meet) easily, even with your camera on.",
       v_good: "Suitable 👍 Your connection is enough to attend comfortably (camera off, mic on). Close other downloads and apps during class.",
       v_limited: "Bare minimum ⚠️ Your connection barely opens the call. You can attend but video may freeze; keep the camera off and close anything that uses data.",
       v_bad: "Below the minimum ❌ This connection is not enough to open a video call. Try another network, move closer to the router, or test again at class time.",
-      note_up: "We could not test upload (your network may block the service); the result uses download and latency.",
-      note_fb: "The external test server was unreachable, so we used our own server (approximate result).",
+      note_up: "",
+      note_fb: "",
       tips: "Tips before class", t1: "Sit close to the router and close heavy downloads and apps.", t2: "Plug the device in and close other tabs.",
       t3: "If the connection is weak: turn the camera off and keep audio only, that is enough to learn.", t4: "Test again at class time; speed changes with congestion.",
-      need: "Minimum to open a video call (camera off): 0.5 Mbps download, 0.1 upload, latency under 900 ms (the weakest line that opens a call at the lowest quality). Comfortable: 1.5+ download and 0.4+ upload.",
-      data: "The test uses about 10 to 30 MB of your data."
+      need: "",
+      data: ""
     }
   };
   var L = AR ? X.ar : X.en;
@@ -128,7 +128,7 @@
     var btn = $("stGo"), res = $("stRes"), st = $("stStatus"), r = { ping: null, jitter: null, down: null, up: null };
     btn.disabled = true; btn.textContent = L.running; res.hidden = true; $("stV").hidden = true; $("stNote").textContent = "";
     ["stP", "stJ", "stD", "stU"].forEach(function (i) { $(i).innerHTML = ""; });
-    res.hidden = false;
+    res.hidden = true; /* technical numbers are never shown to students */
     st.textContent = L.s_ping;
     ping(CF + "__down?bytes=0", 8, function (p) {
       function afterPing(p2) {
