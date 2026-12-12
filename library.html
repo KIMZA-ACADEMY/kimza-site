@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjpfwzt">
-<link rel="stylesheet" href="app.css?v=mxjpfwzt">
+<link rel="stylesheet" href="site.css?v=mxjpl0tv">
+<link rel="stylesheet" href="app.css?v=mxjpl0tv">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjpfwzt"></script>
-<script src="portal-i18n.js?v=mxjpfwzt"></script>
+<script src="app.js?v=mxjpl0tv"></script>
+<script src="portal-i18n.js?v=mxjpl0tv"></script>
 
 <script>
 (async function () {
@@ -877,7 +877,7 @@
       }
       if (e.touches.length === 2) { var m = tmid(e); if (st.s <= 1.001) captureBase(); gest = { d: m.d, s: st.s, vx: (m.x - st.tx) / st.s, vy: (m.y - st.ty) / st.s }; st._gt = Date.now() + 450; t0 = null; pan = null; return; }
       if (e.touches.length !== 1 || gest) return;
-      if (st.s > 1.001 && st.tool === "none") { if (gm()) return; pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: st.tx, ty: st.ty }; return; }
+      if (st.s > 1.001 && st.tool === "none") { if (gm()) { t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; return; } pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: st.tx, ty: st.ty }; return; }
       if (st.tool !== "none") return; t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
     }, { passive: true });
     stage.addEventListener("touchmove", function (e) {
@@ -896,16 +896,16 @@
     stage.addEventListener("touchend", function (e) {
       if (zmode() === "classic") {
         if (pz) { if (e.touches.length < 2) { var z = Math.max(0.5, Math.min(3, Math.round(pz.z * pz.k * 4) / 4)); pz = null; pgc.style.transform = ""; if (z !== st.zoom) { st.zoom = z; render(); } } return; }
-        if (!t0 || !(swOn() || gm()) || st.zoom > 1) { t0 = null; return; }
+        if (!t0 || !(swOn() || gm()) || (st.zoom > 1 && !gm())) { t0 = null; return; }
         var tt = e.changedTouches[0], ddx = tt.clientX - t0.x, ddy = tt.clientY - t0.y, ddt = Date.now() - t0.t; t0 = null;
         if (Math.abs(ddx) > (gm() ? 50 : 110) && Math.abs(ddx) > Math.abs(ddy) * (gm() ? 1.4 : 2.5) && ddt < (gm() ? 800 : 700)) { if (ddx > 0) $("#rNext").click(); else $("#rPrev").click(); }
         return;
       }
       if (gest) { if (e.touches.length < 2) { gest = null; pan = null; sharpLater(); } return; }
       pan = null;
-      if (!t0 || !(swOn() || gm()) || st.s > 1.001) { t0 = null; return; }
+      if (!t0 || !(swOn() || gm()) || (st.s > 1.001 && !gm())) { t0 = null; return; }
       var t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
-      if (Math.abs(dx) > (gm() ? 50 : 110) && Math.abs(dx) > Math.abs(dy) * (gm() ? 1.4 : 2.5) && dt < (gm() ? 800 : 700)) { if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); }
+      if (Math.abs(dx) > (gm() ? 50 : 110) && Math.abs(dx) > Math.abs(dy) * (gm() ? 1.4 : 2.5) && dt < (gm() ? 800 : 700)) { var keep = st.s > 1.001 ? { s: st.s, tx: st.tx, ty: st.ty } : null; if (dx > 0) $("#rNext").click(); else $("#rPrev").click(); if (keep) { var tries = 0; (function w() { if (tries++ < 3 || st.rendering) { if (tries < 40) { setTimeout(w, 100); return; } } if (st.s > 1.001) return; st.s = keep.s; captureBase(); st.tx = keep.tx; st.ty = keep.ty; clampT(); applyView(); sharpLater(); })(); } }
     });
     // keyboard (works wherever the focus is while this reader is open) and trackpad pinch / Ctrl+mouse wheel zoom
     var onKey = function (e) {
