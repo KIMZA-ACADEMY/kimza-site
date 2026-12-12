@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxjajnrw">
-<link rel="stylesheet" href="app.css?v=mxjajnrw">
+<link rel="stylesheet" href="site.css?v=mxjp296a">
+<link rel="stylesheet" href="app.css?v=mxjp296a">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxjajnrw"></script>
-<script src="portal-i18n.js?v=mxjajnrw"></script>
+<script src="app.js?v=mxjp296a"></script>
+<script src="portal-i18n.js?v=mxjp296a"></script>
 
 <script>
 (async function () {
@@ -771,6 +771,62 @@
     $("#rZm").onclick = function () { var c = zmode() === "classic"; try { localStorage.setItem("kz-lb-zmode", c ? "natural" : "classic"); } catch (e) {} zoomAt(0, 0, 1); var re = st.zoom !== 1; st.zoom = 1; zmLabel(); if (re) render(); KZ.toast(c ? "الزوم الطبيعي: الصفحة تكبر كالصورة وتحرّكها بإصبعك." : "الزوم الكلاسيكي: يكبّر الصفحة ويعيد ترتيبها."); };
     (function () { var on = false; try { on = localStorage.getItem("kz-lb-inv") === "1"; } catch (e) {} function ap() { stage.classList.toggle("lb-inv", on); $("#rInv").style.outline = on ? "2px solid var(--gold)" : ""; } ap(); $("#rInv").onclick = function () { on = !on; try { localStorage.setItem("kz-lb-inv", on ? "1" : "0"); } catch (e) {} ap(); }; })();
     $("#rFs").onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {} };
+    // ---- reading comfort: long-press help, quick-access strip, one-tap immersive (full) mode ----
+    try { (function () {
+      var HELP = { rPrev: "الصفحة السابقة: ارجع صفحة للخلف.", rNext: "الصفحة التالية: انتقل صفحة للأمام.", rPg: "اكتب رقم الصفحة ثم Enter للقفز إليها مباشرة.", rZo: "تصغير الصفحة لترى جزءاً أكبر منها.", rZi: "تكبير الصفحة لقراءة الخط الصغير. اقرص بإصبعين للتكبير أيضاً.", rZr: "رجوع الصفحة إلى حجمها الطبيعي بعد التكبير.", rZm: "نوع التكبير: طبيعي (تكبّر الصفحة وتتحرك بإصبعك) أو كلاسيكي (يعيد ترتيب الصفحة).", rInv: "يعكس ألوان الصفحة (خلفية سوداء وكتابة بيضاء) لتريح عينيك ليلاً.",
+        pen: "القلم: اكتب أو ارسم فوق الصفحة بإصبعك. يُحفظ رسمك لكل صفحة.", hl: "التظليل: مرّر على الكلام المهم ليصير ملوّناً.", eraser: "الممحاة: امسح جزءاً من رسمك أو تظليلك.", rUn: "تراجع: يلغي آخر خط رسمته.", rBm: "علامة (🔖) على هذه الصفحة لتعود إليها بسرعة.", rNt: "اكتب ملاحظة خاصة بك مرتبطة بهذه الصفحة.", rLs: "قائمة كل علاماتك وملاحظاتك في هذا الكتاب.", rRv: "قيّم الكتاب بالنجوم واكتب رأيك لتفيد غيرك.", rDl: "احفظ الصفحة صورةً على جهازك مع رسوماتك.", rSw: "تشغيل/إيقاف تقليب الصفحة بالسحب باللمس. أوقفه إن كان يقلب دون قصد.", rFg: "لاصق ملوّن تضعه على سطر معيّن بمعنى تختاره (مهم، سؤال...).", rTy: "غيّر ألوان اللواصق ومعاني كل لون.", rFl: "تقليب الصفحات: حركة ورقة حقيقية مع صوتها، أو عرض عادي بلا حركة.", rSd: "جهة التجليد: يسار أو يمين، حسب لغة الكتاب.", rFs: "ملء الشاشة للمتصفح.", rLm: "ضع خطاً على السطر الذي وصلت إليه لتكمل منه لاحقاً.", rMx: "اذهب إلى آخر صفحة وصلت إليها في هذا الكتاب.", rSv: "حفظ تقدّمك يدوياً (يظهر إذا أوقفت الحفظ التلقائي).", rBk: "عرض صفحة واحدة أو صفحتين معاً، واتجاه الكتاب.", rSn: "اضبط صوت تقليب الصفحة.", rCv: "اجعل الصفحة الحالية غلافاً لهذا الكتاب.", rX: "إغلاق الكتاب والعودة للمكتبة (يُحفظ مكانك).", rImm: "الوضع الكامل: يخفي كل الأزرار ما عدا المفضّلة ويُظهر الورقة فقط. انقر الصفحة (في مكان فارغ) للتبديل." };
+      HELP["tool:pen"] = HELP.pen; HELP["tool:hl"] = HELP.hl; HELP["tool:eraser"] = HELP.eraser;
+      var tools = $(".lb-tools");
+      tools.insertAdjacentHTML("afterbegin", '<button type="button" class="btn btn-ghost sm" id="rImm" title="الوضع الكامل: الورقة فقط">👁</button>');
+      function keyOf(b) { return b.id ? b.id : (b.getAttribute("data-tool") ? "tool:" + b.getAttribute("data-tool") : ""); }
+      var DEF = ["rImm", "rPrev", "rPg", "rNext", "tool:pen", "tool:hl", "tool:eraser", "rUn", "rBm"];
+      function getQ() { try { var q = JSON.parse(localStorage.getItem("kz-lb-quick") || "null"); if (q && q.length) return q; } catch (e) {} return DEF.slice(); }
+      function setQ(q) { try { localStorage.setItem("kz-lb-quick", JSON.stringify(q)); } catch (e) {} }
+      function mark() {
+        var q = getQ(); q.indexOf("rImm") < 0 && q.push("rImm");
+        tools.querySelectorAll("button,input").forEach(function (b) { var k = keyOf(b); if (!k) { if (b.id === "rPg") k = "rPg"; else return; } b.classList.toggle("lb-q", q.indexOf(k) >= 0); b.classList.toggle("lb-star", q.indexOf(k) >= 0 && !el.classList.contains("lb-imm") && false); });
+        if (el.querySelector("#rX")) el.querySelector("#rX").classList.add("lb-q");
+        var rn = el.querySelector("#rN"); if (rn) rn.classList.toggle("lb-q", q.indexOf("rPg") >= 0);
+      }
+      mark(); new MutationObserver(function () { mark(); }).observe(tools, { childList: true });
+      // long press -> explanation + quick-access toggle
+      var pt = null, swallow = 0, bub = null;
+      function hideBub() { if (bub) { bub.remove(); bub = null; } }
+      function showBub(b) {
+        hideBub(); var k = keyOf(b) || (b.id === "rPg" ? "rPg" : ""), txt = HELP[k] || b.getAttribute("title") || "";
+        if (!txt) return; var inQ = getQ().indexOf(k) >= 0, r = b.getBoundingClientRect();
+        bub = document.createElement("div"); bub.className = "lb-help";
+        bub.innerHTML = '<div>' + esc(txt) + '</div>' + (k && k !== "rImm" && k !== "rX" ? '<button type="button" class="btn btn-primary sm" style="margin-top:8px">' + (inQ ? "✕ أزله من الوصول السريع" : "⭐ أضفه إلى الوصول السريع") + '</button>' : "");
+        el.appendChild(bub); var w = bub.offsetWidth, left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+        bub.style.left = left + "px"; bub.style.top = Math.min(r.bottom + 8, innerHeight - bub.offsetHeight - 8) + "px";
+        var qb = bub.querySelector("button"); if (qb) qb.onclick = function () { var q = getQ(), i = q.indexOf(k); if (i >= 0) q.splice(i, 1); else q.push(k); setQ(q); mark(); hideBub(); KZ.toast(i >= 0 ? "أُزيل من الوصول السريع." : "أُضيف إلى الوصول السريع ⭐ يظهر في الوضع الكامل."); };
+        setTimeout(function () { document.addEventListener("pointerdown", function once(e) { if (bub && bub.contains(e.target)) { document.addEventListener("pointerdown", once, { once: true }); return; } hideBub(); }, { once: true }); }, 50);
+      }
+      el.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(".lb-tools button,.lb-tools input,#rX"); if (!b) return; clearTimeout(pt); pt = setTimeout(function () { swallow = Date.now() + 900; showBub(b); }, 550); }, true);
+      ["pointerup", "pointercancel", "pointermove"].forEach(function (n) { el.addEventListener(n, function (e) { if (n === "pointermove" && e.buttons === 0 && e.pointerType === "mouse") return; clearTimeout(pt); }, true); });
+      el.addEventListener("click", function (e) { if (Date.now() < swallow && e.target.closest && e.target.closest(".lb-tools,#rX")) { e.stopPropagation(); e.preventDefault(); } }, true);
+      el.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".lb-tools,#rX")) e.preventDefault(); });
+      // immersive mode
+      function setImm(on) {
+        el.classList.toggle("lb-imm", on); hideBub();
+        try { if (on) { var f = (el.requestFullscreen || el.webkitRequestFullscreen); if (f && !document.fullscreenElement) { var p = f.call(el, { navigationUI: "hide" }); if (p && p.catch) p.catch(function () {}); } } else if (document.fullscreenElement) { document.exitFullscreen(); } } catch (e) {}
+        setTimeout(function () { try { render(); } catch (e) {} }, 350);
+      }
+      document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && el.classList.contains("lb-imm")) { el.classList.remove("lb-imm"); } });
+      $("#rImm").onclick = function () { setImm(!el.classList.contains("lb-imm")); };
+      function drawState() { el.classList.toggle("lb-draw", st.tool === "pen" || st.tool === "hl"); }
+      tools.addEventListener("click", function () { setTimeout(drawState, 0); }); drawState();
+      var d0 = null;
+      stage.addEventListener("pointerdown", function (e) { if (!e.isPrimary) return; d0 = { x: e.clientX, y: e.clientY, t: Date.now(), tg: e.target }; });
+      stage.addEventListener("pointerup", function (e) {
+        if (!d0 || !e.isPrimary) return; var d = d0; d0 = null;
+        if (st.tool !== "none" || st.flag || st.lm || Date.now() - d.t > 450 || Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;
+        if (e.target.closest && e.target.closest("[data-f],[data-lmx],.lb-help")) return;
+        var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;
+        if (wordAtTap(e.clientX, e.clientY)) return; // a tap on a word translates it
+        setImm(!el.classList.contains("lb-imm"));
+      });
+    })(); } catch (uxe) { console.error(uxe); }
     $("#rDl").onclick = function () { var c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; var x = c.getContext("2d"); x.drawImage(cv, 0, 0); x.drawImage(ink, 0, 0); c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = it.title.slice(0, 40) + " - ص" + st.page + ".png"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, "image/png"); };
     function markState() { var on = marks.some(function (m) { return m.page === st.page && m.kind === "bookmark"; }); $("#rBm").classList.toggle("on", on); }
     $("#rBm").onclick = async function () {
@@ -1094,6 +1150,8 @@
       ".lb-ck{display:flex;align-items:center;gap:6px;font-weight:600}.lb-ck input{width:18px;height:18px;margin:0}",
       ".lb-modal{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}.lb-box{background:var(--surface);color:var(--text);border:2px solid var(--gold);border-radius:16px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}",
       "body.lb-reading{overflow:hidden}.lb-reader{position:fixed;inset:0;z-index:1100;background:var(--bg,#f4f1e8);display:flex;flex-direction:column;outline:none}",
+      ".lb-help{position:fixed;z-index:100001;max-width:min(300px,86vw);background:var(--surface);color:var(--text);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:.95rem;line-height:1.7}",
+      ".lb-imm .lb-rtop{position:absolute;top:0;inset-inline:0;z-index:5;background:transparent;border:0;padding:4px 6px;gap:4px;pointer-events:none}.lb-imm .lb-rtop>*{pointer-events:auto}.lb-imm .lb-rt,.lb-imm .lb-sep,.lb-imm #rCols,.lb-imm .lb-tools>:not(.lb-q),.lb-imm .lb-status,.lb-imm .lb-rtop>span{display:none!important}.lb-imm .lb-rtop .btn{font-size:.8rem;padding:3px 7px;min-height:0;opacity:.72;background:rgba(0,0,0,.35);color:#fff;border-color:transparent}.lb-imm .lb-tools input{width:46px;opacity:.8}.lb-imm.lb-draw #rCols{display:inline-flex!important}.lb-imm .lb-stage{padding:0}",
       ".lb-rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.lb-rt{max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".lb-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-inline-start:auto}.lb-tools input{width:64px;padding:4px}.lb-tools .on{background:var(--gold);color:#111}.lb-sep{width:1px;height:24px;background:var(--line);margin:0 4px}",
       ".lb-col{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;cursor:pointer;padding:0;margin:0 1px}.lb-col.on{box-shadow:0 0 0 3px var(--gold)}",
