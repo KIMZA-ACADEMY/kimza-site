@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxkjh9mq">
-<link rel="stylesheet" href="app.css?v=mxkjh9mq">
+<link rel="stylesheet" href="site.css?v=mxkuifb6">
+<link rel="stylesheet" href="app.css?v=mxkuifb6">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxkjh9mq"></script>
-<script src="portal-i18n.js?v=mxkjh9mq"></script>
+<script src="app.js?v=mxkuifb6"></script>
+<script src="portal-i18n.js?v=mxkuifb6"></script>
 
 <script>
 (async function () {
@@ -300,6 +300,20 @@
       var act = isEx ? '<a class="btn btn-primary sm" href="exams.html">ابدأ الامتحان</a>' : (t.link ? '<a class="btn btn-primary sm" href="' + esc(t.link) + '"' + (/^https?:/.test(t.link) ? ' target="_blank" rel="noopener"' : "") + ">افتح</a> " : "") + '<button class="btn btn-ghost sm" data-dtdone="' + t.id + '" type="button">أنجزتُها ✔</button>';
       todo.unshift(head + '<span style="display:flex;gap:6px;flex-wrap:wrap">' + act + "</span></div>");
     });
+  } catch (e) {}
+  // everything the teacher sends also appears here as a task: notices with an action, unanswered surveys, open class-time votes, and the opinion request
+  try {
+    var xr = [];
+    var ntc = await KZ.myNotices();
+    ntc.forEach(function (n) { xr.push('<div class="row"><div><strong>📌 ' + esc(n.title) + '</strong>' + (n.body ? '<div class="muted">' + esc(String(n.body).slice(0, 140)) + '</div>' : "") + '</div>' + (n.action_url ? '<a class="btn btn-primary sm" href="' + esc(n.action_url) + '">' + esc(n.action_label || "افتح") + '</a>' : "") + '</div>'); });
+    var svs = (await sb.from("surveys").select("id,title").eq("closed", false).order("id")).data || [];
+    var svDone = ((await sb.from("survey_answers").select("survey_id").eq("user_id", KZ.user.id)).data || []).map(function (x) { return x.survey_id; });
+    svs.filter(function (x) { return svDone.indexOf(x.id) < 0; }).forEach(function (x) { xr.push('<div class="row"><div><strong>📋 استبيان: ' + esc(x.title) + '</strong><div class="muted">رأيك يهمنا، يستغرق دقيقة</div></div><a class="btn btn-primary sm" href="dashboard.html?survey=' + x.id + '">أجب</a></div>'); });
+    var pls = (await sb.from("vote_polls").select("id,title,closes_at").eq("status", "open").limit(5)).data || [];
+    if (pls.length) { var myv = ((await sb.from("votes").select("poll_id").eq("user_id", KZ.user.id)).data || []).map(function (x) { return x.poll_id; }); pls.filter(function (p) { return myv.indexOf(p.id) < 0; }).forEach(function (p) { xr.push('<div class="row"><div><strong>🗳 ' + esc(p.title || "التصويت على مواعيد الحصص") + '</strong><div class="muted">لم تصوّت بعد</div></div><a class="btn btn-primary sm" href="schedule.html">صوّت</a></div>'); }); }
+    if (KZ.on("w_opinion")) { var op = null; try { op = (await sb.from("testimonials").select("id").maybeSingle()).data; } catch (e) {} if (!op) xr.push('<div class="row"><div><strong>💬 شاركنا رأيك في الأكاديمية</strong><div class="muted">كلمات بسيطة منك تفيدنا وتفيد غيرك</div></div><button class="btn btn-primary sm" type="button" data-kzop="1">اكتب رأيك</button></div>'); }
+    xr.forEach(function (r) { todo.push(r); });
+    if (!window.kzOpTaskBound) { window.kzOpTaskBound = true; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-kzop]"); if (b && KZ.openOpinion) KZ.openOpinion(); }); }
   } catch (e) {}
   if (KZ.on("todo")) html += '<h2 style="margin-top:22px">مهامك اليوم</h2><div class="tile">' + (todo.length ? todo.join("") : '<p class="muted">🎉 لا مهام متبقية اليوم. أحسنت!</p>') + (doneRows.length ? '<div style="opacity:.7">' + doneRows.join("") + "</div>" : "") + "</div>";
 
