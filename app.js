@@ -82,6 +82,7 @@
       var PAGE_FEATURE = { review: "review", flashcards: "flashcards", attendance: "attendance", speaking: "speaking", certificates: "certificates", lesson: "lessons", test: "tests", friends: "friends", tasks: "p_tasks", messages: "p_messages", skills: "p_skills", examprep: "exam_prep", exams: "p_exams", schedule: "p_schedule", live: "p_live", payments: "p_payments", account: "p_account", community: "p_community", quran: "p_quran", library: "p_library", brain: "p_brain" };
       if (prof.username === "demo" && KZ.demoSetup) await KZ.demoSetup();
       var key = !KZ.on("portal") ? "portal" : PAGE_FEATURE[page];
+      if (key && KZ.demoBlur && KZ.demoBlur(key)) KZ.demoBlurOn();
       if (key && KZ.demoLocked && KZ.demoLocked(key)) { KZ.shell(""); var dp = document.getElementById("app"); if (dp) dp.innerHTML = KZ.demoLockHtml(); return null; }
       if (key && !KZ.on(key)) {
         shell("");
@@ -2839,15 +2840,23 @@ KZ.lessonSwitcher = async function (currentId, prof) {
 (function () {
   var KZ = window.KZ; if (!KZ) return;
   var HIDE = ["w_opinion", "w_proposals", "w_notes", "homework_sync"];
-  var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "p_tasks", "p_library", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule"];
+  var BLUR = ["p_library"];
+  var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "p_tasks", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule"];
   KZ.isDemo = function () {
     if (KZ.profile) return KZ.profile.username === "demo";
     try { var l = JSON.parse(localStorage.getItem("kz-prof-lite") || "{}"); return l.username === "demo"; } catch (e) { return false; }
   };
   var CFG = {}; // teacher setting: key -> hide | lock | open (stored in site_texts "demo.cfg")
-  function mode(k) { if (CFG[k]) return CFG[k]; if (LOCK.indexOf(k) >= 0) return "lock"; if (HIDE.indexOf(k) >= 0) return "hide"; return "open"; }
+  function mode(k) { if (CFG[k]) return CFG[k]; if (LOCK.indexOf(k) >= 0) return "lock"; if (HIDE.indexOf(k) >= 0) return "hide"; if (BLUR.indexOf(k) >= 0) return "blur"; return "open"; }
   KZ.demoMode = mode;
-  KZ.demoLocked = function (key) { return KZ.isDemo() && mode(key) !== "open" && !!key; };
+  KZ.demoLocked = function (key) { return KZ.isDemo() && mode(key) !== "open" && mode(key) !== "blur" && !!key; };
+  KZ.demoBlur = function (key) { return KZ.isDemo() && mode(key) === "blur" && !!key; };
+  KZ.demoBlurOn = function () {
+    if (document.getElementById("kzBlurCss")) return;
+    var st = document.createElement("style"); st.id = "kzBlurCss"; st.textContent = "body.kz-demo-blur #app{filter:blur(9px) saturate(.8);pointer-events:none;user-select:none;-webkit-user-select:none}#kzBlurBar{position:fixed;inset-inline:0;bottom:0;z-index:9000;background:linear-gradient(90deg,#7a1530,#0B1F44);color:#fff;text-align:center;padding:12px 14px;font:800 15px Tajawal,sans-serif;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;box-shadow:0 -4px 16px rgba(0,0,0,.3)}#kzBlurBar a{background:#D4AF37;color:#0B1F44;padding:8px 16px;border-radius:99px;text-decoration:none}"; document.head.appendChild(st);
+    document.body.classList.add("kz-demo-blur");
+    if (!document.getElementById("kzBlurBar")) { var b = document.createElement("div"); b.id = "kzBlurBar"; b.innerHTML = "<span>🔒 معاينة مموّهة: يجب الاشتراك لتفعيل المكتبة والكتب والصوتيات والروابط</span><a href=\"placement.html\">ابدأ اختبار المستوى المجاني</a>"; document.body.appendChild(b); }
+  };
   KZ.demoLockHtml = function () {
     return '<div class="tile" style="text-align:center;padding:40px 22px;max-width:560px;margin:30px auto"><div style="font-size:2.6rem">🔒</div><h2 style="margin:8px 0">Restricted · للمشتركين فقط</h2>' +
       '<p class="muted" style="line-height:1.9">هذه الميزة متاحة للطلاب المشتركين في الأكاديمية. الحساب التجريبي يعرض لك شكل التجربة من الداخل فقط.</p>' +
@@ -2902,7 +2911,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var r = os2.apply(KZ, arguments);
     if (KZ.profile && KZ.profile.username === "demo") {
       var MAP = { "review.html": "review", "flashcards.html": "flashcards", "attendance.html": "attendance", "speaking.html": "speaking", "certificates.html": "certificates", "tasks.html": "p_tasks", "messages.html": "p_messages", "skills.html": "p_skills", "examprep.html": "exam_prep", "exams.html": "p_exams", "friends.html": "friends", "schedule.html": "p_schedule", "live.html": "p_live", "payments.html": "p_payments", "account.html": "p_account", "community.html": "p_community", "quran.html": "p_quran", "library.html": "p_library", "brain.html": "p_brain" };
-      document.querySelectorAll("#appHeader nav.links a").forEach(function (a) { var h = a.getAttribute("href"); if (MAP[h] && mode(MAP[h]) === "lock" && !/🔒/.test(a.textContent)) a.textContent = a.textContent + " 🔒"; });
+      document.querySelectorAll("#appHeader nav.links a").forEach(function (a) { var h = a.getAttribute("href"); if (MAP[h] && (mode(MAP[h]) === "lock" || mode(MAP[h]) === "blur") && !/🔒/.test(a.textContent)) a.textContent = a.textContent + " 🔒"; });
       if (!document.getElementById("kzDemoBar")) {
         var b = document.createElement("div"); b.id = "kzDemoBar";
         b.style.cssText = "background:linear-gradient(90deg,#7a1530,#0B1F44);color:#fff;text-align:center;padding:10px 12px;font:700 14px Tajawal,sans-serif;position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.3)";
