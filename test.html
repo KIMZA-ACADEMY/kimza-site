@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxku1ric">
-<link rel="stylesheet" href="app.css?v=mxku1ric">
+<link rel="stylesheet" href="site.css?v=mxku6v3v">
+<link rel="stylesheet" href="app.css?v=mxku6v3v">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxku1ric"></script>
-<script src="portal-i18n.js?v=mxku1ric"></script>
+<script src="app.js?v=mxku6v3v"></script>
+<script src="portal-i18n.js?v=mxku6v3v"></script>
 
 <script>
 (async function () {
@@ -49,7 +49,8 @@
   async function loadReview() {
     var box = document.getElementById("kzRev"); if (!box) return;
     var r; try { r = await sb.rpc("test_review", { p_test_id: id }); } catch (e) { return; }
-    var d = r && r.data; if (!d || d.status !== "ok") return;
+    var d = r && r.data; if (d && d.status === "wait") { box.innerHTML = '<div class="tile" style="margin-top:16px;text-align:start"><h2 style="margin-top:0">📋 تصحيح أخطائك</h2><p class="muted">سيظهر لك تصحيح أخطائك هنا بعد أن ينتهي موعد الاختبار لكل طلاب مستواك. ارجع إلى هذه الصفحة بعد ذلك.</p></div>'; return; }
+    if (!d || d.status !== "ok") return;
     var items = d.items || [], wrong = items.filter(function (x) { return x.given !== x.correct; });
     if (!items.length) return;
     var h = '<div class="tile" style="margin-top:16px;text-align:start"><h2 style="margin-top:0">📋 راجع إجاباتك</h2>';
