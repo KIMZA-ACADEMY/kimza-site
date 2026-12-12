@@ -530,3 +530,6 @@ section h2:not(.faq-cat){position:relative}
 @keyframes kzFloat{0%,100%{transform:rotate(-4deg) translateY(10px)}50%{transform:rotate(-2deg) translateY(-4px)}}
 @media (max-width:760px){.kz-dgrid{grid-template-columns:1fr}.kz-dtxt{padding:60px 22px 8px}.kz-dvis{min-height:0;padding:10px 20px 0}.kz-ph{margin-bottom:-40px;width:min(210px,60vw)}.kz-chip{min-width:262px}.kz-ct b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.kz-l .kz-rt,.kz-r .kz-rt,.kz-ph{animation:none!important}.kz-rrow{overflow-x:auto}}
+
+/* internet check: technical tiles never shown; hidden attribute must win */
+.st-grid[hidden],.st-v[hidden]{display:none!important}.st-grid{display:none!important}
