@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxkfy7t2">
+<link rel="stylesheet" href="site.css?v=mxkidkrp">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -99,12 +99,12 @@
   </div>
   <div class="card result" id="ptResult" hidden style="text-align:center">
     <div class="big" aria-hidden="true">✓</div>
-    <h2><span data-i18n="pt.done.h">تم إرسال طلبك</span></h2>
-    <p><span data-i18n="pt.done.p1">شكراً لك</span> <strong id="ptThanksName"></strong>. <span data-i18n="pt.done.p2">تم تسجيلك في نظامنا، وسنتواصل معك على واتساب في أقرب وقت عند بدء دفعة جديدة.</span></p>
-    <p class="muted"><span data-i18n="pt.done.p3">لا حاجة لأي خطوة أخرى الآن.</span></p>
+    <h2><span data-i18n="pt.fin.h">انتهى اختبارك 🎉</span></h2>
+    <p><span data-i18n="pt.fin.p1">أحسنت</span> <strong id="ptThanksName"></strong>. <span data-i18n="pt.fin.p2">جارٍ تجهيز حسابك وبياناتك الآن، لا تغلق هذه الصفحة حتى تظهر لك.</span></p>
+    <p class="muted"><span data-i18n="pt.fin.p3">قد يستغرق ذلك لحظات حسب سرعة إنترنتك.</span></p>
     <div id="ptPlace" hidden style="text-align:start;margin:14px auto;max-width:520px"></div>
     <p id="ptSave" class="hint"></p>
-    <div class="btns" style="justify-content:center"><a class="btn btn-ghost" href="index.html"><span data-i18n="pt.done.home">العودة للرئيسية</span></a></div>
+    <div class="btns" id="ptHome" hidden style="justify-content:center"><a class="btn btn-ghost" href="index.html"><span data-i18n="pt.done.home">العودة للرئيسية</span></a></div>
   </div>
 </div></section>
 </main>
@@ -130,14 +130,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxkfy7t2"></script>
+<script src="i18n.js?v=mxkidkrp"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxkfy7t2"></script>
-<script src="site.js?v=mxkfy7t2"></script>
+<script src="site-config.js?v=mxkidkrp"></script>
+<script src="site.js?v=mxkidkrp"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxkfy7t2"></script>
-<script src="placement-data.js?v=mxkfy7t2"></script>
+<script src="speedtest.js?v=mxkidkrp"></script>
+<script src="placement-data.js?v=mxkidkrp"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -295,7 +295,7 @@
     if (reg && reg.data === "blocked") { var bx = $("ptPlace"); if (bx) { bx.hidden = false; bx.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid #c62828;border-radius:16px;padding:20px;font-size:1.15rem;line-height:2">' + blockedMsg() + "</div>"; } document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; }); return; }
     try { await sb.rpc("placement_phone", { p_user: localNum(payload.contact), p_phone: asciiDigits(payload.contact) }); } catch (e) {}
     $("ptSave").textContent = res.error ? T("js.notsaved") : "";
-    try { await showPlace(r.level, payload.full_name, localNum(payload.contact)); } catch (e) {}
+    try { await showPlace(r.level, payload.full_name, localNum(payload.contact)); } catch (e) { var hm2 = document.getElementById("ptHome"); if (hm2) hm2.hidden = false; }
   }
 
   // ----- result: level + class time + "does the time suit you?" (texts edited by the teacher in site_texts)
@@ -309,7 +309,7 @@
       ? "Welcome, " + first + "! 🎉\nYour account is ready ✅\n\nCopy your details below, then press the \"Log in now\" button to find out your level and your class time inside your account.\n\nUsername: " + user + "\nTemporary password: Kimza2026Demo"
       : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 اسم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعدك، ثم اختر فوراً: مناسب، أو لا يناسبني، أو حذف الحساب (الاختيار إلزامي، وإلا يُحذف حسابك تلقائياً بعد جلستك).\n4️⃣ ادفع لتحجز مقعدك خلال يومين، وإلا يُحذف حسابك ويُحظر رقمك.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
-    box.hidden = false;
+    box.hidden = false; var hm = document.getElementById("ptHome"); if (hm) hm.hidden = false;
     box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
     var cp = document.getElementById("ptCopy");
     if (cp) cp.onclick = function () {
