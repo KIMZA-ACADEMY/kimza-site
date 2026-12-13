@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxllccb9">
-<link rel="stylesheet" href="app.css?v=mxllccb9">
+<link rel="stylesheet" href="site.css?v=mxlpvn2f">
+<link rel="stylesheet" href="app.css?v=mxlpvn2f">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxllccb9"></script>
-<script src="portal-i18n.js?v=mxllccb9"></script>
-<script src="i18n.js?v=mxllccb9"></script>
+<script src="app.js?v=mxlpvn2f"></script>
+<script src="portal-i18n.js?v=mxlpvn2f"></script>
+<script src="i18n.js?v=mxlpvn2f"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2695,6 +2695,30 @@
   if (!window.__kzExclBound) { window.__kzExclBound = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".kz-excl"); if (!b) return; e.preventDefault(); var gk = b.hasAttribute("data-g"); exclDialog(b.getAttribute("data-k"), gk ? b.getAttribute("data-i") : Number(b.getAttribute("data-i")), b.getAttribute("data-t"), gk); }); }
 
   // ================= New-student booking policy: waiting for payment, refunds, class-started flags =================
+
+  async function timeCountsPanel(view) {
+    var LV = ["A1", "A2", "B1", "B2", "C1"], cur = LV[0];
+    view.insertAdjacentHTML("beforeend", '<div class="tile" style="margin-top:14px" id="tcP"><h2 style="margin-top:0">🔢 الأعداد التي يراها الطالب الجديد عند اختيار موعد</h2><p class="muted" style="margin-top:0">لكل مستوى: أظهر الأعداد الحقيقية، أو أخفِها (يختار الطالب مباشرة بلا أرقام)، أو عدّل رقم موعد معيّن: <b>رقم ثابت</b> يظهر كما كتبتَه، أو <b>زيادة/نقص</b> على الرقم الحقيقي. الطالب لا يعرف أن الرقم معدَّل.</p><div class="btns" id="tcL"></div><div id="tcB" style="margin-top:10px"></div></div>');
+    async function draw() {
+      var lb = document.getElementById("tcL"), bx = document.getElementById("tcB"); if (!lb || !bx) return;
+      lb.innerHTML = LV.map(function (l) { return '<button type="button" class="btn ' + (l === cur ? "btn-primary" : "btn-ghost") + ' sm" data-tl="' + l + '">' + l + "</button>"; }).join("");
+      lb.querySelectorAll("[data-tl]").forEach(function (b) { b.onclick = function () { cur = b.getAttribute("data-tl"); draw(); }; });
+      bx.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+      var tv = ((await sb.from("site_texts").select("ar").eq("key", "class." + cur).maybeSingle()).data || {}).ar || "", noT = !tv || /قريب|يحدد|يُحدَّد|TBA|tba/.test(tv);
+      var r = (await sb.rpc("teacher_time_counts", { p_level: cur, p_primary: noT ? "" : tv })).data || {}, real = (r.real || {}), shown = (r.shown || {}), mode = r.mode || "real";
+      var cfg = {}; ((await sb.from("time_count_cfg").select("*").eq("level", cur)).data || []).forEach(function (c) { cfg[c.slot] = c; });
+      var rows = []; if (!noT) rows.push({ k: "primary", t: "⭐ الموعد الأساسي: " + tv, rn: real.primary || 0, sn: shown.primary || 0 });
+      ["10 صباحاً", "12 ظهراً", "4 عصراً", "6 مغرباً", "12 منتصف الليل"].forEach(function (t) { rows.push({ k: t, t: t, rn: (real.slots || {})[t] || 0, sn: (shown.slots || {})[t] || 0 }); });
+      bx.innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>وضع ' + cur + ':</b><select id="tcM"><option value="real"' + (mode === "real" ? " selected" : "") + '>إظهار الأعداد للطالب</option><option value="hide"' + (mode === "hide" ? " selected" : "") + '>إخفاء الأعداد (اختيار مباشر بلا أرقام)</option></select><span class="muted">عدد طلاب ' + cur + ' المنتظرين: ' + (real.total || 0) + "</span></div>" +
+        '<div style="overflow:auto"><table class="tbl" style="width:100%"><thead><tr><th>الموعد</th><th>الحقيقي</th><th>رقم ثابت</th><th>زيادة / نقص</th><th>يراه الطالب</th><th></th></tr></thead><tbody>' +
+        rows.map(function (o) { var c = cfg[o.k] || {}; return '<tr data-k="' + esc(o.k) + '"><td>' + esc(o.t) + '</td><td>' + o.rn + '</td><td><input type="number" min="0" max="999" class="tcF" value="' + (c.fixed == null ? "" : c.fixed) + '" style="width:80px" placeholder="—"></td><td><input type="number" min="-99" max="99" class="tcD" value="' + (c.delta || 0) + '" style="width:80px"></td><td><b>' + (mode === "hide" ? "مخفي" : o.sn) + '</b></td><td><button type="button" class="btn btn-ghost sm tcS">حفظ</button></td></tr>'; }).join("") + "</tbody></table></div>";
+      document.getElementById("tcM").onchange = async function () { var x = await sb.from("teacher_settings").upsert({ key: "tc_mode_" + cur, value: this.value }); KZ.toast(x.error ? "تعذر الحفظ." : "تم.", !!x.error); draw(); };
+      bx.querySelectorAll(".tcS").forEach(function (b) { b.onclick = async function () { var tr = b.closest("tr"), k = tr.getAttribute("data-k"), fv = tr.querySelector(".tcF").value.trim(), dv = Number(tr.querySelector(".tcD").value) || 0, x;
+        if (fv === "" && dv === 0) x = await sb.from("time_count_cfg").delete().eq("level", cur).eq("slot", k); else x = await sb.from("time_count_cfg").upsert({ level: cur, slot: k, fixed: fv === "" ? null : Math.max(0, Math.min(999, Number(fv) || 0)), delta: Math.max(-99, Math.min(99, dv)) });
+        KZ.toast(x.error ? "تعذر الحفظ." : "تم الحفظ ✅", !!x.error); draw(); }; });
+    }
+    draw();
+  }
   VIEWS.refunds = async function () {
     var view = $("view"); view.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
     var started = (await sb.rpc("started_levels")).data || [];
@@ -2720,6 +2744,7 @@
     view.insertAdjacentHTML("beforeend", '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">🚫 الأرقام المحظورة (' + blk.length + ')</h2><p class="muted" style="margin-top:0">من حُذف حسابه تلقائياً لأنه لم يدفع في المهلة يُحظر رقمه ولا يستطيع إجراء اختبار المستوى من جديد حتى ترفع الحظر. يتواصل معكم على إنستغرام ثم ترفع الحظر من هنا.</p>' +
       '<div class="btns" style="margin-bottom:8px"><input id="bnN" dir="ltr" placeholder="رقم لحظره يدوياً (بدون رمز الدولة)" style="max-width:260px"><button type="button" class="btn btn-ghost sm" id="bnA">+ حظر رقم</button></div>' +
       (blk.length ? blk.map(function (b) { return '<div class="row" data-bn="' + esc(b.username) + '"><div><strong dir="ltr">' + esc(b.username) + '</strong> ' + esc(b.full_name || "") + '<div class="muted">' + esc(b.reason || "") + " · " + new Date(b.blocked_at).toLocaleDateString("ar") + '</div></div><button type="button" class="btn btn-primary sm" data-ub="1">✅ رفع الحظر</button></div>'; }).join("") : '<p class="muted">لا أرقام محظورة.</p>') + "</div>");
+    await timeCountsPanel(view);
     view.querySelectorAll("[data-bn] [data-ub]").forEach(function (b) { b.onclick = async function () { var u = b.closest("[data-bn]").getAttribute("data-bn"); if (!confirm("رفع الحظر عن الرقم " + u + " ليتمكن من التسجيل من جديد؟")) return; var r = await sb.rpc("teacher_unblock", { p_user: u }); if (r.error) { alert("تعذر: " + r.error.message); return; } KZ.toast("رُفع الحظر ✔"); VIEWS.refunds(); }; });
     var bnA = document.getElementById("bnA"); if (bnA) bnA.onclick = async function () { var v = (document.getElementById("bnN").value || "").replace(/[^0-9]/g, ""); if (!/^[0-9]{6,15}$/.test(v)) { alert("اكتب رقماً صحيحاً."); return; } var r = await sb.from("blocked_numbers").insert({ username: v, reason: "حظر يدوي من الإدارة" }); if (r.error) { alert("تعذر: " + r.error.message); return; } VIEWS.refunds(); };
     view.querySelectorAll("[data-st]").forEach(function (b) { b.onclick = async function () { var on = b.getAttribute("data-on") !== "1", l = b.getAttribute("data-st"); if (on && !confirm("إعلان بدء حصص " + l + " يمنع استرداد المبلغ لطلاب هذا المستوى. متأكد؟")) return; var r = await sb.rpc("teacher_set_started", { p_level: l, p_on: on }); if (r.error) { alert("تعذر الحفظ: " + r.error.message); return; } VIEWS.refunds(); }; });

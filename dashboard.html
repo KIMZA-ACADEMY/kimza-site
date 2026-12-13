@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxlpgb8s">
-<link rel="stylesheet" href="app.css?v=mxlpgb8s">
+<link rel="stylesheet" href="site.css?v=mxlpvn2f">
+<link rel="stylesheet" href="app.css?v=mxlpvn2f">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxlpgb8s"></script>
-<script src="portal-i18n.js?v=mxlpgb8s"></script>
+<script src="app.js?v=mxlpvn2f"></script>
+<script src="portal-i18n.js?v=mxlpvn2f"></script>
 
 <script>
 (async function () {
@@ -227,12 +227,12 @@
     window.kzAltLoad = async function () {
       var box = document.getElementById("kzAltList"); if (!box) return;
       var st = null; try { var r = await sb.rpc("my_time_stats", { p_primary: window.kzPrimary || "" }); st = r.data; } catch (x) {}
-      st = st || {}; var sl = st.slots || {}, rows = [], best = 0;
+      st = st || {}; var hid = !!st.hidden, sl = st.slots || {}, rows = [], best = 0; if (hid) { var nt0 = document.getElementById("kzAltNote"); if (nt0 && !nt0.getAttribute("data-h")) { nt0.setAttribute("data-h", "1"); nt0.innerHTML = nt0.innerHTML.replace(/💡[^]*?<br>/, "💡 اختر الموعد الذي يناسبك فعلاً.<br>"); } }
       ["10 صباحاً", "12 ظهراً", "4 عصراً", "6 مغرباً", "12 منتصف الليل"].forEach(function (t) { var n = Number(sl[t] || 0); if (n > best) best = n; rows.push({ t: t, n: n }); });
       var pr = Number(st.primary || 0); if (window.kzPrimary) { rows.unshift({ t: window.kzPrimary, n: pr, main: true }); if (pr > best) best = pr; }
-      var c = document.getElementById("kzAltCnt"); if (c) c.innerHTML = st.total ? '<div style="margin:6px 0;padding:8px 12px;border-radius:10px;background:#0B1F44;color:#fff">👥 عدد طلاب مستواك (' + (st.level || "") + ') المنتظرين الآن: <b>' + st.total + '</b></div>' : "";
-      box.innerHTML = rows.map(function (o) { var top = o.n > 0 && o.n === best;
-        return '<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;cursor:pointer;font-size:1.05rem;font-weight:700;border:2px solid ' + (top ? "#b8860b" : "#7a8599") + ';background:' + (top ? "#FFF3C4" : "#F2F4F8") + ';color:#10203f"><input type="checkbox" data-alt="' + o.t + '" style="width:20px;height:20px"> <span>' + (o.main ? "⭐ موعد مستواك الأساسي: " : "") + o.t + '</span><span style="margin-inline-start:auto;padding:3px 10px;border-radius:999px;background:#0B1F44;color:#fff;font-size:.95rem">👥 ' + o.n + ' من طلاب مستواك</span>' + (top ? '<span style="flex-basis:100%;color:#6b4a00;font-size:.95rem">🔥 الأكثر اختياراً بين طلاب مستواك</span>' : "") + "</label>"; }).join("");
+      var c = document.getElementById("kzAltCnt"); if (c) c.innerHTML = (!hid && st.total) ? '<div style="margin:6px 0;padding:8px 12px;border-radius:10px;background:#0B1F44;color:#fff">👥 عدد طلاب مستواك (' + (st.level || "") + ') المنتظرين الآن: <b>' + st.total + '</b></div>' : "";
+      box.innerHTML = rows.map(function (o) { var top = !hid && o.n > 0 && o.n === best;
+        return '<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;cursor:pointer;font-size:1.05rem;font-weight:700;border:2px solid ' + (top ? "#b8860b" : "#7a8599") + ';background:' + (top ? "#FFF3C4" : "#F2F4F8") + ';color:#10203f"><input type="checkbox" data-alt="' + o.t + '" style="width:20px;height:20px"> <span>' + (o.main ? "⭐ موعد مستواك الأساسي: " : "") + o.t + '</span>' + (hid ? "" : '<span style="margin-inline-start:auto;padding:3px 10px;border-radius:999px;background:#0B1F44;color:#fff;font-size:.95rem">👥 ' + o.n + ' من طلاب مستواك</span>') + (top ? '<span style="flex-basis:100%;color:#6b4a00;font-size:.95rem">🔥 الأكثر اختياراً بين طلاب مستواك</span>' : "") + "</label>"; }).join("");
     };
     function pendShow(ok) { var mu = document.getElementById("kzMust"); if (mu) mu.hidden = true; var a = document.getElementById("kzPendA"); if (!a) return; a.innerHTML = ok ? '✅ رائع! خطوتك التالية هي الدفع لتحجز مقعدك. <a class="btn btn-primary sm" href="payments.html">الانتقال إلى الدفع ←</a>' : window.kzNoTime ? '✅ وصلت أوقاتك للإدارة، وسنخبرك بالموعد النهائي لمستواك. لتحجز مقعدك أتمم الدفع خلال يومين. <a class="btn btn-primary sm" href="payments.html">الانتقال إلى الدفع ←</a>' : '⏰ وصلت أوقاتك للإدارة. قد نعتمد وقتك وقد لا نستطيع، وإن لم يُعتمد وقتك <b>تسترد مبلغك كاملاً خلال 7 أيام</b>. لتحجز مقعدك أتمم الدفع خلال يومين (أقصى انتظار لبدء الدراسة أسبوعان وغالباً أقل). <a class="btn btn-primary sm" href="payments.html">الانتقال إلى الدفع ←</a>'; }
     if (prof.place_time_ok === true || prof.place_time_ok === false) setTimeout(function () { pendShow(prof.place_time_ok); }, 400);
