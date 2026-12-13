@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxlomrv6">
-<link rel="stylesheet" href="app.css?v=mxlomrv6">
+<link rel="stylesheet" href="site.css?v=mxlp8lxu">
+<link rel="stylesheet" href="app.css?v=mxlp8lxu">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxlomrv6"></script>
-<script src="portal-i18n.js?v=mxlomrv6"></script>
+<script src="app.js?v=mxlp8lxu"></script>
+<script src="portal-i18n.js?v=mxlp8lxu"></script>
 
 <script>
 (async function () {
@@ -143,7 +143,7 @@
     '<h2 style="margin:0 0 8px;font-size:1.45rem">أهلاً ' + esc(prof.full_name || "") + ' 👋</h2>' +
     '<div style="font-size:1.15rem">🎓 مستواك: <b>' + esc(prof.level || "") + '</b><br>⏰ موعد حصصك: <b id="kzPendTime">...</b> <span style="font-size:.95rem;opacity:.8">(بتوقيت مكة المكرمة)</span></div>' +
     '<div id="kzDl" style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff3e0;color:#7a3e00;border:1px solid #e0a040;font-weight:700;font-size:1.05rem"></div>' +
-    '<div id="kzMust" style="margin:10px 0;padding:12px 14px;border-radius:12px;background:#eef6ee;color:#1f5a2a;border:1px solid #9cc9a3;font-weight:700;line-height:1.8">🙂 خطوة واحدة بسيطة: اختر من الأسفل ما يناسبك، لنكمل تجهيز مقعدك في المستوى.</div><div id="kzQ" style="font-weight:800;font-size:1.22rem;margin:10px 0 8px">هل الوقت مناسب لك؟</div>' +
+    '<div id="kzMust" style="margin:10px 0;padding:12px 14px;border-radius:12px;background:#eef6ee;color:#1f5a2a;border:1px solid #9cc9a3;font-weight:700;line-height:1.8">🙂 خطوة واحدة بسيطة: اختر من الأسفل ما يناسبك. إن لم تختر خلال ساعتين من دخولك يُحذف الحساب تلقائياً.</div><div id="kzQ" style="font-weight:800;font-size:1.22rem;margin:10px 0 8px">هل الوقت مناسب لك؟</div>' +
     '<div id="kzBtns" style="display:grid;gap:10px">' +
       '<button class="btn btn-primary" type="button" data-pt="1" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">✅ الوقت مناسب</button>' +
       '<button class="btn btn-ghost" type="button" data-pt="0" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">⏰ الوقت غير مناسب</button>' +
@@ -159,7 +159,7 @@
     (async function () {
       var d = null; try { d = (await sb.rpc("start_decision")).data; } catch (x) {} if (!d || !d.pending) return;
       var end = new Date(d.deadline).getTime(); if (d.chosen) { var mu0 = document.getElementById("kzMust"); if (mu0) mu0.hidden = true; }
-      whenEl("kzDl", function (e) { function tick() { if (d.paid) { e.innerHTML = "✅ تم استلام دفعتك وحُجز مقعدك. نخبرك فور اكتمال الحصة."; return; } var ms = end - Date.now(); if (!d.chosen && !(prof.place_time_ok === true || prof.place_time_ok === false)) { e.innerHTML = "🙂 اختر من الأسفل هل الوقت مناسب لك، وسنكمل معك الخطوات."; return; } if (ms <= 0) { e.innerHTML = "⌛ انتهت مهلة حجز مقعدك. إن أردت المتابعة فأكمل الدفع أو راسل الإدارة وسنساعدك."; return; } e.innerHTML = "⏳ لديك وقت لإتمام حجز مقعدك: باقٍ <span style=\"color:#2e7d32\">" + Math.floor(ms / 3600000) + " ساعة و " + Math.floor(ms % 3600000 / 60000) + " دقيقة</span>. لا داعي للعجلة، فقط لا تنسَ إتمام الدفع قبل انتهاء المهلة."; } tick(); setInterval(tick, 60000); });
+      whenEl("kzDl", function (e) { function tick() { if (d.paid) { e.innerHTML = "✅ تم استلام دفعتك وحُجز مقعدك. نخبرك فور اكتمال الحصة."; return; } var ms = end - Date.now(); if (!d.chosen && !(prof.place_time_ok === true || prof.place_time_ok === false)) { if (ms <= 0) { e.innerHTML = "⌛ انتهت مهلة الاختيار. راسل الإدارة على إنستغرام @kimza_academy إن أردت المتابعة."; return; } e.style.background = "#fdecea"; e.style.color = "#8a1c12"; e.style.borderColor = "#e57373"; e.innerHTML = "⚠️ تنبيه مهم: عليك اختيار أحد الخيارات أدناه خلال <span style=\"font-size:1.25rem\">" + Math.floor(ms / 3600000) + " ساعة و " + Math.floor(ms % 3600000 / 60000) + " دقيقة</span>، وإلا سيُحذف حسابك تلقائياً."; return; } if (ms <= 0) { e.innerHTML = "⌛ انتهت مهلة حجز مقعدك. إن أردت المتابعة فأكمل الدفع أو راسل الإدارة وسنساعدك."; return; } e.style.background = "#fff3e0"; e.style.color = "#7a3e00"; e.style.borderColor = "#e0a040"; e.innerHTML = "⏳ لديك وقت لإتمام حجز مقعدك: باقٍ <span style=\"color:#2e7d32\">" + Math.floor(ms / 3600000) + " ساعة و " + Math.floor(ms % 3600000 / 60000) + " دقيقة</span>. لا داعي للعجلة، فقط لا تنسَ إتمام الدفع قبل انتهاء المهلة."; } tick(); setInterval(tick, 60000); });
     })();
     (async function () {
       var ex = null; try { ex = (await sb.from("extension_requests").select("*").order("created_at", { ascending: false }).limit(1)).data; } catch (x) {} ex = ex && ex[0];
