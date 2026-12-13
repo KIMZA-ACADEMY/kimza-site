@@ -1245,33 +1245,36 @@
   };
   var WANTS = [["speed", "شرح أبطأ"], ["examples", "أمثلة أكثر"], ["practice", "تمارين أكثر"], ["turns", "فرص مشاركة أكثر"], ["fun", "أنشطة أمتع"], ["review", "مراجعة أكثر"]];
   // ----- surveys the teacher sends (to a group / selected students / one student) -----
-  KZ.customSurveys = async function () {
+  KZ.customSurveys = async function (opts) {
+    opts = opts || {};
     try {
       if (!KZ.profile || KZ.profile.role !== "student") return;
-      var ss = (await sb.from("surveys").select("id,title,intro,questions,closed").eq("closed", false).order("id")).data || [];
+      var ss = (await sb.from("surveys").select("id,title,intro,questions,closed,required").eq("closed", false).order("id")).data || [];
+      if (opts.required) ss = ss.filter(function (x) { return x.required; });
       var mine = ((await sb.from("survey_answers").select("survey_id").eq("user_id", KZ.user.id)).data || []).map(function (x) { return x.survey_id; });
       var sk = {}; try { sk = JSON.parse(sessionStorage.getItem("kz-sv-skip") || "{}"); } catch (e) {} if (/[?&]survey=/.test(location.search)) sk = {};
-      var s = ss.filter(function (x) { return mine.indexOf(x.id) < 0 && !sk[x.id]; })[0]; if (!s) return;
+      var s = ss.filter(function (x) { return mine.indexOf(x.id) < 0 && (x.required || !sk[x.id]); })[0]; if (!s) return;
+      if (document.getElementById("kzSvReq")) return;
       var qs = s.questions || [], ans = {};
-      var ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+      var ov = document.createElement("div"); if (s.required) ov.id = "kzSvReq"; ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0," + (s.required ? ".88" : ".65") + ");z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
       function chips(q) {
         var opts = q.type === "yesno" ? ["نعم", "لا"] : q.type === "rating" ? ["1", "2", "3", "4", "5"] : (q.options || []);
         return (q.type === "multi" ? '<div class="muted" style="font-size:.85rem">يمكنك اختيار أكثر من إجابة</div>' : "") + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px">' + opts.map(function (o) { return '<button type="button" class="btn btn-ghost sm" data-q="' + q.id + '" data-v="' + KZ.esc(o) + '"' + (q.type === "multi" ? ' data-multi="1"' : "") + ">" + (q.type === "rating" ? KZ.esc(o) + " ⭐" : KZ.esc(o)) + "</button>"; }).join("") + "</div>";
       }
       ov.innerHTML = '<div style="max-width:560px;width:100%;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;padding:20px;line-height:1.7" role="dialog"><h2 style="margin:0 0 4px">📋 ' + KZ.esc(s.title) + "</h2>" + (s.intro ? '<p class="muted" style="margin:0 0 12px">' + KZ.esc(s.intro) + "</p>" : "") +
         qs.map(function (q) { return "<strong>" + KZ.esc(q.q) + "</strong>" + (q.type === "text" ? '<textarea data-t="' + q.id + '" rows="2" maxlength="600" style="width:100%;margin:6px 0 14px"></textarea>' : chips(q)); }).join("") +
-        '<div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="csGo" type="button">إرسال</button><button class="btn btn-ghost" id="csLater" type="button">لاحقاً</button> <span id="csMsg" class="muted"></span></div></div>';
+        '<div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="csGo" type="button">إرسال</button>' + (s.required ? "" : '<button class="btn btn-ghost" id="csLater" type="button">لاحقاً</button>') + ' <span id="csMsg" class="muted"></span></div></div>';
       document.body.appendChild(ov);
       ov.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-q"), v = b.getAttribute("data-v");
         if (b.getAttribute("data-multi")) { var cur = ans[k] ? String(ans[k]).split("، ") : [], i = cur.indexOf(v); if (i >= 0) cur.splice(i, 1); else cur.push(v); if (cur.length) ans[k] = cur.join("، "); else delete ans[k]; b.className = i >= 0 ? "btn btn-ghost sm" : "btn btn-primary sm"; return; }
         ans[k] = v; ov.querySelectorAll('[data-q="' + k + '"]').forEach(function (x) { x.className = "btn btn-ghost sm"; }); b.className = "btn btn-primary sm"; };});
-      ov.querySelector("#csLater").onclick = function () { sk[s.id] = 1; try { sessionStorage.setItem("kz-sv-skip", JSON.stringify(sk)); } catch (e) {} ov.remove(); };
+      if (ov.querySelector("#csLater")) ov.querySelector("#csLater").onclick = function () { sk[s.id] = 1; try { sessionStorage.setItem("kz-sv-skip", JSON.stringify(sk)); } catch (e) {} ov.remove(); };
       ov.querySelector("#csGo").onclick = async function () {
         ov.querySelectorAll("[data-t]").forEach(function (t) { if (t.value.trim()) ans[t.getAttribute("data-t")] = t.value.trim(); });
         if (qs.some(function (q) { return q.type !== "text" && !ans[q.id]; })) { ov.querySelector("#csMsg").textContent = "أجب عن كل الأسئلة أولاً."; return; }
         this.disabled = true; var r = await sb.rpc("answer_survey", { p_survey: s.id, p_answers: ans });
         if (r.error) { ov.querySelector("#csMsg").textContent = "تعذر الإرسال."; this.disabled = false; return; }
-        KZ.toast("شكراً لك 🌟"); ov.remove(); setTimeout(KZ.customSurveys, 600);
+        KZ.toast("شكراً لك 🌟"); ov.remove(); setTimeout(function () { if (s.required && KZ.requiredCheck) KZ.requiredCheck(); else KZ.customSurveys(); }, 600);
       };
     } catch (e) {}
   };
@@ -3177,4 +3180,54 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       KZ.mountTranslatorButton(); KZ.mountAddWordButton(); KZ.applyTools();
     } catch (e) {}
   }, 1500);
+})();
+
+
+/* ===== REQUIRED items: a notice or survey the teacher marked "required" blocks the student's pages until he finishes it ===== */
+
+
+/* ===== REQUIRED items: a notice or survey the teacher marked "required" blocks the student's pages until he finishes it ===== */
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var here = (location.pathname.split("/").pop() || "index.html").toLowerCase(), timer = null;
+  function pageOf(u) { return String(u || "").split("#")[0].split("?")[0].toLowerCase(); }
+  function esc(t) { return KZ.esc ? KZ.esc(t) : String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  async function pending() {
+    var notes = [], svs = [];
+    try { notes = (await KZ.myNotices()).filter(function (n) { return n.required && !(n.action_url && !/#do=/.test(n.action_url) && pageOf(n.action_url) === here); }); } catch (e) {}
+    try {
+      var ss = (await KZ.sb.from("surveys").select("id,title").eq("closed", false).eq("required", true)).data || [];
+      if (ss.length) { var mine = ((await KZ.sb.from("survey_answers").select("survey_id").eq("user_id", KZ.user.id)).data || []).map(function (x) { return x.survey_id; }); svs = ss.filter(function (x) { return mine.indexOf(x.id) < 0; }); }
+    } catch (e) {}
+    return { notes: notes, svs: svs };
+  }
+  function go(url) {
+    if (!url) return;
+    if (/#do=/.test(url) && (pageOf(url) === here || url.charAt(0) === "#")) { location.hash = ""; setTimeout(function () { location.hash = "#do=" + /#do=([a-z]+)/.exec(url)[1]; }, 30); return; }
+    if (/^https?:/i.test(url)) window.open(url, "_blank", "noopener"); else location.href = url;
+  }
+  async function check() {
+    try {
+      if (!KZ.profile || KZ.profile.role !== "student" || (KZ.isDemo && KZ.isDemo())) return;
+      var r = await pending(), ov = document.getElementById("kzReqGate");
+      if (!r.notes.length && !r.svs.length) { if (ov) ov.remove(); if (timer) { clearInterval(timer); timer = null; } return; }
+      if (!timer) timer = setInterval(check, 4000);
+      if (r.svs.length) { if (ov) ov.remove(); if (!document.getElementById("kzSvReq")) KZ.customSurveys({ required: true }); return; }
+      var n = r.notes[0], more = r.notes.length > 1 ? '<div class="muted" style="margin-top:8px">متبقٍ ' + (r.notes.length - 1) + ' بعد هذا</div>' : "";
+      var html = '<div role="dialog" aria-modal="true" style="max-width:480px;width:100%;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:20px;padding:24px;line-height:1.9;text-align:center"><div style="font-size:2rem">📌</div><h2 style="margin:6px 0">' + esc(n.title) + '</h2>' + (n.body ? '<p style="white-space:pre-wrap;margin:0 0 14px">' + esc(n.body) + '</p>' : "") +
+        '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' + (n.action_url ? '<button class="btn btn-primary" type="button" data-rg="go">' + esc(n.action_label || "انتقل الآن") + ' ←</button>' : "") + (n.allow_done ? '<button class="btn btn-ghost" type="button" data-rg="done">✔ تم</button>' : "") + "</div>" + more +
+        '<p class="muted" style="font-size:.85rem;margin:12px 0 0">هذه الخطوة مطلوبة لتتمكن من استخدام حسابك.</p></div>';
+      if (!ov) { ov = document.createElement("div"); ov.id = "kzReqGate"; ov.style.cssText = "position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto"; document.body.appendChild(ov); }
+      if (ov.getAttribute("data-n") !== String(n.id)) {
+        ov.setAttribute("data-n", String(n.id)); ov.innerHTML = html;
+        ov.querySelectorAll("[data-rg]").forEach(function (b) { b.onclick = async function () {
+          if (b.getAttribute("data-rg") === "go") return go(n.action_url);
+          b.disabled = true; try { await KZ.sb.rpc("notice_done", { p_id: n.id }); } catch (e) {} check();
+        }; });
+      }
+    } catch (e) {}
+  }
+  KZ.requiredCheck = check;
+  var orig = KZ.shell;
+  KZ.shell = function () { var r = orig.apply(this, arguments); setTimeout(check, 900); return r; };
 })();
