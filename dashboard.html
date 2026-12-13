@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxkuifb6">
-<link rel="stylesheet" href="app.css?v=mxkuifb6">
+<link rel="stylesheet" href="site.css?v=mxlomrv6">
+<link rel="stylesheet" href="app.css?v=mxlomrv6">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxkuifb6"></script>
-<script src="portal-i18n.js?v=mxkuifb6"></script>
+<script src="app.js?v=mxlomrv6"></script>
+<script src="portal-i18n.js?v=mxlomrv6"></script>
 
 <script>
 (async function () {
@@ -177,7 +177,7 @@
           if (ex && ex.status === "approved") { KZ.toast("استفدت من التمديد مرة واحدة."); return; }
           var d1 = new Date(Date.now() + 86400000).toISOString().slice(0, 10), d2 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
           var bg = document.createElement("div"); bg.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;overflow:auto";
-          bg.innerHTML = '<div role="dialog" aria-modal="true" style="background:var(--surface,#fff);color:var(--text,#111);max-width:500px;width:100%;border-radius:18px;padding:18px;border:2px solid #D4AF37"><h3 style="margin:0 0 6px">⏳ طلب تمديد مهلة الدفع</h3><p class="muted" style="margin-top:0">اكتب سبب التأخير بوضوح وحدّد تاريخاً تتعهد فيه بالدفع. الإقبال كبير والقبول ليس سهلاً: قد نرفض طلبك، ولا يُقبل إلا طلب واحد. وإن رُفض فعليك الدفع في مهلتك الأصلية وإلا يُحذف حسابك ويُحظر رقمك.</p><div class="form"><label>أسبابك بوضوح (30 حرفاً على الأقل)</label><textarea id="exR" rows="4" maxlength="800"></textarea><label>تاريخ تعهدك بالدفع (خلال 7 أيام)</label><input id="exD" type="date" min="' + d1 + '" max="' + d2 + '" value="' + d2 + '"><label>رقم للتواصل (اختياري)</label><input id="exC" maxlength="40" dir="ltr"><label style="display:flex;gap:8px;align-items:flex-start;line-height:1.7"><input id="exP" type="checkbox" style="margin-top:6px"> أتعهّد بأنني سأدفع الاشتراك في التاريخ المذكور، وأعلم أنني إن لم أفعل يُحذف حسابي تلقائياً.</label></div><div class="btns" style="margin-top:10px"><button class="btn btn-primary" id="exS" type="button">إرسال الطلب</button><button class="btn btn-ghost" id="exX" type="button">إلغاء</button><span id="exM" class="muted"></span></div></div>';
+          bg.innerHTML = '<div role="dialog" aria-modal="true" style="background:var(--surface,#fff);color:var(--text,#111);max-width:500px;width:100%;border-radius:18px;padding:18px;border:2px solid #D4AF37"><h3 style="margin:0 0 6px">⏳ طلب تمديد مهلة الدفع</h3><p class="muted" style="margin-top:0">اكتب سبب التأخير بوضوح وحدّد تاريخاً تتعهد فيه بالدفع. الإقبال كبير والقبول ليس سهلاً: قد نرفض طلبك، ولا يُقبل إلا طلب واحد. وإن رُفض فعليك الدفع في مهلتك الأصلية وإلا يُحذف حسابك ويُحظر رقمك.</p><div class="form"><label>أسبابك بوضوح (30 حرفاً على الأقل)</label><textarea id="exR" rows="4" maxlength="800"></textarea><label>تاريخ تعهدك بالدفع (خلال 7 أيام)</label><input id="exD" type="date" min="' + d1 + '" max="' + d2 + '" value="' + d2 + '"><label>رقم للتواصل (اختياري)</label><input id="exC" maxlength="40" dir="ltr"><label style="display:flex;gap:8px;align-items:flex-start;line-height:1.7"><input id="exP" type="checkbox" style="margin-top:6px"> أتعهّد بأنني سأدفع الاشتراك في التاريخ الذي حدّدته.</label></div><div class="btns" style="margin-top:10px"><button class="btn btn-primary" id="exS" type="button">إرسال الطلب</button><button class="btn btn-ghost" id="exX" type="button">إلغاء</button><span id="exM" class="muted"></span></div></div>';
           document.body.appendChild(bg);
           bg.querySelector("#exX").onclick = function () { bg.remove(); };
           bg.querySelector("#exS").onclick = async function () {
