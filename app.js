@@ -2741,29 +2741,30 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   function close() { var o = document.getElementById("kzTr"); if (o) o.remove(); }
   function analyseSentence(d, txt) {
     var host = document.createElement("div"); host.id = "kzTrG"; host.style.cssText = "margin-top:10px;border-top:1px dashed #c9c2ad;padding-top:8px"; host.innerHTML = '<div class="muted" style="font-size:.85rem">جارٍ تحليل الجملة…</div>'; d.appendChild(host);
-    KZ.loadScript("grammar-help.js").then(function () {
-      var A = window.KZ_GRAMMAR.analyse(txt), T = { question: "سؤال", negative: "جملة منفية", statement: "جملة مثبتة" }[A.type], h = '<b style="font-size:.8rem">🧩 تحليل الجملة</b><div style="margin-top:4px;font-size:.85rem">النوع: <b>' + T + "</b> · عدد الكلمات: " + A.words + "</div>";
-      if (A.topics.length) {
-        A.topics.forEach(function (k, i) { var t = window.KZ_GRAMMAR.topic(k); h += '<div style="margin-top:6px"><div style="font-weight:800;direction:rtl">' + KZ.esc(t.ar) + '</div><div dir="ltr" class="muted" style="font-size:.8rem">' + KZ.esc(t.en) + '</div><button type="button" data-gr="' + i + '" style="margin-top:5px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer">📘 شرح القاعدة</button><div data-grp="' + i + '" hidden></div></div>'; });
-      } else h += '<div class="muted" style="margin-top:4px;font-size:.85rem">لم أتعرّف على قاعدة محددة في هذه الجملة. جرّب تحديد جملة أقصر.</div>';
+    KZ.loadScript("grammar-detect.js").then(function () {
+      var L = window.KZ_DETECT.analyse(txt);
+      if (!L.length) { host.innerHTML = '<div class="muted" style="font-size:.85rem">لم أجد قاعدة واضحة في هذا النص. جرّب تحديد جملة كاملة.</div>'; return; }
+      function chip(w) { return '<span dir="ltr" style="display:inline-block;border:1px solid #D4AF37;background:rgba(212,175,55,.15);border-radius:8px;padding:0 7px;margin:2px">' + KZ.esc(w) + "</span>"; }
+      function head(t) { return '<div style="margin-top:8px;font-weight:800">' + t + "</div>"; }
+      var h = '<b style="font-size:.85rem">🧩 القواعد الموجودة في هذا النص</b>', last = null;
+      L.forEach(function (g, i) {
+        if (g.primary !== last) { last = g.primary; h += '<div class="muted" style="font-size:.75rem;margin-top:6px">' + (g.primary ? "التراكيب الأساسية" : "عناصر أخرى في الجملة") + "</div>"; }
+        h += '<button type="button" data-gr="' + i + '" style="display:flex;width:100%;justify-content:space-between;gap:8px;text-align:start;margin-top:5px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer"><span><b>' + KZ.esc(g.ar) + '</b> <span dir="ltr" class="muted">' + KZ.esc(g.en) + "</span>" + (g.unsure ? " ⚠️" : "") + '</span><span>▾</span></button><div data-grp="' + i + '" hidden></div>';
+      });
+      h += '<div class="muted" style="font-size:.72rem;margin-top:6px">تحليل آلي بقواعد ثابتة، وقد يفوته تركيب أو يخطئ. اسأل معلمك عند الشك.</div>';
       host.innerHTML = h;
       host.querySelectorAll("[data-gr]").forEach(function (b) {
         b.onclick = function () {
-          var i = +b.getAttribute("data-gr"), pn = host.querySelector('[data-grp="' + i + '"]'), t = window.KZ_GRAMMAR.topic(A.topics[i]);
-          if (!pn.hidden) { pn.hidden = true; b.textContent = "📘 شرح القاعدة"; return; }
-          if (!pn.innerHTML) {
-            var ex = (t.e || []).map(function (x) { return '<div dir="ltr">' + KZ.esc(x[0]) + KZ.spBtn(x[0]) + '</div><div style="direction:rtl;opacity:.8">' + KZ.esc(x[1]) + "</div>"; }).join("");
-            pn.innerHTML = '<div style="margin-top:6px;background:rgba(212,175,55,.12);border-radius:10px;padding:8px 10px;font-size:.85rem;line-height:1.55">' +
-              '<div><b>التركيب · Form</b></div><div dir="ltr" style="font-weight:700">' + KZ.esc(t.f) + "</div>" +
-              '<div style="margin-top:6px"><b>متى نستخدمها</b></div><ul style="margin:2px 0;padding-inline-start:18px;direction:rtl">' + (t.uAr || []).map(function (x) { return "<li>" + KZ.esc(x) + "</li>"; }).join("") + "</ul>" +
-              '<div dir="ltr" style="opacity:.9"><b>When to use:</b> ' + KZ.esc(t.uEn) + "</div>" +
-              (t.k && t.k.length ? '<div dir="ltr" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">' + t.k.map(function (x) { return '<span style="border:1px solid #D4AF37;border-radius:999px;padding:0 8px;font-size:.78rem">' + KZ.esc(x) + "</span>"; }).join("") + "</div>" : "") +
-              (ex ? '<div style="margin-top:6px"><b>أمثلة · Examples</b></div>' + ex : "") +
-              (t.q ? '<div style="margin-top:6px"><b>السؤال · Question form</b></div><div dir="ltr">' + KZ.esc(t.q) + "</div>" : "") +
-              (t.m && t.m.length ? '<div style="margin-top:6px"><b>خطأ شائع · Common mistake</b></div><div dir="ltr">❌ ' + KZ.esc(t.m[0]) + '<br>✅ ' + KZ.esc(t.m[1]) + "</div>" : "") + "</div>";
-            KZ.afterLookup(pn);
-          }
-          pn.hidden = false; b.textContent = "▲ إخفاء الشرح";
+          var i = +b.getAttribute("data-gr"), pn = host.querySelector('[data-grp="' + i + '"]'), g = L[i];
+          if (!pn.hidden) { pn.hidden = true; return; }
+          pn.innerHTML = '<div style="background:rgba(212,175,55,.12);border-radius:10px;padding:4px 10px 8px;margin-top:4px;font-size:.85rem;line-height:1.7;direction:rtl">' +
+            (g.unsure ? '<div style="margin-top:6px">⚠️ غير مؤكد: السياق قد يغيّر هذا التصنيف.</div>' : "") +
+            head("الكلمة المسؤولة في جملتك") + "<div>" + g.words.map(chip).join("") + "</div>" +
+            head("لماذا استُعملت هنا") + g.why.map(function (x) { return "<div>• " + KZ.esc(x) + "</div>"; }).join("") +
+            head("التركيب") + "<div>" + KZ.esc(g.form) + "</div>" +
+            head("متى نستعملها") + "<div>" + KZ.esc(g.when) + "</div>" +
+            head("أمثلة") + g.ex.map(function (x) { return '<div dir="ltr" style="text-align:left">' + KZ.esc(x[0]) + '</div><div style="opacity:.8">' + KZ.esc(x[1]) + "</div>"; }).join("") + "</div>";
+          pn.hidden = false;
         };
       });
     }).catch(function () { host.remove(); });
@@ -2776,8 +2777,15 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       (opts && opts.sentence && opts.sentence !== txt ? '<button type="button" id="kzTrSen" style="margin-top:8px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer">🔤 ترجم الجملة كاملة</button>' : "");
     d.style.touchAction = "manipulation"; d._t = Date.now(); document.body.appendChild(d); KZ.fitContrast(d);
     var sb2 = document.getElementById("kzTrSen"); if (sb2) sb2.onclick = function () { popT(rect, opts.sentence); };
-    var x = Math.min(innerWidth - d.offsetWidth - 10, Math.max(10, rect.left)), y = rect.top - d.offsetHeight - 8; if (y < 10) y = rect.bottom + 8;
-    d.style.left = x + "px"; d.style.top = y + "px";
+    d.style.overflow = "auto"; d.style.overscrollBehavior = "contain";
+    // above or below the word, on the side with more room, and never taller than that room (so it never covers the word)
+    function place() {
+      var vw = window.innerWidth, vh = window.innerHeight, above = rect.top - 18, below = vh - rect.bottom - 18, down = below >= above;
+      d.style.maxHeight = Math.max(130, down ? below : above) + "px";
+      d.style.left = Math.max(10, Math.min(vw - d.offsetWidth - 10, (rect.left + rect.right) / 2 - d.offsetWidth / 2)) + "px";
+      d.style.top = Math.max(8, Math.min(vh - d.offsetHeight - 8, down ? rect.bottom + 8 : rect.top - d.offsetHeight - 8)) + "px";
+    }
+    place();
     document.getElementById("kzTrX").onclick = close;
     var trAr = "";
     document.getElementById("kzTrC").onclick = function () { try { navigator.clipboard.writeText(txt).then(function () { KZ.toast("📋 تم نسخ النص"); }, function () { KZ.toast("تعذر النسخ", true); }); } catch (e) { KZ.toast("تعذر النسخ", true); } };
@@ -2786,11 +2794,10 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     if (KZ.speak) KZ.speak(txt);
     var single = /^[A-Za-z][A-Za-z'’-]{0,30}$/.test(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""));
     var p = single && KZ.wordLookup ? KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { return o && o.ar; }) : (KZ.translateAr ? KZ.translateAr(txt) : Promise.resolve(""));
-    d.style.maxHeight = "82vh"; d.style.overflow = "auto";
-    try { new MutationObserver(function () { var r = d.getBoundingClientRect(); if (r.bottom > innerHeight - 10) d.style.top = Math.max(10, innerHeight - 10 - d.offsetHeight) + "px"; }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+    try { new MutationObserver(function () { place(); }).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
     if (!single && txt.split(" ").length >= 3) analyseSentence(d, txt);
-    if (single && KZ.wordLookup && KZ.lookupHtml) { KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { trAr = (o && o.ar) || ""; var b = document.getElementById("kzTrB"); if (!b || !o) return; b.className = ""; b.style.maxHeight = "50vh"; b.style.overflow = "auto"; b.innerHTML = KZ.lookupHtml(o); KZ.afterLookup(b); }); return; }
-    p.then(function (ar) { trAr = ar || ""; var b = document.getElementById("kzTrB"); if (!b) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:var(--kzc,#0B1F44);direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
+    if (single && KZ.wordLookup && KZ.lookupHtml) { KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { trAr = (o && o.ar) || ""; var b = d.querySelector("#kzTrB"); if (!b || !o || !d.isConnected) return; b.className = ""; b.style.maxHeight = "50vh"; b.style.overflow = "auto"; b.innerHTML = KZ.lookupHtml(o); KZ.afterLookup(b); }); return; }
+    p.then(function (ar) { trAr = ar || ""; var b = d.querySelector("#kzTrB"); if (!b || !d.isConnected) return; b.className = ""; b.innerHTML = ar ? '<div style="font-size:1.2rem;font-weight:800;color:var(--kzc,#0B1F44);direction:rtl">' + KZ.esc(ar) + "</div>" : '<span class="muted">لم أجد ترجمة، جرّب تحديد كلمة أقصر.</span>'; });
   }
   KZ.transPop = function (rect, txt, opts) { popT(rect, txt, opts); };
   // phones / tablets: ONE tap on an English word shows its translation (no need to select anything)
