@@ -2513,7 +2513,7 @@
       if (!isOverlay(el)) return;
       var isFab = /^kz/.test(el.id || "");
       el.setAttribute("data-kz-fsmoved", "1"); host.appendChild(el);
-      if (isFab && held.indexOf(el) < 0) held.push(el);
+      if (isFab && held.indexOf(el) < 0) { held.push(el); /* closed on purpose (.remove()) = forget it, so keep() never brings it back; a page re-render does not call .remove() */ el.remove = function () { var i = held.indexOf(el); if (i >= 0) held.splice(i, 1); Element.prototype.remove.call(el); }; }
     });
   }
   function keep(host) {

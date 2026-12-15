@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxnsg2p0">
-<link rel="stylesheet" href="app.css?v=mxnsg2p0">
+<link rel="stylesheet" href="site.css?v=mxnynep9">
+<link rel="stylesheet" href="app.css?v=mxnynep9">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxnsg2p0"></script>
-<script src="portal-i18n.js?v=mxnsg2p0"></script>
+<script src="app.js?v=mxnynep9"></script>
+<script src="portal-i18n.js?v=mxnynep9"></script>
 
 <script>
 (async function () {
@@ -795,11 +795,12 @@
       var tools = $(".lb-tools");
       tools.insertAdjacentHTML("afterbegin", '<button type="button" class="btn btn-ghost sm" id="rImm" title="الوضع الكامل: الورقة فقط">👁</button>');
       function keyOf(b) { return b.id ? b.id : (b.getAttribute("data-tool") ? "tool:" + b.getAttribute("data-tool") : ""); }
-      var DEF = ["rImm", "rPrev", "rPg", "rNext", "tool:pen", "tool:hl", "tool:eraser", "rUn", "rBm", "rTap"];
+      var DEF = ["rImm", "rPrev", "rPg", "rNext", "tool:pen", "tool:hl", "tool:eraser", "rUn", "rBm", "rNt", "rFg", "rTap"];
       function getQ() { try { var q = JSON.parse(localStorage.getItem("kz-lb-quick") || "null"); if (q && q.length) return q; } catch (e) {} return DEF.slice(); }
       function setQ(q) { try { localStorage.setItem("kz-lb-quick", JSON.stringify(q)); } catch (e) {} }
+      try { if (!localStorage.getItem("kz-lb-quick-v2")) { localStorage.setItem("kz-lb-quick-v2", "1"); if (localStorage.getItem("kz-lb-quick")) { var oq = getQ(); ["rNt", "rFg"].forEach(function (k) { if (oq.indexOf(k) < 0) oq.push(k); }); setQ(oq); } } } catch (e) {}
       function mark() {
-        var q = getQ(); q.indexOf("rImm") < 0 && q.push("rImm");
+        var q = getQ(); q.indexOf("rImm") < 0 && q.push("rImm"); q.push("rPick");
         tools.querySelectorAll("button,input").forEach(function (b) { var k = keyOf(b); if (!k) { if (b.id === "rPg") k = "rPg"; else return; } b.classList.toggle("lb-q", q.indexOf(k) >= 0); b.classList.toggle("lb-star", q.indexOf(k) >= 0 && !el.classList.contains("lb-imm") && false); });
         if (el.querySelector("#rX")) el.querySelector("#rX").classList.add("lb-q");
         var rn = el.querySelector("#rN"); if (rn) rn.classList.toggle("lb-q", q.indexOf("rPg") >= 0);
@@ -871,6 +872,17 @@
       tools.insertBefore(frag, $("#rNext").nextSibling);
       swLabels(); tagCats(); new MutationObserver(tagCats).observe(tools, { childList: true });
       st.tagCats = tagCats;
+      var bPick = btn("rPick", "اختر الأزرار التي تظهر في وضع ملء الشاشة"); bPick.textContent = "⭐";
+      tools.insertBefore(bPick, $("#rImm").nextSibling);
+      HELP.rPick = "اختر الأزرار التي تبقى ظاهرة في وضع ملء الشاشة.";
+      var PICK = [["rPrev", "→ الصفحة السابقة"], ["rNext", "← الصفحة التالية"], ["rPg", "رقم الصفحة"], ["tool:pen", "✏️ القلم"], ["tool:hl", "🖍 التظليل"], ["tool:eraser", "🧽 الممحاة"], ["rUn", "↩ تراجع"], ["rFg", "🏷 وضع لاصق"], ["rFp", "اللاصق السابق"], ["rFn", "اللاصق التالي"], ["rTy", "🎨 ألوان اللواصق"], ["rNt", "📝 ملاحظة"], ["rBm", "🔖 علامة"], ["rLs", "📑 علاماتي وملاحظاتي"], ["rLm", "📍 علامة السطر"], ["rZi", "+ تكبير"], ["rZo", "− تصغير"], ["rZr", "⤢ الحجم الطبيعي"], ["rInv", "🌓 عكس الألوان"], ["rBr", "🔆 السطوع"], ["rTap", "🖐 النقر يكبّر"], ["rHz", "↕ سحب للتكبير"]];
+      bPick.onclick = function () {
+        var q = getQ();
+        modal('<h3 style="margin-top:0">⭐ أزرار وضع ملء الشاشة</h3><p class="muted">ضع علامة على ما تريده سهل الوصول.</p><div class="lb-picks">' + PICK.filter(function (p) { return p[0].indexOf("tool:") === 0 || el.querySelector("#" + p[0]); }).map(function (p) { return '<label class="lb-ck"><input type="checkbox" data-k="' + p[0] + '"' + (q.indexOf(p[0]) >= 0 ? " checked" : "") + "> " + p[1] + "</label>"; }).join("") + '</div><button type="button" class="btn btn-primary" data-x style="margin-top:12px">تم</button>', function (box) {
+          box.querySelectorAll("[data-k]").forEach(function (c) { c.onchange = function () { var k = c.getAttribute("data-k"), list = getQ(), i = list.indexOf(k); if (c.checked && i < 0) list.push(k); if (!c.checked && i >= 0) list.splice(i, 1); setQ(list); mark(); }; });
+        });
+      };
+      mark();
       // press, hold, then drag: up = bigger, down = smaller. A drag that starts at once still selects text or scrolls.
       (function () {
         var tm = null, d = null, badge = null;
@@ -1277,6 +1289,7 @@
       ".lb-inv #rC{filter:invert(1) hue-rotate(180deg)}.lb-inv .lb-pg{background:#111}",
       ".lb-stage{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y}.lb-pg{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}.lb-stage.lb-zm{overflow:hidden;touch-action:none}.lb-stage.lb-gm2:not(.lb-zm){touch-action:pan-y;overflow-x:hidden}.lb-stage.lb-gm2.lb-axv:not(.lb-zm){touch-action:pan-x;overflow-x:auto;overflow-y:hidden}.lb-pg canvas{display:block}.lb-ink{position:absolute;inset:0;z-index:2;pointer-events:none;touch-action:none}",
       ".lb-stage.lb-hz,.lb-stage.lb-hz *{-webkit-user-select:none!important;user-select:none!important;cursor:ns-resize!important}.lb-hzb{position:fixed;z-index:100002;pointer-events:none;transform:translate(-50%,-130%);background:#0B1F44;color:#fff;border:2px solid #D4AF37;border-radius:999px;padding:5px 12px;font-size:.85rem;white-space:nowrap}",
+      ".lb-picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}",
       ".lb-cat{font-weight:700}.lb-cat.on{background:var(--gold);color:#111}.lb-brk{flex-basis:100%;height:0}.lb-tools:not(.lb-grouped)>.lb-cat,.lb-tools:not(.lb-grouped)>.lb-brk,.lb-imm .lb-cat,.lb-imm .lb-brk,.lb-imm #rGrp{display:none!important}.lb-grouped>.lb-sep{display:none}.lb-reader:not(.lb-imm) .lb-grouped>[data-cat]:not(.lb-cat-on){display:none!important}",
       ".lb-side{position:absolute;top:56px;bottom:30px;inset-inline-start:8px;width:min(340px,86vw);overflow:auto;background:var(--surface);border:2px solid var(--gold);border-radius:14px;padding:10px;z-index:2}.lb-mk{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.lb-mkb{flex:1;font-size:.9rem;white-space:pre-line}",
       ".lb-status{text-align:center;padding:4px;font-size:.85rem;background:var(--surface);border-top:1px solid var(--line)}.lb-audio{max-width:640px;margin:20px auto;width:calc(100% - 24px)}",
