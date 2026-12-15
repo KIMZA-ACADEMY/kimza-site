@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxoignre">
-<link rel="stylesheet" href="app.css?v=mxoignre">
+<link rel="stylesheet" href="site.css?v=mxoj5pof">
+<link rel="stylesheet" href="app.css?v=mxoj5pof">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxoignre"></script>
-<script src="portal-i18n.js?v=mxoignre"></script>
-<script src="i18n.js?v=mxoignre"></script>
+<script src="app.js?v=mxoj5pof"></script>
+<script src="portal-i18n.js?v=mxoj5pof"></script>
+<script src="i18n.js?v=mxoj5pof"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2425,17 +2425,38 @@
     var FL = [["all", "الكل (" + rows.length + ")"], ["pending", "بانتظار الموافقة (" + cnt.pending + ")"], ["approved", "ظاهرة (" + cnt.approved + ")"], ["hidden", "مخفية (" + cnt.hidden + ")"]];
     var ST = { pending: ["بانتظار الموافقة", "warn"], approved: ["ظاهر على الموقع", "ok"], hidden: ["مخفي", ""] };
     var shown = rows.filter(function (x) { return opFilter === "all" || x.status === opFilter; });
-    var h = '<h2 style="margin-top:0">⭐ آراء الطلاب</h2><p class="muted">يكتب الطلاب آراءهم من لوحتهم (بطاقة «شاركنا رأيك»). لا يظهر شيء على الموقع إلا ما تعتمده أنت. الرأي المعتمد يظهر في قسم «ماذا يقول طلابنا؟» في الصفحة الرئيسية، ويمكن إخفاء القسم كله من «تصميم الموقع».</p>' +
+    var h = '<h2 style="margin-top:0">⭐ آراء الطلاب</h2><p class="muted">يكتب الطلاب آراءهم من لوحتهم (بطاقة «شاركنا رأيك»). لا يظهر شيء على الموقع إلا ما تعتمده أنت. الرأي المعتمد يظهر في قسم «ماذا يقول طلابنا؟» في الصفحة الرئيسية، ويمكن إخفاء القسم كله من «تصميم الموقع».</p><p><button type="button" class="btn btn-ghost sm" id="opNew">➕ إضافة رأي حقيقي من خارج الموقع</button></p><div id="opForm"></div>' +
       '<div class="btns" style="margin-bottom:10px">' + FL.map(function (f) { return '<button type="button" class="btn ' + (f[0] === opFilter ? "btn-primary" : "btn-ghost") + ' sm" data-opf="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>";
     h += shown.length ? shown.map(function (x) {
-      var real = (nm.map[x.user_id] || {}).full_name || "؟", st = ST[x.status];
-      return '<div class="tile" style="margin-top:10px' + (x.status === "pending" ? ";border:2px solid var(--gold)" : "") + '"><div class="row" style="border:0;padding:0;align-items:flex-start"><div style="flex:1"><strong>' + esc(x.display_name) + '</strong> <span class="muted">(الاسم الحقيقي: ' + esc(real) + ")</span> " + (x.rating ? '<span style="color:#D4AF37">' + "★".repeat(x.rating) + "</span>" : "") + ' <span class="badge ' + st[1] + '">' + st[0] + "</span>" + (x.pinned ? ' <span class="badge">📌 مثبّت</span>' : "") +
+      var ext = x.source === "external", real = ext ? "" : (nm.map[x.user_id] || {}).full_name || "؟", st = ST[x.status];
+      return '<div class="tile" style="margin-top:10px' + (x.status === "pending" ? ";border:2px solid var(--gold)" : "") + '"><div class="row" style="border:0;padding:0;align-items:flex-start"><div style="flex:1"><strong>' + esc(x.display_name) + '</strong> <span class="muted">' + (ext ? "(من خارج الموقع · " + esc(x.source_note || "بإذن صاحبه") + " · بإذن صاحبه)" : "(الاسم الحقيقي: " + esc(real) + ")") + "</span> " + (x.rating ? '<span style="color:#D4AF37">' + "★".repeat(x.rating) + "</span>" : "") + ' <span class="badge ' + st[1] + '">' + st[0] + "</span>" + (x.pinned ? ' <span class="badge">📌 مثبّت</span>' : "") +
         '<p style="white-space:pre-wrap;margin:6px 0">' + esc(x.body) + '</p></div></div><div class="btns">' +
         (x.status !== "approved" ? '<button class="btn btn-primary sm" data-opa="' + x.id + '" type="button">✅ اعتماد وإظهار</button>' : '<button class="btn btn-ghost sm" data-oph="' + x.id + '" type="button">🙈 إخفاء</button>') +
         '<button class="btn btn-ghost sm" data-opp="' + x.id + '" type="button">' + (x.pinned ? "إلغاء التثبيت" : "📌 تثبيت في الأعلى") + '</button><button class="btn btn-ghost sm" data-ope="' + x.id + '" type="button">✏️ تعديل النص</button><button class="btn danger sm" data-opd="' + x.id + '" type="button">🗑 حذف</button></div></div>';
     }).join("") : '<p class="muted">لا آراء في هذا القسم.</p>';
     view.innerHTML = h;
     var byId = {}; rows.forEach(function (x) { byId[x.id] = x; });
+    document.getElementById("opNew").onclick = function () {
+      var box = document.getElementById("opForm"); if (box.innerHTML) { box.innerHTML = ""; return; }
+      box.innerHTML = '<div class="tile" style="margin-bottom:12px"><h3 style="margin-top:0">رأي حقيقي من طالب سابق</h3><p class="muted" style="margin-top:0">انسخ النص كما كتبه صاحبه (تصحيح إملائي بسيط فقط). لا تضف ولا تغيّر المعنى.</p><div class="form" style="display:grid;gap:8px;max-width:560px">' +
+        '<label>الاسم الذي يظهر على الموقع (كما أذن صاحب الرأي)</label><input id="opN" maxlength="40" placeholder="مثال: أحمد، طالب سابق">' +
+        '<label>نص الرأي</label><textarea id="opT" rows="5" maxlength="800" placeholder="الصق الرأي هنا"></textarea>' +
+        '<label>التقييم (اختياري)</label><select id="opR" data-nosearch><option value="">بدون</option><option>5</option><option>4</option><option>3</option></select>' +
+        '<label>من أين وصلك الرأي؟ (لسجلّك أنت فقط، لا يظهر للزوار)</label><select id="opS" data-nosearch><option>واتساب</option><option>إنستغرام</option><option>تيليجرام</option><option>مباشرة</option><option>أخرى</option></select>' +
+        '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="opC" style="margin-top:4px"> <span>أؤكد أن هذا رأي حقيقي كتبه صاحبه، وأنه أذن لي بنشره على الموقع.</span></label>' +
+        '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="opV" checked> <span>أظهره على الموقع الآن</span></label>' +
+        '<div class="btns"><button type="button" class="btn btn-primary" id="opOk">💾 حفظ الرأي</button><button type="button" class="btn btn-ghost" id="opNo">إلغاء</button></div></div></div>';
+      document.getElementById("opNo").onclick = function () { box.innerHTML = ""; };
+      document.getElementById("opOk").onclick = async function () {
+        var n = document.getElementById("opN").value.trim(), t = document.getElementById("opT").value.trim();
+        if (n.length < 2) { alert("اكتب الاسم الذي سيظهر."); return; }
+        if (t.length < 10) { alert("نص الرأي قصير جداً."); return; }
+        if (!document.getElementById("opC").checked) { alert("لا يمكن الحفظ قبل تأكيد أن الرأي حقيقي وبإذن صاحبه."); return; }
+        var r = await sb.from("testimonials").insert({ user_id: null, display_name: n, body: t, rating: Number(document.getElementById("opR").value) || null, status: document.getElementById("opV").checked ? "approved" : "hidden", source: "external", source_note: document.getElementById("opS").value, consent: true });
+        if (r.error) { alert("تعذر الحفظ: " + r.error.message); return; }
+        KZ.toast("حُفظ الرأي ✔"); opFilter = "all"; VIEWS.opinions();
+      };
+    };
     async function upd(id, patch, msg) { var r = await sb.from("testimonials").update(patch).eq("id", id); KZ.toast(r.error ? "تعذر التنفيذ." : msg, !!r.error); VIEWS.opinions(); }
     view.querySelectorAll("[data-opf]").forEach(function (b) { b.addEventListener("click", function () { opFilter = b.getAttribute("data-opf"); VIEWS.opinions(); }); });
     view.querySelectorAll("[data-opa]").forEach(function (b) { b.addEventListener("click", function () { upd(b.getAttribute("data-opa"), { status: "approved" }, "صار الرأي ظاهراً على الموقع ✅"); }); });
