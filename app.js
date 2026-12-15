@@ -1920,8 +1920,9 @@
     var pb = card.querySelector("[data-tp]"); if (pb) pb.onclick = function () { go(i - 1); };
     requestAnimationFrame(place); setTimeout(place, 350);
   }
+  KZ.guide = function (arr) { KZ._tourSteps = arr; try { KZ.startTour(); } finally { KZ._tourSteps = null; } };
   KZ.startTour = function () {
-    end(); list = steps(); if (!list.length) return;
+    end(); list = KZ._tourSteps || steps(); if (!list.length) return;
     ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:20000;background:transparent";
     ring = document.createElement("div"); ring.style.cssText = "position:fixed;z-index:20001;border:3px solid #D4AF37;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none;transition:all .25s ease";
     card = document.createElement("div"); card.setAttribute("role", "dialog"); card.setAttribute("dir", "rtl");

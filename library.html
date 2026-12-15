@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxo02ks4">
-<link rel="stylesheet" href="app.css?v=mxo02ks4">
+<link rel="stylesheet" href="site.css?v=mxouacfr">
+<link rel="stylesheet" href="app.css?v=mxouacfr">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxo02ks4"></script>
-<script src="portal-i18n.js?v=mxo02ks4"></script>
+<script src="app.js?v=mxouacfr"></script>
+<script src="portal-i18n.js?v=mxouacfr"></script>
 
 <script>
 (async function () {
@@ -375,12 +375,35 @@
     drawMarks(); syncClubs(clubIds, Math.max(1, Math.floor((pr.pos || 0) / 60)));
   }
 
+
+  function readerGuide(el) {
+    var q = function (s) { var e = el.querySelector(s); return e && e.getBoundingClientRect().width > 0 ? e : null; };
+    var all = [
+      { el: null, t: "👋 دليل القارئ", d: "جولة قصيرة تعرّفك على أدوات الكتاب: التنقّل، الترجمة، حفظ الكلمات، والتظليل. اضغط «التالي» للمتابعة." },
+      { el: q("#rPg"), t: "📄 رقم الصفحة", d: "اكتب رقم صفحة ثم Enter للقفز إليها. والسهمان بجانبه للسابق والتالي. ويُحفظ موضعك تلقائياً، فتعود لنفس الصفحة." },
+      { el: q("#rZi"), t: "🔍 التكبير والتصغير", d: "+ و − لتكبير الصفحة وتصغيرها. وتستطيع أيضاً التكبير بإصبعين على الشاشة." },
+      { el: q("#rPgBox") || q("#rSt"), t: "🔤 كيف أترجم كلمة؟", d: "اضغط ضغطة واحدة على أي كلمة إنجليزية في الصفحة: تظهر نافذة بمعناها بالعربية، وتعريفها، ومثال عليها، ويمكنك سماع نطقها 🔊. وإن حدّدت جملة كاملة ظهرت ترجمتها وشرح قواعدها." },
+      { el: null, t: "➕ كيف أحفظ كلمة؟", d: "في نافذة الترجمة اضغط «➕ كلمة جديدة لمراجعتي». تُضاف الكلمة إلى بطاقاتك الخاصة وتظهر لك في «مراجعة البطاقات» بعد كلمات الدرس. وتجد كل كلماتك وتحذف منها من زر «📋 كلماتي»." },
+      { el: null, t: "📋 نسخ النص", d: "حدّد أي نص ثم اضغط «📋 نسخ» في النافذة التي تظهر لنسخه." },
+      { el: q('[data-tool="pen"]'), t: "✏️ القلم", d: "ارسم أو اكتب على الصفحة بأي لون. اختر اللون من الدوائر الملوّنة، و↩ للتراجع عن آخر خط." },
+      { el: q('[data-tool="hl"]'), t: "🖍 التظليل", d: "ظلّل الجمل المهمة بلون شفاف. و🧽 الممحاة تمسح ما رسمته." },
+      { el: q("#rBm"), t: "🔖 علامة وملاحظة", d: "🔖 تضع علامة على الصفحة، و📝 تكتب ملاحظة، و📑 تعرض علاماتك وملاحظاتك كلها لتقفز إليها." },
+      { el: q("#rFg"), t: "🏷 اللواصق الملوّنة", d: "اضغط «لاصق» ثم المس سطراً معيّناً: يخرج منه لاصق ملوّن تختار معناه (مهم، صعب، سؤال...). تظهر اللواصق على حافة الكتاب وهو مغلق وتفتح الكتاب عند صفحتها." },
+      { el: q("#rDl"), t: "⬇ حفظ الصفحة صورة", d: "يحفظ الصفحة الحالية صورةً مع رسوماتك وتظليلك." },
+      { el: q("#rFl"), t: "📖 تقليب الصفحات", d: "بدّل بين تقليب الصفحات الحقيقي بصوت الورق والتقليب الرقمي السريع. وزر ⇄ يغيّر جهة التجليد." },
+      { el: q("#rRv"), t: "⭐ قيّم الكتاب", d: "اكتب رأيك في الكتاب وقيّمه بالنجوم ليستفيد زملاؤك." },
+      { el: q("#rFs"), t: "⛶ ملء الشاشة", d: "يخفي كل شيء ويترك الصفحة وحدها. ويمكنك إعادة هذا الدليل في أي وقت من زر «❓ دليل»." }
+    ];
+    var list = all.filter(function (x) { return x.el !== undefined; }).filter(function (x, i) { return true; });
+    // steps whose element was asked for but is hidden (e.g. tool inside a closed group) become plain cards
+    KZ.guide(list.map(function (x) { return x; }));
+  }
   async function pdfReader(el, it, url, pr, marks, goto, clubIds) {
     var COLORS = ["#e53935", "#1e88e5", "#43a047", "#111111", "#fdd835", "#8e24aa"];
     var autoProg = function () { try { return localStorage.getItem("kz-lb-auto") !== "0"; } catch (e) { return true; } };
     var maxP = pr.max_page != null ? +pr.max_page || 0 : +pr.page || 0; // older rows had no furthest page: their last page is the best guess
     var st = { max: maxP, page: Math.max(1, +(goto || Math.max((pr.mark && pr.mark.page) || 0, maxP) || 1)), mark: pr.mark || null, lm: false, n: it.pages || 0, zoom: 1, s: 1, tx: 0, ty: 0, sharp: 1, tool: "none", color: COLORS[0], size: 3, ink: {}, dirty: {}, doc: null, rendering: false };
-    el.innerHTML = '<div class="lb-rtop"><button type="button" class="btn btn-ghost sm" id="rX">✕</button><strong class="lb-rt">' + esc(it.title) + '</strong>' +
+    el.innerHTML = '<div class="lb-rtop"><button type="button" class="btn btn-ghost sm" id="rX">✕</button><strong class="lb-rt">' + esc(it.title) + '</strong><button type="button" class="btn btn-ghost sm" id="rGd" title="دليل استخدام القارئ">❓ دليل</button>' +
       '<div class="lb-tools"><button type="button" class="btn btn-ghost sm" id="rPrev" title="الصفحة السابقة">→</button><input id="rPg" type="number" min="1" value="' + st.page + '"><span id="rN" class="muted"></span><button type="button" class="btn btn-ghost sm" id="rNext" title="الصفحة التالية">←</button>' +
       '<button type="button" class="btn btn-ghost sm" id="rZo" title="تصغير">−</button><button type="button" class="btn btn-ghost sm" id="rZi" title="تكبير">+</button><button type="button" class="btn btn-ghost sm" id="rInv" title="عكس ألوان الصفحة (أبيض ⇄ أسود)">🌓</button>' +
       '<span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" data-tool="pen" title="قلم">✏️</button><button type="button" class="btn btn-ghost sm" data-tool="hl" title="تظليل">🖍</button><button type="button" class="btn btn-ghost sm" data-tool="eraser" title="ممحاة">🧽</button>' +
@@ -388,6 +411,8 @@
       '<span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" id="rBm" title="علامة على هذه الصفحة">🔖</button><button type="button" class="btn btn-ghost sm" id="rNt" title="ملاحظة على هذه الصفحة">📝</button><button type="button" class="btn btn-ghost sm" id="rLs" title="علاماتي وملاحظاتي">📑</button><button type="button" class="btn btn-ghost sm" id="rRv" title="قيّم هذا الكتاب واكتب رأيك">⭐</button><button type="button" class="btn btn-ghost sm" id="rDl" title="حفظ الصفحة صورةً مع رسوماتي">⬇</button><button type="button" class="btn btn-ghost sm" id="rSw" title="التقليب باللمس (يعمل أو يتوقف)">👆</button><span class="lb-sep"></span><button type="button" class="btn btn-ghost sm" id="rFg" title="لاصق ملوّن يخرج من سطر معيّن">🏷 لاصق</button><button type="button" class="btn btn-ghost sm" id="rTy" title="ألوان اللواصق ومعانيها">🎨</button><button type="button" class="btn btn-ghost sm" id="rFl" title="تقليب الصفحات">📖</button><button type="button" class="btn btn-ghost sm" id="rSd" title="جهة التجليد (يسار / يمين)">⇄</button><button type="button" class="btn btn-ghost sm" id="rFs" title="ملء الشاشة">⛶</button></div></div>' +
       '<div class="lb-stage" id="rSt"><div class="lb-pg" id="rPgBox"><canvas id="rC"></canvas><div class="lb-tl kz-lookup kz-copyok" id="rTL" lang="en"></div><canvas id="rI" class="lb-ink"></canvas><div class="lb-fgs" id="rFgs"></div></div></div><div class="lb-side" id="rSide" hidden></div><div class="lb-status muted" id="rStat">جارٍ فتح الكتاب...</div>';
     var $ = function (s) { return el.querySelector(s); };
+    $("#rGd").onclick = function () { readerGuide(el); };
+    try { if (!localStorage.getItem("kz-lb-guide-seen")) { localStorage.setItem("kz-lb-guide-seen", "1"); setTimeout(function () { if (document.body.contains(el)) readerGuide(el); }, 1800); } } catch (e) {}
     var cv = $("#rC"), ink = $("#rI"), ictx = ink.getContext("2d"), stage = $("#rSt");
     // ---- sticky flags (coloured tabs on a line), real page flip with paper sound ----
     var fgs = $("#rFgs"), gy = sessionStorage.getItem("lb-goto-y"); sessionStorage.removeItem("lb-goto-y"); st._goY = gy != null && gy !== "" ? +gy : null; st.flag = false;
