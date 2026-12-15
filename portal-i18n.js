@@ -105,7 +105,7 @@
     return null;
   }
   function tr(s) {
-    var t = s.trim(); if (!t || !AR.test(t)) return null;
+    var t = s.replace(/[\u2066\u2069]/g, "").trim(); if (!t || !AR.test(t)) return null;
     if (DICT[t]) return DICT[t];
     var B = big(); if (B[t]) return B[t];
     for (var i = 0; i < PATTERNS.length; i++) if (PATTERNS[i][0].test(t)) return t.replace(PATTERNS[i][0], PATTERNS[i][1]);

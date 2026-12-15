@@ -436,5 +436,17 @@ html[data-motion="off"] *{animation:none!important;transition:none!important}
 .app-nav .wrap>a:first-child img{flex:none;width:auto;height:40px;max-width:none;object-fit:contain}
 
 /* floating tools moved INTO a full-screen box (reader, whiteboard...) sit inside the zoomed #app: cancel the zoom so they keep their size and follow the finger */
-[data-kz-fsmoved]{zoom:calc(1 / var(--kz-fs,1))!important}
-[data-kz-fsmoved][id$="P"]{zoom:1!important}
+#app [data-kz-fsmoved]{zoom:calc(1 / var(--kz-fs,1))!important}
+#app [data-kz-fsmoved][id$="P"]{zoom:1!important}
+
+/* text size also for everything drawn outside #app: dialogs, pop-ups, translation, the book reader bars. The CONTENT is zoomed, not the box, so positions stay right. */
+body.app>div:not(#app):not(.lb-reader):not(#kzbOv):not([id$="P"])>*:not(canvas):not(iframe),
+.lb-reader>[data-kz-fsmoved]:not([id$="P"]):not([id$="Fab"])>*,
+#kzTr>*,#kzLk>*,.lb-modal>.lb-box,.look-ov>*,.lb-reader>.lb-rtop,.lb-reader>.lb-side,.lb-reader>.lb-status,.lb-reader>.lb-help>*{zoom:var(--kz-fs,1)}
+.lb-modal>.lb-box{max-height:calc(90vh / var(--kz-fs,1))}
+
+/* floating tools stay on screen while a book is open (the reader covers the whole page) */
+body.lb-reading>#kzBell,body.lb-reading>#kzTodo,body.lb-reading>#kzPen,body.lb-reading>[id^="kz"][id$="Fab"]{z-index:1150!important}
+body.lb-reading>#kzPenCv{z-index:1140!important}
+body.lb-reading>#kzPenP,body.lb-reading>#kzPenSub,body.lb-reading>[id^="kz"][id$="P"]{z-index:1160!important}
+body.lb-reading>#kzbOv{z-index:1170!important}

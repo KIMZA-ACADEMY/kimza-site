@@ -237,7 +237,16 @@
       if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; return; }
       if (e.isTrusted && b._kzTap && Date.now() - b._kzTap < 800) { e.stopImmediatePropagation(); e.preventDefault(); } // the phone's own late click after our tap
     }, true);
-    addEventListener("resize", function () { place(b.offsetLeft, b.offsetTop); });
+    // on short screens the starting places can collide: a button you never moved steps sideways until it is free
+    function free() {
+      try { if (localStorage.getItem(key)) return; } catch (e) {}
+      for (var i = 0; i < 5; i++) {
+        var hit = [].some.call(document.querySelectorAll('[id^="kz"][id$="Fab"],#kzBell,#kzTodo,#kzPen'), function (o) { return o !== b && o.offsetWidth && Math.abs(o.offsetLeft - b.offsetLeft) < 42 && Math.abs(o.offsetTop - b.offsetTop) < 42; });
+        if (!hit) return; place(b.offsetLeft + 52, b.offsetTop);
+      }
+    }
+    setTimeout(free, 1200);
+    addEventListener("resize", function () { place(b.offsetLeft, b.offsetTop); setTimeout(free, 80); });
   };
   KZ.mountRecorderButton = function () {
     if (document.getElementById("kzrFab")) return;
@@ -1423,7 +1432,7 @@
     sub.style.cssText = "position:fixed;z-index:903;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:160px";
     document.body.appendChild(strip); document.body.appendChild(sub);
 
-    function fit() { var d = window.devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); }
+    function fit() { var d = window.devicePixelRatio || 1; cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); }
     function paint(s) {
       if (!s.p.length) return;
       if (s.e) { ctx.globalCompositeOperation = "destination-out"; ctx.strokeStyle = "rgba(0,0,0,1)"; ctx.lineWidth = s.w * 3; }
@@ -1446,20 +1455,24 @@
     }
     // two-finger / multi-touch guard: only draw with the primary pointer
     var activeId = null;
+    // map the finger to the sheet through the sheet's real box, so ink lands under the pointer even when zoomed
+    function at(e) { var r = cv.getBoundingClientRect(); return r.width && r.height ? [(e.clientX - r.left) * innerWidth / r.width, (e.clientY - r.top) * innerHeight / r.height] : [e.clientX, e.clientY]; }
     cv.addEventListener("pointerdown", function (e) {
       if (mode !== "draw" && mode !== "erase") return;
       if (!e.isPrimary) { if (cur) { strokes.push(cur); cur = null; redraw(); } return; } // two-finger = cancel current stroke and let scroll
       e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
       activeId = e.pointerId;
-      cur = { c: color, w: size, p: [[e.clientX, e.clientY]], e: mode === "erase" }; redraw();
+      cur = { c: color, w: size, p: [at(e)], e: mode === "erase" }; redraw();
     });
     cv.addEventListener("pointermove", function (e) {
       if (!cur || e.pointerId !== activeId) return; e.preventDefault();
-      cur.p.push([e.clientX, e.clientY]); redraw();
+      cur.p.push(at(e)); redraw();
     });
     function up(e) { if (!cur || (e && e.pointerId !== activeId)) return; strokes.push(cur); cur = null; activeId = null; redraw(); }
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     window.addEventListener("resize", function () { fit(); if (stripOpen) placeStrip(); });
+    document.addEventListener("fullscreenchange", function () { setTimeout(fit, 150); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
 
     function placeStrip() {
       var r = b.getBoundingClientRect();
@@ -2741,7 +2754,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   function close() { var o = document.getElementById("kzTr"); if (o) o.remove(); }
   function analyseSentence(d, txt) {
     var host = document.createElement("div"); host.id = "kzTrG"; host.style.cssText = "margin-top:10px;border-top:1px dashed #c9c2ad;padding-top:8px"; host.innerHTML = '<div class="muted" style="font-size:.85rem">جارٍ تحليل الجملة…</div>'; d.appendChild(host);
-    KZ.loadScript("grammar-detect.js").then(function () {
+    Promise.all([KZ.loadScript("grammar-detect.js"), KZ.loadScript("grammar-more.js")]).then(function () {
       var L = window.KZ_DETECT.analyse(txt);
       if (!L.length) { host.innerHTML = '<div class="muted" style="font-size:.85rem">لم أجد قاعدة واضحة في هذا النص. جرّب تحديد جملة كاملة.</div>'; return; }
       function chip(w) { return '<span dir="ltr" style="display:inline-block;border:1px solid #D4AF37;background:rgba(212,175,55,.15);border-radius:8px;padding:0 7px;margin:2px">' + KZ.esc(w) + "</span>"; }
@@ -2757,13 +2770,21 @@ KZ.lessonSwitcher = async function (currentId, prof) {
         b.onclick = function () {
           var i = +b.getAttribute("data-gr"), pn = host.querySelector('[data-grp="' + i + '"]'), g = L[i];
           if (!pn.hidden) { pn.hidden = true; return; }
-          pn.innerHTML = '<div style="background:rgba(212,175,55,.12);border-radius:10px;padding:4px 10px 8px;margin-top:4px;font-size:.85rem;line-height:1.7;direction:rtl">' +
+          var M = (window.KZ_GMORE || {})[g.key] || { e: [], w: [], c: [], m: [], x: [] };
+          function en(t) { return '<div dir="ltr" style="text-align:left;unicode-bidi:isolate">' + KZ.esc(t) + "</div>"; }
+          function ar(t) { return '<div dir="rtl" style="text-align:right">' + KZ.esc(t) + "</div>"; }
+          function dot(t) { return '<div dir="rtl" style="text-align:right;margin-top:3px">• ' + KZ.esc(t) + "</div>"; }
+          function pair(x) { return '<div style="margin-top:5px">' + en(x[0]) + '<div dir="rtl" style="text-align:right;opacity:.8">' + KZ.esc(x[1]) + "</div></div>"; }
+          pn.innerHTML = '<div dir="rtl" style="background:rgba(212,175,55,.12);border-radius:10px;padding:4px 10px 10px;margin-top:4px;font-size:.9rem;line-height:1.7">' +
             (g.unsure ? '<div style="margin-top:6px">⚠️ غير مؤكد: السياق قد يغيّر هذا التصنيف.</div>' : "") +
             head("الكلمة المسؤولة في جملتك") + "<div>" + g.words.map(chip).join("") + "</div>" +
-            head("لماذا استُعملت هنا") + g.why.map(function (x) { return "<div>• " + KZ.esc(x) + "</div>"; }).join("") +
-            head("التركيب") + "<div>" + KZ.esc(g.form) + "</div>" +
-            head("متى نستعملها") + "<div>" + KZ.esc(g.when) + "</div>" +
-            head("أمثلة") + g.ex.map(function (x) { return '<div dir="ltr" style="text-align:left">' + KZ.esc(x[0]) + '</div><div style="opacity:.8">' + KZ.esc(x[1]) + "</div>"; }).join("") + "</div>";
+            head("لماذا استُعملت هنا") + g.why.map(dot).join("") +
+            head("الشرح") + ar(g.when) + M.e.map(dot).join("") +
+            head("التركيب") + g.form.split(" · ").map(ar).join("") +
+            head("أمثلة") + g.ex.concat(M.x).map(pair).join("") +
+            (M.w.length ? head("كلمات مشابهة وكيف تُستعمل") + M.w.map(function (x) { return '<div style="margin-top:6px;border-top:1px dashed rgba(212,175,55,.5);padding-top:4px"><div style="display:flex;justify-content:space-between;gap:10px"><b dir="ltr">' + KZ.esc(x[0]) + '</b><span dir="rtl">' + KZ.esc(x[1]) + "</span></div>" + en(x[2]) + "</div>"; }).join("") : "") +
+            (M.c.length ? head("لا تخلط بينها") + M.c.map(dot).join("") : "") +
+            (M.m.length ? head("أخطاء شائعة") + M.m.map(function (x) { return '<div style="margin-top:4px">' + en("❌ " + x[0]) + en("✅ " + x[1]) + "</div>"; }).join("") : "") + "</div>";
           pn.hidden = false;
         };
       });
@@ -2772,7 +2793,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   function popT(rect, txt, opts) {
     close(); var o = document.getElementById("kzLk"); if (o) o.remove();
     var d = document.createElement("div"); d.id = "kzTr"; d.setAttribute("role", "dialog");
-    d.style.cssText = "position:fixed;z-index:10000;max-width:min(360px,calc(100vw - 20px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
+    d.style.cssText = "position:fixed;z-index:10000;width:max-content;max-width:min(calc(400px * var(--kz-fs,1)),calc(100vw - 16px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
     d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>' +
       (opts && opts.sentence && opts.sentence !== txt ? '<button type="button" id="kzTrSen" style="margin-top:8px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer">🔤 ترجم الجملة كاملة</button>' : "");
     d.style.touchAction = "manipulation"; d._t = Date.now(); document.body.appendChild(d); KZ.fitContrast(d);
@@ -3238,3 +3259,54 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   var orig = KZ.shell;
   KZ.shell = function () { var r = orig.apply(this, arguments); setTimeout(check, 900); return r; };
 })();
+
+/* ===== Arabic + English in one sentence: wrap each English piece in invisible direction isolates, so the order stays as written ===== */
+(function () {
+  var KZ = window.KZ = window.KZ || {};
+  var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]/;
+  var RUN = /[(\[]*[A-Za-z][A-Za-z0-9'\u2019]*(?:[ \t]*[+\-\/,.:;?!()\[\]&=\u2026\u2192"]*[ \t]*[(\[]?[A-Za-z0-9][A-Za-z0-9'\u2019]*)*[)\]?!.]*/g;
+  var SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|CANVAS|TITLE)$/;
+  function count(t, c) { return t.split(c).length - 1; }
+  function fix(run) {
+    var head = "", tail = "", m;
+    // a full stop or ! ? after one or two words belongs to the Arabic sentence, not to the English piece
+    if (run.split(/\s+/).length < 3 && (m = /[.?!]+$/.exec(run))) { tail = m[0]; run = run.slice(0, -m[0].length); }
+    [["(", ")"], ["[", "]"]].forEach(function (p) {
+      while (run.charAt(run.length - 1) === p[1] && count(run, p[1]) > count(run, p[0])) { tail = p[1] + tail; run = run.slice(0, -1); }
+      while (run.charAt(0) === p[0] && count(run, p[0]) > count(run, p[1])) { head += p[0]; run = run.slice(1); }
+    });
+    return head + "\u2066" + run + "\u2069" + tail;
+  }
+  KZ.isolate = function (t) { return AR.test(t) && LAT.test(t) && t.indexOf("\u2066") < 0 ? t.replace(RUN, fix) : t; };
+  function doNode(n) { var p = n.parentNode; if (!p || SKIP.test(p.nodeName) || p.isContentEditable) return; var t = n.nodeValue, o = KZ.isolate(t); if (o !== t) n.nodeValue = o; }
+  function walk(el) {
+    if (el.nodeType === 3) return doNode(el);
+    if (el.nodeType !== 1 || SKIP.test(el.nodeName) || (el.classList && el.classList.contains("lb-tl"))) return;
+    for (var c = el.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  KZ.bidiWatch = function (doc) {
+    try {
+      if (!doc || !doc.body || doc.__kzBidi || doc.documentElement.lang === "en") return; doc.__kzBidi = 1;
+      walk(doc.body);
+      new (doc.defaultView || window).MutationObserver(function (ms) {
+        if (document.documentElement.lang === "en") return;
+        ms.forEach(function (m) { if (m.type === "characterData") doNode(m.target); else [].forEach.call(m.addedNodes, walk); });
+      }).observe(doc.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
+  };
+  // the invisible marks must not travel with copied text
+  document.addEventListener("copy", function (e) {
+    var s = String(window.getSelection ? window.getSelection() : "");
+    if (!e.defaultPrevented && e.clipboardData && /[\u2066\u2069]/.test(s)) { e.clipboardData.setData("text/plain", s.replace(/[\u2066\u2069]/g, "")); e.preventDefault(); }
+  });
+  function start() { KZ.bidiWatch(document); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  // lesson, homework and class pages live in frames
+  document.addEventListener("load", function (e) { var f = e.target; if (f && f.tagName === "IFRAME") try { KZ.bidiWatch(f.contentDocument); } catch (x) {} }, true);
+})();
+
+// a click outside the add-word box closes it
+document.addEventListener("pointerdown", function (e) {
+  var p = document.getElementById("kzAwP"), t = e.target;
+  if (p && t && t.closest && !p.contains(t) && !t.closest("#kzAwFab,.kz-modal")) p.remove();
+}, true);

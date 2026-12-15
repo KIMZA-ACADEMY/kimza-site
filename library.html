@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxnynep9">
-<link rel="stylesheet" href="app.css?v=mxnynep9">
+<link rel="stylesheet" href="site.css?v=mxo02ks4">
+<link rel="stylesheet" href="app.css?v=mxo02ks4">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxnynep9"></script>
-<script src="portal-i18n.js?v=mxnynep9"></script>
+<script src="app.js?v=mxo02ks4"></script>
+<script src="portal-i18n.js?v=mxo02ks4"></script>
 
 <script>
 (async function () {
@@ -686,6 +686,7 @@
       ink.width = cv.width; ink.height = cv.height; ink.style.width = cv.style.width; ink.style.height = cv.style.height; drawInk();
       await textLayer(pg, sc, $("#rTL"), cv);
       await renderSecond(W, dpr, vp1);
+      if (prevPg && prevPg !== st.page && st._goY == null) { stage.scrollTop = 0; el.scrollTop = 0; } // a new page always starts at its top, in every screen shape
       drawInk(); markState(); drawFlags(); if (snap) flipAnim(snap, fdir); if (spreadOn() && prevPg && prevPg !== st.page && flipOn()) { var newH = spreadHalves(); if (!(oldH && newH && kzTurnSpread(el, oldH, newH, (st.page > prevPg) === !!st._rev, flipSound))) { flipSound(); try { stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 320 }); } catch (e) {} } } if (st._goY != null) flashLine();
       statusTxt();
       save(false);
@@ -803,6 +804,7 @@
         var q = getQ(); q.indexOf("rImm") < 0 && q.push("rImm"); q.push("rPick");
         tools.querySelectorAll("button,input").forEach(function (b) { var k = keyOf(b); if (!k) { if (b.id === "rPg") k = "rPg"; else return; } b.classList.toggle("lb-q", q.indexOf(k) >= 0); b.classList.toggle("lb-star", q.indexOf(k) >= 0 && !el.classList.contains("lb-imm") && false); });
         if (el.querySelector("#rX")) el.querySelector("#rX").classList.add("lb-q");
+        var rc = el.querySelector("#rCols"); if (rc) rc.classList.toggle("lb-q", q.indexOf("rCols") >= 0);
         var rn = el.querySelector("#rN"); if (rn) rn.classList.toggle("lb-q", q.indexOf("rPg") >= 0);
       }
       mark(); new MutationObserver(function () { mark(); }).observe(tools, { childList: true });
@@ -833,10 +835,31 @@
           if (back.s > 1.001) { captureBase(); st.s = back.s; st.tx = back.tx; st.ty = back.ty; clampT(); applyView(); sharpLater(); }
         }, 220);
       }
+      var qpos = function () { try { var v = localStorage.getItem("kz-lb-qpos"); return /^(bottom|left|right)$/.test(v) ? v : "top"; } catch (e) { return "top"; } };
+      // floating round buttons that would sit on top of a side bar step aside (without losing the place you dragged them to)
+      function clearSide() {
+        var p = qpos(), side = el.classList.contains("lb-imm") && el.isConnected && (p === "left" || p === "right" || p === "bottom") ? p : "";
+        var all = [].slice.call(document.querySelectorAll('[id^="kz"][id$="Fab"],#kzBell,#kzTodo,#kzPen'));
+        all.forEach(function (b) { b.style.translate = ""; });
+        if (!side) return;
+        if (side === "bottom") { // lift the whole group above the bar
+          var bar = el.querySelector(".lb-rtop"), lim = innerHeight - (bar ? bar.offsetHeight : 56) - 4, rs = all.filter(function (b) { return b.offsetWidth; }).map(function (b) { return b.getBoundingClientRect(); });
+          var up = Math.min(rs.reduce(function (m, r) { return Math.max(m, r.bottom - lim); }, 0), rs.reduce(function (m, r) { return Math.min(m, r.top - 4); }, 1e9));
+          if (up > 0) all.forEach(function (b) { b.style.translate = "0 " + (-up) + "px"; });
+          return;
+        }
+        // move the whole group on that half together, so they do not land on each other
+        var near = all.filter(function (b) { var r = b.getBoundingClientRect(); return side === "left" ? r.left < innerWidth / 2 : r.left > innerWidth / 2; });
+        var d = near.reduce(function (m, b) { var r = b.getBoundingClientRect(); return Math.max(m, side === "left" ? 62 - r.left : r.right - (innerWidth - 62)); }, 0);
+        if (d > 0) near.forEach(function (b) { b.style.translate = (side === "left" ? d : -d) + "px 0"; });
+      }
+      function applyPos() { el.setAttribute("data-qpos", qpos()); setTimeout(clearSide, 60); setTimeout(clearSide, 900); }
+      el.setAttribute("data-qpos", qpos());
+      var onRs = function () { if (!el.isConnected) { window.removeEventListener("resize", onRs); return; } setTimeout(clearSide, 250); }; window.addEventListener("resize", onRs);
       function setImm(on) {
         if (on === el.classList.contains("lb-imm")) return;
         var before = viewState(), back = null; if (on) st._pre = before; else { back = st._pre; st._pre = null; }
-        zoomAt(0, 0, 1); el.classList.toggle("lb-imm", on); hideBub();
+        zoomAt(0, 0, 1); el.classList.toggle("lb-imm", on); hideBub(); applyPos();
         try { if (on) { var f = (el.requestFullscreen || el.webkitRequestFullscreen); if (f && !document.fullscreenElement) { var p = f.call(el, { navigationUI: "hide" }); if (p && p.catch) p.catch(function () {}); } } else if (document.fullscreenElement) { document.exitFullscreen(); } } catch (e) {}
         settle(back);
       }
@@ -854,7 +877,7 @@
       }
       function flip(key, cur, onMsg, offMsg) { try { localStorage.setItem(key, cur ? "0" : "1"); } catch (e) {} swLabels(); KZ.toast(cur ? offMsg : onMsg); }
       bTap.onclick = function () { flip("kz-lb-tapfull", tapFull(), "النقر على الصفحة يفتح ملء الشاشة ويغلقه.", "النقر لا يغيّر الشاشة. استعمل زر 👁."); };
-      bHz.onclick = function () { flip("kz-lb-holdzoom", holdOn(), "اضغط واثبت ثم اسحب لأعلى أو لأسفل للتكبير.", "أُوقف التكبير بالسحب، والضغط المطوّل يحدّد النص كالمعتاد."); };
+      bHz.onclick = function () { flip("kz-lb-holdzoom", holdOn(), "انقر مرتين وأبقِ إصبعك في الثانية، ثم اسحب لأعلى أو لأسفل.", "أُوقف التكبير بالسحب."); };
       bGrp.onclick = function () { flip("kz-lb-grouped", grouped(), "الأدوات مرتّبة في أقسام.", "كل الأدوات ظاهرة."); };
       // categories only hide and show the existing buttons, so every handler keeps working
       var CATS = [["write", "✏️ الكتابة", "tool:pen tool:hl tool:eraser rCols rUn"], ["marks", "🔖 العلامات", "rBm rNt rLs rFp rFn rFg rTy rLm rMx rAu rSv"], ["view", "🔍 العرض", "rZr rZm rZo rZi rInv rBr rBk rFl rSd rSn"], ["touch", "👆 اللمس", "rSw rGm rAx rTap rHz"], ["more", "⋯ أخرى", "rRv rDl rCv rFs"]];
@@ -875,42 +898,63 @@
       var bPick = btn("rPick", "اختر الأزرار التي تظهر في وضع ملء الشاشة"); bPick.textContent = "⭐";
       tools.insertBefore(bPick, $("#rImm").nextSibling);
       HELP.rPick = "اختر الأزرار التي تبقى ظاهرة في وضع ملء الشاشة.";
-      var PICK = [["rPrev", "→ الصفحة السابقة"], ["rNext", "← الصفحة التالية"], ["rPg", "رقم الصفحة"], ["tool:pen", "✏️ القلم"], ["tool:hl", "🖍 التظليل"], ["tool:eraser", "🧽 الممحاة"], ["rUn", "↩ تراجع"], ["rFg", "🏷 وضع لاصق"], ["rFp", "اللاصق السابق"], ["rFn", "اللاصق التالي"], ["rTy", "🎨 ألوان اللواصق"], ["rNt", "📝 ملاحظة"], ["rBm", "🔖 علامة"], ["rLs", "📑 علاماتي وملاحظاتي"], ["rLm", "📍 علامة السطر"], ["rZi", "+ تكبير"], ["rZo", "− تصغير"], ["rZr", "⤢ الحجم الطبيعي"], ["rInv", "🌓 عكس الألوان"], ["rBr", "🔆 السطوع"], ["rTap", "🖐 النقر يكبّر"], ["rHz", "↕ سحب للتكبير"]];
+      // every tool in the bar is offered (taken from the bar itself, so new tools appear here by themselves)
+      function pickList() {
+        var names = {}; [["rPrev", "→ الصفحة السابقة"], ["rNext", "← الصفحة التالية"], ["rPg", "🔢 رقم الصفحة"], ["rCols", "🌈 ألوان القلم"]].forEach(function (p) { names[p[0]] = p[1]; });
+        var out = [];
+        [].forEach.call(tools.children, function (b) {
+          var k = keyOf(b); if (!k || k === "rImm" || k === "rPick" || k === "rGrp" || k === "rN" || b.hidden || b.style.display === "none") return;
+          var text = (b.textContent || "").replace(/[\u2066\u2069]/g, "").replace(/:\s*(نعم|لا)\s*$/, "").trim(), title = (b.getAttribute("title") || "").replace(/[\u2066\u2069]/g, "");
+          out.push([k, names[k] || (/[\u0600-\u06FF]/.test(text) ? text : (text + " " + (title || HELP[k] || k)).trim())]);
+        });
+        return out;
+      }
       bPick.onclick = function () {
         var q = getQ();
-        modal('<h3 style="margin-top:0">⭐ أزرار وضع ملء الشاشة</h3><p class="muted">ضع علامة على ما تريده سهل الوصول.</p><div class="lb-picks">' + PICK.filter(function (p) { return p[0].indexOf("tool:") === 0 || el.querySelector("#" + p[0]); }).map(function (p) { return '<label class="lb-ck"><input type="checkbox" data-k="' + p[0] + '"' + (q.indexOf(p[0]) >= 0 ? " checked" : "") + "> " + p[1] + "</label>"; }).join("") + '</div><button type="button" class="btn btn-primary" data-x style="margin-top:12px">تم</button>', function (box) {
+        modal('<h3 style="margin-top:0">⭐ أزرار وضع ملء الشاشة</h3><p class="muted">ضع علامة على ما تريده سهل الوصول.</p><label class="lb-ck" style="margin-bottom:8px">📍 مكان الشريط: <select id="pkPos" data-nosearch><option value="top">أعلى الشاشة</option><option value="bottom">أسفل الشاشة</option><option value="right">يمين الشاشة</option><option value="left">يسار الشاشة</option></select></label><div class="lb-picks">' + pickList().map(function (p) { return '<label class="lb-ck"><input type="checkbox" data-k="' + p[0] + '"' + (q.indexOf(p[0]) >= 0 ? " checked" : "") + "> " + p[1] + "</label>"; }).join("") + '</div><div class="btns" style="margin-top:12px"><button type="button" class="btn btn-primary" data-x>تم</button><button type="button" class="btn btn-ghost" id="pkAll">حدّد الكل</button></div>', function (box) {
+          var ps = box.querySelector("#pkPos"); ps.value = qpos(); ps.onchange = function () { try { localStorage.setItem("kz-lb-qpos", ps.value); } catch (e) {} applyPos(); };
+          box.querySelector("#pkAll").onclick = function () { box.querySelectorAll("[data-k]").forEach(function (c) { if (!c.checked) { c.checked = true; c.onchange(); } }); };
           box.querySelectorAll("[data-k]").forEach(function (c) { c.onchange = function () { var k = c.getAttribute("data-k"), list = getQ(), i = list.indexOf(k); if (c.checked && i < 0) list.push(k); if (!c.checked && i >= 0) list.splice(i, 1); setQ(list); mark(); }; });
         });
       };
       mark();
-      // press, hold, then drag: up = bigger, down = smaller. A drag that starts at once still selects text or scrolls.
+      // tap, then tap again and keep the finger down, then drag: up = bigger, down = smaller.
+      // A single long press is left alone, so it always selects text.
       (function () {
-        var tm = null, d = null, badge = null;
-        function end() { clearTimeout(tm); if (badge) { badge.remove(); badge = null; } stage.classList.remove("lb-hz"); st._hz = false; d = null; }
+        var d = null, badge = null, last = null, first = null;
+        function end() { if (badge) { badge.remove(); badge = null; } stage.classList.remove("lb-hz"); st._hz = false; d = null; }
+        function usable(e) { return holdOn() && st.tool === "none" && !st.flag && !st.lm && e.target.closest && e.target.closest(".lb-pg") && !e.target.closest("[data-f],[data-lmx],.lb-fl i"); }
+        function second(x, y) { return last && Date.now() - last.t < 350 && Math.abs(x - last.x) < 40 && Math.abs(y - last.y) < 40; }
+        // stop the browser's own double-tap / double-click selection for the second press only
+        stage.addEventListener("touchstart", function (e) { if (e.touches.length === 1 && usable(e) && second(e.touches[0].clientX, e.touches[0].clientY)) e.preventDefault(); }, { passive: false });
+        stage.addEventListener("touchmove", function (e) { if (st._hz) e.preventDefault(); }, { passive: false });
+        stage.addEventListener("mousedown", function (e) { if (st._hz) e.preventDefault(); });
         stage.addEventListener("pointerdown", function (e) {
-          if (!e.isPrimary) { end(); return; }
-          if (!holdOn() || e.button > 0 || st.tool !== "none" || st.flag || st.lm || !(e.target.closest && e.target.closest(".lb-pg")) || e.target.closest("[data-f],[data-lmx],.lb-fl i")) return;
-          end(); d = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, type: e.pointerType };
-          tm = setTimeout(function () {
-            if (!d) return; var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed && d.type === "mouse") { d = null; return; }
-            if (sel) sel.removeAllRanges(); st._hz = true; st._gt = Date.now() + 100000; d.s = st.s; stage.classList.add("lb-hz");
-            badge = document.createElement("div"); badge.className = "lb-hzb"; badge.textContent = "🔍 اسحب ↑ تكبير · ↓ تصغير"; badge.style.left = d.x + "px"; badge.style.top = d.y + "px"; el.appendChild(badge);
-            try { stage.setPointerCapture(d.id); } catch (x) {} if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
-          }, 380);
+          if (!e.isPrimary) { end(); last = null; return; }
+          first = null; end();
+          if (e.button > 0 || !usable(e)) { last = null; return; }
+          first = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
+          if (!second(e.clientX, e.clientY)) return;
+          last = null; first = null; d = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, type: e.pointerType, s: st.s };
+          st._hz = true; st._gt = Date.now() + 100000; stage.classList.add("lb-hz"); e.preventDefault();
+          var sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
+          var tr = document.getElementById("kzTr"); if (tr) tr.remove();
+          try { stage.setPointerCapture(d.id); } catch (x) {}
         });
         stage.addEventListener("pointermove", function (e) {
           if (!d || e.pointerId !== d.id) return;
-          if (!st._hz) { if (Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8) end(); return; }
-          if (Math.abs(e.clientY - d.y) > 4) d.moved = true; if (!d.moved) return;
+          if (!d.moved && Math.abs(e.clientY - d.y) <= 6) return;
+          if (!d.moved) { d.moved = true; badge = document.createElement("div"); badge.className = "lb-hzb"; badge.style.left = d.x + "px"; badge.style.top = d.y + "px"; el.appendChild(badge); }
           e.preventDefault(); var r = stage.getBoundingClientRect(); zoomAt(d.x - r.left, d.y - r.top, d.s * Math.exp((d.y - e.clientY) / 160));
-          if (badge) badge.textContent = "🔍 " + Math.round(st.s * 100) + "%";
+          badge.textContent = "🔍 " + Math.round(st.s * 100) + "%";
         });
         stage.addEventListener("pointerup", function (e) {
-          if (!d || e.pointerId !== d.id) return; var was = st._hz, moved = d.moved, type = d.type, x = d.x, y = d.y; end(); if (!was) return;
+          if (first && e.pointerId === first.id && Date.now() - first.t < 350 && Math.abs(e.clientX - first.x) < 10 && Math.abs(e.clientY - first.y) < 10) last = { x: e.clientX, y: e.clientY, t: Date.now() };
+          if (!d || e.pointerId !== d.id) return; var moved = d.moved, type = d.type, x = d.x, y = d.y; end();
           st._gt = Date.now() + 400;
           if (!moved && type !== "mouse") { var o = wordAtTap(x, y); if (o && KZ.transPop) setTimeout(function () { KZ.transPop(o.rect, o.sentence || o.word); }, 30); }
         });
-        stage.addEventListener("pointercancel", function () { if (st._hz) st._gt = Date.now() + 400; end(); });
+        stage.addEventListener("pointercancel", function () { if (st._hz) st._gt = Date.now() + 400; end(); last = null; });
         stage.addEventListener("contextmenu", function (e) { if (st._hz) e.preventDefault(); });
       })();
       $("#rImm").onclick = function () { setImm(!el.classList.contains("lb-imm")); };
@@ -925,8 +969,9 @@
         var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;
         if (wordAtTap(e.clientX, e.clientY)) return; // a tap on a word translates it
         if (!tapFull() || st._hz || Date.now() < (st._gt || 0)) return;
-        setImm(!el.classList.contains("lb-imm"));
+        clearTimeout(st._tapT); if (holdOn()) st._tapT = setTimeout(function () { setImm(!el.classList.contains("lb-imm")); }, 360); else setImm(!el.classList.contains("lb-imm"));
       });
+      stage.addEventListener("pointerdown", function () { clearTimeout(st._tapT); });
     })(); } catch (uxe) { console.error(uxe); }
     $("#rDl").onclick = function () { var c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; var x = c.getContext("2d"); x.drawImage(cv, 0, 0); x.drawImage(ink, 0, 0); c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = it.title.slice(0, 40) + " - ص" + st.page + ".png"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, "image/png"); };
     function markState() { var on = marks.some(function (m) { return m.page === st.page && m.kind === "bookmark"; }); $("#rBm").classList.toggle("on", on); }
@@ -1029,7 +1074,7 @@
       pan = null;
       if (!t0 || !(swOn() || gm()) || (st.s > 1.001 && !gm())) { t0 = null; return; }
       var t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
-      var fd = flipDir(dx, dy, dt); if (fd) { var keep = st.s > 1.001 ? { s: st.s, tx: st.tx, ty: st.ty } : null; if (fd > 0) $("#rNext").click(); else $("#rPrev").click(); if (keep) { var tries = 0; (function w() { if (tries++ < 3 || st.rendering) { if (tries < 40) { setTimeout(w, 100); return; } } if (st.s > 1.001) return; st.s = keep.s; captureBase(); st.tx = keep.tx; st.ty = keep.ty; clampT(); applyView(); sharpLater(); })(); } }
+      var fd = flipDir(dx, dy, dt); if (fd) { var keep = st.s > 1.001 ? { s: st.s, tx: st.tx, ty: st.ty } : null; if (fd > 0) $("#rNext").click(); else $("#rPrev").click(); if (keep) { var tries = 0; (function w() { if (tries++ < 3 || st.rendering) { if (tries < 40) { setTimeout(w, 100); return; } } if (st.s > 1.001) return; st.s = keep.s; captureBase(); st.tx = keep.tx; st.ty = 1e6; clampT(); /* same zoom, new page from its top */ applyView(); sharpLater(); })(); } }
     });
     // keyboard (works wherever the focus is while this reader is open) and trackpad pinch / Ctrl+mouse wheel zoom
     var onKey = function (e) {
@@ -1282,7 +1327,7 @@
       ".lb-modal{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}.lb-box{background:var(--surface);color:var(--text);border:2px solid var(--gold);border-radius:16px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}",
       "body.lb-reading{overflow:hidden}.lb-reader{position:fixed;inset:0;z-index:1100;background:var(--bg,#f4f1e8);display:flex;flex-direction:column;outline:none}",
       ".lb-help{position:fixed;z-index:100001;max-width:min(300px,86vw);background:var(--surface);color:var(--text);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:.95rem;line-height:1.7}",
-      ".lb-imm .lb-rtop{position:absolute;top:0;inset-inline:0;z-index:5;background:transparent;border:0;padding:4px 6px;gap:4px;pointer-events:none}.lb-imm .lb-rtop>*{pointer-events:auto}.lb-imm .lb-rt,.lb-imm .lb-sep,.lb-imm #rCols,.lb-imm .lb-tools>:not(.lb-q),.lb-imm .lb-status,.lb-imm .lb-rtop>span{display:none!important}.lb-imm .lb-rtop .btn{font-size:.8rem;padding:3px 7px;min-height:0;opacity:.72;background:rgba(0,0,0,.35);color:#fff;border-color:transparent}.lb-imm .lb-tools input{width:46px;opacity:.8}.lb-imm.lb-draw #rCols{display:inline-flex!important}.lb-imm .lb-pg{margin:auto}.lb-rtop .btn{transition:opacity .25s ease,background .25s ease}.lb-pg canvas{transition:none}.lb-stage{scroll-behavior:auto}.lb-imm .lb-stage{padding:0}",
+      ".lb-imm .lb-rtop{position:absolute;top:0;inset-inline:0;z-index:5;background:transparent;border:0;padding:4px 6px;gap:4px;pointer-events:none}.lb-imm .lb-rtop>*{pointer-events:auto}.lb-imm .lb-rt,.lb-imm .lb-sep,.lb-imm #rCols,.lb-imm .lb-tools>:not(.lb-q),.lb-imm .lb-status,.lb-imm .lb-rtop>span{display:none!important}.lb-imm .lb-rtop .btn{font-size:.8rem;padding:3px 7px;min-height:0;opacity:.72;background:rgba(0,0,0,.35);color:#fff;border-color:transparent}.lb-imm .lb-tools input{width:46px;opacity:.8}.lb-imm.lb-draw #rCols,.lb-imm #rCols.lb-q{display:inline-flex!important}.lb-imm .lb-pg{margin:auto}.lb-rtop .btn{transition:opacity .25s ease,background .25s ease}.lb-pg canvas{transition:none}.lb-stage{scroll-behavior:auto}.lb-imm .lb-stage{padding:0}",
       ".lb-dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2}.lb-br{position:absolute;top:50%;right:6px;left:auto;transform:translateY(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:99px;background:rgba(0,0,0,.32);color:#fff;opacity:.7;transition:opacity .2s}.lb-br:hover,.lb-br:active{opacity:1}.lb-br.lb-br-l{right:auto;left:6px}.lb-br input{writing-mode:vertical-lr;direction:rtl;width:26px;height:38vh;margin:0;accent-color:var(--gold,#D4AF37);touch-action:none}.lb-br span{font-size:.9rem}.lb-rtop{position:relative;z-index:6}.lb-rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.lb-rt{max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".lb-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-inline-start:auto}.lb-tools input{width:64px;padding:4px}.lb-tools .on{background:var(--gold);color:#111}.lb-sep{width:1px;height:24px;background:var(--line);margin:0 4px}",
       ".lb-col{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;cursor:pointer;padding:0;margin:0 1px}.lb-col.on{box-shadow:0 0 0 3px var(--gold)}",
@@ -1290,6 +1335,12 @@
       ".lb-stage{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y}.lb-pg{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}.lb-stage.lb-zm{overflow:hidden;touch-action:none}.lb-stage.lb-gm2:not(.lb-zm){touch-action:pan-y;overflow-x:hidden}.lb-stage.lb-gm2.lb-axv:not(.lb-zm){touch-action:pan-x;overflow-x:auto;overflow-y:hidden}.lb-pg canvas{display:block}.lb-ink{position:absolute;inset:0;z-index:2;pointer-events:none;touch-action:none}",
       ".lb-stage.lb-hz,.lb-stage.lb-hz *{-webkit-user-select:none!important;user-select:none!important;cursor:ns-resize!important}.lb-hzb{position:fixed;z-index:100002;pointer-events:none;transform:translate(-50%,-130%);background:#0B1F44;color:#fff;border:2px solid #D4AF37;border-radius:999px;padding:5px 12px;font-size:.85rem;white-space:nowrap}",
       ".lb-picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}",
+      ".lb-imm[data-qpos=bottom] .lb-rtop{top:auto;bottom:0}" +
+      ".lb-imm[data-qpos=left] .lb-rtop,.lb-imm[data-qpos=right] .lb-rtop{top:0;bottom:0;width:58px;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;pointer-events:auto;scrollbar-width:none;padding:6px 2px}.lb-imm[data-qpos=left] .lb-rtop{left:0;right:auto}.lb-imm[data-qpos=right] .lb-rtop{right:0;left:auto}" +
+      ".lb-imm[data-qpos=left] .lb-tools,.lb-imm[data-qpos=right] .lb-tools{flex-direction:column;flex-wrap:nowrap;align-items:center;width:100%;flex:none}.lb-imm[data-qpos=left] .lb-rtop>*,.lb-imm[data-qpos=right] .lb-rtop>*,.lb-imm[data-qpos=left] .lb-tools>*,.lb-imm[data-qpos=right] .lb-tools>*{flex:none}" +
+      ".lb-imm[data-qpos=left] .lb-rtop .btn,.lb-imm[data-qpos=right] .lb-rtop .btn{width:52px;white-space:normal;line-height:1.2;padding:4px 2px;font-size:.72rem}.lb-imm[data-qpos=left] .lb-tools input,.lb-imm[data-qpos=right] .lb-tools input{width:46px}" +
+      ".lb-imm[data-qpos=left].lb-draw #rCols,.lb-imm[data-qpos=right].lb-draw #rCols,.lb-imm[data-qpos=left] #rCols.lb-q,.lb-imm[data-qpos=right] #rCols.lb-q{flex-direction:column;align-items:center}" +
+      ".lb-imm[data-qpos=left] .lb-stage{padding-left:60px}.lb-imm[data-qpos=right] .lb-stage{padding-right:60px}.lb-imm[data-qpos=left] .lb-br.lb-br-l{left:66px}.lb-imm[data-qpos=right] .lb-br:not(.lb-br-l){right:66px}" +
       ".lb-cat{font-weight:700}.lb-cat.on{background:var(--gold);color:#111}.lb-brk{flex-basis:100%;height:0}.lb-tools:not(.lb-grouped)>.lb-cat,.lb-tools:not(.lb-grouped)>.lb-brk,.lb-imm .lb-cat,.lb-imm .lb-brk,.lb-imm #rGrp{display:none!important}.lb-grouped>.lb-sep{display:none}.lb-reader:not(.lb-imm) .lb-grouped>[data-cat]:not(.lb-cat-on){display:none!important}",
       ".lb-side{position:absolute;top:56px;bottom:30px;inset-inline-start:8px;width:min(340px,86vw);overflow:auto;background:var(--surface);border:2px solid var(--gold);border-radius:14px;padding:10px;z-index:2}.lb-mk{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.lb-mkb{flex:1;font-size:.9rem;white-space:pre-line}",
       ".lb-status{text-align:center;padding:4px;font-size:.85rem;background:var(--surface);border-top:1px solid var(--line)}.lb-audio{max-width:640px;margin:20px auto;width:calc(100% - 24px)}",
