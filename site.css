@@ -533,3 +533,16 @@ section h2:not(.faq-cat){position:relative}
 
 /* internet check: technical tiles never shown; hidden attribute must win */
 .st-grid[hidden],.st-v[hidden]{display:none!important}.st-grid{display:none!important}
+
+/* opinions: manual carousel */
+.vcar{position:relative;margin-top:18px}
+.vcar .vgrid{display:flex;gap:16px;margin-top:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px 2px 14px}
+.vcar .vgrid::-webkit-scrollbar{display:none}
+.vcar .voice{flex:0 0 min(360px,86%);scroll-snap-align:center}
+.vbtn{position:absolute;top:50%;transform:translateY(-60%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#e3dcc6);background:var(--surface,#fff);color:var(--navy,#0B1F44);font-size:28px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(11,31,68,.18);z-index:2;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
+.vbtn:hover{background:#D4AF37;color:#0B1F44}.vbtn:active{transform:translateY(-60%) scale(.94)}
+.vbtn.vr{right:-6px}.vbtn.vl{left:-6px}
+.vcar.vone .vbtn{display:none}
+.vdots{display:flex;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.vdot{width:10px;height:10px;border-radius:50%;border:0;background:rgba(11,31,68,.25);padding:0;cursor:pointer}.vdot.on{background:#D4AF37;transform:scale(1.25)}
+@media (max-width:640px){.vbtn{width:38px;height:38px;font-size:24px}.vbtn.vr{right:2px}.vbtn.vl{left:2px}}

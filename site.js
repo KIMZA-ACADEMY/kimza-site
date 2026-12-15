@@ -330,6 +330,28 @@
           c.appendChild(s); c.appendChild(q); c.appendChild(n); grid.appendChild(c);
         });
         var sec = document.getElementById("voices"); if (sec) sec.classList.remove("voices-empty");
+        // manual carousel: arrows + swipe + dots, nothing moves by itself
+        var wrap = document.createElement("div"); wrap.className = "vcar"; grid.parentNode.insertBefore(wrap, grid); wrap.appendChild(grid);
+        function mk(cls, lbl, txt) { var b = document.createElement("button"); b.type = "button"; b.className = "vbtn " + cls; b.setAttribute("aria-label", lbl); b.textContent = txt; wrap.appendChild(b); return b; }
+        var bR = mk("vr", "التالي", "\u203A"), bL = mk("vl", "السابق", "\u2039");
+        var dots = document.createElement("div"); dots.className = "vdots"; wrap.parentNode.insertBefore(dots, wrap.nextSibling);
+        var cards = grid.children;
+        function step() { return (cards[0] ? cards[0].getBoundingClientRect().width : 300) + 16; }
+        // physical directions: the right button moves the strip so that cards to the right come into view
+        function mv(dx) { var b = grid.scrollLeft; grid.scrollBy({ left: dx, behavior: "smooth" }); setTimeout(function () { if (grid.scrollLeft === b) grid.scrollBy({ left: dx, behavior: "auto" }); }, 500); setTimeout(function () { upd(); }, 700); }
+        bR.onclick = function () { mv(-step()); };
+        bL.onclick = function () { mv(step()); };
+        // in a left-to-right page the physical direction is the opposite one
+        if (getComputedStyle(grid).direction === "ltr") { bR.onclick = function () { mv(step()); }; bL.onclick = function () { mv(-step()); }; }
+        for (var i = 0; i < cards.length; i++) { (function (i) { var d = document.createElement("button"); d.type = "button"; d.className = "vdot"; d.setAttribute("aria-label", (i + 1) + ""); d.onclick = function () { cards[i].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }; dots.appendChild(d); })(i); }
+        function upd() {
+          var g = grid.getBoundingClientRect(), best = 0, bd = 1e9, max = grid.scrollWidth - grid.clientWidth, pos = Math.abs(grid.scrollLeft);
+          for (var i = 0; i < cards.length; i++) { var r = cards[i].getBoundingClientRect(), dd = Math.abs((r.left + r.width / 2) - (g.left + g.width / 2)); if (dd < bd) { bd = dd; best = i; } }
+          for (var j = 0; j < dots.children.length; j++) dots.children[j].classList.toggle("on", j === best);
+          var one = max <= 4; wrap.classList.toggle("vone", one); dots.style.display = one ? "none" : "";
+          bR.disabled = bL.disabled = false;
+        }
+        grid.addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true }); window.addEventListener("resize", upd); upd();
       });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
