@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxlpvn2f">
-<link rel="stylesheet" href="app.css?v=mxlpvn2f">
+<link rel="stylesheet" href="site.css?v=mxoignre">
+<link rel="stylesheet" href="app.css?v=mxoignre">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxlpvn2f"></script>
-<script src="portal-i18n.js?v=mxlpvn2f"></script>
-<script src="i18n.js?v=mxlpvn2f"></script>
+<script src="app.js?v=mxoignre"></script>
+<script src="portal-i18n.js?v=mxoignre"></script>
+<script src="i18n.js?v=mxoignre"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2743,9 +2743,17 @@
     var blk = (await sb.from("blocked_numbers").select("*").order("blocked_at", { ascending: false }).limit(300)).data || [];
     view.insertAdjacentHTML("beforeend", '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">🚫 الأرقام المحظورة (' + blk.length + ')</h2><p class="muted" style="margin-top:0">من حُذف حسابه تلقائياً لأنه لم يدفع في المهلة يُحظر رقمه ولا يستطيع إجراء اختبار المستوى من جديد حتى ترفع الحظر. يتواصل معكم على إنستغرام ثم ترفع الحظر من هنا.</p>' +
       '<div class="btns" style="margin-bottom:8px"><input id="bnN" dir="ltr" placeholder="رقم لحظره يدوياً (بدون رمز الدولة)" style="max-width:260px"><button type="button" class="btn btn-ghost sm" id="bnA">+ حظر رقم</button></div>' +
-      (blk.length ? blk.map(function (b) { return '<div class="row" data-bn="' + esc(b.username) + '"><div><strong dir="ltr">' + esc(b.username) + '</strong> ' + esc(b.full_name || "") + '<div class="muted">' + esc(b.reason || "") + " · " + new Date(b.blocked_at).toLocaleDateString("ar") + '</div></div><button type="button" class="btn btn-primary sm" data-ub="1">✅ رفع الحظر</button></div>'; }).join("") : '<p class="muted">لا أرقام محظورة.</p>') + "</div>");
+      (blk.length ? blk.map(function (b) { return '<div class="row" data-bn="' + esc(b.username) + '"><div><strong dir="ltr">' + esc(b.username) + '</strong> ' + esc(b.full_name || "") + '<div class="muted">' + esc(b.reason || "") + " · " + new Date(b.blocked_at).toLocaleDateString("ar") + '</div></div><div class="btns"><select data-lv data-nosearch>' + ["A1","A2","B1","B2","C1"].map(function (l) { return "<option" + (l === (b.level || "A1") ? " selected" : "") + ">" + l + "</option>"; }).join("") + '</select><button type="button" class="btn btn-primary sm" data-rs="1">♻️ رفع الحظر وإرجاع الحساب</button><button type="button" class="btn btn-ghost sm" data-ub="1">رفع الحظر فقط</button></div></div>'; }).join("") : '<p class="muted">لا أرقام محظورة.</p>') + "</div>");
     await timeCountsPanel(view);
     view.querySelectorAll("[data-bn] [data-ub]").forEach(function (b) { b.onclick = async function () { var u = b.closest("[data-bn]").getAttribute("data-bn"); if (!confirm("رفع الحظر عن الرقم " + u + " ليتمكن من التسجيل من جديد؟")) return; var r = await sb.rpc("teacher_unblock", { p_user: u }); if (r.error) { alert("تعذر: " + r.error.message); return; } KZ.toast("رُفع الحظر ✔"); VIEWS.refunds(); }; });
+    view.querySelectorAll("[data-bn] [data-rs]").forEach(function (b) { b.onclick = async function () {
+      var row = b.closest("[data-bn]"), u = row.getAttribute("data-bn"), lv = row.querySelector("[data-lv]").value;
+      if (!confirm("رفع الحظر عن " + u + " وإعادة حسابه (مستوى " + lv + ")؟\nيُنشأ حسابه من جديد بحالة «ينتظر الدفع» بنفس الاسم والرقم، وبكلمة المرور المؤقتة. ملاحظة: ما كان محفوظاً في حسابه القديم لا يعود.")) return;
+      b.disabled = true; var r = await sb.rpc("teacher_unblock_restore", { p_user: u, p_level: lv }); b.disabled = false;
+      if (r.error) { alert("تعذر: " + r.error.message); return; }
+      var d = r.data || {}, msg = d.restored ? "تم إرجاع حسابك في أكاديمية كيمزا ✅\nالدخول: https://kimza-academy.onrender.com/login.html\nاسم المستخدم: " + d.username + "\nكلمة المرور المؤقتة: " + d.password + "\nعند أول دخول ستختار موعدك ثم تكمل الدفع خلال يومين." : "";
+      if (d.restored) { try { await navigator.clipboard.writeText(msg); } catch (e) {} alert("رُفع الحظر وعاد الحساب ✔\nنُسخت رسالة الدخول، الصقها له في واتساب:\n\n" + msg); } else alert("رُفع الحظر. الحساب موجود أصلاً فلم يُنشأ جديد.");
+      VIEWS.refunds(); }; });
     var bnA = document.getElementById("bnA"); if (bnA) bnA.onclick = async function () { var v = (document.getElementById("bnN").value || "").replace(/[^0-9]/g, ""); if (!/^[0-9]{6,15}$/.test(v)) { alert("اكتب رقماً صحيحاً."); return; } var r = await sb.from("blocked_numbers").insert({ username: v, reason: "حظر يدوي من الإدارة" }); if (r.error) { alert("تعذر: " + r.error.message); return; } VIEWS.refunds(); };
     view.querySelectorAll("[data-st]").forEach(function (b) { b.onclick = async function () { var on = b.getAttribute("data-on") !== "1", l = b.getAttribute("data-st"); if (on && !confirm("إعلان بدء حصص " + l + " يمنع استرداد المبلغ لطلاب هذا المستوى. متأكد؟")) return; var r = await sb.rpc("teacher_set_started", { p_level: l, p_on: on }); if (r.error) { alert("تعذر الحفظ: " + r.error.message); return; } VIEWS.refunds(); }; });
     view.querySelectorAll("[data-rf] [data-d]").forEach(function (b) { b.onclick = async function () { var row = b.closest("[data-rf]"), note = prompt(b.getAttribute("data-d") === "done" ? "ملاحظة للطالب (اختياري)، مثل رقم الحوالة:" : "سبب الرفض (اختياري):"); if (note === null) return; var r = await sb.rpc("teacher_decide_refund", { p_id: Number(row.getAttribute("data-rf")), p_status: b.getAttribute("data-d"), p_note: note || null }); if (r.error) { alert("تعذر الحفظ: " + r.error.message); return; } VIEWS.refunds(); }; });
