@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxot2tsa">
-<link rel="stylesheet" href="app.css?v=mxot2tsa">
+<link rel="stylesheet" href="site.css?v=mxotfg8m">
+<link rel="stylesheet" href="app.css?v=mxotfg8m">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxot2tsa"></script>
-<script src="portal-i18n.js?v=mxot2tsa"></script>
+<script src="app.js?v=mxotfg8m"></script>
+<script src="portal-i18n.js?v=mxotfg8m"></script>
 
 <script>
 (async function () {
@@ -141,15 +141,15 @@
   }
   if (prof.status === "pending") html += '<div id="kzPend" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:18px;padding:20px;margin:0 0 18px;font-size:1.12rem;line-height:1.9;box-shadow:0 6px 22px rgba(0,0,0,.12)">' +
     '<h2 style="margin:0 0 8px;font-size:1.45rem">أهلاً ' + esc(prof.full_name || "") + ' 👋</h2>' +
-    '<div style="font-size:1.15rem">🎓 مستواك: <b>' + esc(prof.level || "") + '</b><br>⏰ موعد حصصك: <b id="kzPendTime">...</b> <span style="font-size:.95rem;opacity:.8">(بتوقيت مكة المكرمة)</span></div>' +
+    '<div style="display:grid;gap:10px;margin:10px 0 6px"><div style="background:linear-gradient(135deg,#0B1F44,#1d3f86);color:#fff;border-radius:16px;padding:16px 18px;border:2px solid #D4AF37"><div style="opacity:.85;font-size:1rem">🎓 هذا مستواك</div><div style="font-size:2.4rem;font-weight:900;line-height:1.2;color:#FFC93C">' + esc(prof.level || "") + '</div></div><div style="background:linear-gradient(135deg,#0B1F44,#1d3f86);color:#fff;border-radius:16px;padding:16px 18px;border:2px solid #D4AF37"><div style="opacity:.85;font-size:1rem">⏰ وهذا موعد حصصك المناسب لمستواك، وهو الموعد الذي حصل على أكبر عدد من التصويتات</div><div style="font-size:1.9rem;font-weight:900;line-height:1.4;color:#FFC93C"><span id="kzPendTime">...</span></div><div style="font-size:.95rem;opacity:.85">(بتوقيت مكة المكرمة)</div></div></div>' +
     '<div id="kzDl" style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff3e0;color:#7a3e00;border:1px solid #e0a040;font-weight:700;font-size:1.05rem"></div>' +
-    '<div id="kzMust" style="margin:10px 0;padding:12px 14px;border-radius:12px;background:#eef6ee;color:#1f5a2a;border:1px solid #9cc9a3;font-weight:700;line-height:1.8">🙂 خطوة بسيطة: اختر من الأسفل ما يناسبك.</div><div id="kzQ" style="font-weight:800;font-size:1.22rem;margin:10px 0 8px">هل الوقت مناسب لك؟</div>' +
+    '<div id="kzQ" style="font-weight:900;font-size:1.4rem;margin:10px 0 8px">هل يناسبك هذا الموعد؟</div>' +
     '<div id="kzBtns" style="display:grid;gap:10px">' +
-      '<button class="btn btn-primary" type="button" data-pt="1" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">✅ الوقت مناسب</button>' +
-      '<button class="btn btn-ghost" type="button" data-pt="0" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">⏰ الوقت غير مناسب</button>' +
-      '<button class="btn danger" type="button" data-pt="del" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">🗑 الوقت غير مناسب · احذف حسابي</button>' +
+      '<button class="btn btn-primary" type="button" data-pt="1" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">✅ نعم، يناسبني</button>' +
+      '<button class="btn btn-ghost" type="button" data-pt="0" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">⏰ لا يناسبني — سأختار موعداً آخر</button>' +
+      '<button class="btn danger" type="button" data-pt="del" style="font-size:1.1rem;padding:14px 16px;justify-content:center;width:100%;white-space:normal;line-height:1.6">🗑 لا أريد التسجيل · احذف حسابي</button>' +
     '</div>' +
-    '<div id="kzAlt" hidden style="margin-top:14px;padding:14px;border:2px dashed var(--gold,#D4AF37);border-radius:14px;background:var(--surface,#fff)"><div id="kzAltH" style="font-weight:800;font-size:1.12rem">اختر الأوقات التي تناسبك (بتوقيت مكة):</div><div id="kzAltNote"><div style="margin:8px 0;padding:12px 14px;border-radius:12px;background:#FFF3C4;color:#3a2a00;border:2px solid #b8860b;line-height:1.95;font-size:1.04rem;font-weight:600">⚠️ اختيارك <b>طلب وليس وعداً</b>: قد نعتمد وقتك وقد لا نستطيع.<br>💡 <b>يُفضَّل أن تختار موعداً اختاره أكبر عدد من طلاب مستواك</b> (الأرقام أمام كل موعد)، فالحصة تنعقد حين يجتمع العدد.<br>💳 <b>الدفع إلزامي</b> لحجز مقعدك، وإن لم يُعتمد موعدك <b>تسترد مبلغك كاملاً خلال 7 أيام</b>.<br>⏳ أقصى انتظار لبدء الدراسة <b>أسبوعان</b>، وغالباً أقل بكثير: تُفتح المستويات عادةً خلال أسبوع.</div></div><div id="kzAltCnt" style="font-weight:700"></div><div id="kzAltList" style="display:grid;gap:8px;margin:10px 0"></div>' + '<button class="btn btn-primary" type="button" id="kzAltSend" style="font-size:1.05rem;padding:12px 20px">إرسال اختياري</button> <span id="kzAltMsg" class="muted"></span></div>' +
+    '<div id="kzAlt" hidden style="margin-top:14px;padding:14px;border:2px dashed var(--gold,#D4AF37);border-radius:14px;background:var(--surface,#fff)"><div id="kzAltH" style="font-weight:800;font-size:1.12rem">اختر الأوقات التي تناسبك (بتوقيت مكة):</div><div id="kzAltNote"><div style="margin:8px 0;padding:12px 14px;border-radius:12px;background:#FFF3C4;color:#3a2a00;border:2px solid #b8860b;line-height:1.95;font-size:1.04rem;font-weight:600">⚠️ اختيارك <b>طلب وليس وعداً</b>: قد نعتمد وقتك وقد لا نستطيع.<br>💡 <b>يُفضَّل أن تختار موعداً اختاره أكبر عدد من طلاب مستواك</b> (الأرقام أمام كل موعد)، فالحصة تنعقد حين يجتمع العدد.<br>💳 <b>الدفع إلزامي</b> لحجز مقعدك.</div></div><div id="kzAltCnt" style="font-weight:700"></div><div id="kzAltList" style="display:grid;gap:8px;margin:10px 0"></div>' + '<button class="btn btn-primary" type="button" id="kzAltSend" style="font-size:1.05rem;padding:12px 20px">إرسال اختياري</button> <span id="kzAltMsg" class="muted"></span></div>' +
     '<div id="kzPendA" style="margin-top:12px;font-size:1.08rem;line-height:1.9"></div>' +
 
     '<div id="kzRf" style="margin-top:10px"></div><div id="kzEx" style="margin-top:8px"></div>' +
