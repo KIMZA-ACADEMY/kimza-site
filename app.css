@@ -465,3 +465,11 @@ details.wkdet{margin:8px 12px;border:1px solid var(--line);border-radius:12px;ba
 .wksum{padding:10px 14px}
 details.wkdet>.lgrid{padding:6px 12px 12px}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+
+/* admin lesson pills */
+.lvpills{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.lvpill{min-width:64px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);font-weight:800;font-size:1.05rem;cursor:pointer;transition:background .15s,transform .1s}
+.lvpill:hover{transform:translateY(-1px)}.lvpill.on{background:var(--navy,#0B1F44);color:var(--gold,#D4AF37);border-color:var(--gold,#D4AF37)}
+details.wkd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:1.05rem}
+details.wkd>summary::-webkit-details-marker{display:none}
+details.wkd>summary small{opacity:.7;font-weight:600}

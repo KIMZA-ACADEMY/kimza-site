@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxpwnbkz">
-<link rel="stylesheet" href="app.css?v=mxpwnbkz">
+<link rel="stylesheet" href="site.css?v=mxq1x4to">
+<link rel="stylesheet" href="app.css?v=mxq1x4to">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxpwnbkz"></script>
-<script src="portal-i18n.js?v=mxpwnbkz"></script>
-<script src="i18n.js?v=mxpwnbkz"></script>
+<script src="app.js?v=mxq1x4to"></script>
+<script src="portal-i18n.js?v=mxq1x4to"></script>
+<script src="i18n.js?v=mxq1x4to"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -609,7 +609,7 @@
   };
 
   // ================= Lessons: open or lock every part of every lesson =================
-  var lessonLevel = "A1";
+  var lessonLevel = "A1", lessonOpen = {};
   var TABL = [["words", "الكلمات"], ["story", "القصة والصوت"], ["exercises", "التمارين"], ["homework", "الواجب"], ["files", "المجلد"]];
   var PARTS = [["words", "📚 كلمات المراجعة"], ["story", "القصة"], ["audio", "الصوت"], ["exercises", "التمارين"], ["homework", "الواجب"]];
   VIEWS.lessons = async function () {
@@ -619,7 +619,7 @@
     try { ((await sb.from("lesson_files").select("lesson_id")).data || []).forEach(function (o) { fileCnt[o.lesson_id] = (fileCnt[o.lesson_id] || 0) + 1; }); } catch (e) {}
     try { ((await sb.storage.from("lesson-audio").list("", { limit: 1000 })).data || []).forEach(function (o) { audioSet[o.name] = true; }); } catch (e) {}
     try { ((await sb.storage.from("lesson-images").list("", { limit: 1000 })).data || []).forEach(function (o) { var m = /^(.*)-story-d+./.exec(o.name); if (m) { (imgSet[m[1]] = imgSet[m[1]] || []).push(o.name); } }); } catch (e) {}
-    var h = '<div class="form" style="max-width:240px"><label for="lv">المستوى</label><select id="lv">' + opts(LEVELS, lessonLevel) + "</select></div>";
+    var h = '<div class="lvpills" role="tablist" aria-label="المستوى">' + LEVELS.map(function (L) { return '<button type="button" role="tab" class="lvpill' + (L === lessonLevel ? " on" : "") + '" data-lvp="' + L + '" aria-selected="' + (L === lessonLevel) + '">' + L + "</button>"; }).join("") + '<span class="muted" style="margin-inline-start:10px">' + ls.length + " درساً</span>" + '<span class="btns" style="margin-inline-start:auto"><button type="button" class="btn btn-ghost sm" id="wkAll">📂 فتح كل الأسابيع</button><button type="button" class="btn btn-ghost sm" id="wkNone">📁 طيّ الكل</button></span></div>';
     h += '<div class="tile" style="margin:12px 0"><strong>إظهار أو إخفاء الأزرار (التبويبات) عن الطلاب في كل دروس ' + lessonLevel + ':</strong><div class="btns" style="margin-top:8px">';
     TABL.forEach(function (t) { var allHid = ls.length && ls.every(function (l) { return (l.hidden_tabs || []).indexOf(t[0]) >= 0; });
       h += '<button class="btn ' + (allHid ? "btn-ghost" : "btn-primary") + ' sm" data-htall="' + t[0] + "|" + (allHid ? "0" : "1") + '" type="button">' + (allHid ? "🚫 " : "✓ ") + t[1] + "</button>"; });
@@ -627,7 +627,8 @@
     h += '<p class="muted">تحكّم في كل جزء من كل درس على حدة: الكلمات، القصة، الصوت، التمارين (صفحة الحصة التفاعلية)، والواجب. الأجزاء المقفلة تظهر للطالب بقفل.</p>';
     var weeks = {}; ls.forEach(function (l) { var w = Math.ceil(l.num / 4); (weeks[w] = weeks[w] || []).push(l); });
     Object.keys(weeks).forEach(function (w) {
-      h += '<div class="tile" style="margin:12px 0"><div class="row" style="padding-top:0"><h3 style="margin:0">الأسبوع ' + w + '</h3><div class="btns">';
+      var wOn = weeks[w].filter(function (l) { return PARTS.some(function (p) { return l["open_" + p[0]]; }); }).length;
+      h += '<details class="tile wkd" data-wk-k="' + lessonLevel + "|" + w + '" style="margin:10px 0"' + (lessonOpen[lessonLevel + "|" + w] ? " open" : "") + '><summary class="wkd-s"><b>الأسبوع ' + w + '</b><small>' + wOn + " من " + weeks[w].length + ' دروس فيها أجزاء مفتوحة</small><i class="chev" aria-hidden="true">▾</i></summary><div class="row" style="padding-top:8px"><span class="muted">تحكّم بكل دروس هذا الأسبوع دفعة واحدة:</span><div class="btns">';
       PARTS.forEach(function (p) {
         var all = weeks[w].every(function (l) { return l["open_" + p[0]]; });
         h += '<button class="btn btn-ghost sm" data-wk="' + w + '|' + p[0] + '|' + (all ? "0" : "1") + '" type="button">' + (all ? "إغلاق " : "فتح ") + p[1] + "</button>";
@@ -647,10 +648,14 @@
           '<input type="file" accept="audio/*" data-au="' + esc(l.id) + '" style="display:none"></label> ' + (audioSet[l.id + ".mp3"] ? '<span class="badge ok">الصوت مرفوع</span> <button class="btn danger sm" data-dau="' + esc(l.id) + '" type="button">حذف الصوت</button>' : '<span class="badge">لا صوت</span>') + "</div>" +
           '<div style="margin-top:8px"><label class="btn btn-ghost sm" style="display:inline-flex;margin:0;cursor:pointer">رفع صور القصة<input type="file" accept="image/*" multiple data-im="' + esc(l.id) + '" style="display:none"></label> <span class="muted" style="font-size:.85rem">تظهر مرتّبة حسب أسماء الملفات</span></div><div style="margin-top:8px"><label class="btn btn-primary sm" style="display:inline-flex;margin:0;cursor:pointer">رفع ملفات (PDF وغيره)<input type="file" multiple data-fup="' + esc(l.id) + '" style="display:none"></label> <label class="btn btn-primary sm" style="display:inline-flex;margin:0;cursor:pointer">رفع مجلد كامل<input type="file" webkitdirectory multiple data-fup="' + esc(l.id) + '" style="display:none"></label> ' + (fileCnt[l.id] ? '<span class="badge ok">' + fileCnt[l.id] + ' ملف في المجلد</span>' : '<span class="badge">لا ملفات</span>') + ' <span class="muted" style="font-size:.85rem">تظهر للطلاب في تبويب «المجلد»</span> ' + (imgSet[l.id] ? '<span class="badge ok">' + imgSet[l.id].length + ' صورة</span> <button class="btn danger sm" data-dim="' + esc(l.id) + '" type="button">حذف الصور</button>' : "") + '</div></div></div>';
       });
-      h += "</div>";
+      h += "</details>";
     });
     view.innerHTML = h;
-    $("lv").addEventListener("change", function () { lessonLevel = $("lv").value; VIEWS.lessons(); });
+    view.querySelectorAll("[data-lvp]").forEach(function (b) { b.addEventListener("click", function () { lessonLevel = b.getAttribute("data-lvp"); VIEWS.lessons(); }); });
+    view.querySelectorAll("details.wkd").forEach(function (d) { d.addEventListener("toggle", function () { lessonOpen[d.getAttribute("data-wk-k")] = d.open; }); });
+    var wa = document.getElementById("wkAll"), wn = document.getElementById("wkNone");
+    if (wa) wa.onclick = function () { view.querySelectorAll("details.wkd").forEach(function (d) { d.open = true; }); };
+    if (wn) wn.onclick = function () { view.querySelectorAll("details.wkd").forEach(function (d) { d.open = false; }); };
     view.querySelectorAll("[data-tg]").forEach(function (b) { b.addEventListener("click", async function () {
       var p = b.getAttribute("data-tg").split("|"), patch = {}; patch["open_" + p[1]] = p[2] === "1";
       var r2 = await sb.from("lessons").update(patch).eq("id", p[0]);
