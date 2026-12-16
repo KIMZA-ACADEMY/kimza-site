@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxouacfr">
-<link rel="stylesheet" href="app.css?v=mxouacfr">
+<link rel="stylesheet" href="site.css?v=mxqrm1lv">
+<link rel="stylesheet" href="app.css?v=mxqrm1lv">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxouacfr"></script>
-<script src="portal-i18n.js?v=mxouacfr"></script>
+<script src="app.js?v=mxqrm1lv"></script>
+<script src="portal-i18n.js?v=mxqrm1lv"></script>
 
 <script>
 (async function () {
@@ -699,7 +699,7 @@
       st.page = Math.max(1, Math.min(st.n, st.page)); if (spreadOn()) st.page = spreadStart(st.page); $("#rPg").value = st.page;
       var prevPg = st._lastPg, snap = null, fdir = 0, oldH = spreadOn() && prevPg && cv.width > 10 ? spreadHalves() : null;
       if (flipOn() && !spreadOn() && prevPg && Math.abs(st.page - prevPg) === 1 && cv.width > 10) { snap = document.createElement("canvas"); snap.width = cv.width; snap.height = cv.height; var sx = snap.getContext("2d"); if (isInv()) sx.filter = "invert(1) hue-rotate(180deg)"; sx.drawImage(cv, 0, 0); sx.filter = "none"; sx.drawImage(ink, 0, 0); fdir = st.page > prevPg ? 1 : -1; }
-      if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; if (st.s !== 1 || st.sharp !== 1) { st.s = 1; st.tx = 0; st.ty = 0; st.sharp = 1; applyView(); } }
+      if (st._lastPg !== st.page) { st._lastPg = st.page; stage.scrollTop = 0; stage.scrollLeft = 0; if (st.s !== 1 || st.sharp !== 1) { var kp = (st.s > 1.001 && zmode() === "natural") ? { s: st.s, tx: st.tx } : null; st.s = 1; st.tx = 0; st.ty = 0; st.sharp = 1; applyView(); if (kp) keepLater(kp); } }
       var pg = await st.doc.getPage(st.page), vp1 = pg.getViewport({ scale: 1 });
       var W = (spreadOn() ? Math.min((stage.clientWidth - 100) / 2, 900) : Math.min(stage.clientWidth - 92, 1100)) * st.zoom; if (el.classList.contains("lb-imm") && !spreadOn() && st.zoom === 1) W = Math.min(W, Math.max(120, (stage.clientHeight - 16) * vp1.width / vp1.height)); /* full mode: the whole page fits the screen, centred */ var sc = W / vp1.width, dpr0 = Math.min(2, window.devicePixelRatio || 1), dpr = dpr0 * (st.sharp || 1);
       { var capF = Math.sqrt(16e6 / Math.max(1, vp1.width * sc * dpr * vp1.height * sc * dpr)); if (capF < 1) dpr = Math.max(dpr0, dpr * capF); } // sharper pixels while zoomed in, within a memory limit
@@ -787,6 +787,8 @@
       if (!z) return;
       st._o.forEach(function (x) { x.b.style.transformOrigin = "0 0"; x.b.style.transform = "translate(" + ((s - 1) * x.ox + st.tx) + "px," + ((s - 1) * x.oy + st.ty) + "px) scale(" + s + ")"; });
     }
+    // turning a page (button, keyboard, swipe, page number) keeps your zoom: the new page opens at the same magnification, from its top
+    function keepLater(kp) { var tries = 0; (function w() { tries++; if ((tries < 3 || st.rendering) && tries < 40) { setTimeout(w, 100); return; } if (st.s > 1.001) return; st.s = kp.s; captureBase(); st.tx = kp.tx; st.ty = 1e6; clampT(); applyView(); sharpLater(); })(); }
     function clampT() {
       var s = st.s, L0 = 1e9, R0 = -1e9, T0 = 1e9, B0 = -1e9, pad = 20;
       (st._o || []).forEach(function (x) { L0 = Math.min(L0, x.ox); R0 = Math.max(R0, x.ox + x.b.offsetWidth); T0 = Math.min(T0, x.oy); B0 = Math.max(B0, x.oy + x.b.offsetHeight); });
