@@ -109,11 +109,34 @@
     var el = document.getElementById("appHeader");
     if (el) el.innerHTML = h;
     if (isT && el) { try {
-      var pv = document.createElement("style"); pv.textContent = "body:not(.kz-priv-show) #appHeader .who,body:not(.kz-priv-show) #appHeader a[href='account.html']{display:none!important}#kzPriv{opacity:.55;padding:2px 8px}"; document.head.appendChild(pv);
-      var pb = document.createElement("button"); pb.type = "button"; pb.id = "kzPriv"; pb.className = "btn btn-ghost sm"; pb.style.color = "var(--cream)"; pb.title = "إظهار / إخفاء الاسم والأمان"; pb.textContent = "•";
-      var nv = el.querySelector("nav.links"); if (nv) nv.insertBefore(pb, nv.querySelector(".who"));
-      if (sessionStorage.getItem("kz-priv") === "1") document.body.classList.add("kz-priv-show");
-      pb.addEventListener("click", function () { var on = document.body.classList.toggle("kz-priv-show"); try { sessionStorage.setItem("kz-priv", on ? "1" : "0"); } catch (e) {} });
+      var PK = "kz-priv-set", DEF = ["account.html", "who"];
+      function pset() { try { var v = JSON.parse(localStorage.getItem(PK)); if (Array.isArray(v)) return v; } catch (e) {} return DEF.slice(); }
+      el.querySelectorAll("nav.links a").forEach(function (a) { a.setAttribute("data-pk", a.getAttribute("href")); });
+      var lk = el.querySelector("#lookBtn"), wh = el.querySelector(".who"), lo = el.querySelector("#logoutBtn");
+      if (lk) lk.setAttribute("data-pk", "look"); if (wh) wh.setAttribute("data-pk", "who"); if (lo) lo.setAttribute("data-pk", "logout");
+      var pv = document.getElementById("kzPrivCss") || document.createElement("style"); pv.id = "kzPrivCss"; document.head.appendChild(pv);
+      function papply() { pv.textContent = pset().map(function (k) { return 'body:not(.kz-priv-show) #appHeader [data-pk="' + k.replace(/"/g, "") + '"]'; }).join(",") + "{display:none!important}#kzPriv,#kzPrivSet{opacity:.6;padding:2px 8px}"; }
+      papply();
+      var pb = document.createElement("button"); pb.type = "button"; pb.id = "kzPriv"; pb.className = "btn btn-ghost sm"; pb.style.color = "var(--cream)"; pb.title = "إظهار / إخفاء العناصر التي اخترتها"; pb.textContent = "•";
+      var pg = document.createElement("button"); pg.type = "button"; pg.id = "kzPrivSet"; pg.className = "btn btn-ghost sm"; pg.style.color = "var(--cream)"; pg.title = "اختر ما يُخفى"; pg.textContent = "⚙";
+      var nv = el.querySelector("nav.links"); if (nv) { nv.insertBefore(pb, nv.firstChild); nv.insertBefore(pg, pb.nextSibling); }
+      function pshow(on) { document.body.classList.toggle("kz-priv-show", on); pg.style.display = on ? "" : "none"; try { sessionStorage.setItem("kz-priv", on ? "1" : "0"); } catch (e) {} }
+      pshow(sessionStorage.getItem("kz-priv") === "1");
+      pb.addEventListener("click", function () { pshow(!document.body.classList.contains("kz-priv-show")); });
+      pg.addEventListener("click", function () {
+        var old = document.getElementById("kzPrivDlg"); if (old) { old.remove(); return; }
+        var cur = pset(), items = [];
+        el.querySelectorAll("[data-pk]").forEach(function (n) { items.push([n.getAttribute("data-pk"), (n.id === "lookBtn" ? "🎨 مظهري" : n.id === "logoutBtn" ? "زر الخروج" : n.classList.contains("who") ? "اسمك (الأستاذ)" : n.textContent.replace(/\d+$/, "").trim())]); });
+        var d = document.createElement("div"); d.id = "kzPrivDlg"; d.setAttribute("role", "dialog"); d.dir = "rtl";
+        d.style.cssText = "position:fixed;z-index:100003;top:62px;left:12px;width:min(320px,calc(100vw - 24px));max-height:78vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:12px";
+        d.innerHTML = '<strong>اختر ما يُخفى بالنقطة •</strong><p class="muted" style="margin:4px 0 8px;font-size:.85rem">العناصر المحدّدة تختفي من أعلى الصفحة، وتظهر لما تضغط النقطة.</p>' + items.map(function (it) { return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-k="' + it[0].replace(/"/g, "") + '"' + (cur.indexOf(it[0]) >= 0 ? " checked" : "") + '> ' + it[1].replace(/</g, "") + "</label>"; }).join("") + '<div style="margin-top:8px;display:flex;gap:6px"><button type="button" class="btn btn-ghost sm" id="kzPrivAll">إخفاء الكل</button><button type="button" class="btn btn-ghost sm" id="kzPrivNone">إظهار الكل</button><button type="button" class="btn btn-primary sm" id="kzPrivOk">تم</button></div>';
+        document.body.appendChild(d);
+        function save() { var v = []; d.querySelectorAll("[data-k]").forEach(function (i) { if (i.checked) v.push(i.getAttribute("data-k")); }); try { localStorage.setItem(PK, JSON.stringify(v)); } catch (e) {} papply(); }
+        d.addEventListener("change", save);
+        d.querySelector("#kzPrivAll").onclick = function () { d.querySelectorAll("[data-k]").forEach(function (i) { i.checked = true; }); save(); };
+        d.querySelector("#kzPrivNone").onclick = function () { d.querySelectorAll("[data-k]").forEach(function (i) { i.checked = false; }); save(); };
+        d.querySelector("#kzPrivOk").onclick = function () { d.remove(); };
+      });
     } catch (e) {} }
     try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {} try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {} try { KZ.mountPenButton && KZ.mountPenButton(); } catch (e) {} try { KZ.mountTimerButton && KZ.mountTimerButton(); } catch (e) {}
     try { KZ.startSelectSearch(); } catch (e) {}
