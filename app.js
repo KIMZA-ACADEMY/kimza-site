@@ -3125,16 +3125,16 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var teacher = isTeacher(), me = KZ.user && KZ.user.id;
     var d = document.createElement("div"); d.id = "kzAwP"; d.setAttribute("role", "dialog");
     d.style.cssText = "position:fixed;z-index:10001;bottom:70px;left:50%;transform:translateX(-50%);width:min(480px,94vw);background:var(--surface,#0B1F44);color:var(--text,#F8F4E9);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);max-height:calc(100dvh - 90px);overflow-y:auto";
-    var target = teacher ? '<label for="awT">أضف الكلمة إلى</label><select id="awT" data-nosearch><option value="lesson">📚 درس (لكل من فُتحت له كلمات الدرس)</option><option value="users">👤 طالب أو عدة طلاب أحدّدهم</option><option value="group">👥 مجموعة</option><option value="club">📖 أعضاء نادٍ</option></select>' +
+    var target = teacher ? '<label for="awT">أضف الكلمة إلى</label><select id="awT" data-nosearch><option value="me">🙋 كلماتي أنا (مراجعتي الخاصة)</option><option value="lesson">📚 درس (لكل من فُتحت له كلمات الدرس)</option><option value="users">👤 طالب أو عدة طلاب أحدّدهم</option><option value="group">👥 مجموعة</option><option value="club">📖 أعضاء نادٍ</option></select>' +
       '<div id="awTL" class="grid2"><div><label for="awL1">المستوى</label><select id="awL1" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div><div><label for="awN">الدرس</label><select id="awN" data-nosearch></select></div></div>' +
       '<div id="awTU" hidden><input id="awQ" placeholder="🔎 ابحث باسم الطالب" style="width:100%"><div class="btns" style="margin:4px 0"><button type="button" class="btn btn-ghost sm" id="awAll">حدّد كل الظاهر</button><button type="button" class="btn btn-ghost sm" id="awNone">إلغاء التحديد</button></div><div id="awUL" style="max-height:150px;overflow:auto;border:1px solid var(--line,#345);border-radius:10px;padding:4px 8px"></div></div>' +
       '<div id="awTG" hidden><select id="awG" data-nosearch></select></div><div id="awTC" hidden><select id="awC" data-nosearch></select></div><p class="muted" id="awCnt" style="margin:4px 0"></p>' : '';
-    d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>➕ ' + (teacher ? "إضافة كلمة" : "كلمة جديدة لمراجعتي") + '</strong><span><button type="button" class="btn btn-ghost sm" data-my' + (teacher ? " hidden" : "") + '>📋 كلماتي</button> <button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></span></div>' +
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>➕ ' + (teacher ? "إضافة كلمة" : "كلمة جديدة لمراجعتي") + '</strong><span><button type="button" class="btn btn-ghost sm" data-my>📋 كلماتي</button> <button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></span></div>' +
       '<div class="form" dir="rtl" id="awForm">' + target +
       '<label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awG2">✨ اقترح</button></div>' +
       '<label for="awA">المعنى بالعربية</label><input id="awA" dir="rtl"><label for="awX1">مثال بالإنجليزية (اختياري)</label><input id="awX1" dir="ltr"><label for="awX2">ترجمة المثال (اختياري)</label><input id="awX2" dir="rtl">' +
       '<div class="btns"><button type="button" class="btn btn-primary" id="awS">💾 أضف</button><span class="muted" id="awM"></span></div>' +
-      '<p class="muted" style="font-size:.8rem;margin:6px 0 0">' + (teacher ? "للدرس: تصل لمن فُتحت له كلمات الدرس. للطلاب والمجموعة والنادي: تُضاف إلى كلماتهم الخاصة وتظهر في مراجعتهم بعد بطاقات الدروس." : "تُضاف إلى مراجعتك تلقائياً وتظهر بعد مراجعة كلمات دروسك. أضف ما شئت من الكلمات (حتى 500).") + '</p></div><div id="awList" hidden></div>';
+      '<p class="muted" style="font-size:.8rem;margin:6px 0 0">' + (teacher ? "«كلماتي أنا»: تُضاف إلى مراجعتك الخاصة فوراً. للدرس: تصل لمن فُتحت له كلمات الدرس. للطلاب والمجموعة والنادي: تُضاف إلى كلماتهم الخاصة وتظهر في مراجعتهم بعد بطاقات الدروس." : "تُضاف إلى مراجعتك تلقائياً وتظهر بعد مراجعة كلمات دروسك. أضف ما شئت من الكلمات (حتى 500).") + '</p></div><div id="awList" hidden></div>';
     document.body.appendChild(d);
     var g = function (i) { return d.querySelector("#" + i); };
     d.querySelector("[data-x]").onclick = function () { d.remove(); };
@@ -3165,12 +3165,15 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       };
       g("awT").onchange = async function () {
         var t = g("awT").value;
+        try { localStorage.setItem("kz-aw-t", t); } catch (e) {}
         g("awTL").hidden = t !== "lesson"; g("awTU").hidden = t !== "users"; g("awTG").hidden = t !== "group"; g("awTC").hidden = t !== "club";
         if (t === "users" && !students.length) { try { students = (await sb.from("profiles").select("id,full_name,username,level,status").eq("role", "student").eq("status", "active").order("full_name")).data || []; } catch (e) {} drawUsers(); }
         if (t === "group" && !groups.length) { try { groups = (await sb.from("student_groups").select("id,name").order("name")).data || []; } catch (e) {} g("awG").innerHTML = groups.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + "</option>"; }).join("") || "<option value=''>لا مجموعات</option>"; }
         if (t === "club" && !clubs.length) { try { clubs = (await sb.from("clubs").select("id,title").order("title")).data || []; } catch (e) {} g("awC").innerHTML = clubs.map(function (x) { return '<option value="' + x.id + '">' + esc(x.title) + "</option>"; }).join("") || "<option value=''>لا أندية</option>"; }
         count();
       };
+      // inside a lesson page the word goes to that lesson; anywhere else (library, quran, dashboard...) it goes straight to my own list
+      var dt = cur ? "lesson" : (function () { try { return localStorage.getItem("kz-aw-t") || "me"; } catch (e) { return "me"; } })(); if (dt === "lesson" && !cur) dt = "me"; g("awT").value = dt; g("awT").onchange();
       g("awQ").oninput = drawUsers; g("awG").onchange = count; g("awC").onchange = count;
       g("awAll").onclick = function () { g("awUL").querySelectorAll("[data-u]").forEach(function (c) { c.checked = true; picked[c.getAttribute("data-u")] = 1; }); count(); };
       g("awNone").onclick = function () { picked = {}; drawUsers(); };
