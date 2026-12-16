@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxq2cqjy">
-<link rel="stylesheet" href="app.css?v=mxq2cqjy">
+<link rel="stylesheet" href="site.css?v=mxq2mkjk">
+<link rel="stylesheet" href="app.css?v=mxq2mkjk">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -37,15 +37,37 @@
   </div></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxq2cqjy"></script>
-<script src="portal-i18n.js?v=mxq2cqjy"></script>
+<script src="app.js?v=mxq2mkjk"></script>
+<script src="portal-i18n.js?v=mxq2mkjk"></script>
 
 <script>
 (function () {
   var sb = KZ.sb;
   function $(id) { return document.getElementById(id); }
   var DEMO = /[?&]demo=1/.test(location.search);
-  async function go() {
+  // second step for accounts with 2-step login: ask the 6-digit code from the authenticator app
+  async function mfaStep() {
+    var a = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (!(a.data && a.data.nextLevel === "aal2" && a.data.currentLevel !== "aal2")) return false;
+    var fl = await sb.auth.mfa.listFactors(), f = ((fl.data && fl.data.totp) || []).filter(function (x) { return x.status === "verified"; })[0];
+    if (!f) return false;
+    var form = $("form"); form.hidden = true;
+    var box = document.createElement("div"); box.className = "card"; box.style.cssText = "text-align:center;margin-top:14px";
+    box.innerHTML = '<h2 style="margin-top:0">🔐 الخطوة الثانية</h2><p>اكتب الرمز المكوّن من 6 أرقام من تطبيق المصادقة في جوالك:</p><input id="mfC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" autofocus style="font-size:1.6rem;letter-spacing:8px;width:9em;text-align:center"><div class="btns" style="justify-content:center;margin-top:12px"><button class="btn btn-primary" id="mfGo" type="button">دخول</button><button class="btn btn-ghost" id="mfOut" type="button">رجوع</button></div><p id="mfE" style="color:#b00020;min-height:1.4em"></p>';
+    form.parentNode.insertBefore(box, form.nextSibling);
+    async function submit() {
+      var code = box.querySelector("#mfC").value.replace(/\D/g, ""); if (code.length !== 6) { box.querySelector("#mfE").textContent = "اكتب 6 أرقام."; return; }
+      var ch = await sb.auth.mfa.challenge({ factorId: f.id }); if (ch.error) { box.querySelector("#mfE").textContent = "تعذر التحقق، حاول بعد قليل."; return; }
+      var v = await sb.auth.mfa.verify({ factorId: f.id, challengeId: ch.data.id, code: code });
+      if (v.error) { box.querySelector("#mfE").textContent = "الرمز غير صحيح أو انتهى. اكتب الرمز الحالي."; box.querySelector("#mfC").value = ""; return; }
+      go2();
+    }
+    box.querySelector("#mfGo").onclick = submit; box.querySelector("#mfC").addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+    box.querySelector("#mfOut").onclick = async function () { try { await sb.auth.signOut(); } catch (e) {} location.reload(); };
+    return true;
+  }
+  async function go() { if (await mfaStep()) return; go2(); }
+  async function go2() {
     var u = await sb.auth.getUser();
     if (!u.data.user) return;
     var p = await sb.from("profiles").select("role").eq("id", u.data.user.id).maybeSingle();

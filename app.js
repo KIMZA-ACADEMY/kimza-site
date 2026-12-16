@@ -1221,6 +1221,7 @@
   var _ra = KZ.requireAuth;
   KZ.requireAuth = async function (role) {
     var prof = await _ra.apply(KZ, arguments);
+    try { if (prof && prof.username !== "demo" && (prof.role === "teacher" || prof.role === "staff")) { var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (aal.data && aal.data.nextLevel === "aal2" && aal.data.currentLevel !== "aal2") { location.href = "login.html"; return null; } } } catch (e) {}
     if (prof && prof.role === "student" && prof.status === "paused") { KZ.pausedScreen(prof); return null; }
     if (prof && prof.role === "student") {
       try { if (!localStorage.getItem("kz-since")) { var sn = await sb.rpc("server_now"); if (sn.data) localStorage.setItem("kz-since", sn.data); } } catch (e) {}
@@ -3437,3 +3438,38 @@ document.addEventListener("pointerdown", function (e) {
     } catch (e) {}
   }, 1500);
 })();
+
+// ----- 2-step login (TOTP) for the teacher: settings tile -----
+KZ.mfaTile = async function (host) {
+  var sb = KZ.sb, esc = KZ.esc;
+  var box = document.createElement("div"); box.className = "tile"; box.style.cssText = "margin-bottom:18px;border:2px solid var(--gold,#D4AF37)"; host.insertBefore(box, host.firstChild);
+  async function draw() {
+    var fl = await sb.auth.mfa.listFactors(), ver = ((fl.data && fl.data.totp) || []).filter(function (f) { return f.status === "verified"; });
+    if (ver.length) {
+      box.innerHTML = '<h3 style="margin-top:0">🔐 الحماية بخطوتين: <span class="badge ok">مفعّلة</span></h3><p class="muted">كل دخول لحسابك يطلب رمزاً من تطبيق المصادقة في جوالك. حتى لو عرف أحدٌ كلمة مرورك لن يدخل بدونه.</p><div class="btns"><button class="btn danger sm" id="mfOff" type="button">إلغاء الحماية بخطوتين</button></div><div id="mfM"></div>';
+      box.querySelector("#mfOff").onclick = async function () {
+        var code = prompt("اكتب الرمز الحالي من تطبيق المصادقة لتأكيد الإلغاء:"); if (!code) return;
+        var f = ver[0], ch = await sb.auth.mfa.challenge({ factorId: f.id }); if (ch.error) { box.querySelector("#mfM").textContent = "تعذر التحقق."; return; }
+        var v = await sb.auth.mfa.verify({ factorId: f.id, challengeId: ch.data.id, code: code.trim() }); if (v.error) { box.querySelector("#mfM").textContent = "الرمز غير صحيح."; return; }
+        var u = await sb.auth.mfa.unenroll({ factorId: f.id }); if (u.error) { box.querySelector("#mfM").textContent = "تعذر الإلغاء: " + u.error.message; return; }
+        KZ.toast("أُلغيت الحماية بخطوتين."); draw();
+      };
+    } else {
+      box.innerHTML = '<h3 style="margin-top:0">🔐 الحماية بخطوتين: <span class="badge">غير مفعّلة</span></h3><p class="muted">تُفعَّل بتطبيق مصادقة على جوالك (Google Authenticator أو Microsoft Authenticator أو غيرهما). تحتاجها مرة واحدة الآن، ثم يُطلب منك رمز من 6 أرقام عند كل دخول.</p><div class="btns"><button class="btn btn-primary" id="mfOn" type="button">تفعيل الحماية بخطوتين</button></div><div id="mfM"></div>';
+      box.querySelector("#mfOn").onclick = async function () {
+        for (var i = 0; i < (fl.data.all || []).length; i++) { if (fl.data.all[i].status !== "verified") { try { await sb.auth.mfa.unenroll({ factorId: fl.data.all[i].id }); } catch (e) {} } }
+        var en = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "KIMZA-" + Date.now().toString(36) });
+        if (en.error) { box.querySelector("#mfM").textContent = "تعذر البدء: " + en.error.message; return; }
+        var d = en.data;
+        box.innerHTML = '<h3 style="margin-top:0">🔐 خطوة 1: امسح الرمز</h3><p>افتح تطبيق المصادقة في جوالك، اختر «إضافة حساب» ثم امسح هذا الرمز:</p><div style="background:#fff;display:inline-block;padding:10px;border-radius:12px"><img alt="QR" src="' + d.totp.qr_code + '" style="width:200px;height:200px"></div><p class="muted" style="margin-top:10px">إن لم تستطع المسح، اكتب هذا المفتاح يدوياً في التطبيق، <b>واحفظه في مكان آمن</b> (هو نسختك الاحتياطية):</p><p dir="ltr" style="font-family:monospace;font-size:1.05rem;word-break:break-all;user-select:all"><b>' + esc(d.totp.secret) + '</b></p><h3>خطوة 2: اكتب الرمز الذي يظهر في التطبيق</h3><div class="btns"><input id="mfC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" style="font-size:1.4rem;letter-spacing:6px;width:9em;text-align:center"><button class="btn btn-primary" id="mfGo" type="button">تأكيد وتفعيل</button></div><div id="mfM" style="margin-top:8px"></div>';
+        box.querySelector("#mfGo").onclick = async function () {
+          var code = box.querySelector("#mfC").value.replace(/\D/g, ""); if (code.length !== 6) { box.querySelector("#mfM").textContent = "اكتب 6 أرقام."; return; }
+          var ch = await sb.auth.mfa.challenge({ factorId: d.id }); if (ch.error) { box.querySelector("#mfM").textContent = "تعذر التحقق."; return; }
+          var v = await sb.auth.mfa.verify({ factorId: d.id, challengeId: ch.data.id, code: code }); if (v.error) { box.querySelector("#mfM").textContent = "الرمز غير صحيح، جرّب الرمز الجديد."; return; }
+          KZ.toast("فُعّلت الحماية بخطوتين ✅"); draw();
+        };
+      };
+    }
+  }
+  draw();
+};
