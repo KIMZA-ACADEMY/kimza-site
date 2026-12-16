@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxqd1ryl">
-<link rel="stylesheet" href="app.css?v=mxqd1ryl">
+<link rel="stylesheet" href="site.css?v=mxqdoqwf">
+<link rel="stylesheet" href="app.css?v=mxqdoqwf">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxqd1ryl"></script>
-<script src="portal-i18n.js?v=mxqd1ryl"></script>
-<script src="i18n.js?v=mxqd1ryl"></script>
+<script src="app.js?v=mxqdoqwf"></script>
+<script src="portal-i18n.js?v=mxqdoqwf"></script>
+<script src="i18n.js?v=mxqdoqwf"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -219,8 +219,8 @@
     }
     function flagTxt(p) { var x = flags[p.id]; if (!x) return ""; var t = []; if (x.inactive) t.push("💤"); if (x.review_due >= 10) t.push("🃏" + x.review_due); if (x.no_story) t.push("🎧✗"); if (x.hw_missing > 0) t.push("📝" + x.hw_missing); if (x.pay_status === "unpaid") t.push("💳✗"); return t.join(" "); }
     var ov = document.createElement("div"); ov.id = "bwDlg";
-    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
-    ov.innerHTML = '<div class="tile" style="max-width:820px;width:100%;max-height:92vh;overflow:auto;background:var(--surface);color:var(--text)" role="dialog" aria-label="رسالة واتساب جماعية"><h2 style="margin-top:0">📣 رسالة واتساب لعدة طلاب</h2>' +
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto";
+    ov.innerHTML = '<div class="tile" id="bwBox" style="max-width:96vw;width:820px;height:calc(100dvh - 20px);max-height:none;min-width:300px;min-height:260px;resize:both;overflow:auto;background:var(--surface);color:var(--text);margin:0 auto" role="dialog" aria-label="رسالة واتساب جماعية"><h2 style="margin-top:0">📣 رسالة واتساب لعدة طلاب</h2>' +
       '<p class="muted">اختر الطلاب (بحسب الملاحظة أو المستوى أو المجموعة)، واكتب الرسالة، ثم اضغط «ابدأ». سيفتح واتساب لكل طالب بالدور والرسالة جاهزة، وتضغط أنت «إرسال». الإرسال الآلي الكامل بلا ضغط يحتاج واتساب للأعمال الرسمي المدفوع.</p>' +
       '<div class="form"><div class="grid2"><div><label for="bwNote">🔎 الملاحظة تحتوي على</label><input id="bwNote" dir="auto" placeholder="مثال: تم الدفع"></div>' +
       '<div><label for="bwName">الاسم أو الرقم</label><input id="bwName" dir="auto"></div>' +
@@ -230,12 +230,12 @@
       '<div><label for="bwPoll">الاستفتاء (لفلتر التصويت)</label><select id="bwPoll" data-nosearch>' + (polls.length ? polls.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + "</option>"; }).join("") : '<option value="">لا استفتاءات</option>') + "</select></div>" +
       '<div><label for="bwGr">المجموعة</label><select id="bwGr" data-nosearch><option value="">كل الطلاب</option>' + groups.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + "</option>"; }).join("") + "</select></div></div>" +
       '<div class="btns"><button class="btn btn-ghost sm" id="bwAll" type="button">تحديد كل الظاهرين</button><button class="btn btn-ghost sm" id="bwNone" type="button">إلغاء التحديد</button> <span id="bwCnt" class="muted"></span></div>' +
-      '<div id="bwList" style="max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px"></div>' +
+      '<div id="bwList" style="max-height:28vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px"></div>' +
       '<div><label for="bwCn">اسم جهة الاتصال في هاتفك (استخدم {level} و{name})</label><input id="bwCn" dir="auto" value="{level} {name}"><div class="muted" style="font-size:.85rem">مثال: «A1 أحمد علي». عند البحث في واتساب بكلمة A1 تظهر كل جهات هذا المستوى. حمّل الملف ثم افتحه على هاتفك لإضافتهم لجهات الاتصال.</div></div>' +
       '<div><label for="bwTpl">الرسالة (استخدم {name} لاسم الطالب)</label><textarea id="bwTpl" rows="5" maxlength="1500"></textarea></div>' +
       '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="bwSys" checked> أرسل نفس الرسالة أيضاً داخل الموقع (تظهر في «رسائلي» عند الطالب وتصله إشعاراً)</label>' +
-      '<div class="btns"><button class="btn btn-primary" id="bwGo" type="button">▶ ابدأ الإرسال للمحدّدين</button><button class="btn btn-ghost" id="bwSave" type="button">حفظ هذه الرسالة كقالب</button><button class="btn btn-ghost" id="bwVc" type="button">📇 تصدير جهات الاتصال للمحدّدين</button><button class="btn btn-ghost" id="bwX" type="button">إغلاق</button></div>' +
-      '<div class="btns" style="margin-top:8px"><button class="btn btn-ghost" id="bwQueue" type="button">🤖 جهّز للإرسال الآلي (Claude يرسل من واتساب ويب)</button><button class="btn btn-ghost" id="bwSurvey" type="button">📋 أرسل استبياناً للمحدّدين</button><button class="btn btn-ghost" id="bwKick" type="button">🚪 أخرج المحدّدين من الموقع</button><button class="btn danger" id="bwArch" type="button">📦 أرشفة المحدّدين</button></div>' +
+      '<div id="bwBar" style="position:sticky;bottom:-1px;background:var(--surface);padding:8px 0;border-top:1px solid var(--line);z-index:2"><div class="btns"><button class="btn btn-primary" id="bwGo" type="button">▶ ابدأ الإرسال للمحدّدين</button><button class="btn btn-ghost" id="bwSave" type="button">حفظ هذه الرسالة كقالب</button><button class="btn btn-ghost" id="bwVc" type="button">📇 تصدير جهات الاتصال للمحدّدين</button><button class="btn btn-ghost" id="bwX" type="button">إغلاق</button></div>' +
+      '<div class="btns" style="margin-top:8px"><button class="btn btn-ghost" id="bwQueue" type="button">🤖 جهّز للإرسال الآلي (Claude يرسل من واتساب ويب)</button><button class="btn btn-ghost" id="bwSurvey" type="button">📋 أرسل استبياناً للمحدّدين</button><button class="btn btn-ghost" id="bwKick" type="button">🚪 أخرج المحدّدين من الموقع</button><button class="btn danger" id="bwArch" type="button">📦 أرشفة المحدّدين</button></div></div>' +
       '<div id="bwQ"></div></div></div>';
     document.body.appendChild(ov);
     var G = function (id) { return document.getElementById(id); }, sel = {};
