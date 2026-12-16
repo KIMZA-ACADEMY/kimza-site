@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxqrm1lv">
-<link rel="stylesheet" href="app.css?v=mxqrm1lv">
+<link rel="stylesheet" href="site.css?v=mxqrq3ck">
+<link rel="stylesheet" href="app.css?v=mxqrq3ck">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxqrm1lv"></script>
-<script src="portal-i18n.js?v=mxqrm1lv"></script>
+<script src="app.js?v=mxqrq3ck"></script>
+<script src="portal-i18n.js?v=mxqrq3ck"></script>
 
 <script>
 (async function () {
@@ -182,9 +182,14 @@
     var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
     var r = await Promise.all([
       sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,cover").in("kind", ["pdf", "audio"]).eq("status", "approved").in("visibility", ["shared", "club"]).order("created_at", { ascending: false }).range(0, 999),
-      sb.from("lib_progress").select("item_id,page,max_page,pages,pos").eq("user_id", uid)
+      sb.from("lib_progress").select("item_id,page,max_page,pages,pos,updated_at").eq("user_id", uid)
     ]);
     var items = r[0].data || [], prog = {}; (r[1].data || []).forEach(function (p) { prog[p.item_id] = p; });
+    // the book you opened most recently comes first (your own reading history), then the rest by date added
+    var seen = function (i) { var p = prog[i.id]; return p && p.updated_at ? Date.parse(p.updated_at) || 0 : 0; };
+    items = items.map(function (i, k) { return { i: i, k: k }; }).sort(function (a, b) { return (seen(b.i) - seen(a.i)) || (a.k - b.k); }).map(function (x) { return x.i; });
+    var lastId = items.length && seen(items[0]) ? items[0].id : null;
+    if (!document.getElementById("lbLastCss")) { var sy = document.createElement("style"); sy.id = "lbLastCss"; sy.textContent = ".lb-last{border:2px solid #D4AF37!important;position:relative}.lb-last::before{content:\"📌 آخر كتاب قرأته\";position:absolute;top:-11px;right:12px;background:#D4AF37;color:#0B1F44;font:700 .78rem Tajawal,sans-serif;padding:2px 10px;border-radius:99px;z-index:3}"; document.head.appendChild(sy); }
     var favOnly = false; try { favOnly = sessionStorage.getItem("lb-fav") === "1"; } catch (e) {}
     v.innerHTML = '<div class="lb-bar"><input id="bkQ" placeholder="🔎 ابحث بعنوان أو مؤلف" style="flex:1;min-width:180px"><select id="bkS" data-nosearch>' + secOptions(null, true) + '</select><button type="button" class="btn btn-ghost" id="bkFav">⭐ المفضلة</button><button type="button" class="btn btn-ghost" id="bkReq">📝 اطلب كتاباً</button></div><div id="bkL" class="lb-grid"></div>';
     function draw() {
@@ -192,7 +197,7 @@
       document.getElementById("bkFav").classList.toggle("on", favOnly);
       var list = items.filter(function (i) { return (!s || i.section_id === s) && (!favOnly || isFav(i.id)) && (!q || (i.title + " " + (i.author || "")).toLowerCase().indexOf(q) >= 0); });
       if (favOnly && !list.length) { document.getElementById("bkL").innerHTML = '<p class="muted">لا كتب في المفضلة بعد. اضغط ☆ على أي كتاب لإضافته.</p>'; return; }
-      document.getElementById("bkL").innerHTML = list.length ? list.map(function (i) { return bookCard(i, prog[i.id]); }).join("") : '<p class="muted">لا كتب هنا بعد. اطلب من المعلم إضافة كتاب تريده.</p>';
+      document.getElementById("bkL").innerHTML = list.length ? list.map(function (i) { var h = bookCard(i, prog[i.id]); return i.id === lastId ? h.replace('class="tile lb-card"', 'class="tile lb-card lb-last"') : h; }).join("") : '<p class="muted">لا كتب هنا بعد. اطلب من المعلم إضافة كتاب تريده.</p>';
       bindCards(document.getElementById("bkL"));
     }
     document.getElementById("bkQ").oninput = draw; document.getElementById("bkS").onchange = draw;
