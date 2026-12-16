@@ -3132,7 +3132,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var target = teacher ? '<label for="awT">أضف الكلمة إلى</label><select id="awT" data-nosearch><option value="me">🙋 كلماتي أنا (مراجعتي الخاصة)</option><option value="lesson">📚 درس (لكل من فُتحت له كلمات الدرس)</option><option value="users">👤 طالب أو عدة طلاب أحدّدهم</option><option value="group">👥 مجموعة</option><option value="club">📖 أعضاء نادٍ</option></select>' +
       '<div id="awTL" class="grid2"><div><label for="awL1">المستوى</label><select id="awL1" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div><div><label for="awN">الدرس</label><select id="awN" data-nosearch></select></div></div>' +
       '<div id="awTU" hidden><input id="awQ" placeholder="🔎 ابحث باسم الطالب" style="width:100%"><div class="btns" style="margin:4px 0"><button type="button" class="btn btn-ghost sm" id="awAll">حدّد كل الظاهر</button><button type="button" class="btn btn-ghost sm" id="awNone">إلغاء التحديد</button></div><div id="awUL" style="max-height:150px;overflow:auto;border:1px solid var(--line,#345);border-radius:10px;padding:4px 8px"></div></div>' +
-      '<div id="awTG" hidden><select id="awG" data-nosearch></select></div><div id="awTC" hidden><select id="awC" data-nosearch></select></div><p class="muted" id="awCnt" style="margin:4px 0"></p>' : '';
+      '<div id="awTG" hidden><select id="awG" data-nosearch></select></div><div id="awTC" hidden><select id="awC" data-nosearch></select></div><p class="muted" id="awCnt" style="margin:4px 0"></p><div id="awDef" style="margin:6px 0"></div>' : '';
     d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>➕ ' + (teacher ? "إضافة كلمة" : "كلمة جديدة لمراجعتي") + '</strong><span><button type="button" class="btn btn-ghost sm" data-my>📋 كلماتي</button> <button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></span></div>' +
       '<div class="form" dir="rtl" id="awForm">' + target +
       '<label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awG2">✨ اقترح</button></div>' +
@@ -3178,6 +3178,28 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       };
       // inside a lesson page the word goes to that lesson; anywhere else (library, quran, dashboard...) it goes straight to my own list
       var dt = cur ? "lesson" : (function () { try { return localStorage.getItem("kz-aw-t") || "me"; } catch (e) { return "me"; } })(); if (dt === "lesson" && !cur) dt = "me"; g("awT").value = dt; g("awT").onchange();
+      // ---- fixed default target for 2 hours: every word added goes straight to it, no dialog (stop it any time) ----
+      var DEFK = "kz-aw-def";
+      var defGet = function () { try { var o = JSON.parse(localStorage.getItem(DEFK) || "null"); return o && o.until > Date.now() ? o : null; } catch (e) { return null; } };
+      var defPaint = function () {
+        var o = defGet(), b = g("awDef"); if (!b) return;
+        if (o) { var m = Math.max(1, Math.round((o.until - Date.now()) / 60000)); b.innerHTML = '<div style="border:1px solid #D4AF37;border-radius:10px;padding:6px 10px;background:rgba(212,175,55,.12)">📌 <b>هدف ثابت:</b> ' + esc(o.label) + ' <small class="muted">(يتبقى نحو ' + m + ' دقيقة؛ أي كلمة تضيفها تذهب إليه مباشرة بدون هذه النافذة)</small><div class="btns" style="margin-top:4px"><button type="button" class="btn btn-ghost sm" id="awDefX">⏹ إيقاف</button><button type="button" class="btn btn-ghost sm" id="awDefP">⏱ ساعتان من الآن</button></div></div>'; g("awDefX").onclick = function () { try { localStorage.removeItem(DEFK); } catch (e) {} defPaint(); KZ.toast("أُوقف الهدف الثابت"); }; g("awDefP").onclick = function () { o.until = Date.now() + 7200000; try { localStorage.setItem(DEFK, JSON.stringify(o)); } catch (e) {} defPaint(); KZ.toast("مُدّد ساعتين"); }; }
+        else { b.innerHTML = '<button type="button" class="btn btn-ghost sm" id="awDefS">📌 اجعل هذا الاختيار ثابتاً لمدة ساعتين</button>'; g("awDefS").onclick = function () { defSave(); }; }
+      };
+      var defSave = function () {
+        var t = g("awT").value, o = { t: t, until: Date.now() + 7200000 };
+        if (t === "me") o.label = "كلماتي أنا"; else if (t === "lesson") { o.lv = g("awL1").value; o.num = Number(g("awN").value); o.label = "الدرس " + o.lv + " · " + o.num; }
+        else if (t === "users") { o.ids = Object.keys(picked); if (!o.ids.length) { say2("اختر طالباً واحداً على الأقل أولاً."); return; } o.label = o.ids.length + " طالب محدّدين"; }
+        else { var sel = g(t === "group" ? "awG" : "awC"); o.id = sel.value; if (!o.id) { say2("اختر هدفاً أولاً."); return; } o.label = (t === "group" ? "مجموعة: " : "نادي: ") + (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : ""); }
+        try { localStorage.setItem(DEFK, JSON.stringify(o)); } catch (e) {} defPaint(); KZ.toast("📌 صار هذا هدفك الثابت ساعتين");
+      };
+      var defApply = async function (o) {
+        g("awT").value = o.t; await g("awT").onchange();
+        if (o.t === "lesson") { g("awL1").value = o.lv; fillLessons(); g("awN").value = String(o.num); }
+        else if (o.t === "users") { picked = {}; o.ids.forEach(function (i) { picked[i] = 1; }); count(); }
+        else if (o.t === "group") { g("awG").value = o.id; count(); } else if (o.t === "club") { g("awC").value = o.id; count(); }
+      };
+      var DEF0 = defGet(); d._kzDef = DEF0; d._kzDefApply = defApply; defPaint();
       g("awQ").oninput = drawUsers; g("awG").onchange = count; g("awC").onchange = count;
       g("awAll").onclick = function () { g("awUL").querySelectorAll("[data-u]").forEach(function (c) { c.checked = true; picked[c.getAttribute("data-u")] = 1; }); count(); };
       g("awNone").onclick = function () { picked = {}; drawUsers(); };
@@ -3222,6 +3244,14 @@ KZ.lessonSwitcher = async function (currentId, prof) {
         ["awE", "awA", "awX1", "awX2"].forEach(function (k) { g(k).value = ""; }); say2("أضف كلمة أخرى أو أغلق."); g("awE").focus();
       } finally { btn.disabled = false; }
     };
+    // fixed target active + a word given (from the translation popup, the book, the speed reader): add it straight away
+    if (teacher && d._kzDef && pre.en) {
+      try {
+        await d._kzDefApply(d._kzDef);
+        if (!g("awA").value) await suggest();
+        if (g("awA").value.trim()) { await g("awS").onclick(); if (!g("awA").value) { d.remove(); return; } }
+      } catch (e) {}
+    }
     // a student's own list (view / delete)
     var my = d.querySelector("[data-my]");
     if (my) my.onclick = async function () {
