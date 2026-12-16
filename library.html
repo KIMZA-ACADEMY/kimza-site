@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxqrq3ck">
-<link rel="stylesheet" href="app.css?v=mxqrq3ck">
+<link rel="stylesheet" href="site.css?v=mxqruw6q">
+<link rel="stylesheet" href="app.css?v=mxqruw6q">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxqrq3ck"></script>
-<script src="portal-i18n.js?v=mxqrq3ck"></script>
+<script src="app.js?v=mxqruw6q"></script>
+<script src="portal-i18n.js?v=mxqruw6q"></script>
 
 <script>
 (async function () {
@@ -667,6 +667,23 @@
         if (e.target.closest && e.target.closest("[data-f],[data-lmx]")) return;
         var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;
         var o = wordAtTap(e.clientX, e.clientY); if (!o) return;
+        var old = o.host.parentNode.querySelector(".lb-wh"); if (old) old.remove();
+        var hl = document.createElement("div"); hl.className = "lb-wh"; hl.style.cssText = "left:" + o.l + "px;top:" + o.t + "px;width:" + o.w + "px;height:" + o.h + "px"; o.host.parentNode.appendChild(hl); setTimeout(function () { hl.remove(); }, 3500);
+        if (KZ.transPop) KZ.transPop(o.rect, o.word, { sentence: o.sentence });
+      });
+    })();
+    // laptop / mouse: ONE click or a double click on a word translates it (the old double-click selection did not always work)
+    (function () {
+      var md = null, lastW = "", lastT = 0;
+      stage.addEventListener("mousedown", function (e) { md = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; }, true);
+      stage.addEventListener("click", function (e) {
+        if (e.button !== 0 || !md) return; var d = md; md = null;
+        if (Math.abs(e.clientX - d.x) > 6 || Math.abs(e.clientY - d.y) > 6) return;
+        if (st.tool !== "none" || st.flag || st.lm || Date.now() < (st._gt || 0)) return;
+        if (e.target.closest && e.target.closest("[data-f],[data-lmx],button,input,select,textarea,a,.lb-tab,.lb-tools")) return;
+        var sel = window.getSelection && window.getSelection(); if (e.detail < 2 && sel && !sel.isCollapsed) return;
+        var o = wordAtTap(e.clientX, e.clientY); if (!o) return;
+        if (o.word === lastW && Date.now() - lastT < 900) return; lastW = o.word; lastT = Date.now();
         var old = o.host.parentNode.querySelector(".lb-wh"); if (old) old.remove();
         var hl = document.createElement("div"); hl.className = "lb-wh"; hl.style.cssText = "left:" + o.l + "px;top:" + o.t + "px;width:" + o.w + "px;height:" + o.h + "px"; o.host.parentNode.appendChild(hl); setTimeout(function () { hl.remove(); }, 3500);
         if (KZ.transPop) KZ.transPop(o.rect, o.word, { sentence: o.sentence });
