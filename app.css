@@ -450,3 +450,18 @@ body.lb-reading>#kzBell,body.lb-reading>#kzTodo,body.lb-reading>#kzPen,body.lb-r
 body.lb-reading>#kzPenCv{z-index:1140!important}
 body.lb-reading>#kzPenP,body.lb-reading>#kzPenSub,body.lb-reading>[id^="kz"][id$="P"]{z-index:1160!important}
 body.lb-reading>#kzbOv{z-index:1170!important}
+
+/* dash collapse */
+details.lvdet{margin:14px 0;border:2px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+details.lvdet>summary,details.wkdet>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}
+details.lvdet>summary::-webkit-details-marker,details.wkdet>summary::-webkit-details-marker{display:none}
+.lvsum{padding:12px 16px;background:linear-gradient(135deg,var(--navy,#0B1F44),var(--deep,#1d3f86));color:#fff}
+.lvsum .lvban-big{font-size:2rem;font-weight:900;color:var(--gold,#D4AF37);min-width:56px;text-align:center}
+.lvsum .lvt{display:grid;flex:1}.lvsum .lvt small,.wksum small{opacity:.75;font-weight:600}
+.chev{margin-inline-start:auto;transition:transform .2s;font-style:normal;font-size:1.2rem}
+details[open]>summary>.chev{transform:rotate(180deg)}
+.lvgoal{padding:10px 18px;border-bottom:1px solid var(--line);font-size:.95rem}.lvgoal p{margin:0 0 4px;font-weight:700}.lvgoal ul{margin:0;padding-inline-start:20px}
+details.wkdet{margin:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.wksum{padding:10px 14px}
+details.wkdet>.lgrid{padding:6px 12px 12px}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
