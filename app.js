@@ -108,6 +108,13 @@
       '<button class="btn btn-ghost sm" id="lookBtn" type="button" title="مظهري" aria-label="مظهري" style="color:var(--cream)">🎨</button>' + '<span class="who">' + esc(prof ? prof.full_name : "") + '</span><button class="btn btn-ghost sm" id="logoutBtn" type="button" style="color:var(--cream)">خروج</button></nav></div>';
     var el = document.getElementById("appHeader");
     if (el) el.innerHTML = h;
+    if (isT && el) { try {
+      var pv = document.createElement("style"); pv.textContent = "body:not(.kz-priv-show) #appHeader .who,body:not(.kz-priv-show) #appHeader a[href='account.html']{display:none!important}#kzPriv{opacity:.55;padding:2px 8px}"; document.head.appendChild(pv);
+      var pb = document.createElement("button"); pb.type = "button"; pb.id = "kzPriv"; pb.className = "btn btn-ghost sm"; pb.style.color = "var(--cream)"; pb.title = "إظهار / إخفاء الاسم والأمان"; pb.textContent = "•";
+      var nv = el.querySelector("nav.links"); if (nv) nv.insertBefore(pb, nv.querySelector(".who"));
+      if (sessionStorage.getItem("kz-priv") === "1") document.body.classList.add("kz-priv-show");
+      pb.addEventListener("click", function () { var on = document.body.classList.toggle("kz-priv-show"); try { sessionStorage.setItem("kz-priv", on ? "1" : "0"); } catch (e) {} });
+    } catch (e) {} }
     try { KZ.mountBoardButton(); KZ.mountRecorderButton(); KZ.mountBellButton(); } catch (e) {} try { KZ.mountTodoButton && KZ.mountTodoButton(); } catch (e) {} try { KZ.mountPenButton && KZ.mountPenButton(); } catch (e) {} try { KZ.mountTimerButton && KZ.mountTimerButton(); } catch (e) {}
     try { KZ.startSelectSearch(); } catch (e) {}
     if (isT) { try { sb.from("name_requests").select("id", { count: "exact", head: true }).eq("status", "pending").then(function (r) { var n = r && r.count; var l = document.querySelector('#appHeader a[href="account.html"]'); if (n && l) l.insertAdjacentHTML("beforeend", ' <span style="background:#c62828;color:#fff;border-radius:20px;padding:0 8px;font-weight:800">' + n + "</span>"); }); } catch (e) {} }

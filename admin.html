@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxq583z2">
-<link rel="stylesheet" href="app.css?v=mxq583z2">
+<link rel="stylesheet" href="site.css?v=mxqar511">
+<link rel="stylesheet" href="app.css?v=mxqar511">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxq583z2"></script>
-<script src="portal-i18n.js?v=mxq583z2"></script>
-<script src="i18n.js?v=mxq583z2"></script>
+<script src="app.js?v=mxqar511"></script>
+<script src="portal-i18n.js?v=mxqar511"></script>
+<script src="i18n.js?v=mxqar511"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2349,6 +2349,9 @@
       no_story: ["🔁", "لم يكرّر القصة", "كرّر القصة وظلّلها يومياً، فهي أسرع طريق لتحسين النطق والطلاقة."],
       pay: ["💳", "الدفع", "انتهت فترة اشتراكك أو تأجيلك، لتستمر في الحصص أتمم الدفع من صفحة «الدفع»."]
     };
+    var TPL0 = { intro: "السلام عليكم {name}،", outro: "مع التحية، إدارة أكاديمية كمزا." };
+    var TPL = {}; try { TPL = JSON.parse(((await sb.from("teacher_settings").select("value").eq("key", "followup_tpl").maybeSingle()).data || {}).value || "{}") || {}; } catch (e) { TPL = {}; }
+    Object.keys(TPL.kinds || {}).forEach(function (k) { if (KIND[k] && TPL.kinds[k]) KIND[k][2] = TPL.kinds[k]; });
     var rows = (await sb.rpc("teacher_followups")).data || [];
     var cfg = (await sb.from("followup_settings").select("*").eq("id", 1).maybeSingle()).data || {};
     var phones = {}; var ids = rows.map(function (r) { return r.user_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
@@ -2357,7 +2360,9 @@
     var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.sev - a.sev || b.items.length - a.items.length; });
     var cnt = {}; rows.forEach(function (r) { cnt[r.kind] = (cnt[r.kind] || 0) + 1; });
     var fKind = "", fLv = "";
-    function msgFor(s) { var f = s.name.split(/\s+/)[0]; return "أهلاً " + f + " 🌷\n" + (s.items.length > 1 ? "لاحظت التالي:\n" + s.items.map(function (i) { return "• " + KIND[i.kind][2]; }).join("\n") : KIND[s.items[0].kind][2]) + "\nأنا بجانبك، وإن احتجت أي مساعدة راسلني 🤍"; }
+    function msgFor(s) { var f = s.name.split(/\s+/)[0]; var intro = (TPL.intro != null && TPL.intro !== "" ? TPL.intro : TPL0.intro).split("{name}").join(f), outro = TPL.outro != null && TPL.outro !== "" ? TPL.outro : TPL0.outro; return intro + "\n" + (s.items.length > 1 ? s.items.map(function (i) { return "• " + KIND[i.kind][2]; }).join("\n") : KIND[s.items[0].kind][2]) + "\n" + outro; }
+    var KIND0 = {}; Object.keys(KIND).forEach(function (k) { KIND0[k] = KIND[k][2]; });
+    function tplTile() { return '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">✏️ نصوص رسائل المتابعة (عدّلها كما تحب)</h3><p class="muted" style="margin:0 0 8px">كل رسالة تتكوّن من: المقدمة + نص كل حالة + الخاتمة. اكتب {name} ليُستبدل باسم الطالب الأول. التغيير يطبَّق على كل الرسائل الجديدة، ويمكنك تعديل أي رسالة قبل إرسالها.</p><label>المقدمة<textarea rows="2" id="tpIntro" style="width:100%">' + esc(TPL.intro != null && TPL.intro !== "" ? TPL.intro : TPL0.intro) + '</textarea></label>' + Object.keys(KIND).map(function (k) { return '<label>' + KIND[k][0] + " " + KIND[k][1] + '<textarea rows="2" data-tk="' + k + '" style="width:100%">' + esc(KIND[k][2]) + '</textarea></label>'; }).join("") + '<label>الخاتمة<textarea rows="2" id="tpOutro" style="width:100%">' + esc(TPL.outro != null && TPL.outro !== "" ? TPL.outro : TPL0.outro) + '</textarea></label><div class="btns" style="margin-top:8px"><button class="btn btn-primary sm" id="tpSave" type="button">حفظ النصوص</button><button class="btn btn-ghost sm" id="tpReset" type="button">↩ الرجوع للنص الافتراضي</button></div></div>'; }
     function setF(k, v) { return '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">⚙️ حدود التنبيه (عدّلها كما تحب)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">' + [
       ["absent_n", "غياب في 30 يوماً (مرات)"], ["late_n", "تأخر في 30 يوماً (مرات)"], ["hw_missing_n", "واجبات ناقصة (عدد)"], ["low_score", "أقل درجة مقبولة (0.6 = 60%)"], ["drop_points", "تراجع يُعتبر خطراً (0.2 = 20%)"], ["inactive_days", "أيام بلا دخول"], ["min_minutes_week", "أقل دقائق في الأسبوع"], ["cards_due_n", "كلمات متراكمة (عدد)"], ["no_story_days", "أيام بلا تكرار قصة"]
     ].map(function (x) { return '<label>' + x[1] + '<input type="number" step="any" data-cf="' + x[0] + '" value="' + (cfg[x[0]] != null ? cfg[x[0]] : "") + '"></label>'; }).join("") + '</div><div class="btns" style="margin-top:8px"><button class="btn btn-primary sm" id="fuSave" type="button">حفظ الحدود</button></div></div>'; }
@@ -2373,7 +2378,7 @@
           '<ul style="margin:6px 0;padding-inline-start:18px">' + s.items.map(function (i) { return "<li>" + esc(i.detail) + "</li>"; }).join("") + '</ul>' +
           '<textarea rows="4" data-fm="' + s.id + '" style="width:100%">' + esc(msgFor(s)) + '</textarea><div class="btns" style="margin-top:6px"><button class="btn btn-primary sm" data-fs="' + s.id + '" type="button">✉️ أرسل في الموقع</button>' + (phones[s.id] ? '<button class="btn btn-ghost sm" data-fw="' + s.id + '" type="button">📲 واتساب</button>' : "") + '<button class="btn btn-ghost sm" data-fz="' + s.id + '" type="button">✔ تمت المتابعة (أخفِه 3 أيام)</button></div></div>';
       }).join("") : '<div class="tile" style="margin-top:12px"><p style="margin:0">🎉 لا أحد يحتاج متابعة الآن' + (fKind || fLv ? " بهذا الفلتر" : "") + '.</p></div>';
-      h += setF();
+      h += tplTile() + setF();
       view.innerHTML = h;
       view.querySelectorAll("[data-fk]").forEach(function (b) { b.onclick = function () { fKind = b.getAttribute("data-fk"); draw(); }; });
       view.querySelectorAll("[data-fl]").forEach(function (b) { b.onclick = function () { fLv = b.getAttribute("data-fl"); draw(); }; });
@@ -2383,6 +2388,8 @@
       view.querySelectorAll("[data-fw]").forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-fw"), t = view.querySelector('[data-fm="' + id + '"]').value; window.open("https://api.whatsapp.com/send?phone=" + phones[id] + "&text=" + encodeURIComponent(t), "_blank"); }; });
       view.querySelectorAll("[data-fz]").forEach(function (b) { b.onclick = function () { done(b.getAttribute("data-fz")); }; });
       var fa = $("fuAll"); if (fa) fa.onclick = async function () { if (!confirm("سيُرسل لكل طالب نصّه الجاهز كما هو الآن (" + vis.length + " طالباً). متابعة؟")) return; fa.disabled = true; var bad = 0; for (var i = 0; i < vis.length; i++) { var s = vis[i], ta = view.querySelector('[data-fm="' + s.id + '"]'); var r = await send(s.id, (ta ? ta.value : msgFor(s)).trim()); if (r.error) bad++; else await sb.rpc("followup_snooze_set", { p_user: s.id, p_kind: "all", p_days: 3 }); } KZ.toast(bad ? "أُرسلت مع " + bad + " أخطاء." : "أُرسلت للجميع ✅", !!bad); VIEWS.followup(); };
+      $("tpSave").onclick = async function () { var kinds = {}; view.querySelectorAll("[data-tk]").forEach(function (t) { var k = t.getAttribute("data-tk"); if (t.value.trim() && t.value.trim() !== KIND0[k]) kinds[k] = t.value.trim(); }); var o = { intro: $("tpIntro").value.trim(), outro: $("tpOutro").value.trim(), kinds: kinds }; var r = await sb.from("teacher_settings").upsert({ key: "followup_tpl", value: JSON.stringify(o) }); KZ.toast(r.error ? "تعذّر الحفظ." : "حُفظت النصوص ✅", !!r.error); if (!r.error) VIEWS.followup(); };
+      $("tpReset").onclick = async function () { if (!confirm("الرجوع للنصوص الافتراضية؟")) return; var r = await sb.from("teacher_settings").delete().eq("key", "followup_tpl"); KZ.toast(r.error ? "تعذّر." : "رجعت للافتراضي ✅", !!r.error); if (!r.error) VIEWS.followup(); };
       $("fuSave").onclick = async function () { var o = {}; view.querySelectorAll("[data-cf]").forEach(function (i) { if (i.value !== "") o[i.getAttribute("data-cf")] = Number(i.value); }); var r = await sb.from("followup_settings").update(o).eq("id", 1); KZ.toast(r.error ? "تعذّر الحفظ." : "حُفظت الحدود ✅", !!r.error); if (!r.error) VIEWS.followup(); };
     }
     draw();
