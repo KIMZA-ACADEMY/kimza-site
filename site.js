@@ -461,3 +461,25 @@
   ready(function () { setTimeout(place, 700); });
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-lang],#langBtn,.lang-btn")) setTimeout(place, 350); });
 })();
+
+// ----- opinions page: every approved opinion (read only) -----
+(function () {
+  function go() {
+    var grid = document.getElementById("opGrid"), cfg = window.KIMZA_SUPABASE; if (!grid || !cfg) return;
+    var em = document.getElementById("opEmpty");
+    fetch(cfg.url + "/rest/v1/rpc/public_testimonials", { method: "POST", headers: { apikey: cfg.publishableKey, "Content-Type": "application/json" }, body: "{}" })
+      .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      .then(function (rows) {
+        if (!rows || !rows.length) { if (em) em.textContent = "لا توجد آراء منشورة بعد."; return; }
+        if (em) em.remove();
+        rows.forEach(function (x) {
+          var c = document.createElement("figure"); c.className = "voice";
+          var s = document.createElement("div"); s.className = "vstars"; s.setAttribute("aria-label", (x.rating || 5) + " / 5"); s.textContent = new Array((x.rating || 5) + 1).join("\u2605");
+          var q = document.createElement("blockquote"); q.textContent = x.body;
+          var n = document.createElement("figcaption"); n.textContent = "\u2014 " + x.display_name;
+          c.appendChild(s); c.appendChild(q); c.appendChild(n); grid.appendChild(c);
+        });
+      });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
