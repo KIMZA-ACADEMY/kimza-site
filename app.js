@@ -1751,6 +1751,7 @@
     if (name === "beep") { beep(880); return; }
     try { var a = new Audio(SND_BASE + name + ".mp3"); a.volume = Math.max(0, Math.min(1, vol == null ? sndCfg().vol : vol)); var p = a.play(); if (p && p.catch) p.catch(function () { beep(880); }); } catch (e) { beep(880); }
   }
+  KZ.sfxList = SNDS; KZ.playSfx = playSnd;
   function ring(isLast) {
     var c = sndCfg();
     if (isLast) { playSnd(c.last, c.vol); if (c.last === c.ring) setTimeout(function () { playSnd("applause", c.vol); }, 700); } // never sounds like the other rings
@@ -2828,7 +2829,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     close(); var o = document.getElementById("kzLk"); if (o) o.remove();
     var d = document.createElement("div"); d.id = "kzTr"; d.setAttribute("role", "dialog");
     d.style.cssText = "position:fixed;z-index:10000;width:max-content;max-width:min(calc(400px * var(--kz-fs,1)),calc(100vw - 16px));background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 12px;font-size:.95rem";
-    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>' +
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong dir="ltr" style="font-size:1.02rem">' + KZ.esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</strong><span><button type="button" id="kzTrC" aria-label="نسخ" title="نسخ النص" style="border:0;background:none;font-size:18px;cursor:pointer">📋</button><button type="button" id="kzTrQ" aria-label="اقرأ بسرعة" title="اقرأ هذا النص بالقراءة السريعة" style="border:0;background:none;font-size:18px;cursor:pointer;display:none">⚡</button><button type="button" id="kzTrA" aria-label="أضف للكلمات" title="أضف إلى كلماتي" style="border:0;background:none;font-size:18px;cursor:pointer">➕</button><button type="button" id="kzTrS" aria-label="نطق" style="border:0;background:none;font-size:20px;cursor:pointer">🔊</button><button type="button" id="kzTrX" aria-label="إغلاق" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></span></div><div id="kzTrB" class="muted" style="margin-top:6px;direction:rtl">جارٍ الترجمة…</div>' +
       (opts && opts.sentence && opts.sentence !== txt ? '<button type="button" id="kzTrSen" style="margin-top:8px;border:1px solid #D4AF37;background:none;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer">🔤 ترجم الجملة كاملة</button>' : "");
     d.style.touchAction = "manipulation"; d._t = Date.now(); document.body.appendChild(d); KZ.fitContrast(d);
     var sb2 = document.getElementById("kzTrSen"); if (sb2) sb2.onclick = function () { popT(rect, opts.sentence); };
@@ -2846,6 +2847,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     document.getElementById("kzTrC").onclick = function () { try { navigator.clipboard.writeText(txt).then(function () { KZ.toast("📋 تم نسخ النص"); }, function () { KZ.toast("تعذر النسخ", true); }); } catch (e) { KZ.toast("تعذر النسخ", true); } };
     document.getElementById("kzTrA").onclick = function () { if (KZ.openAddWord) KZ.openAddWord({ en: txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""), ar: trAr }); };
     document.getElementById("kzTrS").onclick = function () { KZ.speak ? KZ.speak(txt) : 0; };
+    var qb = document.getElementById("kzTrQ"); if (qb && txt.split(/\s+/).length >= 6 && KZ.openSpeedReader) { qb.style.display = ""; qb.onclick = function () { var full = txt; try { var sl = String(window.getSelection() || "").trim(); if (sl.length >= txt.length) full = sl; } catch (e) {} close(); KZ.openSpeedReader(full); }; }
     if (KZ.speak) KZ.speak(txt);
     var single = /^[A-Za-z][A-Za-z'’-]{0,30}$/.test(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""));
     var p = single && KZ.wordLookup ? KZ.wordLookup(txt.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")).then(function (o) { return o && o.ar; }) : (KZ.translateAr ? KZ.translateAr(txt) : Promise.resolve(""));
@@ -3364,12 +3366,14 @@ document.addEventListener("pointerdown", function (e) {
   function detectAr(t) { var a = (t.match(/[\u0600-\u06FF]/g) || []).length, l = (t.match(/[A-Za-z]/g) || []).length; return a > l; }
   var P = null, closeFn = null, miniFn = null;
 
-  KZ.openSpeedReader = function () {
-    if (P && document.body.contains(P)) { if (P.style.display === "none") { P._restore(); } else { miniFn(); } return; }
+  KZ.openSpeedReader = function (pre) {
+    if (P && document.body.contains(P)) { if (pre && P._load) { P._load(pre); if (P.style.display === "none") P._restore(); return; } if (P.style.display === "none") { P._restore(); } else { miniFn(); } return; }
     var c = cfgGet(), isAr = false, words = [], pos = 0, timer = null, playing = false, mode = "setup", curText = "", full = false, rampN = 0, ticks = 0;
     var p = document.createElement("div"); p.id = "kzSrP"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "القراءة السريعة"); p.dir = "rtl"; P = p;
     var W = Math.min(640, innerWidth - 16);
-    function normalStyle() { p.style.cssText = "position:fixed;z-index:100002;left:" + Math.max(8, (innerWidth - W) / 2) + "px;top:64px;width:" + W + "px;max-height:calc(100vh - 80px);min-width:300px;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.45);overflow:hidden;resize:both"; }
+    function geo() { try { return JSON.parse(localStorage.getItem("kz-sr-geo") || "null"); } catch (e) { return null; } }
+    function saveGeo() { if (full || p.style.display === "none") return; var r = p.getBoundingClientRect(); try { localStorage.setItem("kz-sr-geo", JSON.stringify({ l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: p.style.height ? Math.round(r.height) : 0 })); } catch (e) {} }
+    function normalStyle() { p.style.cssText = "position:fixed;z-index:100002;left:" + Math.max(8, (innerWidth - W) / 2) + "px;top:64px;width:" + W + "px;max-height:calc(100vh - 80px);min-width:300px;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.45);overflow:hidden;resize:both"; var g = geo(); if (g && g.w >= 300) { p.style.width = Math.min(g.w, innerWidth - 8) + "px"; p.style.left = Math.max(0, Math.min(innerWidth - 120, g.l)) + "px"; p.style.top = Math.max(0, Math.min(innerHeight - 60, g.t)) + "px"; if (g.h >= 200) p.style.height = Math.min(g.h, innerHeight - 8) + "px"; } }
     normalStyle(); document.body.appendChild(p);
     function box() { return p.querySelector("#srBody"); }
     function q(s) { return box().querySelector(s); }
@@ -3393,7 +3397,8 @@ document.addEventListener("pointerdown", function (e) {
       var hd = p.querySelector("#srHd"), dr = null;
       hd.addEventListener("pointerdown", function (e) { if (full || e.target.closest("button")) return; var r = p.getBoundingClientRect(); dr = { dx: e.clientX - r.left, dy: e.clientY - r.top }; try { hd.setPointerCapture(e.pointerId); } catch (x) {} });
       hd.addEventListener("pointermove", function (e) { if (!dr) return; p.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - dr.dx)) + "px"; p.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - dr.dy)) + "px"; });
-      hd.addEventListener("pointerup", function () { dr = null; });
+      hd.addEventListener("pointerup", function () { dr = null; saveGeo(); });
+      try { var ro = new ResizeObserver(function () { clearTimeout(p._gt); p._gt = setTimeout(saveGeo, 300); }); ro.observe(p); } catch (e) {}
       hd.addEventListener("dblclick", function (e) { if (!e.target.closest("button")) setFull(!full); });
     }
     function stop() { playing = false; if (timer) { clearTimeout(timer); timer = null; } }
@@ -3402,13 +3407,14 @@ document.addEventListener("pointerdown", function (e) {
       if (on) { var s = document.createElement("span"); s.id = "kzSrBd"; s.textContent = words.length ? pct() + "%" : "•"; s.style.cssText = "position:absolute;bottom:-6px;right:-6px;background:#D4AF37;color:#0B1F44;border-radius:99px;font:700 10px/1 Tajawal,sans-serif;padding:3px 5px;border:1px solid #0B1F44"; b.appendChild(s); b.title = "القراءة السريعة - اضغط للرجوع لنصك"; }
     }
     function minimize() { var was = playing; stop(); save(); var pb = p.querySelector("#srPl"); if (pb && mode === "read" && was) pb.textContent = "▶ استمرار"; p.style.display = "none"; badge(true); }
+    p._load = function (t) { if (full) setFull(false); setup(String(t).slice(0, 200000)); };
     p._restore = function () { p.style.display = "flex"; badge(false); if (mode === "read") { try { show(); } catch (e) {} } };
     miniFn = minimize;
     function close() { stop(); save(); badge(false); document.removeEventListener("keydown", key, true); document.removeEventListener("pointerdown", outside, true); p.remove(); P = null; }
     closeFn = close;
     function outside(e) {
       if (!c.outside || full || !document.body.contains(p) || p.style.display === "none") return;
-      var t = e.target; if (!t || p.contains(t) || (t.closest && t.closest("#kzSrFab")) || inFixed(t)) return;
+      var t = e.target; if (!t || p.contains(t) || (t.closest && t.closest("#kzSrFab, [role=dialog], [id^=kz], .kz-modal, .look-box"))) return;
       minimize();
     }
     document.addEventListener("pointerdown", outside, true);
@@ -3540,7 +3546,7 @@ document.addEventListener("pointerdown", function (e) {
       if (e.key === " ") { e.preventDefault(); p._ctl.toggle(); } else if (e.key === (isAr ? "ArrowRight" : "ArrowLeft")) { e.preventDefault(); p._ctl.back(); } else if (e.key === (isAr ? "ArrowLeft" : "ArrowRight")) { e.preventDefault(); p._ctl.fw(); } else if (e.key === "ArrowUp") { e.preventDefault(); p._ctl.faster(); } else if (e.key === "ArrowDown") { e.preventDefault(); p._ctl.slower(); } else if (e.key === "+" || e.key === "=") { p._ctl.fz(6); } else if (e.key === "-") { p._ctl.fz(-6); }
     }
     document.addEventListener("keydown", key, true);
-    chrome(); setup("");
+    chrome(); setup(typeof pre === "string" ? pre : "");
   };
   KZ.mountSpeedButton = function () {
     if (document.getElementById("kzSrFab") || !document.body) return;
