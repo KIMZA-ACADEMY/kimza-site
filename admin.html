@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxqar511">
-<link rel="stylesheet" href="app.css?v=mxqar511">
+<link rel="stylesheet" href="site.css?v=mxqd1ryl">
+<link rel="stylesheet" href="app.css?v=mxqd1ryl">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxqar511"></script>
-<script src="portal-i18n.js?v=mxqar511"></script>
-<script src="i18n.js?v=mxqar511"></script>
+<script src="app.js?v=mxqd1ryl"></script>
+<script src="portal-i18n.js?v=mxqd1ryl"></script>
+<script src="i18n.js?v=mxqd1ryl"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -225,6 +225,7 @@
       '<div class="form"><div class="grid2"><div><label for="bwNote">🔎 الملاحظة تحتوي على</label><input id="bwNote" dir="auto" placeholder="مثال: تم الدفع"></div>' +
       '<div><label for="bwName">الاسم أو الرقم</label><input id="bwName" dir="auto"></div>' +
       '<div><label for="bwLv">المستوى</label><select id="bwLv" data-nosearch><option value="">كل المستويات</option>' + LEVELS.map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div>' +
+      '<div><label for="bwSt">حالة الطالب</label><select id="bwSt" data-nosearch><option value="active">✅ الطلاب المقبولون (النشطون)</option><option value="pending">🆕 كل الطلاب الجدد / الانتظار (حتى من راسلتهم سابقاً)</option><option value="notacc">⛔ كل غير المقبولين (جدد + موقوفون + مؤرشفون)</option><option value="all">👥 كل الطلاب بلا استثناء</option></select></div>' +
       '<div><label for="bwFl">فلتر ذكي</label><select id="bwFl" data-nosearch>' + FL.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("") + "</select></div>" +
       '<div><label for="bwPoll">الاستفتاء (لفلتر التصويت)</label><select id="bwPoll" data-nosearch>' + (polls.length ? polls.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + "</option>"; }).join("") : '<option value="">لا استفتاءات</option>') + "</select></div>" +
       '<div><label for="bwGr">المجموعة</label><select id="bwGr" data-nosearch><option value="">كل الطلاب</option>' + groups.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + "</option>"; }).join("") + "</select></div></div>" +
@@ -243,7 +244,7 @@
     function shown() {
       var nq = norm(G("bwNote").value.trim()), q = norm(G("bwName").value.trim()).replace(/^\+?967/, ""), lv = G("bwLv").value, gr = G("bwGr").value;
       return nm.list.filter(function (p) {
-        if (G("bwFl").value === "newpend" ? p.status !== "pending" : (p.status !== "active" && p.status !== "graduated")) return false;
+        var sv = G("bwSt").value, ok = G("bwFl").value === "newpend" ? p.status === "pending" : sv === "pending" ? p.status === "pending" : sv === "notacc" ? (p.status !== "active" && p.status !== "graduated") : sv === "all" ? true : (p.status === "active" || p.status === "graduated"); if (!ok) return false;
         if (lv && String(p.level) !== lv && (p.completed_levels || []).indexOf(lv) < 0) return false;
         if (gr && !(gm[gr] && gm[gr][p.id])) return false;
         if (q && norm((p.full_name || "") + " " + (p.username || "")).indexOf(q) < 0) return false;
@@ -262,7 +263,7 @@
       cnt(l);
     }
     function cnt(l) { l = l || shown(); G("bwCnt").textContent = "الظاهرون: " + l.length + " · المحدّدون: " + Object.keys(sel).length; }
-    ["bwNote", "bwName"].forEach(function (i) { G(i).addEventListener("input", draw); }); ["bwLv", "bwGr", "bwFl"].forEach(function (i) { G(i).addEventListener("change", draw); });
+    ["bwNote", "bwName"].forEach(function (i) { G(i).addEventListener("input", draw); }); ["bwLv", "bwGr", "bwFl", "bwSt"].forEach(function (i) { G(i).addEventListener("change", draw); });
     G("bwPoll").addEventListener("change", async function () { await loadFlags(Number(G("bwPoll").value) || null); draw(); });
     G("bwAll").addEventListener("click", function () { shown().forEach(function (p) { sel[p.id] = 1; }); draw(); });
     G("bwNone").addEventListener("click", function () { sel = {}; draw(); });
