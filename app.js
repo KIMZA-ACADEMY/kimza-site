@@ -3581,6 +3581,8 @@ document.addEventListener("pointerdown", function (e) {
       if (e.key === "f" || e.key === "F") { setFull(!full); e.preventDefault(); return; }
       if (e.key === "m" || e.key === "M") { minimize(); e.preventDefault(); return; }
       if (mode !== "read" || !p._ctl) return;
+      // while the speed reader is reading, its keys belong to it only (the book/Quran page behind must not turn pages)
+      if ([" ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "-", "=", "PageUp", "PageDown", "Home", "End"].indexOf(e.key) >= 0) { e.stopImmediatePropagation(); }
       if (e.key === " ") { e.preventDefault(); p._ctl.toggle(); } else if (e.key === (isAr ? "ArrowRight" : "ArrowLeft")) { e.preventDefault(); p._ctl.back(); } else if (e.key === (isAr ? "ArrowLeft" : "ArrowRight")) { e.preventDefault(); p._ctl.fw(); } else if (e.key === "ArrowUp") { e.preventDefault(); p._ctl.faster(); } else if (e.key === "ArrowDown") { e.preventDefault(); p._ctl.slower(); } else if (e.key === "+" || e.key === "=") { p._ctl.fz(6); } else if (e.key === "-") { p._ctl.fz(-6); }
     }
     document.addEventListener("keydown", key, true);
