@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxot300q">
+<link rel="stylesheet" href="site.css?v=mxpw0kkq">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -130,14 +130,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxot300q"></script>
+<script src="i18n.js?v=mxpw0kkq"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxot300q"></script>
-<script src="site.js?v=mxot300q"></script>
+<script src="site-config.js?v=mxpw0kkq"></script>
+<script src="site.js?v=mxpw0kkq"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxot300q"></script>
-<script src="placement-data.js?v=mxot300q"></script>
+<script src="speedtest.js?v=mxpw0kkq"></script>
+<script src="placement-data.js?v=mxpw0kkq"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -310,7 +310,15 @@
       : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 رقم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعد حصصك، ثم تخبرنا هل الوقت مناسب لك.\n4️⃣ إن كان مناسباً، تدفع لتحجز مقعدك خلال 24 ساعة من دخولك.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false; var hm = document.getElementById("ptHome"); if (hm) hm.hidden = false;
-    box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
+    box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div style="margin-top:14px;padding:14px;border:2px dashed var(--gold,#D4AF37);border-radius:14px;background:var(--surface,#fff);color:var(--text,#111);line-height:1.9"><b>' + (en ? "🎯 Think your level is different?" : "🎯 هل تشعر أن مستواك مختلف؟") + '</b><div style="margin:6px 0 10px">' + (en ? "The test is a quick first estimate. If you feel your level is higher, we give you other tests and move you up one level if you pass. If it feels too hard, we can move you down. If it is right, no problem." : "نتيجة الاختبار تقدير أولي سريع. إن شعرت أن مستواك أعلى بعد أن تراه داخل حسابك، نعطيك اختبارات أخرى ونرفعك درجة إن نجحت. وإن كان أصعب مما يناسبك ننزلك إلى مستوى أدنى. وإن كان هو مستواك فلا مشكلة.") + '</div><div id="ptLvB" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" type="button" data-pl="up">' + (en ? "⬆️ I want a test to move up" : "⬆️ أريد اختباراً لرفع مستواي") + '</button><button class="btn btn-ghost" type="button" data-pl="down">' + (en ? "⬇️ I want a lower level" : "⬇️ أريد مستوى أدنى") + '</button></div><div id="ptLvM" style="margin-top:8px;font-weight:700"></div></div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
+    box.querySelectorAll("[data-pl]").forEach(function (b) {
+      b.onclick = async function () {
+        b.disabled = true; var m = document.getElementById("ptLvM"), ok = false;
+        try { var r = await sb.rpc("placement_level_request", { p_user: user, p_dir: b.getAttribute("data-pl") }); ok = !!(r && r.data); } catch (e) {}
+        if (ok) { document.getElementById("ptLvB").hidden = true; m.textContent = en ? "✅ Your request reached the teacher. Log in and we will arrange the right test." : "✅ وصل طلبك إلى المعلم. سجّل دخولك وسنرتّب لك الاختبار المناسب."; }
+        else { b.disabled = false; m.textContent = en ? "Could not send. Please log in and use the same option from your account." : "تعذّر الإرسال الآن. سجّل دخولك واختر نفس الخيار من صفحتك."; }
+      };
+    });
     var cp = document.getElementById("ptCopy");
     if (cp) cp.onclick = function () {
       var t = (en ? "KIMZA Academy\nUser number: " : "أكاديمية كيمزا\nرقم المستخدم: ") + user + (en ? "\nTemporary password: " : "\nكلمة المرور المؤقتة: ") + "Kimza2026Demo";

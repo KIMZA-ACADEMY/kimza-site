@@ -75,6 +75,7 @@
         PEND_KEYS.forEach(function (k) { KZ.features[k] = false; });
         ["p_messages", "p_payments", "p_quran"].forEach(function (k) { KZ.features[k] = true; });
         KZ.pendingOnly = true;
+        try { var tgr = await sb.from("test_grants").select("test_id").eq("user_id", session.user.id).limit(1); if (tgr.data && tgr.data.length) KZ.features.tests = true; } catch (e) {}
       }
     } catch (e) {}
     if (prof.role === "student") {
