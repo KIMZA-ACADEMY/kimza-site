@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxq1x4to">
-<link rel="stylesheet" href="app.css?v=mxq1x4to">
+<link rel="stylesheet" href="site.css?v=mxq3vask">
+<link rel="stylesheet" href="app.css?v=mxq3vask">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxq1x4to"></script>
-<script src="portal-i18n.js?v=mxq1x4to"></script>
-<script src="i18n.js?v=mxq1x4to"></script>
+<script src="app.js?v=mxq3vask"></script>
+<script src="portal-i18n.js?v=mxq3vask"></script>
+<script src="i18n.js?v=mxq3vask"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -141,6 +141,7 @@
     if (r.error) { KZ.toast("تعذر التحميل: " + r.error.message, true); return; }
     var all = r.data || [], sel = {};
     var STL = { active: "نشط", pending: "طلب انضمام", stopped: "مؤرشف" };
+    var fmt = function (d) { if (!d) return "—"; var x = new Date(d); return x.toLocaleString("ar-EG", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true }); };
     var ago = function (d) { if (!d) return "لم يدخل أبداً"; var n = Math.floor((Date.now() - new Date(d)) / 86400000); return n < 1 ? "اليوم" : n === 1 ? "أمس" : "قبل " + n + " يوماً"; };
     var ov = document.createElement("div"); ov.id = "lgDlg";
     ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
@@ -157,15 +158,15 @@
       var f = G("lgF").value, s = G("lgS").value, now = Date.now();
       return all.filter(function (p) {
         if (s && p.status !== s) return false;
-        if (f === "never") return !p.last_sign_in_at;
+        if (f === "never") return !p.last_seen;
         if (f === "all") return true;
-        return !p.last_sign_in_at || (now - new Date(p.last_sign_in_at)) / 86400000 >= +f;
+        return !p.last_seen || (now - new Date(p.last_seen)) / 86400000 >= +f;
       });
     }
     function chosen() { return list().filter(function (p) { return sel[p.id]; }); }
     function draw() {
       var l = list();
-      G("lgL").innerHTML = l.length ? '<div class="tablewrap"><table class="t"><thead><tr><th></th><th>الاسم</th><th>المستخدم</th><th>المستوى</th><th>الحالة</th><th>أُنشئ الحساب</th><th>آخر دخول</th></tr></thead><tbody>' + l.map(function (p) {
+      G("lgL").innerHTML = l.length ? '<div class="tablewrap"><table class="t"><thead><tr><th></th><th>الاسم</th><th>المستخدم</th><th>المستوى</th><th>الحالة</th><th>أُنشئ الحساب</th><th>اختبار المستوى</th><th>آخر نشاط (بتوقيت مكة)</th><th>الوقت في الموقع</th></tr></thead><tbody>' + l.map(function (p) {
         return '<tr><td><input type="checkbox" data-lg="' + p.id + '"' + (sel[p.id] ? " checked" : "") + ' aria-label="اختيار"></td><td>' + esc(p.full_name) + '</td><td class="en">' + esc(p.username || "") + "</td><td>" + esc(p.level || "") + "</td><td>" + (STL[p.status] || esc(p.status || "")) + "</td><td>" + esc(KZ.fmtDate(p.created_at)) + '</td><td><span class="badge' + (p.last_sign_in_at ? "" : " bad") + '">' + ago(p.last_sign_in_at) + "</span></td></tr>";
       }).join("") + "</tbody></table></div>" : '<p class="muted">لا أحد هنا 👍</p>';
       G("lgN").textContent = "المعروض: " + l.length + " · المحدّد: " + chosen().length;
@@ -185,7 +186,7 @@
     };
     G("lgDel").onclick = async function () {
       var q = chosen(); if (!q.length) { KZ.toast("اختر طالباً أولاً."); return; }
-      var used = q.filter(function (p) { return p.last_sign_in_at; }).length;
+      var used = q.filter(function (p) { return p.last_seen; }).length;
       var t = prompt("سيُحذف " + q.length + " حساباً نهائياً" + (used ? " (منهم " + used + " دخلوا الموقع من قبل وستضيع بياناتهم)" : "") + ". لا يمكن التراجع.\nللتأكيد اكتب كلمة: حذف");
       if ((t || "").trim() !== "حذف") { KZ.toast("لم يُحذف شيء."); return; }
       this.disabled = true; var ok = 0, bad = 0;

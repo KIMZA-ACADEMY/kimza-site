@@ -707,7 +707,7 @@
     if (f === "lesson") { var m = /[?&]id=([^&]+)/.exec(location.search); if (m) return "lesson:" + decodeURIComponent(m[1]); }
     return f;
   };
-  KZ.logAct = function (kind, lesson, n) { try { if (KZ.profile && KZ.profile.role === "student") sb.rpc("log_activity", { p_kind: kind, p_lesson: lesson || "", p_n: n || 1 }); } catch (e) {} };
+  KZ.logAct = function (kind, lesson, n) { try { if (KZ.profile && KZ.profile.role === "student") sb.rpc("log_activity", { p_kind: kind, p_lesson: lesson || "", p_n: n || 1 }).then(function () {}, function () {}); } catch (e) {} };
   // Notifications: nav badges, page-title counter and (when allowed) system notifications. Polls every 40 s.
   KZ.notifyStart = function () {
     if (KZ._notif) return; KZ._notif = true;
@@ -806,12 +806,12 @@
   };
   KZ.track = function () {
     if (KZ._tracking) return; KZ._tracking = true;
-    try { sb.rpc("track_time", { p_seconds: 0 }); } catch (e) {}
+    try { sb.rpc("track_time", { p_seconds: 0 }).then(function () {}, function () {}); } catch (e) {}
     var lastAct = Date.now();
     ["mousemove", "keydown", "touchstart", "scroll", "click"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
     setInterval(function () {
-      if (document.visibilityState === "visible" && Date.now() - lastAct >= 120000) { try { sb.rpc("track_time", { p_seconds: 0 }); } catch (e) {} }
-      if (document.visibilityState === "visible" && Date.now() - lastAct < 120000) { try { sb.rpc("track_time", { p_seconds: 30 }); sb.rpc("track_page", { p_page: KZ.pageKey(), p_seconds: 30 }); } catch (e) {} }
+      if (document.visibilityState === "visible" && Date.now() - lastAct >= 120000) { try { sb.rpc("track_time", { p_seconds: 0 }).then(function () {}, function () {}); } catch (e) {} }
+      if (document.visibilityState === "visible" && Date.now() - lastAct < 120000) { try { sb.rpc("track_time", { p_seconds: 30 }).then(function () {}, function () {}); sb.rpc("track_page", { p_page: KZ.pageKey(), p_seconds: 30 }).then(function () {}, function () {}); } catch (e) {} }
     }, 30000);
   };
   // Any picture (jpg, png, webp, gif, heic on Safari) is resized and saved as a light JPEG, so uploads do not fail on size or type

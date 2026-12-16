@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxgh0twu">
-<link rel="stylesheet" href="app.css?v=mxgh0twu">
+<link rel="stylesheet" href="site.css?v=mxq3vask">
+<link rel="stylesheet" href="app.css?v=mxq3vask">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxgh0twu"></script>
-<script src="portal-i18n.js?v=mxgh0twu"></script>
+<script src="app.js?v=mxq3vask"></script>
+<script src="portal-i18n.js?v=mxq3vask"></script>
 
 <script>
 (async function () {
@@ -380,7 +380,7 @@
     document.getElementById("prB").onclick = prFinish;
     app.querySelectorAll("[data-j]").forEach(function (b) { b.onclick = function () { PR.i = +b.getAttribute("data-j"); prQuestion(); }; });
     app.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { KZ.speak(b.getAttribute("data-say")); }; });
-    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { prSet(PR.i, 1); PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: l.id, p_n: 1 }); } catch (e) {} } prNext(); };
+    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { prSet(PR.i, 1); PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: l.id, p_n: 1 }).then(function () {}, function () {}); } catch (e) {} } prNext(); };
   }
   function prHead() {
     var n = PR.items.length;
@@ -418,7 +418,7 @@
     document.getElementById("pxListen").onclick = function () { KZ.speak(text); };
     document.getElementById("pxRules").onclick = function () { var b = document.getElementById("pxRulesBox"); b.hidden = !b.hidden; };
     app.querySelectorAll(".px-s").forEach(function (sp) { sp.onclick = function () { if (String(window.getSelection && window.getSelection()).trim()) return; var a = e.s[+sp.getAttribute("data-i")]; if (KZ.transPop) KZ.transPop(sp.getBoundingClientRect(), a[0]); var r = (pr.rules || []).filter(function (x) { return x[0] === a[2]; })[0] || DRULES[a[2]], box = document.getElementById("pxSel"); box.hidden = false; box.innerHTML = "<strong>" + (PCODE[a[1]] || "") + '</strong> <span dir="ltr">' + esc(a[0]) + "</span>" + (r ? ruleCard(r) : '<p class="muted" style="margin:4px 0 0">جملة عادية: تأكد فقط من الحرف الكبير والنقطة.</p>'); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }; });
-    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { prSet(PR.i, 1); PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: 1 }); } catch (x) {} } prNext(); };
+    document.getElementById("prNx").onclick = function () { if (!PR.done[PR.i]) { prSet(PR.i, 1); PR.pts += 1; try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: 1 }).then(function () {}, function () {}); } catch (x) {} } prNext(); };
   }
   function prTask3(q) {
     var pr = q.pr, t = pr.task, wr = S.course === "writing", rec = null, recUrl = "", ch = [];
@@ -454,7 +454,7 @@
           '<div class="infobox">✅ <strong>هل استخدمتَ هذه التعبيرات؟ ضع علامة:</strong><ul style="list-style:none;padding:0;margin:6px 0 0" dir="ltr">' + t.use.map(function (u, i) { return '<li><label><input type="checkbox" data-u="' + i + '"> ' + esc(u[0]) + ' <span class="muted" dir="rtl">— ' + esc(u[1]) + "</span></label></li>"; }).join("") + '</ul><div id="prUC" class="muted"></div></div>' + idealHtml + "</div>";
         PR.notes.push("تدرّبتَ على: " + pr.theme);
       }
-      PR.pts += pts; prSet(PR.i, okT ? 1 : 0); try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: pts }); } catch (e) {}
+      PR.pts += pts; prSet(PR.i, okT ? 1 : 0); try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: q.l.id, p_n: pts }).then(function () {}, function () {}); } catch (e) {}
       var last = PR.i + 1 >= PR.items.length, box = document.getElementById("prRes");
       box.innerHTML = out + '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="prNx" type="button">' + (last ? "🏁 النتيجة" : "التالي ›") + "</button></div>";
       box.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { KZ.speak(b.getAttribute("data-say")); }; });
@@ -515,7 +515,7 @@
       clearInterval(tmr); this.disabled = true; document.getElementById("prSkip").style.display = "none";
       var res = prCompare(q, inp ? inp.value.trim() : "", { topic: topic, recorded: recorded, app: app, url: recUrl });
       PR.pts += res.pts; if (res.auto) { PR.auto++; if (res.ok) PR.ok++; } if (res.take) PR.notes.push(res.take);
-      try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: l.id, p_n: res.pts }); } catch (e) {}
+      try { sb.rpc("log_activity", { p_kind: "practice", p_lesson: l.id, p_n: res.pts }).then(function () {}, function () {}); } catch (e) {}
       var last = PR.i + 1 >= PR.items.length || PR.timeUp;
       document.getElementById("prRes").innerHTML = res.html + '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="prNx" type="button">' + (last ? "🏁 النتيجة" : "السؤال التالي ›") + "</button></div>";
       prSet(PR.i, res.auto ? (res.ok ? 1 : 0) : 1);
