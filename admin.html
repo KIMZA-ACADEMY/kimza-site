@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxs1bp9n">
-<link rel="stylesheet" href="app.css?v=mxs1bp9n">
+<link rel="stylesheet" href="site.css?v=mxs20ehh">
+<link rel="stylesheet" href="app.css?v=mxs20ehh">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxs1bp9n"></script>
-<script src="portal-i18n.js?v=mxs1bp9n"></script>
-<script src="i18n.js?v=mxs1bp9n"></script>
+<script src="app.js?v=mxs20ehh"></script>
+<script src="portal-i18n.js?v=mxs20ehh"></script>
+<script src="i18n.js?v=mxs20ehh"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -35,14 +35,14 @@
   KZ.shell("admin");
   var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app");
   var LEVELS = ["A1", "A2", "B1", "B2", "C1"];
-  var TABS = [["students", "الطلاب"], ["lessons", "الدروس"], ["tests", "الاختبارات"], ["results", "النتائج"], ["attendance", "الحضور"], ["payments", "المدفوعات"], ["applications", "الطلبات"], ["speaking", "المحادثة"], ["certs", "الشهادات"], ["news", "الإعلانات"], ["follow", "متابعة الطلاب"], ["fluency", "الطلاقة والجهد"], ["groups", "مجموعات الطلاب"], ["ideas", "اقتراحات وتصويتات"], ["tasks", "مهام الطلاب"], ["messages", "الرسائل"], ["themes", "الألوان والثيمات"], ["lsearch", "بحث الدروس"], ["designer", "تصميم الموقع"], ["texts", "النصوص"], ["courses", "الدورات والإعلانات"], ["features", "الميزات"], ["settings", "المستويات"]];
+  var TABS = [["students", "الطلاب"], ["batches", "📦 الباتشات"], ["lessons", "الدروس"], ["tests", "الاختبارات"], ["results", "النتائج"], ["attendance", "الحضور"], ["payments", "المدفوعات"], ["applications", "الطلبات"], ["speaking", "المحادثة"], ["certs", "الشهادات"], ["news", "الإعلانات"], ["follow", "متابعة الطلاب"], ["fluency", "الطلاقة والجهد"], ["groups", "مجموعات الطلاب"], ["ideas", "اقتراحات وتصويتات"], ["tasks", "مهام الطلاب"], ["messages", "الرسائل"], ["themes", "الألوان والثيمات"], ["lsearch", "بحث الدروس"], ["designer", "تصميم الموقع"], ["texts", "النصوص"], ["courses", "الدورات والإعلانات"], ["features", "الميزات"], ["settings", "المستويات"]];
   var KIND = { weekly: "أسبوعي", monthly: "شهري", final: "نهاية المستوى", transfer: "انتقال مستوى" };
   var ST = { active: "نشط", paused: "متوقف مؤقتاً", graduated: "خريج", stopped: "مؤرشف (تقدّمه محفوظ)", pending: "بانتظار القبول" };
   var AT = { present: "حاضر", absent: "غائب", late: "متأخر", excused: "بعذر" };
   var pendingPrefill = null;
   // ----- assistant teachers (staff): which tabs they may open -----
   var IS_OWNER = prof.role === "teacher", STAFF = KZ.staff || { perms: [], levels: [] };
-  var TABPERM = { students: "students_view", followup: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", grades: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups", tests: ["tests_view", "tests_edit", "tests_open"] };
+  var TABPERM = { students: "students_view", followup: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", grades: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups", batches: "groups", tests: ["tests_view", "tests_edit", "tests_open"] };
   var CAN_TV = IS_OWNER || ["tests_view", "tests_edit"].some(function (p) { return STAFF.perms.indexOf(p) >= 0; }), CAN_TE = IS_OWNER || STAFF.perms.indexOf("tests_edit") >= 0;
   function canTab(k) { return IS_OWNER || (TABPERM[k] && [].concat(TABPERM[k]).some(function (p) { return STAFF.perms.indexOf(p) >= 0; })); }
 
@@ -78,7 +78,7 @@
 
   // ----- shell: 6 groups, each with its own tabs -----
   var GROUPS = [
-    ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
+    ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "batches", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "disputes", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments", "refunds"]],
@@ -1656,20 +1656,28 @@
 
   // ================= Student groups =================
   var grpOpen = null, grpQ = "", grpSel = {}, grpLv = "A1";
-  VIEWS.groups = async function () {
+  var grpBatch = false;
+  function grpAgain() { return grpBatch ? VIEWS.batches() : grpAgain(); }
+  async function groupsView(batchMode) {
+    grpBatch = batchMode;
     var nm = await nameMap();
     var allL = (await sb.from("lessons").select("id,level,num,title").order("level").order("num").limit(1000)).data || [];
-    var groups = (await sb.from("student_groups").select("*").order("created_at")).data || [];
+    var groups = ((await sb.from("student_groups").select("*").order("created_at")).data || []).filter(function (g) { return batchMode ? g.batch_no != null : g.batch_no == null; });
+    if (batchMode) groups.sort(function (x, y) { return (x.level || "").localeCompare(y.level || "") || x.batch_no - y.batch_no; });
+    var staffAll = (await sb.from("profiles").select("id,full_name").eq("role", "staff")).data || [], spB = {};
+    ((await sb.from("staff_perms").select("user_id,batches")).data || []).forEach(function (x) { spB[x.user_id] = x.batches || []; });
     var GB = [["vote", "التصويت على مواعيد الحصص"]], blk = {};
     ((await sb.from("group_blocks").select("group_id,action")).data || []).forEach(function (b) { (blk[b.group_id] = blk[b.group_id] || {})[b.action] = 1; });
     var mem = (await sb.from("group_members").select("group_id,user_id")).data || [];
     var by = {}; mem.forEach(function (m) { (by[m.group_id] = by[m.group_id] || []).push(m.user_id); });
-    var h = '<h2>مجموعات الطلاب</h2><p class="muted">أنشئ مجموعة بأي اسم (مثل «حصة السبت» أو «المتفوقون»)، ثم أضف إليها طلاباً. بعدها تفتح لهم درساً دفعة واحدة، أو ترسل لهم إعلاناً، أو تعطيهم لوناً خاصاً من «الألوان والثيمات».</p>' +
-      '<form class="tile form" id="gNew" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:200px"><label for="gName">اسم المجموعة</label><input id="gName" maxlength="60" required></div><div><button class="btn btn-primary" type="submit">إنشاء المجموعة</button></div></form>';
-    if (!groups.length) h += '<p class="muted" style="margin-top:14px">لا توجد مجموعات بعد.</p>';
+    var nextNo = {}; LEVELS.forEach(function (l) { nextNo[l] = 1 + Math.max(0, ...groups.filter(function (g) { return g.level === l; }).map(function (g) { return g.batch_no; })); });
+    var h = batchMode ? '<h2>📦 الباتشات</h2><p class="muted">كل باتش يُدار كأنه مستوى مستقل بذاته: طلابه، والدروس المفتوحة له (تبدأ من الصفر)، وإعلاناته، وتصويته، والمعلم المسؤول عنه. لا يتأثر بباقي الباتشات حتى لو كانوا بالمستوى نفسه. لإعطاء معلم مساعد باتشاً معيّناً: «الإعدادات ثم المعلمون والصلاحيات ثم الصلاحيات».</p>' +
+      '<div class="tile form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label for="nbLv2">المستوى</label><select id="nbLv2" data-nosearch>' + opts(LEVELS, "A1") + '</select></div><div><button class="btn btn-primary" id="nbAdd2" type="button">➕ إنشاء باتش جديد</button></div></div>' : '<h2>مجموعات الطلاب</h2><p class="muted">أنشئ مجموعة بأي اسم (مثل «حصة السبت» أو «المتفوقون»)، ثم أضف إليها طلاباً. بعدها تفتح لهم درساً دفعة واحدة، أو ترسل لهم إعلاناً، أو تعطيهم لوناً خاصاً من «الألوان والثيمات».</p>' +
+      (batchMode ? "" : '<form class="tile form" id="gNew" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:200px"><label for="gName">اسم المجموعة</label><input id="gName" maxlength="60" required></div><div><button class="btn btn-primary" type="submit">إنشاء المجموعة</button></div></form>');
+    if (!groups.length) h += '<p class="muted" style="margin-top:14px">' + (batchMode ? "لا باتشات بعد. أنشئ أولها من الأعلى." : "لا توجد مجموعات بعد.") + "</p>";
     groups.forEach(function (g) {
       var ids = by[g.id] || [], open = grpOpen === g.id;
-      h += '<div class="tile" style="margin-top:12px"><div class="row" style="border:0;padding:0"><div><strong style="font-size:1.1rem">' + esc(g.name) + '</strong> <span class="badge">' + ids.length + ' طالب</span>' + GB.filter(function (a) { return (blk[g.id] || {})[a[0]]; }).map(function (a) { return ' <span class="badge bad">🚫 ' + esc(a[1]) + ' موقوف</span>'; }).join("") + '</div><div class="btns"><button class="btn btn-ghost sm" data-gopen="' + g.id + '" type="button">' + (open ? "طيّ" : "إدارة") + '</button> <button class="btn danger sm" data-gdel="' + g.id + '" type="button">حذف المجموعة</button></div></div>';
+      h += '<div class="tile" style="margin-top:12px"><div class="row" style="border:0;padding:0"><div><strong style="font-size:1.1rem">' + esc(g.name) + '</strong> <span class="badge">' + ids.length + ' طالب</span>' + (batchMode ? ' <span class="badge gold">👩‍🏫 ' + (staffAll.filter(function (t) { return (spB[t.id] || []).indexOf(g.id) >= 0; }).map(function (t) { return esc(t.full_name); }).join("، ") || "بلا معلم مسند") + "</span>" : "") + GB.filter(function (a) { return (blk[g.id] || {})[a[0]]; }).map(function (a) { return ' <span class="badge bad">🚫 ' + esc(a[1]) + ' موقوف</span>'; }).join("") + '</div><div class="btns"><button class="btn btn-ghost sm" data-gopen="' + g.id + '" type="button">' + (open ? "طيّ" : "إدارة") + '</button> <button class="btn danger sm" data-gdel="' + g.id + '" type="button">حذف المجموعة</button></div></div>';
       if (open) {
         h += '<h4 style="margin:14px 0 6px">القيود على المجموعة</h4><p class="muted" style="margin:0 0 6px">إيقاف إجراء عن كل أعضاء المجموعة حتى ترفع الإيقاف.</p><div class="btns">' + GB.map(function (a) { var on = (blk[g.id] || {})[a[0]]; return '<button type="button" class="btn ' + (on ? 'btn-primary' : 'danger') + ' sm" data-gblk="' + g.id + ':' + a[0] + ':' + (on ? 0 : 1) + '">' + (on ? '✅ رفع الإيقاف: ' : '🚫 إيقاف: ') + esc(a[1]) + '</button>'; }).join(' ') + '</div>' +
           '<h4 style="margin:14px 0 6px">الأعضاء</h4><div>' + (ids.length ? ids.map(function (u) { var p = nm.map[u]; return '<span class="badge" style="margin:2px">' + esc(p ? p.full_name : "؟") + ' <button type="button" data-grm="' + g.id + ":" + u + '" aria-label="إزالة" style="border:0;background:transparent;cursor:pointer;color:inherit">✕</button></span>'; }).join("") : '<span class="muted">لا أعضاء بعد.</span>') + '</div>' +
@@ -1681,24 +1689,25 @@
       h += "</div>";
     });
     view.innerHTML = h;
-    $("gNew").addEventListener("submit", async function (e) { e.preventDefault(); var r = await sb.from("student_groups").insert({ name: $("gName").value.trim() }); KZ.toast(r.error ? "تعذر الإنشاء." : "تم إنشاء المجموعة.", !!r.error); VIEWS.groups(); });
+    if ($("gNew")) $("gNew").addEventListener("submit", async function (e) { e.preventDefault(); var r = await sb.from("student_groups").insert({ name: $("gName").value.trim() }); KZ.toast(r.error ? "تعذر الإنشاء." : "تم إنشاء المجموعة.", !!r.error); grpAgain(); });
+    if ($("nbAdd2")) $("nbAdd2").addEventListener("click", async function () { var lv = $("nbLv2").value, n = nextNo[lv]; var r = await sb.from("student_groups").insert({ name: lv + " · باتش " + n, level: lv, batch_no: n }); KZ.toast(r.error ? "تعذر الإنشاء: " + r.error.message : "أُنشئ " + lv + " · باتش " + n, !!r.error); grpAgain(); });
     view.querySelectorAll("[data-gblk]").forEach(function (b) { b.addEventListener("click", async function () {
       var p = b.getAttribute("data-gblk").split(":"), gid = Number(p[0]), act = p[1], on = p[2] === "1", r;
       if (on && !confirm("إيقاف «" + (GB.find(function (a) { return a[0] === act; }) || [0, act])[1] + "» عن كل أعضاء هذه المجموعة؟")) return;
       r = on ? await sb.from("group_blocks").upsert({ group_id: gid, action: act }, { onConflict: "group_id,action" }) : await sb.from("group_blocks").delete().eq("group_id", gid).eq("action", act);
-      KZ.toast(r.error ? "تعذر التنفيذ." : (on ? "أُوقف عن المجموعة." : "رُفع الإيقاف."), !!r.error); VIEWS.groups(); }); });
-    view.querySelectorAll("[data-gopen]").forEach(function (b) { b.addEventListener("click", function () { var id = Number(b.getAttribute("data-gopen")); grpOpen = grpOpen === id ? null : id; VIEWS.groups(); }); });
-    view.querySelectorAll("[data-gdel]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("حذف هذه المجموعة؟ (لا يُحذف الطلاب)")) return; await sb.from("student_groups").delete().eq("id", Number(b.getAttribute("data-gdel"))); grpOpen = null; VIEWS.groups(); }); });
-    view.querySelectorAll("[data-grm]").forEach(function (b) { b.addEventListener("click", async function () { var p = b.getAttribute("data-grm").split(":"); await sb.from("group_members").delete().eq("group_id", Number(p[0])).eq("user_id", p[1]); VIEWS.groups(); }); });
+      KZ.toast(r.error ? "تعذر التنفيذ." : (on ? "أُوقف عن المجموعة." : "رُفع الإيقاف."), !!r.error); grpAgain(); }); });
+    view.querySelectorAll("[data-gopen]").forEach(function (b) { b.addEventListener("click", function () { var id = Number(b.getAttribute("data-gopen")); grpOpen = grpOpen === id ? null : id; grpAgain(); }); });
+    view.querySelectorAll("[data-gdel]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("حذف هذه المجموعة؟ (لا يُحذف الطلاب)")) return; await sb.from("student_groups").delete().eq("id", Number(b.getAttribute("data-gdel"))); grpOpen = null; grpAgain(); }); });
+    view.querySelectorAll("[data-grm]").forEach(function (b) { b.addEventListener("click", async function () { var p = b.getAttribute("data-grm").split(":"); await sb.from("group_members").delete().eq("group_id", Number(p[0])).eq("user_id", p[1]); grpAgain(); }); });
     view.querySelectorAll("[data-gadd]").forEach(function (b) { b.addEventListener("click", async function () {
       var gid = Number(b.getAttribute("data-gadd")), toks = $("gAdd").value.split(/[\s,،;\n]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean), rows = [], miss = [];
       toks.forEach(function (t) { var d = t.replace(/[^0-9]/g, ""); var p = nm.list.find(function (x) { var u = String(x.username || "").toLowerCase(); return u === t || (d && u === d) || (d.length >= 12 && u === d.slice(3)); }); if (p) rows.push({ group_id: gid, user_id: p.id }); else miss.push(t); });
       if (rows.length) { var r = await sb.from("group_members").upsert(rows, { onConflict: "group_id,user_id" }); if (r.error) { KZ.toast("تعذرت الإضافة.", true); return; } }
-      KZ.toast("أضفتُ " + rows.length + " طالباً" + (miss.length ? " · غير موجود: " + miss.join("، ") : ""), !!miss.length); VIEWS.groups(); }); });
+      KZ.toast("أضفتُ " + rows.length + " طالباً" + (miss.length ? " · غير موجود: " + miss.join("، ") : ""), !!miss.length); grpAgain(); }); });
     view.querySelectorAll("[data-gaddlv]").forEach(function (b) { b.addEventListener("click", async function () {
       var gid = Number(b.getAttribute("data-gaddlv")), rows = nm.list.filter(function (x) { return x.level === $("gLv").value; }).map(function (x) { return { group_id: gid, user_id: x.id }; });
       if (!rows.length) { KZ.toast("لا طلاب في هذا المستوى.", true); return; }
-      var r = await sb.from("group_members").upsert(rows, { onConflict: "group_id,user_id" }); KZ.toast(r.error ? "تعذرت الإضافة." : "أضفتُ " + rows.length + " طالباً.", !!r.error); VIEWS.groups(); }); });
+      var r = await sb.from("group_members").upsert(rows, { onConflict: "group_id,user_id" }); KZ.toast(r.error ? "تعذرت الإضافة." : "أضفتُ " + rows.length + " طالباً.", !!r.error); grpAgain(); }); });
     if ($("gSearch")) {
       var gid0 = grpOpen, have = {}; (by[gid0] || []).forEach(function (u) { have[u] = 1; });
       var gs = $("gSearch"), gr = $("gRes");
@@ -1714,7 +1723,7 @@
           if (r.error) { KZ.toast("تعذرت الإضافة.", true); b.disabled = false; return; }
           have[b.getAttribute("data-pick")] = 1; b.remove(); KZ.toast("أُضيف إلى المجموعة ✓");
           grpOpen = gid0; (by[gid0] = by[gid0] || []).push(b.getAttribute("data-pick"));
-          var st = gs.selectionStart; await VIEWS.groups(); var again = $("gSearch"); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+          var st = gs.selectionStart; await grpAgain(); var again = $("gSearch"); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
         }); });
       }
       gs.addEventListener("input", doSearch);
@@ -1756,7 +1765,9 @@
       var t = $("gaT").value.trim(); if (!t) { KZ.toast("اكتب عنواناً.", true); return; }
       var r = await sb.from("announcements").insert({ title: t, body: $("gaB").value.trim(), level: null, group_id: Number(b.getAttribute("data-gann")), created_by: KZ.user.id });
       KZ.toast(r.error ? "تعذر الإرسال." : "وصل الإعلان لطلاب المجموعة عند دخولهم.", !!r.error); if (!r.error) { $("gaT").value = ""; $("gaB").value = ""; } }); });
-  };
+  }
+  VIEWS.groups = function () { return groupsView(false); };
+  VIEWS.batches = function () { return groupsView(true); };
 
   // ================= Colour themes =================
   var THEME_KEYS = [["primary", "اللون الأساسي (الشريط والعناوين)"], ["accent", "لون التمييز (الذهبي)"], ["bg", "خلفية الصفحة"], ["surface", "خلفية البطاقات"], ["text", "لون النص"], ["link", "لون الروابط"]];
@@ -2252,7 +2263,9 @@
     var sent = {}; ((await sb.from("direct_messages").select("sender_id").not("sender_id", "is", null).limit(5000)).data || []).forEach(function (m) { sent[m.sender_id] = (sent[m.sender_id] || 0) + 1; });
     function permBoxes(sel) { return PERMS.map(function (p) { return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0"><input type="checkbox" data-pm="' + p[0] + '"' + (sel.indexOf(p[0]) >= 0 ? " checked" : "") + ' style="width:auto;min-height:0"> ' + p[1] + "</label>"; }).join(""); }
     function lvBoxes(sel) { return LEVELS.map(function (l) { return '<label style="font-weight:400"><input type="checkbox" data-lvl="' + l + '"' + (sel.indexOf(l) >= 0 ? " checked" : "") + ' style="width:auto;min-height:0"> ' + l + "</label>"; }).join(" "); }
-    function readBoxes(root) { return { perms: Array.from(root.querySelectorAll("[data-pm]:checked")).map(function (c) { return c.getAttribute("data-pm"); }), levels: Array.from(root.querySelectorAll("[data-lvl]:checked")).map(function (c) { return c.getAttribute("data-lvl"); }) }; }
+    var batchList = (await sb.from("student_groups").select("id,name").not("batch_no", "is", null).order("level").order("batch_no")).data || [];
+    function bBoxes(sel) { return batchList.length ? batchList.map(function (b) { return '<label style="font-weight:400"><input type="checkbox" data-bat="' + b.id + '"' + ((sel || []).indexOf(b.id) >= 0 ? " checked" : "") + ' style="width:auto;min-height:0"> ' + esc(b.name) + "</label>"; }).join(" ") : '<span class="muted">لا باتشات بعد.</span>'; }
+    function readBoxes(root) { return { batches: Array.from(root.querySelectorAll("[data-bat]:checked")).map(function (c) { return Number(c.getAttribute("data-bat")); }), perms: Array.from(root.querySelectorAll("[data-pm]:checked")).map(function (c) { return c.getAttribute("data-pm"); }), levels: Array.from(root.querySelectorAll("[data-lvl]:checked")).map(function (c) { return c.getAttribute("data-lvl"); }) }; }
     var h = '<h2>المعلمون المساعدون</h2><div class="infobox">أنت المدير ولك كل شيء. هنا تنشئ حسابات لمعلمين وتحدد بالضبط ما يستطيعون فعله. المعلم المساعد لا يرى المدفوعات ولا الشهادات ولا تصميم الموقع ولا الإعدادات، ولا ينشئ أو يحذف حسابات الطلاب، ويتواصل مع الطلاب <strong>داخل الموقع فقط</strong>. أرقام هواتف الطلاب مخفية عنه ما لم تعطه صلاحية «رؤية الأرقام». إن اخترتَ مستويات معيّنة فلن يرى غير طلابها.</div>' +
       '<div class="tile form"><h3 style="margin:0 0 8px">➕ حساب معلم جديد</h3><form id="stNew"><label for="stN">الاسم الكامل</label><input id="stN" required minlength="3"><label for="stU">اسم الدخول (حروف إنجليزية وأرقام)</label><input id="stU" required dir="ltr" pattern="[a-zA-Z0-9._-]{3,30}" placeholder="mr.ahmed"><label for="stP">كلمة المرور المؤقتة (8 أحرف فأكثر)</label><input id="stP" required minlength="8" dir="ltr" value="' + genPw() + '">' +
       '<label for="stCp">نسخ الصلاحيات من</label><select id="stCp"><option value="">— اختيار يدوي —</option>' + Object.keys(PRESETS).map(function (k) { return '<option value="p:' + k + '">قالب: ' + PRESETS[k][0] + "</option>"; }).join("") + staff.map(function (s) { return '<option value="s:' + s.id + '">معلم: ' + esc(s.full_name) + "</option>"; }).join("") + '</select>' +
@@ -2263,7 +2276,7 @@
     staff.forEach(function (s) {
       var p = sp[s.id] || { perms: [], levels: [], suspended: false }, w = warns[s.id] || [];
       h += '<div class="tile" style="margin-top:10px;' + (p.suspended ? "opacity:.65;border-color:#c62828" : "") + '"><div class="row" style="border:0;padding:0"><div><strong>' + esc(s.full_name) + '</strong> <span class="badge">' + esc(s.username) + '</span> ' + (p.suspended ? '<span class="badge bad">موقوف</span>' : '<span class="badge ok">نشط</span>') + (w.length ? ' <span class="badge gold">⚠️ ' + w.length + " تحذير</span>" : "") +
-        '<div class="muted">الصلاحيات: ' + (p.perms.length ? p.perms.map(function (k) { var f = PERMS.filter(function (x) { return x[0] === k; })[0]; return f ? f[1].replace(/^\S+\s/, "") : k; }).join("، ") : "لا شيء") + " · المستويات: " + (p.levels.length ? p.levels.join(" ") : "الكل") + " · رسائل أرسلها: " + (sent[s.id] || 0) + '</div></div>' +
+        '<div class="muted">الصلاحيات: ' + (p.perms.length ? p.perms.map(function (k) { var f = PERMS.filter(function (x) { return x[0] === k; })[0]; return f ? f[1].replace(/^\S+\s/, "") : k; }).join("، ") : "لا شيء") + " · المستويات: " + (p.levels.length ? p.levels.join(" ") : "الكل") + ((p.batches || []).length ? " · الباتشات: " + (p.batches || []).map(function (i) { var bb = batchList.filter(function (x) { return x.id === i; })[0]; return bb ? esc(bb.name) : i; }).join("، ") : "") + " · رسائل أرسلها: " + (sent[s.id] || 0) + '</div></div>' +
         '<div class="btns"><button class="btn btn-ghost sm" data-sted="' + s.id + '" type="button">✏️ الصلاحيات</button><button class="btn btn-ghost sm" data-stsus="' + s.id + '" type="button">' + (p.suspended ? "▶ تفعيل" : "⏸ إيقاف") + '</button><button class="btn btn-ghost sm" data-stwarn="' + s.id + '" type="button">⚠️ تحذير</button><button class="btn btn-ghost sm" data-stpw="' + s.id + '" type="button">🔑 كلمة مرور</button><button class="btn btn-ghost sm" data-stdown="' + s.id + '" type="button">⬇ تحويل إلى طالب</button><button class="btn btn-ghost sm" data-stdel="' + s.id + '" type="button" style="color:#c62828">🗑 حذف</button></div></div>' +
         (w.length ? '<details style="margin-top:6px"><summary class="muted">سجل التحذيرات</summary>' + w.map(function (x) { return '<div class="muted" style="margin:4px 0">• ' + esc(x.note) + " — " + new Date(x.created_at).toLocaleDateString("ar") + (x.seen_at ? " (اطّلع)" : " (لم يطّلع بعد)") + "</div>"; }).join("") + "</details>" : "") +
         '<div id="stBox' + s.id + '"></div></div>';
@@ -2297,9 +2310,9 @@
     view.querySelectorAll("[data-sted]").forEach(function (b) { b.addEventListener("click", function () {
       var id = b.getAttribute("data-sted"), p = sp[id] || { perms: [], levels: [] }, box = $("stBox" + id);
       if (box.innerHTML) { box.innerHTML = ""; return; }
-      box.innerHTML = '<div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px">' + permBoxes(p.perms) + '<p style="margin:8px 0 2px"><strong>المستويات</strong> <span class="muted">(بلا اختيار = الكل)</span></p>' + lvBoxes(p.levels) + '<div class="btns" style="margin-top:8px"><button class="btn btn-primary sm" data-stsv type="button">حفظ</button></div></div>';
+      box.innerHTML = '<div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px">' + permBoxes(p.perms) + '<p style="margin:8px 0 2px"><strong>المستويات</strong> <span class="muted">(بلا اختيار = الكل)</span></p>' + lvBoxes(p.levels) + '<p style="margin:8px 0 2px"><strong>📦 الباتشات المسندة له</strong> <span class="muted">(إن اخترت باتشاً فلن يرى إلا طلاب هذه الباتشات، وتتجاوز المستويات)</span></p>' + bBoxes(p.batches) + '<div class="btns" style="margin-top:8px"><button class="btn btn-primary sm" data-stsv type="button">حفظ</button></div></div>';
       box.querySelector("[data-stsv]").addEventListener("click", async function () {
-        var pm = readBoxes(box), r = await sb.from("staff_perms").upsert({ user_id: id, perms: pm.perms, levels: pm.levels });
+        var pm = readBoxes(box), r = await sb.from("staff_perms").upsert({ user_id: id, perms: pm.perms, levels: pm.levels, batches: pm.batches });
         KZ.toast(r.error ? "تعذر الحفظ." : "حُفظت الصلاحيات ✅", !!r.error); if (!r.error) VIEWS.staff(); });
     }); });
     view.querySelectorAll("[data-stsus]").forEach(function (b) { b.addEventListener("click", async function () {
