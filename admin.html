@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxrads8u">
-<link rel="stylesheet" href="app.css?v=mxrads8u">
+<link rel="stylesheet" href="site.css?v=mxralbv7">
+<link rel="stylesheet" href="app.css?v=mxralbv7">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxrads8u"></script>
-<script src="portal-i18n.js?v=mxrads8u"></script>
-<script src="i18n.js?v=mxrads8u"></script>
+<script src="app.js?v=mxralbv7"></script>
+<script src="portal-i18n.js?v=mxralbv7"></script>
+<script src="i18n.js?v=mxralbv7"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -42,7 +42,8 @@
   var pendingPrefill = null;
   // ----- assistant teachers (staff): which tabs they may open -----
   var IS_OWNER = prof.role === "teacher", STAFF = KZ.staff || { perms: [], levels: [] };
-  var TABPERM = { students: "students_view", followup: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", grades: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups" };
+  var TABPERM = { students: "students_view", followup: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", grades: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups", tests: ["tests_view", "tests_edit", "tests_open"] };
+  var CAN_TV = IS_OWNER || ["tests_view", "tests_edit"].some(function (p) { return STAFF.perms.indexOf(p) >= 0; }), CAN_TE = IS_OWNER || STAFF.perms.indexOf("tests_edit") >= 0;
   function canTab(k) { return IS_OWNER || (TABPERM[k] && [].concat(TABPERM[k]).some(function (p) { return STAFF.perms.indexOf(p) >= 0; })); }
 
   function $(id) { return document.getElementById(id); }
@@ -743,7 +744,7 @@
     document.body.appendChild(d); d.querySelector("[data-x]").onclick = function () { d.remove(); }; return d;
   }
   window.kzTestViewer = async function (id) {
-    if (!IS_OWNER) { KZ.toast("هذه الميزة للمدير فقط.", true); return; }
+    if (!CAN_TV) { KZ.toast("هذه الميزة للمدير فقط.", true); return; }
     var d = kzModal("kzTV", "👁 اختبار " + esc(id)), body = d.querySelector("[data-body]"); body.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
     var t = ((await sb.from("tests").select("id,level,kind,minutes,is_open").eq("id", id).maybeSingle()).data) || {};
     var qs = (await sb.from("test_questions").select("idx,kind,q,options").eq("test_id", id).order("idx")).data || [];
@@ -780,6 +781,7 @@
     }
     function wireRm(c) { c.querySelectorAll("[data-rmo]").forEach(function (b) { b.onclick = function () { b.parentNode.remove(); }; }); }
     body.querySelectorAll("[data-qi]").forEach(wire);
+    if (!CAN_TE) { body.querySelectorAll("textarea,input").forEach(function (x) { x.disabled = true; }); body.querySelectorAll("button").forEach(function (b) { b.style.display = "none"; }); var nb = document.createElement("p"); nb.className = "muted"; nb.textContent = "👁 عرض فقط: ليست لديك صلاحية تعديل الاختبارات."; body.insertBefore(nb, body.firstChild); }
     body.querySelector("#tvAdd").onclick = function () {
       var mx = -1; body.querySelectorAll("[data-qi]").forEach(function (c) { mx = Math.max(mx, Number(c.getAttribute("data-qi"))); });
       var nq = { idx: mx + 1, kind: "gram", q: "", options: ["", "", "", ""] }, tmp = document.createElement("div"); tmp.innerHTML = card(nq, true); var c = tmp.firstChild; body.querySelector("#tvList").appendChild(c); wire(c); c.scrollIntoView({ block: "center" });
@@ -806,7 +808,7 @@
       var sch = (t.opens_at ? " · ⏰ يفتح " + new Date(t.opens_at).toLocaleString("ar") : "") + (t.closes_at ? " · ⏳ يُغلق " + new Date(t.closes_at).toLocaleString("ar") : "");
       h += '<div class="row" style="flex-wrap:wrap;gap:8px"><div><strong>' + KIND[t.kind] + '</strong> <span class="muted en">' + esc(t.id) + "</span>" + (sch ? '<div class="muted" style="font-size:.85rem">' + sch + "</div>" : "") + "</div>" +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input data-tm="' + esc(t.id) + '" type="number" min="1" max="300" value="' + t.minutes + '" style="width:72px" aria-label="المدة بالدقائق" title="المدة بالدقائق"> د <input data-to2="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.opens_at) + '" title="يفتح تلقائياً في" style="width:190px"><input data-tc="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.closes_at) + '" title="يُغلق تلقائياً في" style="width:190px"><button class="btn btn-ghost sm" data-sv="' + esc(t.id) + '" type="button">💾 حفظ</button>' +
-        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button> <button class=\"btn btn-ghost sm kz-excl\" data-g=\"1\" data-k=\"test\" data-i=\"" + esc(t.id) + "\" data-t=\"" + esc(t.id) + "\" type=\"button\">🚫 استثناء</button>" + (IS_OWNER ? " <button class=\"btn btn-ghost sm\" data-tv=\"" + esc(t.id) + "\" type=\"button\">👁 الأسئلة والتعديل</button>" : "") + "</div></div>";
+        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button> <button class=\"btn btn-ghost sm kz-excl\" data-g=\"1\" data-k=\"test\" data-i=\"" + esc(t.id) + "\" data-t=\"" + esc(t.id) + "\" type=\"button\">🚫 استثناء</button>" + (CAN_TV ? " <button class=\"btn btn-ghost sm\" data-tv=\"" + esc(t.id) + "\" type=\"button\">👁 الأسئلة والتعديل</button>" : "") + "</div></div>";
     });
     h += "</div>";
     view.innerHTML = h;
@@ -2176,6 +2178,9 @@
       ["announce", "📢 الإعلانات ومهام الطلاب اليومية"],
       ["lessons_view", "👁 الاطلاع على دروس مستوياته (قراءة فقط)"],
       ["lessons_open", "🔓 فتح وإغلاق دروس مستوياته للطلاب"],
+      ["tests_view", "🧪 الاطلاع على أسئلة الاختبارات وإجاباتها (قراءة فقط)"],
+      ["tests_edit", "✏️ تعديل أسئلة الاختبارات ومدتها"],
+      ["tests_open", "🔓 فتح وإغلاق الاختبارات"],
       ["groups", "🧩 إدارة مجموعات الطلاب"],
       ["contact", "📞 رؤية أرقام هواتف الطلاب (مخفية افتراضياً)"]
     ];
