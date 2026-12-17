@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxqrzbtc">
-<link rel="stylesheet" href="app.css?v=mxqrzbtc">
+<link rel="stylesheet" href="site.css?v=mxrads8u">
+<link rel="stylesheet" href="app.css?v=mxrads8u">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxqrzbtc"></script>
-<script src="portal-i18n.js?v=mxqrzbtc"></script>
+<script src="app.js?v=mxrads8u"></script>
+<script src="portal-i18n.js?v=mxrads8u"></script>
 
 <script>
 (async function () {
@@ -628,9 +628,9 @@
         any = true;
         box.insertAdjacentHTML("beforeend", '<div class="tile" style="border:2px solid var(--gold)"><h2 style="margin-top:0">🚀 فرصة لك</h2><p>لاحظنا أن دروسك سهلة عليك. هل تحب أن تجرّب اختبارات التقدّم لنرى إن كنت مستعداً لمرحلة أعلى داخل مستواك؟ إن نجحتَ ننقلك مع طلاب مثلك في موعد جديد (ستُخبَر بتغيّر الموعد).</p><div class="btns"><button class="btn btn-primary" id="upYes" type="button">نعم، أريد التجربة</button><button class="btn btn-ghost" id="upNo" type="button">لا، شكراً</button></div></div>');
         setTimeout(function () {
-          var y = document.getElementById("upYes"), n = document.getElementById("upNo");
-          if (y) y.onclick = async function () { var r = await sb.rpc("student_answer_upgrade", { p_id: up[0].id, p_yes: true }); KZ.toast(r.error ? "تعذر." : "ممتاز! سيفتح لك المعلم الاختبارات قريباً.", !!r.error); box.querySelector(".tile").remove(); };
-          if (n) n.onclick = async function () { await sb.rpc("student_answer_upgrade", { p_id: up[0].id, p_yes: false }); box.querySelector(".tile").remove(); };
+          var y = box.querySelector("#upYes"), n = box.querySelector("#upNo");
+          if (y) y.onclick = async function () { y.disabled = true; var r = await sb.rpc("student_answer_upgrade", { p_id: up[0].id, p_yes: true }); if (r.error) { y.disabled = false; KZ.toast("تعذر إرسال موافقتك، حاول مرة أخرى.", true); return; } KZ.toast("ممتاز! وصلت موافقتك للمعلم وسيفتح لك الاختبارات قريباً.", false); var tl = box.querySelector(".tile"); if (tl) tl.innerHTML = '<h2 style="margin-top:0">🚀 تمت الموافقة</h2><p>وصلت موافقتك للمعلم. سيفتح لك اختبارات التقدّم قريباً وتصلك رسالة.</p>'; };
+          if (n) n.onclick = async function () { n.disabled = true; var r2 = await sb.rpc("student_answer_upgrade", { p_id: up[0].id, p_yes: false }); if (r2.error) { n.disabled = false; KZ.toast("تعذر الحفظ، حاول مرة أخرى.", true); return; } var tl2 = box.querySelector(".tile"); if (tl2) tl2.remove(); };
         }, 0);
       } else if (up[0] && up[0].status === "testing") {
         any = true; box.insertAdjacentHTML("beforeend", '<div class="tile" style="border:2px solid var(--gold)"><h2 style="margin-top:0">🧪 اختبارات التقدّم</h2><p>فتح لك المعلم اختبارات خاصة. ابدأها من قسم «الاختبارات» في الأسفل. بعد النتيجة يقرر المعلم ويخبرك.</p></div>');
