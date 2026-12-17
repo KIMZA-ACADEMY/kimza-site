@@ -649,7 +649,9 @@
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + g[1] + '" height="' + g[1] + '" viewBox="0 0 ' + g[1] + " " + g[1] + '"><g fill="' + c + '" fill-opacity="' + op + '" stroke-opacity="' + op + '">' + g[0] + "</g></svg>";
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   };
-  KZ.look = function () { try { return Object.assign({ pal: -1, fs: 1, motion: true }, JSON.parse(localStorage.getItem("kz-look") || "{}")); } catch (e) { return { pal: -1, fs: 1, motion: true }; } };
+  // the public demo account opens a little smaller (0.82) so the whole page is comfortable; the visitor can still change it in 🎨
+  function dfs() { try { return JSON.parse(localStorage.getItem("kz-prof-lite") || "{}").username === "demo" ? 0.82 : 1; } catch (e) { return 1; } }
+  KZ.look = function () { try { return Object.assign({ pal: -1, fs: dfs(), motion: true }, JSON.parse(localStorage.getItem("kz-look") || "{}")); } catch (e) { return { pal: -1, fs: dfs(), motion: true }; } };
   KZ.applyLook = function () {
     var L = KZ.look(), st = document.getElementById("kzLook");
     if (!st) { st = document.createElement("style"); st.id = "kzLook"; document.head.appendChild(st); }
@@ -1289,7 +1291,7 @@
   KZ.customSurveys = async function (opts) {
     opts = opts || {};
     try {
-      if (!KZ.profile || KZ.profile.role !== "student") return;
+      if (!KZ.profile || KZ.profile.role !== "student" || (KZ.isDemo && KZ.isDemo())) return;
       var ss = (await sb.from("surveys").select("id,title,intro,questions,closed,required").eq("closed", false).order("id")).data || [];
       if (opts.required) ss = ss.filter(function (x) { return x.required; });
       var mine = ((await sb.from("survey_answers").select("survey_id").eq("user_id", KZ.user.id)).data || []).map(function (x) { return x.survey_id; });
@@ -1321,7 +1323,7 @@
   };
   KZ.surveyCheck = async function () {
     try {
-      if (!KZ.profile || KZ.profile.role !== "student") return;
+      if (!KZ.profile || KZ.profile.role !== "student" || (KZ.isDemo && KZ.isDemo())) return;
       KZ.customSurveys();
       if (KZ.on && !KZ.on("lesson_survey")) return;
       var today = new Date().toISOString().slice(0, 10); try { if (localStorage.getItem("kz-survey-skip") === today) return; } catch (e) {}
@@ -1924,6 +1926,7 @@
       if (s[3] !== "a" && s[3] !== me) return;
       if (!s[0]) { out.push({ el: null, t: s[1], d: s[2] }); return; }
       var el = document.querySelector(s[0]); if (!visible(el)) return;
+      if (!el.textContent.trim() && !el.querySelector("img,svg,canvas,i") && getComputedStyle(el).position !== "fixed") return;
       var key = s[0] + me; if (seen[key]) return; seen[key] = 1;
       out.push({ el: el, t: s[1], d: s[2] });
     });
@@ -1931,7 +1934,7 @@
   }
   var ov = null, ring = null, card = null, i = 0, list = [];
   function end() { if (ov) ov.remove(); if (ring) ring.remove(); if (card) card.remove(); ov = ring = card = null; document.removeEventListener("keydown", key); window.removeEventListener("resize", place); }
-  function key(e) { if (e.key === "Escape") end(); if (e.key === "ArrowLeft") go(i + 1); if (e.key === "ArrowRight") go(i - 1); }
+  function key(e) { if (e.key === "Escape") end(); if (e.key === "ArrowLeft") go(i + 1, 1); if (e.key === "ArrowRight") go(i - 1, -1); }
   function place() {
     var s = list[i]; if (!s || !card) return;
     var W = Math.min(340, innerWidth - 24);
@@ -1944,23 +1947,34 @@
     var left = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2));
     card.style.left = left + "px"; card.style.top = top + "px";
   }
-  function go(n) {
+  function onScreen(el) { var r = el.getBoundingClientRect(); return visible(el) && r.right > 4 && r.left < innerWidth - 4 && r.bottom > 4 && r.top < innerHeight - 4 && r.height < innerHeight * 0.9; }
+  function go(n, dir) {
     if (n < 0) return; if (n >= list.length) { end(); try { localStorage.setItem("kz-tour-done-" + KZ.user.id, "1"); } catch (e) {} return; }
     i = n; var s = list[i];
-    if (s.el) { try { s.el.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" }); } catch (e) { s.el.scrollIntoView(); } }
+    if (s.el) {
+      if (!document.body.contains(s.el)) { go(n + (dir || 1), dir); return; }
+      try { s.el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); } catch (e) { s.el.scrollIntoView(); }
+      // a target that is empty, hidden or still outside the screen is skipped instead of showing a box on nothing
+      if (!onScreen(s.el)) { go(n + (dir || 1), dir); return; }
+    }
     card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:1.05rem">' + KZ.esc(s.t) + '</strong><span style="font-size:.8rem;opacity:.7">' + (i + 1) + " / " + list.length + '</span></div><p style="margin:8px 0 12px;line-height:1.7">' + KZ.esc(s.d) + '</p><div style="display:flex;gap:6px;justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn btn-ghost sm" data-tq>إنهاء الجولة</button><span style="display:flex;gap:6px">' + (i ? '<button type="button" class="btn btn-ghost sm" data-tp>→ السابق</button>' : "") + '<button type="button" class="btn btn-primary sm" data-tn>' + (i === list.length - 1 ? "تمّ ✔" : "التالي ←") + "</button></span></div>";
-    card.querySelector("[data-tq]").onclick = end; card.querySelector("[data-tn]").onclick = function () { go(i + 1); };
-    var pb = card.querySelector("[data-tp]"); if (pb) pb.onclick = function () { go(i - 1); };
+    card.querySelector("[data-tq]").onclick = end; card.querySelector("[data-tn]").onclick = function () { go(i + 1, 1); };
+    var pb = card.querySelector("[data-tp]"); if (pb) pb.onclick = function () { go(i - 1, -1); };
     requestAnimationFrame(place); setTimeout(place, 350);
   }
   KZ.guide = function (arr) { KZ._tourSteps = arr; try { KZ.startTour(); } finally { KZ._tourSteps = null; } };
-  KZ.startTour = function () {
-    end(); list = KZ._tourSteps || steps(); if (!list.length) return;
-    ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:20000;background:transparent";
-    ring = document.createElement("div"); ring.style.cssText = "position:fixed;z-index:20001;border:3px solid #D4AF37;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none;transition:all .25s ease";
+  KZ.startTour = function (tries) {
+    end(); var ask0 = document.getElementById("kzTourAsk"); if (ask0) ask0.remove();
+    // wait until the page has really loaded its content, so the tour never points at empty places
+    var app = document.getElementById("app");
+    if (!KZ._tourSteps && (tries || 0) < 20 && app && (/جار[ٍِ]? التحميل/.test(app.textContent.slice(0, 200)) || !app.children.length)) { setTimeout(function () { KZ.startTour((tries || 0) + 1); }, 400); return; }
+    try { window.scrollTo(0, 0); } catch (e) {}
+    list = KZ._tourSteps || steps(); if (!list.length) return;
+    ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:transparent";
+    ring = document.createElement("div"); ring.style.cssText = "position:fixed;z-index:2147483001;border:3px solid #D4AF37;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none;transition:all .25s ease";
     card = document.createElement("div"); card.setAttribute("role", "dialog"); card.setAttribute("dir", "rtl");
-    card.style.cssText = "position:fixed;z-index:20002;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:Tajawal,sans-serif;transition:top .25s ease,left .25s ease";
-    ov.onclick = function () { go(i + 1); };
+    card.style.cssText = "position:fixed;z-index:2147483002;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:Tajawal,sans-serif;transition:top .25s ease,left .25s ease";
+    ov.onclick = function () { go(i + 1, 1); };
     document.body.appendChild(ov); document.body.appendChild(ring); document.body.appendChild(card);
     document.addEventListener("keydown", key); window.addEventListener("resize", place);
     go(0);
@@ -2936,6 +2950,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   var done = false;
   KZ.demoSetup = async function () {
     if (done) return; done = true;
+    try { KZ.applyLook(); } catch (e) {}
     try { var c = await KZ.sb.from("site_texts").select("ar").eq("key", "demo.cfg").maybeSingle(); if (c.data && c.data.ar) CFG = JSON.parse(c.data.ar) || {}; } catch (e) {}
     var all = HIDE.concat(LOCK).concat(Object.keys(CFG));
     all.forEach(function (k) { KZ.features[k] = mode(k) !== "hide"; });
