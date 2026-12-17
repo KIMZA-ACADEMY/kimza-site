@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxralbv7">
-<link rel="stylesheet" href="app.css?v=mxralbv7">
+<link rel="stylesheet" href="site.css?v=mxrcmzpn">
+<link rel="stylesheet" href="app.css?v=mxrcmzpn">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxralbv7"></script>
-<script src="portal-i18n.js?v=mxralbv7"></script>
-<script src="i18n.js?v=mxralbv7"></script>
+<script src="app.js?v=mxrcmzpn"></script>
+<script src="portal-i18n.js?v=mxrcmzpn"></script>
+<script src="i18n.js?v=mxrcmzpn"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -36,7 +36,7 @@
   var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app");
   var LEVELS = ["A1", "A2", "B1", "B2", "C1"];
   var TABS = [["students", "الطلاب"], ["lessons", "الدروس"], ["tests", "الاختبارات"], ["results", "النتائج"], ["attendance", "الحضور"], ["payments", "المدفوعات"], ["applications", "الطلبات"], ["speaking", "المحادثة"], ["certs", "الشهادات"], ["news", "الإعلانات"], ["follow", "متابعة الطلاب"], ["fluency", "الطلاقة والجهد"], ["groups", "مجموعات الطلاب"], ["ideas", "اقتراحات وتصويتات"], ["tasks", "مهام الطلاب"], ["messages", "الرسائل"], ["themes", "الألوان والثيمات"], ["lsearch", "بحث الدروس"], ["designer", "تصميم الموقع"], ["texts", "النصوص"], ["courses", "الدورات والإعلانات"], ["features", "الميزات"], ["settings", "المستويات"]];
-  var KIND = { weekly: "أسبوعي", monthly: "شهري", final: "نهاية المستوى" };
+  var KIND = { weekly: "أسبوعي", monthly: "شهري", final: "نهاية المستوى", transfer: "انتقال مستوى" };
   var ST = { active: "نشط", paused: "متوقف مؤقتاً", graduated: "خريج", stopped: "مؤرشف (تقدّمه محفوظ)", pending: "بانتظار القبول" };
   var AT = { present: "حاضر", absent: "غائب", late: "متأخر", excused: "بعذر" };
   var pendingPrefill = null;
@@ -80,7 +80,7 @@
   var GROUPS = [
     ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
-    ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
+    ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "disputes", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments", "refunds"]],
     ["🎨", "الموقع والتصميم", ["placetext", "designer", "texts", "courses", "themes", "features"]],
     ["⚙️", "الإعدادات", ["settings", "devices", "staff", "audit"]]
@@ -91,7 +91,7 @@
   if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
-  TNAME.followup = "📡 المتابعة التلقائية"; TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.slang = "🗣️ كلام الشارع"; TNAME.audit = "🕵️ مراقبة المراسلات";
+  TNAME.followup = "📡 المتابعة التلقائية"; TNAME.disputes = "✋ اعتراضات الاختبارات"; TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.slang = "🗣️ كلام الشارع"; TNAME.audit = "🕵️ مراقبة المراسلات";
   function groupOf(name) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][2].indexOf(name) >= 0) return i; return 0; }
   app.innerHTML = '<h1>لوحة المعلم</h1><div class="agroups" id="agroups" role="tablist">' +
     GROUPS.map(function (g, i) { return g[2].some(canTab) ? '<button type="button" data-g="' + i + '" aria-selected="false"><span aria-hidden="true">' + g[0] + "</span> " + g[1] + "</button>" : ""; }).join("") +
@@ -746,30 +746,62 @@
   window.kzTestViewer = async function (id) {
     if (!CAN_TV) { KZ.toast("هذه الميزة للمدير فقط.", true); return; }
     var d = kzModal("kzTV", "👁 اختبار " + esc(id)), body = d.querySelector("[data-body]"); body.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
-    var t = ((await sb.from("tests").select("id,level,kind,minutes,is_open").eq("id", id).maybeSingle()).data) || {};
+    var t = ((await sb.from("tests").select("id,level,kind,minutes,is_open,passage,review_open").eq("id", id).maybeSingle()).data) || {};
     var qs = (await sb.from("test_questions").select("idx,kind,q,options").eq("test_id", id).order("idx")).data || [];
-    var A = {}; ((await sb.from("test_answers").select("idx,correct,explain").eq("test_id", id)).data || []).forEach(function (a) { A[a.idx] = a; });
-    var KN = { vocab: "مفردات", gram: "قواعد", gap: "إكمال", trans: "ترجمة", idiom: "تعبير" };
-    function card(q, isNew) {
-      var a = A[q.idx] || { correct: 0, explain: "" }, opts = Array.isArray(q.options) ? q.options : [];
-      return '<div class="tile" data-qi="' + q.idx + '" data-new="' + (isNew ? 1 : 0) + '" style="margin:8px 0"><div style="display:flex;justify-content:space-between;align-items:center"><b>سؤال ' + (q.idx + 1) + '</b> <span class="badge">' + esc(KN[q.kind] || q.kind || "") + '</span></div>' +
-        '<textarea data-f="q" rows="2" style="width:100%;margin:6px 0" dir="auto">' + esc(q.q) + '</textarea><div data-opts>' + opts.map(function (o, i) { return optRow(q.idx, i, o, a.correct === i); }).join("") + '</div>' +
-        '<input data-f="ex" placeholder="شرح الإجابة (يظهر للطالب بعد التسليم)" value="' + esc(a.explain || "") + '" style="width:100%;margin:6px 0" dir="auto"><div class="btns"><button type="button" class="btn btn-ghost sm" data-addopt>➕ خيار</button><button type="button" class="btn btn-primary sm" data-save>💾 حفظ السؤال</button><button type="button" class="btn danger sm" data-del>🗑 حذف</button></div></div>';
-    }
+    var A = {}; ((await sb.from("test_answers").select("idx,correct,explain,pts,accept").eq("test_id", id)).data || []).forEach(function (a) { A[a.idx] = a; });
+    var KN = { vocab: "مفردات", gram: "قواعد", gap: "إكمال", trans: "ترجمة", idiom: "تعبير", drop: "فراغ في القطعة", type: "إجابة مباشرة" };
+    var bank = []; qs.forEach(function (q) { if (q.kind === "drop" && !bank.length) bank = (q.options || []).slice(); });
     function optRow(qi, i, o, ok) { return '<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="radio" name="c' + qi + '" value="' + i + '"' + (ok ? " checked" : "") + ' title="الإجابة الصحيحة"><input data-o value="' + esc(o) + '" style="flex:1" dir="auto"><button type="button" class="btn btn-ghost sm" data-rmo title="احذف الخيار">✕</button></div>'; }
-    body.innerHTML = '<div class="tile" style="margin:0 0 8px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span>' + esc(t.level || "") + ' · ' + esc(t.kind || "") + ' · ' + qs.length + ' سؤالاً · ' + (t.is_open ? "🟢 مفتوح" : "🔒 مغلق") + '</span><label>المدة <input id="tvMin" type="number" min="1" max="300" value="' + (t.minutes || 30) + '" style="width:72px"> دقيقة</label><button type="button" class="btn btn-primary sm" id="tvMinS">💾 حفظ المدة</button></div><p class="muted" style="margin:6px 0 0">هذا ما يراه الطالب (الدائرة = الإجابة الصحيحة التي لا يراها). عدّل أي شيء واضغط «حفظ السؤال». الأسئلة التي سبق وأجاب عنها الطلاب لا تتغير درجاتهم القديمة.</p></div><div id="tvList">' + qs.map(function (q) { return card(q, false); }).join("") + '</div><div class="btns" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="tvAdd">➕ سؤال جديد</button></div>';
+    function card(q, isNew) {
+      var a = A[q.idx] || { correct: 0, explain: "", pts: 1, accept: null }, opts = Array.isArray(q.options) ? q.options : [], mid = "";
+      if (q.kind === "type") {
+        var ac = a.accept || { full: [], keys: [] };
+        mid = '<label class="muted">الإجابات المقبولة كاملة (كل إجابة في سطر)</label><textarea data-f="full" rows="3" style="width:100%" dir="ltr">' + esc((ac.full || []).join("\n")) + '</textarea><label class="muted">الكلمات المفتاحية (مفصولة بفاصلة): إذا ذكرها الطالب كلها = درجة كاملة، وإذا ذكر نصفها = نصف الدرجة</label><input data-f="keys" style="width:100%" dir="ltr" value="' + esc((ac.keys || []).join(", ")) + '">';
+      } else if (q.kind === "drop") {
+        mid = '<label class="muted">الكلمة الصحيحة لهذا الفراغ</label><select data-f="dropc" style="width:100%">' + bank.map(function (w, i) { return '<option value="' + i + '"' + (a.correct === i ? " selected" : "") + ">" + esc(w) + "</option>"; }).join("") + "</select>";
+      } else {
+        mid = '<div data-opts>' + opts.map(function (o, i) { return optRow(q.idx, i, o, a.correct === i); }).join("") + '</div><div class="btns"><button type="button" class="btn btn-ghost sm" data-addopt>➕ خيار</button></div>';
+      }
+      return '<div class="tile" data-qi="' + q.idx + '" data-kind="' + esc(q.kind || "") + '" data-new="' + (isNew ? 1 : 0) + '" style="margin:8px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>سؤال ' + (q.idx + 1) + '</b> <span class="badge">' + esc(KN[q.kind] || q.kind || "") + '</span><label class="muted">الدرجة <input data-f="pts" type="number" min="1" max="10" value="' + (a.pts || 1) + '" style="width:56px"></label></div>' +
+        '<textarea data-f="q" rows="2" style="width:100%;margin:6px 0" dir="auto">' + esc(q.q) + '</textarea>' + mid +
+        '<input data-f="ex" placeholder="شرح الإجابة (يظهر للطالب في المراجعة)" value="' + esc(a.explain || "") + '" style="width:100%;margin:6px 0" dir="auto"><div class="btns"><button type="button" class="btn btn-primary sm" data-save>💾 حفظ السؤال</button><button type="button" class="btn danger sm" data-del>🗑 حذف</button></div></div>';
+    }
+    var tot = 0; qs.forEach(function (q) { tot += (A[q.idx] || {}).pts || 1; });
+    body.innerHTML = '<div class="tile" style="margin:0 0 8px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span>' + esc(t.level || "") + ' · ' + esc(t.kind || "") + ' · ' + qs.length + ' سؤالاً · مجموع الدرجات ' + tot + ' · ' + (t.is_open ? "🟢 مفتوح" : "🔒 مغلق") + '</span><label>المدة <input id="tvMin" type="number" min="1" max="300" value="' + (t.minutes || 30) + '" style="width:72px"> دقيقة</label><button type="button" class="btn btn-primary sm" id="tvMinS">💾 حفظ المدة</button><button type="button" class="btn ' + (t.review_open ? "btn-primary" : "btn-ghost") + ' sm" id="tvRev">' + (t.review_open ? "📋 المراجعة مفتوحة للطلاب" : "📋 المراجعة مغلقة") + '</button></div><p class="muted" style="margin:6px 0 0">هذا ما يراه الطالب. عدّل أي شيء واضغط «حفظ السؤال». الدرجات القديمة المحفوظة للطلاب لا تتغير.</p></div>' +
+      (t.passage !== null && t.passage !== undefined && (bank.length || t.passage) ? '<div class="tile" style="margin:8px 0"><b>📖 القطعة</b> <span class="muted">(الفراغ يُكتب هكذا: (1) (2) ...)</span><textarea id="tvPass" rows="8" style="width:100%;margin-top:6px" dir="ltr">' + esc(t.passage || "") + '</textarea><div class="btns"><button type="button" class="btn btn-primary sm" id="tvPassS">💾 حفظ القطعة</button></div>' +
+      (bank.length ? '<b>🧩 قائمة الكلمات للسحب</b> <span class="muted">(كلمة في كل سطر، وتُطبّق على كل الفراغات)</span><textarea id="tvBank" rows="6" style="width:100%" dir="ltr">' + esc(bank.join("\n")) + '</textarea><div class="btns"><button type="button" class="btn btn-primary sm" id="tvBankS">💾 حفظ القائمة</button></div>' : '') + '</div>' : '') +
+      '<div id="tvList">' + qs.map(function (q) { return card(q, false); }).join("") + '</div><div class="btns" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="tvAdd">➕ سؤال اختيار من متعدد</button></div>';
     body.querySelector("#tvMinS").onclick = async function () { var m = Number(body.querySelector("#tvMin").value); if (!(m >= 1 && m <= 300)) { KZ.toast("المدة من 1 إلى 300 دقيقة.", true); return; } var r = await sb.from("tests").update({ minutes: m }).eq("id", id); KZ.toast(r.error ? "تعذر الحفظ." : "حُفظت المدة ✔", !!r.error); };
+    body.querySelector("#tvRev").onclick = async function () { var on = !t.review_open; var r = await sb.from("tests").update({ review_open: on }).eq("id", id); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } t.review_open = on; this.textContent = on ? "📋 المراجعة مفتوحة للطلاب" : "📋 المراجعة مغلقة"; this.className = "btn " + (on ? "btn-primary" : "btn-ghost") + " sm"; KZ.toast(on ? "فُتحت المراجعة للطلاب الذين سلّموا ✔" : "أُغلقت المراجعة."); };
+    var ps = body.querySelector("#tvPassS"); if (ps) ps.onclick = async function () { var r = await sb.from("tests").update({ passage: body.querySelector("#tvPass").value }).eq("id", id); KZ.toast(r.error ? "تعذر الحفظ." : "حُفظت القطعة ✔", !!r.error); };
+    var bs = body.querySelector("#tvBankS"); if (bs) bs.onclick = async function () {
+      var nb = body.querySelector("#tvBank").value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean), bad = [];
+      for (var i = 0; i < qs.length; i++) { var q = qs[i]; if (q.kind !== "drop") continue; var w = bank[(A[q.idx] || {}).correct], ni = nb.indexOf(w); if (ni < 0) { bad.push(q.idx + 1); continue; } }
+      if (bad.length) { KZ.toast("الكلمة الصحيحة للفراغ(ات) رقم " + bad.join("، ") + " غير موجودة في القائمة الجديدة.", true); return; }
+      for (var j = 0; j < qs.length; j++) { var q2 = qs[j]; if (q2.kind !== "drop") continue; var w2 = bank[(A[q2.idx] || {}).correct], ci = nb.indexOf(w2);
+        await sb.from("test_questions").update({ options: nb }).eq("test_id", id).eq("idx", q2.idx); await sb.from("test_answers").update({ correct: ci }).eq("test_id", id).eq("idx", q2.idx); }
+      KZ.toast("حُفظت القائمة ✔"); window.kzTestViewer(id);
+    };
     function wire(c) {
-      c.querySelector("[data-addopt]").onclick = function () { var qi = c.getAttribute("data-qi"), box = c.querySelector("[data-opts]"); box.insertAdjacentHTML("beforeend", optRow(qi, box.children.length, "", false)); wireRm(c); };
+      var ad = c.querySelector("[data-addopt]"); if (ad) ad.onclick = function () { var qi = c.getAttribute("data-qi"), box = c.querySelector("[data-opts]"); box.insertAdjacentHTML("beforeend", optRow(qi, box.children.length, "", false)); wireRm(c); };
       wireRm(c);
       c.querySelector("[data-save]").onclick = async function () {
-        var qi = Number(c.getAttribute("data-qi")), rows = [].slice.call(c.querySelectorAll("[data-opts] > div")), opts = [], corr = 0, chosen = -1;
-        rows.forEach(function (r) { var v = r.querySelector("[data-o]").value.trim(), isC = r.querySelector('input[type="radio"]').checked; if (v) { if (isC) chosen = opts.length; opts.push(v); } });
-        var q = c.querySelector('[data-f="q"]').value.trim(); if (!q || opts.length < 2) { KZ.toast("اكتب السؤال وخيارين على الأقل.", true); return; } if (chosen < 0) { KZ.toast("اختر الإجابة الصحيحة (الدائرة).", true); return; } corr = chosen;
-        var kind = (qs.filter(function (x) { return x.idx === qi; })[0] || {}).kind || "gram", ex = c.querySelector('[data-f="ex"]').value.trim() || null;
-        var r1 = c.getAttribute("data-new") === "1" ? await sb.from("test_questions").insert({ test_id: id, idx: qi, kind: kind, q: q, options: opts }) : await sb.from("test_questions").update({ q: q, options: opts }).eq("test_id", id).eq("idx", qi);
+        var qi = Number(c.getAttribute("data-qi")), kind = c.getAttribute("data-kind") || "gram", q = c.querySelector('[data-f="q"]').value.trim(), ex = c.querySelector('[data-f="ex"]').value.trim() || null, pts = Number(c.querySelector('[data-f="pts"]').value) || 1;
+        if (!q) { KZ.toast("اكتب نص السؤال.", true); return; }
+        var upd = { q: q }, ans = { test_id: id, idx: qi, explain: ex, pts: pts, correct: 0, accept: null };
+        if (kind === "type") {
+          var full = c.querySelector('[data-f="full"]').value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean), keys = c.querySelector('[data-f="keys"]').value.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
+          if (!full.length && !keys.length) { KZ.toast("اكتب إجابة مقبولة أو كلمات مفتاحية.", true); return; } ans.accept = { full: full, keys: keys };
+        } else if (kind === "drop") { ans.correct = Number(c.querySelector('[data-f="dropc"]').value); }
+        else {
+          var rows = [].slice.call(c.querySelectorAll("[data-opts] > div")), opts = [], chosen = -1;
+          rows.forEach(function (r) { var v = r.querySelector("[data-o]").value.trim(), isC = r.querySelector('input[type="radio"]').checked; if (v) { if (isC) chosen = opts.length; opts.push(v); } });
+          if (opts.length < 2) { KZ.toast("اكتب خيارين على الأقل.", true); return; } if (chosen < 0) { KZ.toast("اختر الإجابة الصحيحة (الدائرة).", true); return; }
+          upd.options = opts; ans.correct = chosen;
+        }
+        var r1 = c.getAttribute("data-new") === "1" ? await sb.from("test_questions").insert({ test_id: id, idx: qi, kind: kind, q: q, options: upd.options || [] }) : await sb.from("test_questions").update(upd).eq("test_id", id).eq("idx", qi);
         if (r1.error) { KZ.toast("تعذر الحفظ: " + r1.error.message, true); return; }
-        var r2 = await sb.from("test_answers").upsert({ test_id: id, idx: qi, correct: corr, explain: ex }, { onConflict: "test_id,idx" });
+        var r2 = await sb.from("test_answers").upsert(ans, { onConflict: "test_id,idx" });
         if (r2.error) { KZ.toast("حُفظ السؤال لكن تعذر حفظ الإجابة: " + r2.error.message, true); return; }
         c.setAttribute("data-new", "0"); KZ.toast("حُفظ السؤال " + (qi + 1) + " ✔");
       };
@@ -781,7 +813,7 @@
     }
     function wireRm(c) { c.querySelectorAll("[data-rmo]").forEach(function (b) { b.onclick = function () { b.parentNode.remove(); }; }); }
     body.querySelectorAll("[data-qi]").forEach(wire);
-    if (!CAN_TE) { body.querySelectorAll("textarea,input").forEach(function (x) { x.disabled = true; }); body.querySelectorAll("button").forEach(function (b) { b.style.display = "none"; }); var nb = document.createElement("p"); nb.className = "muted"; nb.textContent = "👁 عرض فقط: ليست لديك صلاحية تعديل الاختبارات."; body.insertBefore(nb, body.firstChild); }
+    if (!CAN_TE) { body.querySelectorAll("textarea,input,select").forEach(function (x) { x.disabled = true; }); body.querySelectorAll("button").forEach(function (b) { b.style.display = "none"; }); var nb = document.createElement("p"); nb.className = "muted"; nb.textContent = "👁 عرض فقط: ليست لديك صلاحية تعديل الاختبارات."; body.insertBefore(nb, body.firstChild); }
     body.querySelector("#tvAdd").onclick = function () {
       var mx = -1; body.querySelectorAll("[data-qi]").forEach(function (c) { mx = Math.max(mx, Number(c.getAttribute("data-qi"))); });
       var nq = { idx: mx + 1, kind: "gram", q: "", options: ["", "", "", ""] }, tmp = document.createElement("div"); tmp.innerHTML = card(nq, true); var c = tmp.firstChild; body.querySelector("#tvList").appendChild(c); wire(c); c.scrollIntoView({ block: "center" });
@@ -796,22 +828,25 @@
     body.querySelector("#beS").onclick = async function () { var v = body.querySelector("#beT").value; if (v.length < 50) { KZ.toast("النص قصير جداً، تأكد قبل الحفظ.", true); return; } var w = await sb.from("lesson_content").upsert({ lesson_id: lid, kind: kind, body: v }, { onConflict: "lesson_id,kind" }); KZ.toast(w.error ? "تعذر الحفظ: " + w.error.message : "حُفظ ✔", !!w.error); };
   };
   VIEWS.tests = async function () {
-    var r = await sb.from("tests").select("id,kind,minutes,is_open,opens_at,closes_at").eq("level", testLevel);
-    var ts = (r.data || []).sort(function (a, b) { var o = { weekly: 1, monthly: 2, final: 3 }; return (o[a.kind] - o[b.kind]) || a.id.localeCompare(b.id); });
+    var r = await sb.from("tests").select("id,kind,minutes,is_open,opens_at,closes_at,review_open").eq("level", testLevel);
+    var ts = (r.data || []).sort(function (a, b) { var o = { weekly: 1, monthly: 2, final: 3, transfer: 4 }; return (o[a.kind] - o[b.kind]) || a.id.localeCompare(b.id); });
     function loc(iso) { if (!iso) return ""; var d = new Date(iso), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
     function iso(v) { return v ? new Date(v).toISOString() : null; }
     var h = '<div class="form" style="max-width:240px"><label for="lv">المستوى</label><select id="lv">' + opts(LEVELS, testLevel) + "</select></div>";
     h += '<p class="muted">افتح الاختبار يدوياً بالزر، أو حدّد له «يفتح تلقائياً من ... إلى ...». <strong>المدة</strong> هي ما يملكه الطالب بعد أن يضغط «ابدأ»، ولا يتجاوز العدّاد وقت الإغلاق. يُصحَّح الاختبار على الخادم. الأوقات بتوقيت جهازك.</p>';
-    h += '<details class="tile" style="margin-bottom:12px"><summary><strong>⚙️ تعديل جماعي</strong> (لعدة اختبارات دفعة واحدة)</summary><div class="form"><div class="grid2"><div><label for="bkK">النوع</label><select id="bkK"><option value="all">كل الأنواع</option><option value="weekly">الأسبوعية</option><option value="monthly">الشهرية</option><option value="final">النهائي</option></select></div><div><label for="bkL">المستوى</label><select id="bkL"><option value="' + testLevel + '">' + testLevel + ' فقط</option><option value="all">كل المستويات</option></select></div></div><div class="grid2"><div><label for="bkM">المدة بالدقائق (اتركها فارغة بلا تغيير)</label><input id="bkM" type="number" min="1" max="300"></div><div></div></div><div class="grid2"><div><label for="bkO">يفتح تلقائياً في</label><input id="bkO" type="datetime-local"></div><div><label for="bkC">يُغلق تلقائياً في</label><input id="bkC" type="datetime-local"></div></div><div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="bkGo" type="button">تطبيق</button><button class="btn btn-ghost" id="bkClr" type="button">مسح الجدولة فقط</button></div></div></details>';
+    h += '<details class="tile" style="margin-bottom:12px"><summary><strong>⚙️ تعديل جماعي</strong> (لعدة اختبارات دفعة واحدة)</summary><div class="form"><div class="grid2"><div><label for="bkK">النوع</label><select id="bkK"><option value="all">كل الأنواع</option><option value="weekly">الأسبوعية</option><option value="monthly">الشهرية</option><option value="final">النهائي</option><option value="transfer">انتقال مستوى</option></select></div><div><label for="bkL">المستوى</label><select id="bkL"><option value="' + testLevel + '">' + testLevel + ' فقط</option><option value="all">كل المستويات</option></select></div></div><div class="grid2"><div><label for="bkM">المدة بالدقائق (اتركها فارغة بلا تغيير)</label><input id="bkM" type="number" min="1" max="300"></div><div></div></div><div class="grid2"><div><label for="bkO">يفتح تلقائياً في</label><input id="bkO" type="datetime-local"></div><div><label for="bkC">يُغلق تلقائياً في</label><input id="bkC" type="datetime-local"></div></div><div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="bkGo" type="button">تطبيق</button><button class="btn btn-ghost" id="bkClr" type="button">مسح الجدولة فقط</button><button class="btn btn-ghost" id="bkRvOn" type="button">📋 فتح المراجعة للمحدد</button><button class="btn btn-ghost" id="bkRvOff" type="button">إغلاق المراجعة للمحدد</button></div></div></details>';
     h += '<div class="tile">';
     ts.forEach(function (t) {
       var sch = (t.opens_at ? " · ⏰ يفتح " + new Date(t.opens_at).toLocaleString("ar") : "") + (t.closes_at ? " · ⏳ يُغلق " + new Date(t.closes_at).toLocaleString("ar") : "");
       h += '<div class="row" style="flex-wrap:wrap;gap:8px"><div><strong>' + KIND[t.kind] + '</strong> <span class="muted en">' + esc(t.id) + "</span>" + (sch ? '<div class="muted" style="font-size:.85rem">' + sch + "</div>" : "") + "</div>" +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input data-tm="' + esc(t.id) + '" type="number" min="1" max="300" value="' + t.minutes + '" style="width:72px" aria-label="المدة بالدقائق" title="المدة بالدقائق"> د <input data-to2="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.opens_at) + '" title="يفتح تلقائياً في" style="width:190px"><input data-tc="' + esc(t.id) + '" type="datetime-local" value="' + loc(t.closes_at) + '" title="يُغلق تلقائياً في" style="width:190px"><button class="btn btn-ghost sm" data-sv="' + esc(t.id) + '" type="button">💾 حفظ</button>' +
-        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button> <button class=\"btn btn-ghost sm kz-excl\" data-g=\"1\" data-k=\"test\" data-i=\"" + esc(t.id) + "\" data-t=\"" + esc(t.id) + "\" type=\"button\">🚫 استثناء</button>" + (CAN_TV ? " <button class=\"btn btn-ghost sm\" data-tv=\"" + esc(t.id) + "\" type=\"button\">👁 الأسئلة والتعديل</button>" : "") + "</div></div>";
+        '<button class="btn ' + (t.is_open ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(t.id) + '" data-to="' + (t.is_open ? "0" : "1") + '" type="button">' + (t.is_open ? "مفتوح ✓" : "🔒 مغلق") + "</button> <button class=\"btn btn-ghost sm kz-excl\" data-g=\"1\" data-k=\"test\" data-i=\"" + esc(t.id) + "\" data-t=\"" + esc(t.id) + "\" type=\"button\">🚫 استثناء</button>" + (CAN_TV ? " <button class=\"btn ghost-rv sm \" data-rv=\"" + esc(t.id) + "\" data-ro=\"" + (t.review_open ? "0" : "1") + "\" type=\"button\">" + (t.review_open ? "📋 المراجعة مفتوحة" : "📋 المراجعة مغلقة") + "</button> <button class=\"btn btn-ghost sm\" data-tv=\"" + esc(t.id) + "\" type=\"button\">👁 الأسئلة والتعديل</button>" : "") + "</div></div>";
     });
     h += "</div>";
     view.innerHTML = h;
+    view.querySelectorAll("[data-rv]").forEach(function (b) { b.classList.add(b.getAttribute("data-ro") === "0" ? "btn-primary" : "btn-ghost"); b.addEventListener("click", async function () { var r2 = await sb.from("tests").update({ review_open: b.getAttribute("data-ro") === "1" }).eq("id", b.getAttribute("data-rv")); if (r2.error) KZ.toast("تعذر الحفظ.", true); VIEWS.tests(); }); });
+    function bulkRv(on) { return async function () { var k = $("bkK").value, l = $("bkL").value; if (!confirm((on ? "فتح" : "إغلاق") + " مراجعة الإجابات لـ " + (k === "all" ? "كل الأنواع" : KIND[k]) + " في " + (l === "all" ? "كل المستويات" : l) + "؟")) return; var q = sb.from("tests").update({ review_open: on }); if (k !== "all") q = q.eq("kind", k); q = l === "all" ? q.neq("id", "") : q.eq("level", l); var rr = await q; KZ.toast(rr.error ? "تعذر الحفظ." : "تم ✔", !!rr.error); VIEWS.tests(); }; }
+    $("bkRvOn").addEventListener("click", bulkRv(true)); $("bkRvOff").addEventListener("click", bulkRv(false));
     view.querySelectorAll("[data-tv]").forEach(function (b) { b.addEventListener("click", function () { window.kzTestViewer(b.getAttribute("data-tv")); }); });
     $("lv").addEventListener("change", function () { testLevel = $("lv").value; VIEWS.tests(); });
     view.querySelectorAll("[data-tg]").forEach(function (b) { b.addEventListener("click", async function () {
@@ -2464,6 +2499,39 @@
   };
   // ---------- events for the teacher (students who changed their password, ...) ----------
   // ---------- upgrade requests (offer -> agree -> tests -> decision) ----------
+  // ---------- test disputes: the student objects to the automatic marking of some questions ----------
+  VIEWS.disputes = async function () {
+    var nm = await nameMap();
+    var ds = (await sb.from("test_disputes").select("*").order("created_at", { ascending: false }).limit(100)).data || [];
+    function who(id) { var n = nm.map[id]; return esc(n ? n.full_name : "—") + ' <span class="muted en">' + esc(n ? n.level : "") + "</span>"; }
+    var h = '<h2>✋ اعتراضات الطلاب على الاختبارات</h2><p class="muted">يحدد الطالب الأسئلة التي يرى أن تصحيحها الآلي خاطئ. تفتح كل اعتراض لترى إجابته والإجابة المقبولة، وتغيّر الدرجة (كاملة / نصف / صفر)، وتكتب له ملاحظة، وتصله رسالة بالنتيجة.</p>';
+    if (!ds.length) h += '<div class="tile"><p class="muted">لا توجد اعتراضات.</p></div>';
+    ds.forEach(function (d) {
+      h += '<div class="tile" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>' + who(d.user_id) + '</strong> · <span class="en">' + esc(d.test_id) + '</span> · ' + d.idxs.length + ' سؤال · ' + new Date(d.created_at).toLocaleString("ar") + '</div><span class="badge ' + (d.status === "open" ? "" : "ok") + '">' + (d.status === "open" ? "⏳ مفتوح" : "✅ تمت المعالجة") + '</span></div>' + (d.note ? '<p dir="auto" style="margin:6px 0">«' + esc(d.note) + '»</p>' : "") +
+        (d.status === "open" ? '<button class="btn btn-primary sm" data-dsp="' + d.id + '" type="button">فتح ومعالجة</button>' : (d.teacher_note ? '<p class="muted">ملاحظتك: ' + esc(d.teacher_note) + "</p>" : "")) + "</div>";
+    });
+    view.innerHTML = h;
+    view.querySelectorAll("[data-dsp]").forEach(function (b) { b.addEventListener("click", function () { openDispute(ds.filter(function (x) { return String(x.id) === b.getAttribute("data-dsp"); })[0]); }); });
+    async function openDispute(d) {
+      var qs = (await sb.from("test_questions").select("idx,kind,q,options").eq("test_id", d.test_id).in("idx", d.idxs).order("idx")).data || [];
+      var an = {}; ((await sb.from("test_answers").select("idx,correct,explain,pts,accept").eq("test_id", d.test_id).in("idx", d.idxs)).data || []).forEach(function (x) { an[x.idx] = x; });
+      var at = (await sb.from("test_attempts").select("answers,detail").eq("user_id", d.user_id).eq("test_id", d.test_id).maybeSingle()).data || {};
+      var ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.6);overflow:auto;padding:16px";
+      var hh = '<div style="max-width:760px;margin:0 auto;background:var(--surface,#fff);color:var(--text,#111);border-radius:16px;padding:16px"><div style="display:flex;justify-content:space-between"><h2 style="margin:0">✋ ' + who(d.user_id) + ' · ' + esc(d.test_id) + '</h2><button class="btn btn-ghost sm" data-x type="button">✕</button></div>' + (d.note ? '<p dir="auto">«' + esc(d.note) + '»</p>' : "");
+      qs.forEach(function (q) {
+        var a = an[q.idx] || {}, g = (at.answers || {})[q.idx], o = q.options || [], earned = ((at.detail || {})[q.idx]), given = q.kind === "type" ? (g || "—") : (g === undefined || g === null ? "—" : (o[g] || "—")), right = q.kind === "type" ? ((a.accept && a.accept.full) || []).join("  /  ") : (o[a.correct] || "");
+        hh += '<div class="tile" style="margin:8px 0"><p class="muted" style="margin:0">سؤال ' + (q.idx + 1) + ' · ' + esc(q.kind) + '</p><p dir="auto" style="font-weight:700;margin:4px 0">' + esc(q.q) + '</p><p dir="auto" style="margin:2px 0">إجابة الطالب: <strong>' + esc(String(given)) + '</strong></p><p dir="auto" style="margin:2px 0">الصحيح/المقبول: <strong>' + esc(right) + '</strong> · الدرجة الحالية ' + (earned === undefined ? "—" : earned) + ' من ' + (a.pts || 1) + '</p><label>الدرجة الجديدة <select data-ea="' + q.idx + '"><option value="">بدون تغيير</option><option value="' + (a.pts || 1) + '">كاملة (' + (a.pts || 1) + ')</option><option value="' + ((a.pts || 1) / 2) + '">نصف (' + ((a.pts || 1) / 2) + ')</option><option value="0">صفر</option></select></label></div>';
+      });
+      hh += '<label>ملاحظة للطالب</label><textarea id="dsNote" rows="2" style="width:100%"></textarea><div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="dsGo" type="button">💾 حفظ الردّ وإبلاغ الطالب</button></div></div>';
+      ov.innerHTML = hh; document.body.appendChild(ov); ov.querySelector("[data-x]").onclick = function () { ov.remove(); };
+      ov.querySelector("#dsGo").onclick = async function () {
+        var adj = []; ov.querySelectorAll("[data-ea]").forEach(function (s) { if (s.value !== "") adj.push({ idx: Number(s.getAttribute("data-ea")), earned: Number(s.value) }); });
+        var r = await sb.rpc("teacher_resolve_dispute", { p_id: d.id, p_adjust: adj, p_note: ov.querySelector("#dsNote").value });
+        if (r.error || r.data !== "ok") { KZ.toast("تعذر الحفظ.", true); return; } KZ.toast("تم ✔"); ov.remove(); VIEWS.disputes();
+      };
+    }
+  };
+
   VIEWS.upgrades = async function () {
     var nm = await nameMap();
     var rq = (await sb.from("upgrade_requests").select("*").order("created_at", { ascending: false }).limit(200)).data || [];

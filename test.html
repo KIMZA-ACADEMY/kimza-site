@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxralbv7">
-<link rel="stylesheet" href="app.css?v=mxralbv7">
+<link rel="stylesheet" href="site.css?v=mxrcmzpn">
+<link rel="stylesheet" href="app.css?v=mxrcmzpn">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxralbv7"></script>
-<script src="portal-i18n.js?v=mxralbv7"></script>
+<script src="app.js?v=mxrcmzpn"></script>
+<script src="portal-i18n.js?v=mxrcmzpn"></script>
 
 <script>
 (async function () {
@@ -45,44 +45,68 @@
   var a = await sb.from("test_attempts").select("submitted_at,score,total").eq("test_id", id).maybeSingle();
 
   function resultView(score, total, note) {
-    app.innerHTML = '<div class="tile" style="text-align:center"><h1>' + esc(KINDS[test.kind]) + '</h1><p class="result" style="font-size:2rem">النتيجة: ' + score + ' من ' + total + '</p>' + (note ? '<p class="muted">' + note + "</p>" : "") + '<p><a class="btn btn-primary" href="dashboard.html">العودة</a></p></div><div id="kzRev"></div>';
+    app.innerHTML = '<div class="tile" style="text-align:center"><h1>' + esc(KINDS[test.kind] || "اختبار") + '</h1><p class="result" style="font-size:2rem">النتيجة: ' + score + ' من ' + total + '</p>' + (note ? '<p class="muted">' + note + "</p>" : "") + '<p><a class="btn btn-primary" href="dashboard.html">العودة</a></p></div><div id="kzRev"></div>';
     if (typeof total === "number" && total > 0) loadReview();
   }
+
+  // ---------------- review of answers (only when the teacher opens it) ----------------
+  var KN = { drop: "فراغ في القطعة", type: "إجابة مباشرة", gram: "قواعد", trans: "ترجمة", vocab: "مفردات", idiom: "تعبير", gap: "إكمال" };
   async function loadReview() {
     var box = document.getElementById("kzRev"); if (!box) return;
     var r; try { r = await sb.rpc("test_review", { p_test_id: id }); } catch (e) { return; }
-    var d = r && r.data; if (d && d.status === "wait") { box.innerHTML = '<div class="tile" style="margin-top:16px;text-align:start"><h2 style="margin-top:0">📋 تصحيح أخطائك</h2><p class="muted">سيظهر لك تصحيح أخطائك هنا بعد أن ينتهي موعد الاختبار لكل طلاب مستواك. ارجع إلى هذه الصفحة بعد ذلك.</p></div>'; return; }
-    if (!d || d.status !== "ok") return;
-    var items = d.items || [], wrong = items.filter(function (x) { return x.given !== x.correct; });
-    if (!items.length) return;
-    var h = '<div class="tile" style="margin-top:16px;text-align:start"><h2 style="margin-top:0">📋 راجع إجاباتك</h2>';
-    if (!wrong.length) h += '<p style="font-weight:700">🎉 أجبت على كل الأسئلة إجابة صحيحة، ما شاء الله!</p>';
-    else h += '<p class="muted">أخطأت في <strong>' + wrong.length + '</strong> من ' + items.length + ' سؤالاً. هذه الأسئلة مع الإجابة الصحيحة، ذاكرها جيداً:</p>';
-    h += wrong.map(function (x) {
-      var o = x.options || [];
-      return '<div style="margin:12px 0;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px"><p class="muted" style="margin:0">سؤال ' + x.n + '</p><p dir="auto" style="font-weight:700;margin:6px 0">' + esc(x.q) + '</p>' +
-        '<p dir="auto" style="margin:4px 0;color:#c62828">❌ إجابتك: ' + (x.given === null || x.given === undefined ? 'لم تجب' : esc(o[x.given] || '')) + '</p>' +
-        '<p dir="auto" style="margin:4px 0;color:#2e7d32">✅ الصحيح: ' + esc(o[x.correct] || '') + '</p>' +
-        (x.explain ? '<p class="muted" dir="auto" style="margin:6px 0 0">💡 ' + esc(x.explain) + '</p>' : '') + '</div>';
-    }).join('');
-    box.innerHTML = h + '</div>';
+    var d = r && r.data; if (!d) return;
+    if (d.status === "closed") { box.innerHTML = '<div class="tile" style="margin-top:16px;text-align:start"><h2 style="margin-top:0">📋 مراجعة إجاباتك</h2><p class="muted">سيفتح لك المعلم مراجعة أسئلتك وإجاباتك وشرح أخطائك هنا قريباً.</p></div>'; return; }
+    if (d.status !== "ok") return;
+    var items = d.items || [], wrong = items.filter(function (x) { return Number(x.earned) < Number(x.pts); });
+    var dis = d.dispute, disIdx = dis && dis.idxs ? dis.idxs : [];
+    var h = '<div class="tile" style="margin-top:16px;text-align:start"><h2 style="margin-top:0">📋 مراجعة إجاباتك</h2>';
+    h += '<p>درجتك <strong>' + d.score + ' من ' + d.total + '</strong>. ' + (wrong.length ? 'الأسئلة التي فقدت فيها درجة: <strong>' + wrong.length + '</strong>، وتحت كل واحد شرح السبب.' : '🎉 أخذت الدرجة كاملة، ما شاء الله!') + '</p>';
+    if (dis) h += '<div class="warnbox" style="margin:8px 0">' + (dis.status === "open" ? '⏳ اعتراضك وصل للمعلم وينتظر المراجعة.' : '✅ ردّ المعلم على اعتراضك' + (dis.teacher_note ? ': ' + esc(dis.teacher_note) : '.')) + '</div>';
+    if (d.passage) h += '<details style="margin:8px 0"><summary><strong>📖 القطعة</strong></summary><div dir="ltr" style="white-space:pre-wrap;text-align:left;line-height:1.9;margin-top:6px">' + esc(d.passage) + '</div></details>';
+    h += items.map(function (x) {
+      var o = x.options || [], full = Number(x.earned) >= Number(x.pts), part = !full && Number(x.earned) > 0;
+      var col = full ? "#2e7d32" : part ? "#b26a00" : "#c62828", ic = full ? "✅" : part ? "🟡" : "❌";
+      var body = "";
+      if (x.kind === "type") {
+        body = '<p dir="auto" style="margin:4px 0;color:' + col + '">' + ic + ' إجابتك: ' + (x.given ? esc(String(x.given)) : "لم تجب") + '</p>' + (full ? "" : '<p dir="auto" style="margin:4px 0;color:#2e7d32">✅ الإجابة المقبولة: ' + esc((x.accept || []).join("  /  ")) + "</p>");
+      } else {
+        var g = (x.given === null || x.given === undefined) ? null : Number(x.given);
+        body = '<p dir="auto" style="margin:4px 0;color:' + col + '">' + ic + ' إجابتك: ' + (g === null ? "لم تجب" : esc(o[g] || "")) + '</p>' + (full ? "" : '<p dir="auto" style="margin:4px 0;color:#2e7d32">✅ الصحيح: ' + esc(o[x.correct] || "") + "</p>");
+      }
+      var qtxt = x.kind === "drop" ? "فراغ " + esc(x.q) : esc(x.q);
+      return '<div style="margin:12px 0;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span class="muted">سؤال ' + x.n + ' · ' + esc(KN[x.kind] || "") + '</span><span style="font-weight:700;color:' + col + '">' + (Math.round(Number(x.earned) * 10) / 10) + ' / ' + x.pts + '</span></div><p dir="auto" style="font-weight:700;margin:6px 0">' + qtxt + '</p>' + body +
+        (x.explain ? '<p class="muted" dir="auto" style="margin:6px 0 0">💡 ' + (full ? "" : "<strong>لماذا؟</strong> ") + esc(x.explain) + '</p>' : "") +
+        (!full && !dis ? '<label style="display:block;margin-top:6px;font-size:.9rem"><input type="checkbox" data-dis="' + x.idx + '"> أعترض على تصحيح هذا السؤال</label>' : (disIdx.indexOf(x.idx) >= 0 ? '<p class="muted" style="margin:6px 0 0">✋ عليه اعتراض</p>' : "")) + '</div>';
+    }).join("");
+    if (!dis && wrong.length) h += '<div style="margin-top:10px"><textarea id="disNote" rows="2" maxlength="500" placeholder="اكتب للمعلم لماذا ترى أن تصحيحك خاطئ (اختياري)" style="width:100%"></textarea><button type="button" class="btn btn-primary" id="disGo" style="margin-top:6px">✋ أرسل اعتراضي للمعلم</button></div>';
+    box.innerHTML = h + "</div>";
+    var go = document.getElementById("disGo");
+    if (go) go.onclick = async function () {
+      var ids = [].slice.call(box.querySelectorAll("[data-dis]:checked")).map(function (c) { return Number(c.getAttribute("data-dis")); });
+      if (!ids.length) { KZ.toast("اختر سؤالاً واحداً على الأقل تعترض عليه.", true); return; }
+      go.disabled = true;
+      var rr = await sb.rpc("dispute_test", { p_test: id, p_idxs: ids, p_note: (document.getElementById("disNote") || {}).value || "" });
+      if (rr.error || rr.data !== "ok") { go.disabled = false; KZ.toast(rr.data === "open_exists" ? "لديك اعتراض قيد المراجعة بالفعل." : "تعذر إرسال الاعتراض.", true); return; }
+      KZ.toast("وصل اعتراضك للمعلم ✔"); loadReview();
+    };
   }
 
   if (a.data && a.data.submitted_at) { resultView(a.data.score, a.data.total, "تم تسليم هذا الاختبار."); return; }
   if (!test.is_open && !(gr && gr.data) && !(a.data)) { app.innerHTML = '<h1>الاختبار مغلق</h1><p class="muted">سيفتحه المعلم في وقته.</p><p><a href="dashboard.html">العودة</a></p>'; return; }
 
-  app.innerHTML = '<div class="tile"><h1>' + esc(KINDS[test.kind]) + ' <span class="en muted" style="font-size:.6em">' + esc(test.id) + '</span></h1>' +
+  app.innerHTML = '<div class="tile"><h1>' + esc(KINDS[test.kind] || "اختبار") + ' <span class="en muted" style="font-size:.6em">' + esc(test.id) + '</span></h1>' +
     '<p><strong>المدة:</strong> ' + test.minutes + ' دقيقة. يبدأ العدّاد عند الضغط على «ابدأ» ولا يتوقف.</p>' +
-    '<ul class="muted"><li>يُسلَّم الاختبار تلقائياً عند انتهاء الوقت.</li><li>لا يمكن إعادة الاختبار.</li><li>النسخ والطباعة محظوران على هذه الصفحة.</li></ul>' +
+    '<ul class="muted"><li>يتكوّن الاختبار من أجزاء: قطعة بفراغات تسحب إليها الكلمات، ثم أسئلة مباشرة تكتب إجابتها، ثم قواعد، ثم ترجمة ومفردات.</li><li>يُسلَّم الاختبار تلقائياً عند انتهاء الوقت.</li><li>لا يمكن إعادة الاختبار.</li><li>النسخ والطباعة محظوران على هذه الصفحة.</li></ul>' +
     '<button class="btn btn-primary" id="go" type="button">ابدأ الاختبار</button></div>';
   document.getElementById("go").addEventListener("click", async function () {
-    var ok = await KZ.confirmBox("هل أنت جاهز؟", "<p>سيبدأ " + esc(KINDS[test.kind]) + " الآن ومدته <strong>" + test.minutes + " دقيقة</strong>.</p><p>يبدأ العدّاد فور الضغط على «نعم، ابدأ» <strong>ولا يتوقف</strong> حتى لو خرجت من الصفحة، ولا يمكن إعادة الاختبار.</p>", "نعم، ابدأ الاختبار", "ليس بعد");
+    var ok = await KZ.confirmBox("هل أنت جاهز؟", "<p>سيبدأ " + esc(KINDS[test.kind] || "الاختبار") + " الآن ومدته <strong>" + test.minutes + " دقيقة</strong>.</p><p>يبدأ العدّاد فور الضغط على «نعم، ابدأ» <strong>ولا يتوقف</strong> حتى لو خرجت من الصفحة، ولا يمكن إعادة الاختبار.</p>", "نعم، ابدأ الاختبار", "ليس بعد");
     if (ok) start();
   });
 
-  var answers = {}, timer = null, finished = false;
+  var answers = {}, timer = null, finished = false, step = 0;
   var KEY = "kz-ans-" + id + "-" + KZ.user.id;
   try { answers = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (x) {} }
 
   async function start() {
     var r = await sb.rpc("get_test", { p_test_id: id });
@@ -94,17 +118,20 @@
     render(d);
   }
 
+  // ---------------- test pages ----------------
   function render(d) {
-    var qs = d.questions || [];
-    var html = '<div class="timer"><div>' + esc(KINDS[test.kind]) + ' · <span id="count">0</span> / ' + qs.length + '</div><div class="clock" id="clock">--:--</div></div>';
-    html += qs.map(function (q, i) {
-      var opts = (q.options || []).map(function (o, j) {
-        return '<label class="opt"><input type="radio" name="q' + q.idx + '" value="' + j + '"' + (answers[q.idx] === j ? " checked" : "") + "> <span>" + esc(o) + "</span></label>";
-      }).join("");
-      return '<div class="tile" style="margin:14px 0"><p class="muted" style="margin:0">' + (i + 1) + '</p><p dir="auto" style="font-weight:700;margin:6px 0 10px">' + esc(q.q) + "</p>" + opts + "</div>";
-    }).join("");
-    html += '<p><button class="btn btn-primary" id="submit" type="button">تسليم الاختبار</button></p>';
-    app.innerHTML = html;
+    var qs = d.questions || [], passage = d.passage || "";
+    var G1 = qs.filter(function (q) { return q.kind === "drop"; }), G2 = qs.filter(function (q) { return q.kind === "type"; }), G3 = qs.filter(function (q) { return q.kind === "gram"; });
+    var G4 = qs.filter(function (q) { return ["drop", "type", "gram"].indexOf(q.kind) < 0; });
+    var steps = [];
+    if (G1.length && passage) steps.push({ n: "1 · القطعة والفراغات", k: "drop", qs: G1 });
+    else G4 = G1.concat(G4);
+    if (G2.length) steps.push({ n: (steps.length + 1) + " · أسئلة مباشرة", k: "type", qs: G2 });
+    if (G3.length) steps.push({ n: (steps.length + 1) + " · القواعد", k: "mc", qs: G3 });
+    if (G4.length) steps.push({ n: (steps.length + 1) + " · ترجمة ومفردات", k: "mc", qs: G4 });
+    if (!steps.length) steps.push({ n: "", k: "mc", qs: qs });
+    var totalQ = qs.length;
+    app.innerHTML = '<div class="timer"><div>' + esc(KINDS[test.kind] || "اختبار") + ' · <span id="count">0</span> / ' + totalQ + '</div><div class="clock" id="clock">--:--</div></div><div id="stepNav" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div><div id="stepBody"></div><div id="stepBtns" class="btns" style="margin:14px 0"></div>';
     var end = Date.now() + d.seconds_left * 1000;
     function upd() {
       var left = Math.max(0, Math.round((end - Date.now()) / 1000));
@@ -114,19 +141,97 @@
       if (left <= 0) submit(true);
     }
     upd(); timer = setInterval(upd, 1000);
-    function counter() { var c = document.getElementById("count"); if (c) c.textContent = Object.keys(answers).length; }
-    counter();
-    app.querySelectorAll("input[type=radio]").forEach(function (r) {
-      r.addEventListener("change", function (e) {
-        answers[e.target.name.slice(1)] = Number(e.target.value);
-        try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (x) {}
-        counter();
+    function counter() { var c = document.getElementById("count"); if (c) c.textContent = qs.filter(function (q) { var v = answers[q.idx]; return v !== undefined && v !== null && v !== ""; }).length; }
+
+    function showStep(i) {
+      step = i; var S = steps[i], body = document.getElementById("stepBody");
+      document.getElementById("stepNav").innerHTML = steps.length > 1 ? steps.map(function (s, j) { return '<button type="button" class="btn ' + (j === i ? "btn-primary" : "btn-ghost") + ' sm" data-st="' + j + '">' + esc(s.n) + "</button>"; }).join("") : "";
+      document.querySelectorAll("[data-st]").forEach(function (b) { b.onclick = function () { showStep(Number(b.getAttribute("data-st"))); window.scrollTo(0, 0); }; });
+      if (S.k === "drop") dropStep(body, S.qs, passage, counter);
+      else if (S.k === "type") typeStep(body, S.qs, counter);
+      else mcStep(body, S.qs, counter);
+      var btns = document.getElementById("stepBtns"), h = "";
+      if (i > 0) h += '<button type="button" class="btn btn-ghost" id="bk">→ السابق</button>';
+      if (i < steps.length - 1) h += '<button type="button" class="btn btn-primary" id="nx">التالي ←</button>';
+      else h += '<button type="button" class="btn btn-primary" id="submit">تسليم الاختبار</button>';
+      btns.innerHTML = h;
+      var bk = document.getElementById("bk"), nx = document.getElementById("nx"), sm = document.getElementById("submit");
+      if (bk) bk.onclick = function () { showStep(i - 1); window.scrollTo(0, 0); };
+      if (nx) nx.onclick = function () { showStep(i + 1); window.scrollTo(0, 0); };
+      if (sm) sm.onclick = async function () {
+        var left = totalQ - qs.filter(function (q) { var v = answers[q.idx]; return v !== undefined && v !== null && v !== ""; }).length;
+        var go = await KZ.confirmBox("تسليم الاختبار", "<p>بعد التسليم <strong>لا يمكنك الحصول على درجة أفضل</strong> ولا يمكن إعادة الاختبار.</p>" + (left ? "<p>لم تجب عن <strong>" + left + "</strong> سؤال. راجع أجزاء الاختبار من الأزرار في الأعلى.</p>" : "<p>راجع إجاباتك جيداً.</p>"), "نعم، سلّم", "راجع أكثر");
+        if (go) submit(false);
+      };
+      counter();
+    }
+    showStep(0);
+  }
+
+  function mcStep(body, qs, counter) {
+    body.innerHTML = qs.map(function (q, i) {
+      var opts = (q.options || []).map(function (o, j) {
+        return '<label class="opt"><input type="radio" name="q' + q.idx + '" value="' + j + '"' + (answers[q.idx] === j ? " checked" : "") + "> <span dir=\"auto\">" + esc(o) + "</span></label>";
+      }).join("");
+      return '<div class="tile" style="margin:14px 0"><p class="muted" style="margin:0">' + (i + 1) + (q.pts > 1 ? " · " + q.pts + " درجات" : "") + '</p><p dir="auto" style="font-weight:700;margin:6px 0 10px">' + esc(q.q) + "</p>" + opts + "</div>";
+    }).join("");
+    body.querySelectorAll("input[type=radio]").forEach(function (r) {
+      r.addEventListener("change", function (e) { answers[e.target.name.slice(1)] = Number(e.target.value); saveLocal(); counter(); });
+    });
+  }
+
+  function typeStep(body, qs, counter) {
+    body.innerHTML = '<div class="tile"><p class="muted" style="margin:0">اقرأ القطعة في الجزء الأول إن احتجت، ثم اكتب إجابة قصيرة. يكفي ذكر الكلمات المهمة، والإجابة الكاملة بالجملة مقبولة أيضاً. الإجابة الناقصة قد تنال نصف الدرجة.</p></div>' + qs.map(function (q, i) {
+      return '<div class="tile" style="margin:14px 0"><p class="muted" style="margin:0">' + (i + 1) + " · " + q.pts + ' درجات</p><p dir="ltr" style="font-weight:700;margin:6px 0 10px;text-align:left">' + esc(q.q) + '</p><input type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" data-ty="' + q.idx + '" value="' + esc(answers[q.idx] || "") + '" style="width:100%;text-align:left" placeholder="Type your answer"></div>';
+    }).join("");
+    body.querySelectorAll("[data-ty]").forEach(function (inp) {
+      inp.addEventListener("input", function () { var v = inp.value; if (v.trim()) answers[inp.getAttribute("data-ty")] = v; else delete answers[inp.getAttribute("data-ty")]; saveLocal(); counter(); });
+    });
+  }
+
+  function dropStep(body, qs, passage, counter) {
+    var bank = (qs[0] && qs[0].options) || [], slots = {}, qBy = {};
+    qs.forEach(function (q) { var m = /^\((\d+)\)\s*(.*)$/.exec(q.q); if (m) { slots[m[1]] = { idx: q.idx, ar: m[2] }; qBy[q.idx] = m[1]; } });
+    var sel = null; // selected bank word index (tap mode)
+    var html = '<div class="tile"><p class="muted" style="margin:0">اسحب الكلمة (أو اضغط عليها ثم اضغط على الفراغ) إلى مكانها المناسب في القطعة. بجانب رقم كل فراغ معنى الكلمة بالعربية. الكلمات أكثر من الفراغات، فبعضها لا يُستخدم. اضغط على كلمة داخل فراغ لإرجاعها.</p></div>';
+    html += '<div class="tile" dir="ltr" style="margin:12px 0;text-align:left;line-height:2.4;font-size:1.05rem">' + esc(passage).split(/\n\n/).map(function (p) {
+      return "<p style=\"margin:0 0 12px\">" + p.replace(/\((\d+)\)/g, function (m0, n) { var s = slots[n]; return s ? '<span class="kzslot" data-n="' + n + '" data-i="' + s.idx + '" style="display:inline-flex;gap:4px;align-items:center;border:2px dashed var(--gold,#D4AF37);border-radius:10px;padding:0 6px;min-width:90px;min-height:34px;vertical-align:middle;margin:0 2px;cursor:pointer"><b>' + n + '</b><small dir="rtl" class="muted">' + esc(s.ar) + '</small><span class="kzfill" style="font-weight:700"></span></span>' : m0; }) + "</p>";
+    }).join("") + "</div>";
+    html += '<div class="tile" style="margin:12px 0"><p class="muted" style="margin:0 0 6px">الكلمات المتاحة:</p><div id="kzBank" dir="ltr" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>';
+    body.innerHTML = html;
+    function usedBy(w) { for (var n in slots) if (answers[slots[n].idx] === w) return n; return null; }
+    function paint() {
+      body.querySelectorAll(".kzslot").forEach(function (el) {
+        var v = answers[el.getAttribute("data-i")], f = el.querySelector(".kzfill");
+        f.textContent = (v !== undefined && v !== null) ? bank[v] : ""; el.style.background = (v !== undefined && v !== null) ? "var(--surface-2,#f2efe6)" : "transparent";
       });
+      var bx = body.querySelector("#kzBank");
+      bx.innerHTML = bank.map(function (w, i) {
+        var used = usedBy(i) !== null;
+        return '<button type="button" class="btn ' + (sel === i ? "btn-primary" : "btn-ghost") + '" draggable="' + (used ? "false" : "true") + '" data-w="' + i + '" style="' + (used ? "opacity:.35;" : "") + 'cursor:grab">' + esc(w) + "</button>";
+      }).join("");
+      bx.querySelectorAll("[data-w]").forEach(function (b) {
+        var wi = Number(b.getAttribute("data-w"));
+        b.onclick = function () { if (usedBy(wi) !== null) return; sel = (sel === wi) ? null : wi; paint(); };
+        b.ondragstart = function (e) { try { e.dataTransfer.setData("text/plain", String(wi)); } catch (x) {} sel = wi; };
+      });
+      counter();
+    }
+    function place(idx, wi) {
+      for (var n in slots) if (answers[slots[n].idx] === wi) delete answers[slots[n].idx];
+      answers[idx] = wi; sel = null; saveLocal(); paint();
+    }
+    body.querySelectorAll(".kzslot").forEach(function (el) {
+      var idx = el.getAttribute("data-i");
+      el.onclick = function () {
+        if (sel !== null) place(idx, sel);
+        else if (answers[idx] !== undefined) { delete answers[idx]; saveLocal(); paint(); }
+      };
+      el.ondragover = function (e) { e.preventDefault(); el.style.borderStyle = "solid"; };
+      el.ondragleave = function () { el.style.borderStyle = "dashed"; };
+      el.ondrop = function (e) { e.preventDefault(); el.style.borderStyle = "dashed"; var w = Number(e.dataTransfer.getData("text/plain")); if (!isNaN(w)) place(idx, w); };
     });
-    document.getElementById("submit").addEventListener("click", async function () {
-      var go = await KZ.confirmBox("تسليم الاختبار", "<p>بعد التسليم <strong>لا يمكنك الحصول على درجة أفضل</strong> ولا يمكن إعادة الاختبار.</p><p>راجع إجاباتك جيداً، فلا يزال لديك وقت.</p>", "سلّم الآن", "أراجع إجاباتي");
-      if (go) submit(false);
-    });
+    paint();
   }
 
   async function submit(auto) {
@@ -136,7 +241,7 @@
     // retries several times; if the internet is down the answers stay on this device and are sent automatically later
     var d = KZ.saveTest ? await KZ.saveTest(id, answers) : (await sb.rpc("submit_test", { p_test_id: id, p_answers: answers })).data;
     if (!d) {
-      app.innerHTML = '<div class="tile" style="text-align:center"><h1>⚠️ لم يصل التسليم بعد</h1><p>إجاباتك محفوظة على جهازك وستُرسل تلقائياً عند عودة الإنترنت.</p><p class="muted">لا تمسح بيانات المتصفح. افتح الموقع مرة أخرى عندما يعود الاتصال.</p><p><button class="btn btn-primary" id="again" type="button">أعد المحاولة الآن</button></p></div>';
+      app.innerHTML = '<div class="tile" style="text-align:center"><h1>⚠️ لم يصل التسليم بعد</h1><p>إجاباتك محفوظة على جهازك وستُرسل تلقائياً عند عودة الإنترنت.</p><p class="muted">لا تمسح بيانات المتصفح.</p><p><button class="btn btn-primary" id="again" type="button">حاول الآن</button></p></div>';
       document.getElementById("again").onclick = async function () { await KZ.flushOutbox(); location.reload(); };
       return;
     }
