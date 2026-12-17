@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxqrzblz">
+<link rel="stylesheet" href="site.css?v=mxrdafjn">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -83,7 +83,7 @@
     <div id="st3" hidden>
       <h3><span data-i18n="pt.s3.h">الخطوة 4: عن الاختبار</span></h3>
       <ul class="plist">
-        <li><span data-i18n="pt.s3.a">الاختبار مجاني ويستغرق نحو 10 دقائق (25 سؤالاً). بعض الأسئلة صعبة عمداً حتى نضعك في المستوى الصحيح تماماً، فلا تقلق إن لم تعرف كل شيء.</span></li>
+        <li><span data-i18n="pt.s3.a">الاختبار مجاني ويستغرق نحو 15 دقيقة (40 سؤالاً). بعض الأسئلة صعبة عمداً حتى نضعك في المستوى الصحيح تماماً، فلا تقلق إن لم تعرف كل شيء.</span></li>
         <li><span data-i18n="pt.s3.b">أسئلة اختيار من متعدد فقط، في المفردات والقواعد، وتبدأ سهلة وتصعب تدريجياً.</span></li>
         <li><span data-i18n="pt.s3.c">إذا لم تعرف الإجابة اضغط «لا أعرف». لا بأس بذلك، فنحن نريد مستواك الحقيقي.</span></li>
         <li><strong><span data-i18n="pt.s3.d">لا تستخدم أي مصدر خارجي (ترجمة آلية، ذكاء اصطناعي، قاموس أو مساعدة أحد).</span></strong> <span data-i18n="pt.s3.e">الهدف أن نعرف مستواك الحقيقي لنضعك في المكان الأنسب.</span></li>
@@ -131,14 +131,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxqrzblz"></script>
+<script src="i18n.js?v=mxrdafjn"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxqrzblz"></script>
-<script src="site.js?v=mxqrzblz"></script>
+<script src="site-config.js?v=mxrdafjn"></script>
+<script src="site.js?v=mxrdafjn"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxqrzblz"></script>
-<script src="placement-data.js?v=mxqrzblz"></script>
+<script src="speedtest.js?v=mxrdafjn"></script>
+<script src="placement-data.js?v=mxrdafjn"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -237,16 +237,17 @@
 
   function analyse() {
     var by = {}, skill = {}, correct = 0, skipped = 0;
-    CFG.order.forEach(function (l) { by[l] = { correct: 0, total: 0 }; });
+    CFG.order.forEach(function (l) { by[l] = { correct: 0, total: 0, vcorrect: 0, vtotal: 0 }; });
     SKILLS.forEach(function (s) { skill[s[0]] = { correct: 0, total: 0 }; });
     Q.forEach(function (q, i) {
-      by[q.level].total++; skill[q.skill].total++;
-      var a = answers[i];
-      if (a === undefined || a === -1) skipped++;
-      else if (a === q.a) { by[q.level].correct++; skill[q.skill].correct++; correct++; }
+      var a = answers[i], ok = a === q.a, g = q.skill === "grammar";
+      skill[q.skill].total++; if (ok) skill[q.skill].correct++;
+      if (a === undefined || a === -1) skipped++; else if (ok) correct++;
+      // the level is decided by GRAMMAR only (words are learned with time); vocabulary is kept as extra information
+      if (g) { by[q.level].total++; if (ok) by[q.level].correct++; } else { by[q.level].vtotal++; if (ok) by[q.level].vcorrect++; }
     });
-    // Cumulative rule: a level counts as passed when the student got >= passMark of ALL questions up to it
-    // (one slip is forgiven) AND at least 60% of that level's own questions. Start level = the one after the highest passed.
+    // Cumulative rule on grammar: a level counts as passed when the student got >= passMark of ALL grammar questions up to it
+    // AND at least 60% of that level's own grammar. Start level = the one after the highest passed.
     var strongest = "—", rec = CFG.order[0], cc = 0, ct = 0;
     for (var k = 0; k < CFG.order.length; k++) {
       var l = CFG.order[k], b = by[l];
@@ -255,14 +256,17 @@
       if (own <= 0.4) break;
       if (ct && cc / ct >= CFG.passMark - 0.0001 && own >= 0.6) { strongest = l; rec = CFG.order[Math.min(k + 1, CFG.order.length - 1)]; }
     }
-    return { by: by, skill: skill, correct: correct, skipped: skipped, level: rec, strongest: strongest };
+    // Month inside the level (each level = 2 months): half or more of the start level's grammar already known -> month 2, else month 1
+    var rb = by[rec], ownRec = rb && rb.total ? rb.correct / rb.total : 0;
+    var month = ownRec >= 0.5 ? 2 : 1;
+    return { by: by, skill: skill, correct: correct, skipped: skipped, level: rec, strongest: strongest, month: month };
   }
 
   function notifyTeacher(p, r) {
     var u = window.KIMZA_SITE && window.KIMZA_SITE.notifyUrl;
     if (!u) return;
     try {
-      var body = JSON.stringify({ token: window.KIMZA_SITE.notifyToken || "", name: p.full_name, whatsapp: p.contact, level: p.recommended_level, strongest: r.strongest, correct: p.correct, total: p.total, skipped: p.skipped, by_level: p.by_level, skills: p.skill_scores });
+      var body = JSON.stringify({ token: window.KIMZA_SITE.notifyToken || "", name: p.full_name, whatsapp: p.contact, level: p.recommended_level, month: r.month, strongest: r.strongest, correct: p.correct, total: p.total, skipped: p.skipped, by_level: p.by_level, skills: p.skill_scores });
       fetch(u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }).catch(function () {});
     } catch (e) {}
   }
@@ -282,7 +286,7 @@
     }
     var payload = {
       full_name: $("ptName").value.trim() || null, contact: $("ptContact").value.trim() || null,
-      recommended_level: r.level, correct: r.correct, skipped: r.skipped, total: Q.length, by_level: r.by, skill_scores: r.skill,
+      recommended_level: r.level, start_month: r.month, correct: r.correct, skipped: r.skipped, total: Q.length, by_level: r.by, skill_scores: r.skill,
       writing: null, audio_path: audioPath, typed: typed,
       answers: Q.map(function (q, i) { return { skill: q.skill, level: q.level, given: answers[i] === undefined ? null : answers[i], correct: q.a }; })
     };
@@ -294,6 +298,7 @@
     // the person is registered at once as a PENDING student (number = username, shared temporary password); the teacher accepts or rejects
     var reg = null; try { reg = await sb.rpc("register_from_placement", { p_name: payload.full_name, p_user: localNum(payload.contact), p_level: r.level }); } catch (e) {}
     if (reg && reg.data === "blocked") { var bx = $("ptPlace"); if (bx) { bx.hidden = false; bx.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid #c62828;border-radius:16px;padding:20px;font-size:1.15rem;line-height:2">' + blockedMsg() + "</div>"; } document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; }); return; }
+    try { await sb.rpc("placement_month", { p_user: localNum(payload.contact), p_month: r.month }); } catch (e) {}
     try { await sb.rpc("placement_phone", { p_user: localNum(payload.contact), p_phone: asciiDigits(payload.contact) }); } catch (e) {}
     $("ptSave").textContent = res.error ? T("js.notsaved") : "";
     try { await showPlace(r.level, payload.full_name, localNum(payload.contact)); } catch (e) { var hm2 = document.getElementById("ptHome"); if (hm2) hm2.hidden = false; }

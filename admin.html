@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxrcmzpn">
-<link rel="stylesheet" href="app.css?v=mxrcmzpn">
+<link rel="stylesheet" href="site.css?v=mxrdafr1">
+<link rel="stylesheet" href="app.css?v=mxrdafr1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxrcmzpn"></script>
-<script src="portal-i18n.js?v=mxrcmzpn"></script>
-<script src="i18n.js?v=mxrcmzpn"></script>
+<script src="app.js?v=mxrdafr1"></script>
+<script src="portal-i18n.js?v=mxrdafr1"></script>
+<script src="i18n.js?v=mxrdafr1"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -72,7 +72,7 @@
   }
   function copy(text) { try { navigator.clipboard.writeText(text); KZ.toast("تم النسخ."); } catch (e) { KZ.toast("تعذر النسخ، انسخ يدوياً.", true); } }
   async function nameMap() {
-    var r = await sb.from("profiles").select("id,full_name,username,phone,level,status,role,completed_levels,vote_levels,pay_status,paid_until,delay_until,place_time_ok,chose_by_vote,created_at,no_broadcast").eq("role", "student").order("full_name");
+    var r = await sb.from("profiles").select("id,full_name,username,phone,level,status,role,completed_levels,vote_levels,pay_status,paid_until,delay_until,place_time_ok,chose_by_vote,created_at,no_broadcast,start_month").eq("role", "student").order("full_name");
     var m = {}; (r.data || []).forEach(function (p) { m[p.id] = p; }); return { list: r.data || [], map: m };
   }
 
@@ -487,8 +487,10 @@
       '<textarea id="bulk" rows="6" placeholder="776258366/A1, 784979244/A2&#10;774172469/A1/A2"></textarea><div><button class="btn btn-primary" type="submit">إنشاء الحسابات</button></div></form></div>' +
       '<div id="creds"></div>';
     var pend = nm.list.filter(function (p) { return p.status === "pending"; });
-    if (pend.length) h += '<div class="tile" style="margin-top:24px;border:2px solid var(--gold)"><h2 style="margin-top:0">🆕 طلبات انضمام جديدة (' + pend.length + ')</h2><p class="muted">أنهى هؤلاء اختبار تحديد المستوى وسُجّلوا تلقائياً. اسم الدخول رقمهم، وكلمة المرور المؤقتة Kimza2026Demo. اقبل من تريد ليدخل ويدرس.</p>' +
-      pend.map(function (p) { return '<div class="row"><div><strong>' + esc(p.full_name) + '</strong> <span class="muted en">' + esc(p.username || "") + '</span> <span class="badge">' + esc(p.level || "") + '</span> ' + (p.chose_by_vote ? '<span class="badge ok">🗳 صوّت على المواعيد</span>' : p.place_time_ok === true ? '<span class="badge ok">⏰ الوقت يناسبه</span>' : p.place_time_ok === false ? '<span class="badge bad">⏰ الوقت لا يناسبه</span>' : '<span class="badge">⏰ لم يجب</span>') + '</div><div class="btns"><select data-pl="' + p.id + '" aria-label="المستوى">' + opts(LEVELS, p.level) + '</select> <button class="btn btn-primary sm" data-pok="' + p.id + '" type="button">✅ قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|accept" type="button">📲 رسالة قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|reject" type="button">📲 رسالة رفض</button> <button class="btn danger sm" data-pno="' + p.id + '" type="button">رفض</button></div></div>'; }).join("") + "</div>";
+    var grpC = {}; pend.forEach(function (p) { var k = (p.level || "?") + " · الشهر " + (p.start_month || 1); grpC[k] = (grpC[k] || 0) + 1; });
+    var grpH = Object.keys(grpC).sort().map(function (k) { return '<span class="badge" style="font-size:.95rem">' + esc(k) + ' : ' + grpC[k] + '</span>'; }).join(' ');
+    if (pend.length) h += '<div class="tile" style="margin-top:24px;border:2px solid var(--gold)"><h2 style="margin-top:0">🆕 طلبات انضمام جديدة (' + pend.length + ')</h2><div style="margin:6px 0 10px"><strong>تجميعهم حسب المستوى والشهر الذي يبدؤون منه:</strong> ' + grpH + '</div><p class="muted">أنهى هؤلاء اختبار تحديد المستوى وسُجّلوا تلقائياً. اسم الدخول رقمهم، وكلمة المرور المؤقتة Kimza2026Demo. اقبل من تريد ليدخل ويدرس.</p>' +
+      pend.map(function (p) { return '<div class="row"><div><strong>' + esc(p.full_name) + '</strong> <span class="muted en">' + esc(p.username || "") + '</span> <span class="badge">' + esc(p.level || "") + '</span> <select data-pm="' + p.id + '" aria-label="الشهر" title="من أي شهر يبدأ داخل المستوى"><option value="1"' + (p.start_month === 2 ? "" : " selected") + '>يبدأ من الشهر 1</option><option value="2"' + (p.start_month === 2 ? " selected" : "") + '>يبدأ من الشهر 2</option></select> ' + (p.chose_by_vote ? '<span class="badge ok">🗳 صوّت على المواعيد</span>' : p.place_time_ok === true ? '<span class="badge ok">⏰ الوقت يناسبه</span>' : p.place_time_ok === false ? '<span class="badge bad">⏰ الوقت لا يناسبه</span>' : '<span class="badge">⏰ لم يجب</span>') + '</div><div class="btns"><select data-pl="' + p.id + '" aria-label="المستوى">' + opts(LEVELS, p.level) + '</select> <button class="btn btn-primary sm" data-pok="' + p.id + '" type="button">✅ قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|accept" type="button">📲 رسالة قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|reject" type="button">📲 رسالة رفض</button> <button class="btn danger sm" data-pno="' + p.id + '" type="button">رفض</button></div></div>'; }).join("") + "</div>";
     h += '<div class="tile form" style="margin-top:24px"><div><label for="stQ">🔎 بحث عن طالب (الاسم أو اسم المستخدم أو الرقم أو المستوى)</label><input id="stQ" dir="auto" autocomplete="off" placeholder="اكتب جزءاً من الاسم أو الرقم..."></div>' +
       '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">' +
       ['', 'unpaid', 'paid', 'delayed', 'nophone', 'stopped'].map(function (k) { var labels = {'': 'الكل', unpaid: '💳 غير مدفوع', paid: '💰 مدفوع', delayed: '⏳ مؤجَّل', nophone: '📵 بلا رقم', stopped: '📦 مؤرشف'}; return '<button class="btn btn-ghost sm stfil' + (k ? '' : ' active') + '" data-stf="' + k + '" type="button">' + labels[k] + '</button>'; }).join('') +
@@ -498,13 +500,14 @@
     nm.list.forEach(function (p) {
       var noPhone = !p.phone && !/^[0-9+]{8,}$/.test(p.username || "");
       h += '<tr data-q="' + esc(((p.full_name || "") + " " + (p.username || "") + " " + (p.level || "")).toLowerCase()) + '" data-stf2="' + esc(p.pay_status || "unpaid") + '|' + esc(p.status || "") + (noPhone ? "|nophone" : "") + '"><td>' + esc(p.full_name) + '</td><td class="en">' + esc(p.username || "") + '</td>' +
-        '<td><select data-lv="' + p.id + '">' + opts(LEVELS, p.level) + '</select></td>' +
+        '<td><select data-lv="' + p.id + '">' + opts(LEVELS, p.level) + '</select>' + (p.start_month === 2 ? ' <span class="badge" title="يبدأ من الشهر الثاني للمستوى">شهر 2</span>' : "") + '</td>' +
         '<td><select data-st="' + p.id + '">' + opts(Object.keys(ST).map(function (k) { return [k, ST[k]]; }), p.status) + '</select></td>' +
         '<td class="en">' + ((p.completed_levels || []).join(" ") || "—") + '</td><td>' + (abs[p.id] || 0) + (abs[p.id] > 3 ? ' <span class="badge bad">!</span>' : "") + '</td>' +
         '<td><button class="btn btn-ghost sm" data-ac="' + p.id + '" type="button">المستويات والدروس</button> <button class="btn btn-ghost sm" data-ph="' + p.id + '" type="button" title="رقم واتساب: ' + esc(p.phone || "لا يوجد") + '">📞' + (p.phone || /^[0-9+]{8,}$/.test(p.username || "") ? "" : " ⚠️") + '</button> <button class="btn btn-ghost sm" data-tn="' + p.id + '" type="button">📝 ملاحظات</button> <button class="btn btn-ghost sm" data-nb="' + p.id + '" type="button" title="استثناء هذا الحساب من كل إعلانات وتنبيهات ومهام البث العام">' + (p.no_broadcast ? "🚫 مستثنى من البث" : "📢 يستلم البث") + '</button> <button class="btn btn-ghost sm" data-rs="' + p.id + '" type="button">كلمة مرور جديدة</button> ' + (p.status === "stopped" ? '<button class="btn ok sm" data-react="' + p.id + '" type="button">♻️ إعادة التفعيل</button> <button class="btn danger sm" data-del="' + p.id + '" type="button">🗑 حذف نهائي</button>' : '<button class="btn btn-ghost sm" data-arch="' + p.id + '" type="button" title="يوقف الحساب ويخفيه عن الطالب وتبقى كل بياناته وتقدمه محفوظة">📦 أرشفة (حفظ التقدم)</button>') + '</td></tr>';
     });
     h += "</tbody></table></div>";
     view.innerHTML = h;
+    view.querySelectorAll("[data-pm]").forEach(function (sel) { sel.addEventListener("change", async function () { var r = await sb.from("profiles").update({ start_month: Number(sel.value) }).eq("id", sel.getAttribute("data-pm")); KZ.toast(r.error ? "تعذّر الحفظ" : "تم حفظ الشهر"); }); });
     view.querySelectorAll("[data-pok]").forEach(function (b) { b.addEventListener("click", async function () {
       var id = b.getAttribute("data-pok"), lv = view.querySelector('[data-pl="' + id + '"]').value;
       var r = await sb.from("profiles").update({ status: "active", level: lv }).eq("id", id);
@@ -1046,7 +1049,7 @@
     pls.forEach(function (p) {
       var by = p.by_level ? Object.keys(p.by_level).map(function (k) { return k + ":" + p.by_level[k].correct + "/" + p.by_level[k].total; }).join(" ") : "";
       var sk = p.skill_scores ? Object.keys(p.skill_scores).map(function (k) { var x = p.skill_scores[k]; return k + " " + x.correct + "/" + x.total; }).join(" · ") : "";
-      h += "<tr><td>" + esc(p.full_name || "—") + '<div class="muted">' + KZ.fmtDate(p.created_at) + '</div></td><td class="en">' + (p.contact ? '<a href="https://wa.me/' + esc(String(p.contact).replace(/\D/g, "")) + '" target="_blank" rel="noopener">' + esc(p.contact) + "</a>" : "") + '</td><td><span class="badge gold en">' + esc(p.recommended_level) + '</span></td><td><select data-pl="' + p.id + '"><option value="">—</option>' + opts(LEVELS, p.adjusted_level) + '</select></td><td class="en muted">' + esc(by) + " (" + p.correct + "/" + p.total + ", skipped " + p.skipped + ")<br>" + esc(sk) + "</td>" +
+      h += "<tr><td>" + esc(p.full_name || "—") + '<div class="muted">' + KZ.fmtDate(p.created_at) + '</div></td><td class="en">' + (p.contact ? '<a href="https://wa.me/' + esc(String(p.contact).replace(/\D/g, "")) + '" target="_blank" rel="noopener">' + esc(p.contact) + "</a>" : "") + '</td><td><span class="badge gold en">' + esc(p.recommended_level) + (p.start_month ? ' · شهر ' + p.start_month : "") + '</span></td><td><select data-pl="' + p.id + '"><option value="">—</option>' + opts(LEVELS, p.adjusted_level) + '</select></td><td class="en muted">' + esc(by) + " (" + p.correct + "/" + p.total + ", skipped " + p.skipped + ")<br>" + esc(sk) + "</td>" +
         '<td style="min-width:220px">' + (p.writing ? '<div class="en" style="white-space:pre-wrap">' + esc(p.writing) + "</div>" : '<span class="muted">—</span>') +
         (p.typed && p.typed.length ? '<details style="margin-top:8px"><summary>إجابات الإكمال والترجمة</summary>' + p.typed.map(function (t) { return '<div class="en" style="margin:6px 0"><div class="muted">' + esc(t.q) + '</div>' + (t.dont_know ? '<em>لا أعرف</em>' : esc(t.given || '—')) + '</div>'; }).join('') + '</details>' : '') + (p.audio_path ? '<div style="margin-top:8px"><button class="btn btn-ghost sm" data-ap="' + esc(p.audio_path) + '" type="button">استمع للتسجيل</button></div>' : "") + "</td></tr>";
     });
