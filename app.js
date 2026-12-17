@@ -650,8 +650,10 @@
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   };
   // the public demo account opens a little smaller (0.82) so the whole page is comfortable; the visitor can still change it in 🎨
-  function dfs() { try { return JSON.parse(localStorage.getItem("kz-prof-lite") || "{}").username === "demo" ? 0.82 : 1; } catch (e) { return 1; } }
-  KZ.look = function () { try { return Object.assign({ pal: -1, fs: dfs(), motion: true }, JSON.parse(localStorage.getItem("kz-look") || "{}")); } catch (e) { return { pal: -1, fs: dfs(), motion: true }; } };
+  function isD() { try { return JSON.parse(localStorage.getItem("kz-prof-lite") || "{}").username === "demo"; } catch (e) { return false; } }
+  function dfs() { return isD() ? (Number(localStorage.getItem("kz-demo-fs")) || 0.72) : 1; }
+  // in the demo the size ignores whatever a real account saved in the same browser (own key kz-demo-fs)
+  KZ.look = function () { var o; try { o = Object.assign({ pal: -1, fs: 0.85, motion: true }, JSON.parse(localStorage.getItem("kz-look") || "{}")); } catch (e) { o = { pal: -1, fs: 0.85, motion: true }; } if (isD()) o.fs = dfs(); return o; };
   KZ.applyLook = function () {
     var L = KZ.look(), st = document.getElementById("kzLook");
     if (!st) { st = document.createElement("style"); st.id = "kzLook"; document.head.appendChild(st); }
@@ -664,7 +666,7 @@
     st.textContent = css + ":root{--kz-fs:" + (Number(L.fs) || 1) + "}";
     document.documentElement.setAttribute("data-motion", L.motion === false ? "off" : "on");
   };
-  KZ.saveLook = function (patch) { var L = Object.assign(KZ.look(), patch); try { localStorage.setItem("kz-look", JSON.stringify(L)); } catch (e) {} KZ.applyLook(); };
+  KZ.saveLook = function (patch) { if (isD() && patch && patch.fs != null) { try { localStorage.setItem("kz-demo-fs", String(patch.fs)); } catch (e) {} } var L = Object.assign(KZ.look(), patch); try { localStorage.setItem("kz-look", JSON.stringify(L)); } catch (e) {} KZ.applyLook(); };
   KZ.openLook = function () {
     var old = document.getElementById("kzLookOv"); if (old) old.remove();
     var L = KZ.look(), ov = document.createElement("div"); ov.className = "look-ov"; ov.id = "kzLookOv";
