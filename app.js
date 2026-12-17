@@ -3393,7 +3393,7 @@ document.addEventListener("pointerdown", function (e) {
   var THEMES = { auto: { n: "مثل الموقع" }, light: { bg: "#ffffff", fg: "#111111", n: "أبيض" }, sepia: { bg: "#f4ecd8", fg: "#3b2f1e", n: "ورقي" }, dark: { bg: "#0b1020", fg: "#f5f5f5", n: "داكن" }, navy: { bg: "#0B1F44", fg: "#F8F4E9", n: "كحلي وذهبي" }, black: { bg: "#000000", fg: "#ffffff", n: "أسود" } };
   var FONTS = { serif: ["Georgia,Tajawal,serif", "خط بسيط بذيل (Serif)"], sans: ["Tajawal,Arial,sans-serif", "خط واضح (Sans)"], mono: ["Consolas,Menlo,monospace", "خط ثابت العرض"] };
   var HLS = [["orp", "الحرف المركزي"], ["vowels", "الحروف المتحركة a e i o u"], ["alt", "حرف بعد حرف"], ["first", "أول حرف"], ["ends", "أول حرف وآخر حرف"], ["word", "الكلمة كلها"], ["none", "بدون تلوين"]];
-  function cfgGet() { var c = {}; try { c = JSON.parse(localStorage.getItem("kz-sr") || "{}"); } catch (e) {} return { si: c.si != null ? c.si : 8, chunk: c.chunk || 1, back: c.back || 3, fs: c.fs || 64, ctx: c.ctx !== false, pause: c.pause !== false, hl: c.hl || "orp", hlc: c.hlc || "#d32f2f", hlbg: !!c.hlbg, theme: c.theme || "auto", ff: c.ff || "serif", guide: c.guide !== false, ramp: c.ramp !== false, outside: c.outside !== false, say: !!c.say, shadow: !!c.shadow, shR: c.shR || 1, shLoop: !!c.shLoop, trw: !!c.trw, shA: c.shA != null ? c.shA : 2, shS: c.shS != null ? c.shS : 1, shB: c.shB != null ? c.shB : 1, shSplit: c.shSplit || "sent", shGap: c.shGap || 1, atr: c.atr || "word", hid: Array.isArray(c.hid) ? c.hid : [], sstop: !!c.sstop, lang: c.lang || "auto" }; }
+  function cfgGet() { var c = {}; try { c = JSON.parse(localStorage.getItem("kz-sr") || "{}"); } catch (e) {} return { si: c.si != null ? c.si : 8, chunk: c.chunk || 1, back: c.back || 3, fs: c.fs || 64, ctx: c.ctx !== false, pause: c.pause !== false, hl: c.hl || "orp", hlc: c.hlc || "#d32f2f", hlbg: !!c.hlbg, theme: c.theme || "auto", ff: c.ff || "serif", guide: c.guide !== false, ramp: c.ramp !== false, outside: c.outside !== false, say: !!c.say, shadow: !!c.shadow, shR: c.shR || 1, shLoop: !!c.shLoop, shMode: c.shMode || "word", trw: !!c.trw, shA: c.shA != null ? c.shA : 2, shS: c.shS != null ? c.shS : 1, shB: c.shB != null ? c.shB : 1, shSplit: c.shSplit || "sent", shGap: c.shGap || 1, atr: c.atr || "word", hid: Array.isArray(c.hid) ? c.hid : [], sstop: !!c.sstop, lang: c.lang || "auto" }; }
   function cfgSet(c) { try { localStorage.setItem("kz-sr", JSON.stringify(c)); } catch (e) {} }
   function stGet() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
   function stSet(t, pos) { try { if (t) localStorage.setItem(SK, JSON.stringify({ t: t.slice(0, 200000), pos: pos, ts: Date.now() })); } catch (e) {} }
@@ -3405,7 +3405,7 @@ document.addEventListener("pointerdown", function (e) {
 
   KZ.openSpeedReader = function (pre) {
     if (P && document.body.contains(P)) { if (pre && P._load) { P._load(pre); if (P.style.display === "none") P._restore(); return; } if (P.style.display === "none") { P._restore(); } else { miniFn(); } return; }
-    var shTok = 0, segs = [], shStep = 0, shownIdx = 0, shV = 1, shCyc = 0, trc = {}, trp = {};
+    var shTok = 0, segs = [], shStep = 0, shownIdx = 0, shV = 1, shCyc = 0, trc = {}, trp = {}, shTimes = {};
     var c = cfgGet(), isAr = false, words = [], pos = 0, timer = null, playing = false, mode = "setup", curText = "", full = false, rampN = 0, ticks = 0;
     var p = document.createElement("div"); p.id = "kzSrP"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "القراءة السريعة"); p.dir = "rtl"; P = p;
     var W = Math.min(640, innerWidth - 16);
@@ -3508,11 +3508,11 @@ document.addEventListener("pointerdown", function (e) {
           '<label style="display:block;margin-top:8px">🔁 كرّر هذه الدورة على كل جملة <input type="number" id="srShR" min="1" max="9" value="' + c.shR + '" style="width:64px"> مرة</label>' +
           '<label style="display:block;margin-top:4px"><input type="checkbox" id="srShL"' + (c.shLoop ? " checked" : "") + '> أعد النص كله من أوله بعد ما ينتهي</label>' +
           '<div id="srShSum" class="muted" style="margin-top:6px;font-size:.85rem"></div>' +
-          '<details style="margin-top:6px"><summary style="cursor:pointer">⚙ خيارات إضافية</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:6px"><label>أين تنتهي الجملة؟<select id="srShP"><option value="sent">عند النقطة والاستفهام والتعجب</option><option value="any">عند أي علامة ترقيم (حتى الفاصلة)</option></select></label><label>سرعة الكلمات بدون صوت<select id="srShG"><option value="0.7">أسرع</option><option value="1">عادية</option><option value="1.3">أبطأ</option><option value="1.7">بطيئة</option><option value="2.2">بطيئة جداً</option></select></label></div></details></div>' +
+          '<details style="margin-top:6px"><summary style="cursor:pointer">⚙ خيارات إضافية</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:6px"><label>أين تنتهي الجملة؟<select id="srShP"><option value="sent">عند النقطة والاستفهام والتعجب</option><option value="any">عند أي علامة ترقيم (حتى الفاصلة)</option></select></label><label>طريقة نطق الصوت<select id="srShM"><option value="word">كلمة كلمة (ما تسمعه هو ما تراه)</option><option value="sent">الجملة كاملة (أسلس صوتاً)</option></select></label><label>سرعة الكلمات بدون صوت<select id="srShG"><option value="0.5">أسرع بكثير من الصوت</option><option value="0.75">أسرع قليلاً من الصوت</option><option value="1">نفس سرعة الصوت</option><option value="1.3">أبطأ قليلاً من الصوت</option><option value="1.7">أبطأ بكثير من الصوت</option></select></label></div></details></div>' +
         '<label style="display:block;margin:6px 0"><input type="checkbox" id="srTrw"' + (c.trw ? " checked" : "") + '> 🌐 اعرض ترجمة صغيرة تحت كل كلمة</label>' +
         '<label style="display:block;margin:6px 0">🌐 عند إيقاف القراءة اعرض تلقائياً: <select id="srAtr"><option value="off">لا شيء (أنا أطلب الترجمة)</option><option value="word">ترجمة الكلمة التي وقفتُ عندها</option><option value="sent">ترجمة الجملة كاملة</option></select></label>' +
         '<div class="btns"><button type="button" class="btn btn-primary" id="srGo">▶ ابدأ القراءة السريعة</button></div><p class="muted" style="margin:8px 0 0;font-size:.88rem">أثناء القراءة: المسافة أو اللمس = إيقاف/استمرار · ← رجوع · → تقدّم · ↑ ↓ السرعة · + − حجم الخط · F ملء الشاشة · M تصغير · Esc إيقاف. عند التوقف اضغط أي كلمة لشرحها.</p>';
-      q("#srShd").onchange = function () { c.shadow = this.checked; cfgSet(c); }; ["srShA:shA", "srShS:shS", "srShB:shB"].forEach(function (x) { var p2 = x.split(":"); q("#" + p2[0]).oninput = function () { c[p2[1]] = Math.max(0, Math.min(9, +this.value || 0)); cfgSet(c); }; }); q("#srShP").value = c.shSplit; q("#srShP").onchange = function () { c.shSplit = this.value; cfgSet(c); }; q("#srShG").value = String(c.shGap); q("#srShG").onchange = function () { c.shGap = +this.value; cfgSet(c); }; q("#srAtr").value = c.atr; q("#srAtr").onchange = function () { c.atr = this.value; cfgSet(c); };
+      q("#srShd").onchange = function () { c.shadow = this.checked; cfgSet(c); }; ["srShA:shA", "srShS:shS", "srShB:shB"].forEach(function (x) { var p2 = x.split(":"); q("#" + p2[0]).oninput = function () { c[p2[1]] = Math.max(0, Math.min(9, +this.value || 0)); cfgSet(c); }; }); q("#srShP").value = c.shSplit; q("#srShP").onchange = function () { c.shSplit = this.value; cfgSet(c); }; q("#srShM").value = c.shMode; q("#srShM").onchange = function () { c.shMode = this.value; cfgSet(c); }; q("#srShG").value = String(c.shGap); q("#srShG").onchange = function () { c.shGap = +this.value; cfgSet(c); }; q("#srAtr").value = c.atr; q("#srAtr").onchange = function () { c.atr = this.value; cfgSet(c); };
       q("#srShR").oninput = function () { c.shR = Math.max(1, Math.min(9, +this.value || 1)); cfgSet(c); sum(); }; q("#srShL").onchange = function () { c.shLoop = this.checked; cfgSet(c); sum(); }; q("#srTrw").onchange = function () { c.trw = this.checked; cfgSet(c); };
       function sum() { var el = q("#srShSum"); if (el) el.textContent = "مثال: كل جملة ← " + c.shA + " مرة بصوت، " + c.shS + " بدون صوت، " + c.shB + " بصوت" + (c.shR > 1 ? "، وتتكرر هذه الدورة " + c.shR + " مرات" : "") + (c.shLoop ? "، ثم يبدأ النص من جديد." : "."); }
       ["srShA", "srShS", "srShB"].forEach(function (id) { q("#" + id).addEventListener("input", sum); }); sum();
@@ -3580,20 +3580,35 @@ document.addEventListener("pointerdown", function (e) {
       function shadowTick() {
         if (!playing) return; if (!segs.length) buildSegs(); var k = segOf(pos), P = shPlan();
         if (shStep >= P.length) { shStep = 0; shCyc++; if (shCyc >= c.shR) { shCyc = 0; k++; if (k >= segs.length) { if (c.shLoop) { k = 0; } else { stop(); pos = segs[segs.length - 1][0]; q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى التدريب على النص كله.</span>'; save(); show(); return; } } pos = segs[k][0]; save(); } }
-        var sg = segs[k], a = sg[0], n = sg[1] - sg[0]; pos = a; shV = P[shStep]; var tok = ++shTok, fired = false, fb, shown = -1;
+        var sg = segs[k], a = sg[0], n = sg[1] - sg[0]; pos = a; shV = P[shStep]; var tok = ++shTok, fired = false, fb, shown = -1, key = a;
         var fin = function () { if (fired || tok !== shTok || !playing) return; fired = true; clearTimeout(fb); shStep++; timer = setTimeout(shadowTick, 350); };
         var showAt = function (i) { if (tok !== shTok || !playing || i === shown) return; shown = i; pos = a + i; show(); };
-        showAt(0);
-        if (shV) {
-          var text = words.slice(a, a + n).join(" "), offs = [], acc = 0, gotB = false; words.slice(a, a + n).forEach(function (w) { offs.push(acc); acc += w.length + 1; });
-          var rate = parseFloat(localStorage.getItem("kz_rate")) || 0.92, est = Math.max(1200, n * 420 / (rate / 0.92));
-          fb = setTimeout(fin, est * 2 + 2500);
-          setTimeout(function () { if (gotB || tok !== shTok) return; var i = 1; (function st() { if (gotB || tok !== shTok || !playing || i >= n) return; showAt(i++); setTimeout(st, est / n); })(); }, 800);
-          try { var u = new SpeechSynthesisUtterance(text); u.lang = isAr ? "ar-SA" : "en-GB"; if (!isAr && KZ.pickVoice) { var vv = KZ.pickVoice(); if (vv) u.voice = vv; } u.rate = rate;
-            u.onboundary = function (ev) { if (ev.name && ev.name !== "word") return; gotB = true; var j = 0; for (var m = 0; m < offs.length; m++) if (offs[m] <= ev.charIndex) j = m; showAt(j); };
-            u.onend = fin; u.onerror = fin; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { fin(); }
+        var rate = parseFloat(localStorage.getItem("kz_rate")) || 0.92;
+        var mkU = function (text) { var u = new SpeechSynthesisUtterance(text); u.lang = isAr ? "ar-SA" : "en-GB"; if (!isAr && KZ.pickVoice) { var vv = KZ.pickVoice(); if (vv) u.voice = vv; } u.rate = rate; return u; };
+        if (shV && c.shMode !== "sent") {
+          // word by word: the word appears, THEN exactly that word is spoken, then the next one (what you see is always what you hear)
+          var times = [], i = 0;
+          (function sayWord() {
+            if (tok !== shTok || !playing) return; if (i >= n) { shTimes[key] = times; fb = setTimeout(fin, 200); return; }
+            showAt(i); var t0 = Date.now(), done = false, w = words[a + i], idx = i;
+            var nx = function () { if (done || tok !== shTok) return; done = true; clearTimeout(fb); times[idx] = Date.now() - t0 + 60; i++; setTimeout(sayWord, 60); };
+            var spoken = w.replace(/[^A-Za-z0-9'’\u0600-\u06FF-]+/g, " ").trim();
+            if (!spoken) { setTimeout(function () { times[idx] = 250; done = true; i++; sayWord(); }, 250); return; }
+            fb = setTimeout(nx, 2500);
+            try { var u = mkU(spoken); u.onend = nx; u.onerror = nx; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { nx(); }
+          })();
+        } else if (shV) {
+          // whole sentence spoken at once; the shown word follows the voice (needs a voice that reports word boundaries)
+          var text = words.slice(a, a + n).join(" "), offs = [], acc = 0, gotB = false, t1 = Date.now(), marks = []; words.slice(a, a + n).forEach(function (w) { offs.push(acc); acc += w.length + 1; });
+          var est = Math.max(1200, n * 420 / (rate / 0.92)); fb = setTimeout(fin, est * 2 + 2500);
+          setTimeout(function () { if (gotB || tok !== shTok) return; var j = 1; (function st() { if (gotB || tok !== shTok || !playing || j >= n) return; showAt(j++); setTimeout(st, est / n); })(); }, 800);
+          try { var u2 = mkU(text);
+            u2.onboundary = function (ev) { if (ev.name && ev.name !== "word") return; gotB = true; var j2 = 0; for (var m = 0; m < offs.length; m++) if (offs[m] <= ev.charIndex) j2 = m; marks[j2] = Date.now() - t1; showAt(j2); };
+            u2.onend = function () { var tt = [], tot = Date.now() - t1; for (var z = 0; z < n; z++) tt.push(marks[z + 1] != null && marks[z] != null ? Math.max(120, marks[z + 1] - marks[z]) : tot / n); shTimes[key] = tt; fin(); }; u2.onerror = fin; speechSynthesis.cancel(); speechSynthesis.speak(u2); } catch (e) { fin(); }
         } else {
-          var i2 = 0; (function st2() { if (tok !== shTok || !playing) return; if (i2 >= n) { fb = setTimeout(fin, 500 * c.shGap); return; } showAt(i2); var d = delay(words[a + i2]) * c.shGap; i2++; fb = setTimeout(st2, d); })();
+          // silent: the same words at the SAME speed as the voice (measured), times the speed choice
+          var tm = shTimes[key], i2 = 0;
+          (function st2() { if (tok !== shTok || !playing) return; if (i2 >= n) { fb = setTimeout(fin, 500); return; } showAt(i2); var base = tm && tm[i2] ? tm[i2] : delay(words[a + i2]); i2++; fb = setTimeout(st2, base * c.shGap); })();
         }
       }
       function ensurePaused() { if (playing) { stop(); q("#srPl").textContent = "▶ استمرار"; save(); explain(); } else if (!q("#srEx")) explain(); }
