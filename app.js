@@ -653,7 +653,7 @@
   function isD() { try { return JSON.parse(localStorage.getItem("kz-prof-lite") || "{}").username === "demo"; } catch (e) { return false; } }
   function dfs() { return isD() ? (Number(localStorage.getItem("kz-demo-fs")) || 0.72) : 1; }
   // in the demo the size ignores whatever a real account saved in the same browser (own key kz-demo-fs)
-  KZ.look = function () { var o; try { o = Object.assign({ pal: -1, fs: 0.85, motion: true }, JSON.parse(localStorage.getItem("kz-look") || "{}")); } catch (e) { o = { pal: -1, fs: 0.85, motion: true }; } if (isD()) o.fs = dfs(); return o; };
+  KZ.look = function () { var o; try { o = Object.assign({ pal: -1, fs: (innerWidth <= 640 ? 0.78 : 0.85), motion: true }, JSON.parse(localStorage.getItem("kz-look") || "{}")); } catch (e) { o = { pal: -1, fs: (innerWidth <= 640 ? 0.78 : 0.85), motion: true }; } if (isD()) o.fs = dfs(); return o; };
   KZ.applyLook = function () {
     var L = KZ.look(), st = document.getElementById("kzLook");
     if (!st) { st = document.createElement("style"); st.id = "kzLook"; document.head.appendChild(st); }

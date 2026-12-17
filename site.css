@@ -546,3 +546,12 @@ section h2:not(.faq-cat){position:relative}
 .vdots{display:flex;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .vdot{width:10px;height:10px;border-radius:50%;border:0;background:rgba(11,31,68,.25);padding:0;cursor:pointer}.vdot.on{background:#D4AF37;transform:scale(1.25)}
 @media (max-width:640px){.vbtn{width:38px;height:38px;font-size:24px}.vbtn.vr{right:2px}.vbtn.vl{left:2px}}
+
+/* ===== phones: smaller text everywhere (the owner found it too big) ===== */
+@media (max-width:640px){
+  html{font-size:14px}
+  body,html[lang="ar"] body{font-size:15px;line-height:1.65}
+  h1{font-size:clamp(1.7rem,8vw,2.3rem)} h2{font-size:clamp(1.35rem,6vw,1.8rem)} h3{font-size:1.1rem}
+  .hero2 h1{font-size:clamp(1.9rem,8.5vw,2.6rem)} .phero h1{font-size:clamp(1.8rem,8vw,2.4rem)} .band h2{font-size:clamp(1.5rem,7vw,2.1rem)}
+  .btn{font-size:.95rem}
+}

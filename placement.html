@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxrdafjn">
+<link rel="stylesheet" href="site.css?v=mxs0e01e">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -51,6 +51,7 @@
         <details style="margin-top:8px" hidden><summary id="stTipsH" style="cursor:pointer;font-weight:700"></summary><ul id="stTips" style="line-height:1.9"></ul></details>
       </div>
       <div id="stNext" class="btns" style="justify-content:center;margin-top:12px"><button class="btn btn-primary" id="ptNext0" type="button"><span data-i18n="pt.next">التالي</span></button></div>
+      <div class="btns" style="justify-content:center;margin-top:8px"><button class="btn btn-ghost" id="ptZero0" type="button"><span data-i18n="pt.zero">🌱 أنا مبتدئ من الصفر: أريد البدء بدون اختبار</span></button></div>
     </div>
     <div id="st1" hidden>
       <h3><span data-i18n="pt.s1.h">الخطوة 2: الالتزام والسياسات</span></h3>
@@ -91,6 +92,7 @@
       </ul>
       <label class="chk"><input type="checkbox" id="ptNoHelp"> <span data-i18n="pt.s3.ok">أتعهد بعدم استخدام أي مصدر خارجي</span></label>
       <div class="btns"><button class="btn btn-ghost" id="ptBack3" type="button"><span data-i18n="pt.back">رجوع</span></button><button class="btn btn-primary" id="ptStart" type="button" disabled><span data-i18n="pt.start">ابدأ الاختبار</span></button></div>
+      <div class="btns" style="margin-top:8px"><button class="btn btn-ghost" id="ptZero3" type="button"><span data-i18n="pt.zero">🌱 أنا مبتدئ من الصفر: أريد البدء بدون اختبار</span></button></div>
     </div>
   </div>
 <div id="ptTest" hidden>
@@ -101,7 +103,7 @@
   <div class="card result" id="ptResult" hidden style="text-align:center">
     <div class="big" aria-hidden="true">✓</div>
     <h2><span data-i18n="pt.fin.h">انتهى اختبارك 🎉</span></h2>
-    <p><span data-i18n="pt.fin.p1">أحسنت</span> <strong id="ptThanksName"></strong>. <span data-i18n="pt.fin.p2">جارٍ تجهيز حسابك وبياناتك الآن، لا تغلق هذه الصفحة حتى تظهر لك.</span></p>
+    <p><span data-i18n="pt.fin.p1">أحسنت</span> <strong id="ptThanksName"></strong>. <span data-i18n="pt.fin.p2">جارٍ حفظ طلبك الآن، لا تغلق هذه الصفحة حتى تظهر لك الخطوة التالية.</span></p>
     <p class="muted"><span data-i18n="pt.fin.p3">قد يستغرق ذلك لحظات حسب سرعة إنترنتك.</span></p>
     <div id="ptPlace" hidden style="text-align:start;margin:14px auto;max-width:520px"></div>
     <p id="ptSave" class="hint"></p>
@@ -131,14 +133,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxrdafjn"></script>
+<script src="i18n.js?v=mxs0e01e"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxrdafjn"></script>
-<script src="site.js?v=mxrdafjn"></script>
+<script src="site-config.js?v=mxs0e01e"></script>
+<script src="site.js?v=mxs0e01e"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxrdafjn"></script>
-<script src="placement-data.js?v=mxrdafjn"></script>
+<script src="speedtest.js?v=mxs0e01e"></script>
+<script src="placement-data.js?v=mxs0e01e"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -271,8 +273,9 @@
     } catch (e) {}
   }
 
+  var zero = false;
   async function finish() {
-    var r = analyse();
+    var r = zero ? { by: {}, skill: {}, correct: 0, skipped: 0, level: "A1", strongest: "—", month: 1 } : analyse();
     $("ptTest").hidden = true; $("ptResult").hidden = false;
     $("ptThanksName").textContent = ($("ptName").value || "").trim().split(/\s+/)[0] || "";
     var typed = [];
@@ -286,42 +289,38 @@
     }
     var payload = {
       full_name: $("ptName").value.trim() || null, contact: $("ptContact").value.trim() || null,
-      recommended_level: r.level, start_month: r.month, correct: r.correct, skipped: r.skipped, total: Q.length, by_level: r.by, skill_scores: r.skill,
-      writing: null, audio_path: audioPath, typed: typed,
-      answers: Q.map(function (q, i) { return { skill: q.skill, level: q.level, given: answers[i] === undefined ? null : answers[i], correct: q.a }; })
+      recommended_level: r.level, start_month: r.month, correct: r.correct, skipped: r.skipped, total: zero ? 0 : Q.length, by_level: r.by, skill_scores: r.skill,
+      writing: zero ? "beginner-from-zero (no test)" : null, audio_path: audioPath, typed: typed,
+      answers: (zero ? [] : Q).map(function (q, i) { return { skill: q.skill, level: q.level, given: answers[i] === undefined ? null : answers[i], correct: q.a }; })
     };
     notifyTeacher(payload, r);
     if (!sb) { $("ptSave").textContent = T("js.notsaved"); return; }
     var res = await sb.from("placement_attempts").insert(payload);
     // the new student also appears in the teacher's applications list
     if (!res.error) await sb.from("applications").insert({ full_name: payload.full_name, phone: payload.contact, placement_level: r.level, current_level: r.level, status: "new" });
-    // the person is registered at once as a PENDING student (number = username, shared temporary password); the teacher accepts or rejects
-    var reg = null; try { reg = await sb.rpc("register_from_placement", { p_name: payload.full_name, p_user: localNum(payload.contact), p_level: r.level }); } catch (e) {}
-    if (reg && reg.data === "blocked") { var bx = $("ptPlace"); if (bx) { bx.hidden = false; bx.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid #c62828;border-radius:16px;padding:20px;font-size:1.15rem;line-height:2">' + blockedMsg() + "</div>"; } document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; }); return; }
-    try { await sb.rpc("placement_month", { p_user: localNum(payload.contact), p_month: r.month }); } catch (e) {}
-    try { await sb.rpc("placement_phone", { p_user: localNum(payload.contact), p_phone: asciiDigits(payload.contact) }); } catch (e) {}
+    // NO account is created here: the person must contact the academy on Instagram and the teacher activates the account himself
     $("ptSave").textContent = res.error ? T("js.notsaved") : "";
-    try { await showPlace(r.level, payload.full_name, localNum(payload.contact)); } catch (e) { var hm2 = document.getElementById("ptHome"); if (hm2) hm2.hidden = false; }
+    try { await showPlace(r.level, payload.full_name, localNum(payload.contact), zero); } catch (e) { var hm2 = document.getElementById("ptHome"); if (hm2) hm2.hidden = false; }
   }
 
   // ----- result: level + class time + "does the time suit you?" (texts edited by the teacher in site_texts)
-  async function showPlace(level, name, user) {
+  async function showPlace(level, name, user, isZero) {
     var box = $("ptPlace"); if (!box) return;
     var en = window.KIMZA_LANG && window.KIMZA_LANG() === "en";
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     var first = (name || "").split(/\s+/)[0] || "";
     // the level and the class time are NOT shown here: the student sees them inside the account after logging in
+    var num = user;
     var txt = en
-      ? "Welcome, " + first + "! 🎉\nYour account is ready ✅\n\nCopy your details below, then press the \"Log in now\" button to find out your level and your class time inside your account.\n\nUser number: " + user + "\nTemporary password: Kimza2026Demo"
-      : "🎉 أحسنت يا " + first + "، انتهى اختبارك!\n\nحسابك جاهز ✅ انسخ بياناتك:\n\n👤 رقم المستخدم: " + user + "\n🔑 كلمة المرور: Kimza2026Demo\n\nالخطوات:\n1️⃣ اضغط «تسجيل الدخول» بالأسفل.\n2️⃣ الصق بياناتك، ثم اختر كلمة مرور جديدة.\n3️⃣ سترى مستواك وموعد حصصك، ثم تخبرنا هل الوقت مناسب لك.\n4️⃣ إن كان مناسباً، تدفع لتحجز مقعدك خلال 24 ساعة من دخولك.";
+      ? "🎉 Well done, " + first + "! Your request has been received" + (isZero ? " (starting from zero)" : " and your test is finished") + ".\n\nNext step: contact us on Instagram @kimza_academy and send us your number: " + num + "\n\nWe will activate your account, and then you can log in and see everything."
+      : "🎉 أحسنت يا " + first + (isZero ? "، تم استلام طلبك للبدء من الصفر ✅" : "، انتهى اختبارك وتم استلام طلبك ✅") + "\n\nالخطوة التالية:\n1️⃣ تواصل معنا على إنستغرام: @kimza_academy\n2️⃣ أعطنا رقمك: " + num + "\n3️⃣ سنفعّل لك حسابك، وبعدها تستطيع الدخول ورؤية كل شيء.\n\n⚠️ لا يمكنك الدخول قبل أن نفعّل حسابك.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false; var hm = document.getElementById("ptHome"); if (hm) hm.hidden = false;
-    box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my details" : "📋 انسخ معلوماتي") + '</button><a class="btn btn-primary" href="login.html">' + (en ? "Log in now" : "تسجيل الدخول") + ' ←</a></div>';
+    box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my number" : "📋 انسخ رقمي") + '</button><a class="btn btn-primary" href="https://www.instagram.com/kimza_academy/" target="_blank" rel="noopener">' + (en ? "Open Instagram" : "افتح إنستغرام") + ' ←</a></div>';
     var cp = document.getElementById("ptCopy");
     if (cp) cp.onclick = function () {
-      var t = (en ? "KIMZA Academy\nUser number: " : "أكاديمية كيمزا\nرقم المستخدم: ") + user + (en ? "\nTemporary password: " : "\nكلمة المرور المؤقتة: ") + "Kimza2026Demo";
       function ok() { cp.textContent = en ? "✅ Copied" : "✅ تم النسخ"; }
-      try { navigator.clipboard.writeText(t).then(ok, function () { window.prompt(en ? "Copy:" : "انسخ:", t); }); } catch (e) { window.prompt(en ? "Copy:" : "انسخ:", t); }
+      try { navigator.clipboard.writeText(num).then(ok, function () { window.prompt(en ? "Copy:" : "انسخ:", num); }); } catch (e) { window.prompt(en ? "Copy:" : "انسخ:", num); }
     };
   }
 
@@ -334,8 +333,10 @@
   }
   $("ptAgree").addEventListener("change", function () { $("ptNext1").disabled = !$("ptAgree").checked; });
   $("ptNext0").addEventListener("click", function () { step(2); });
+  $("ptZero0").addEventListener("click", function () { zero = true; step(2); });
+  $("ptZero3").addEventListener("click", function () { zero = true; $("ptIntro").hidden = true; finish(); });
   $("ptNext1").addEventListener("click", function () { step(3); });
-  $("ptBack2").addEventListener("click", function () { step(2); });
+  $("ptBack2").addEventListener("click", function () { zero = false; step(1); });
   $("ptBack3").addEventListener("click", function () { step(3); });
   $("ptNoHelp").addEventListener("change", function () { $("ptStart").disabled = !$("ptNoHelp").checked; });
   function asciiDigits(t) { return String(t || "").replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 1776; }); }
@@ -358,7 +359,7 @@
     try { if (sb) { var chk = await Promise.race([sb.rpc("number_blocked", { p_user: localNum(wa) }), new Promise(function (res) { setTimeout(function () { res(null); }, 5000); })]); bl = !!chk && chk.data === true; } } catch (e) {}
     nb.disabled = false; nb.textContent = nbOld;
     if (bl) { er.textContent = blockedMsg(); er.hidden = false; return; }
-    er.hidden = true; $("ptName").value = name; $("ptContact").value = wa; step(4);
+    er.hidden = true; $("ptName").value = name; $("ptContact").value = wa; if (zero) { $("ptIntro").hidden = true; finish(); return; } step(4);
   });
 
   $("ptStart").addEventListener("click", function () {

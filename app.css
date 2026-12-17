@@ -473,3 +473,10 @@ details.wkdet>.lgrid{padding:6px 12px 12px}
 details.wkd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:1.05rem}
 details.wkd>summary::-webkit-details-marker{display:none}
 details.wkd>summary small{opacity:.7;font-weight:600}
+
+/* ===== phones: dialogs never fill the screen, the close button stays reachable ===== */
+@media (max-width:640px){
+  [role=dialog]{max-height:82vh;max-height:82dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .lb-modal>.lb-box,.look-ov>*{max-height:80dvh;overflow:auto}
+  body.app{font-size:15px}
+}
