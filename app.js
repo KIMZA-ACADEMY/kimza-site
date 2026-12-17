@@ -3393,7 +3393,7 @@ document.addEventListener("pointerdown", function (e) {
   var THEMES = { auto: { n: "مثل الموقع" }, light: { bg: "#ffffff", fg: "#111111", n: "أبيض" }, sepia: { bg: "#f4ecd8", fg: "#3b2f1e", n: "ورقي" }, dark: { bg: "#0b1020", fg: "#f5f5f5", n: "داكن" }, navy: { bg: "#0B1F44", fg: "#F8F4E9", n: "كحلي وذهبي" }, black: { bg: "#000000", fg: "#ffffff", n: "أسود" } };
   var FONTS = { serif: ["Georgia,Tajawal,serif", "خط بسيط بذيل (Serif)"], sans: ["Tajawal,Arial,sans-serif", "خط واضح (Sans)"], mono: ["Consolas,Menlo,monospace", "خط ثابت العرض"] };
   var HLS = [["orp", "الحرف المركزي"], ["vowels", "الحروف المتحركة a e i o u"], ["alt", "حرف بعد حرف"], ["first", "أول حرف"], ["ends", "أول حرف وآخر حرف"], ["word", "الكلمة كلها"], ["none", "بدون تلوين"]];
-  function cfgGet() { var c = {}; try { c = JSON.parse(localStorage.getItem("kz-sr") || "{}"); } catch (e) {} return { arf: c.arf || "auto", mute: !!c.mute, si: c.si != null ? c.si : 8, chunk: c.chunk || 1, back: c.back || 3, fs: c.fs || 64, ctx: c.ctx !== false, pause: c.pause !== false, hl: c.hl || "orp", hlc: c.hlc || "#d32f2f", hlbg: !!c.hlbg, theme: c.theme || "auto", ff: c.ff || "serif", guide: c.guide !== false, ramp: c.ramp !== false, outside: c.outside !== false, say: !!c.say, shadow: !!c.shadow, shR: c.shR || 1, shLoop: !!c.shLoop, shMode: c.shMode || "word", trw: !!c.trw, shA: c.shA != null ? c.shA : 2, shS: c.shS != null ? c.shS : 1, shB: c.shB != null ? c.shB : 1, shSplit: c.shSplit || "sent", shGap: c.shGap || 1, atr: c.atr || "word", hid: Array.isArray(c.hid) ? c.hid : [], sstop: !!c.sstop, lang: c.lang || "auto" }; }
+  function cfgGet() { var c = {}; try { c = JSON.parse(localStorage.getItem("kz-sr") || "{}"); } catch (e) {} return { edge: c.edge != null ? c.edge : 22, arf: c.arf || "auto", mute: !!c.mute, si: c.si != null ? c.si : 8, chunk: c.chunk || 1, back: c.back || 3, fs: c.fs || 64, ctx: c.ctx !== false, pause: c.pause !== false, hl: c.hl || "orp", hlc: c.hlc || "#d32f2f", hlbg: !!c.hlbg, theme: c.theme || "auto", ff: c.ff || "serif", guide: c.guide !== false, ramp: c.ramp !== false, outside: c.outside !== false, say: !!c.say, shadow: !!c.shadow, shR: c.shR || 1, shLoop: !!c.shLoop, shMode: c.shMode || "word", trw: !!c.trw, shA: c.shA != null ? c.shA : 2, shS: c.shS != null ? c.shS : 1, shB: c.shB != null ? c.shB : 1, shSplit: c.shSplit || "sent", shGap: c.shGap || 1, atr: c.atr || "word", hid: Array.isArray(c.hid) ? c.hid : [], sstop: !!c.sstop, lang: c.lang || "auto" }; }
   function cfgSet(c) { try { localStorage.setItem("kz-sr", JSON.stringify(c)); } catch (e) {} }
   function stGet() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
   function stSet(t, pos) { try { if (t) localStorage.setItem(SK, JSON.stringify({ t: t.slice(0, 200000), pos: pos, ts: Date.now() })); } catch (e) {} }
@@ -3437,6 +3437,9 @@ document.addEventListener("pointerdown", function (e) {
       var hd = p.querySelector("#srHd"); if (hd) hd.style.display = hide ? "none" : "flex";
       ["#srInfo", "#srBar", "#srMeta", "#srCtl"].forEach(function (s2) { var e = p.querySelector(s2); if (e) e.style.display = hide ? "none" : ""; });
       var st = p.querySelector("#srStage"); if (st) st.style.minHeight = hide ? "100vh" : "170px";
+      // the other floating buttons (bell, board, timer...) sit on the screen edges: hide them while reading so edge taps reach the reader
+      if (hide) { if (!p._hid) { p._hid = []; document.querySelectorAll('[id^="kz"]').forEach(function (e) { if (e === p || e.contains(p) || e.id === "kzSrFab") return; var cs = getComputedStyle(e); if (cs.position === "fixed" && cs.visibility !== "hidden") { p._hid.push([e, e.style.visibility]); e.style.visibility = "hidden"; } }); } }
+      else if (p._hid) { p._hid.forEach(function (x) { x[0].style.visibility = x[1]; }); p._hid = null; }
     }
     p._sync = syncFs;
     document.addEventListener("fullscreenchange", function () { if (!document.body.contains(p)) return; if (full && !document.fullscreenElement) { full = false; normalStyle(); var b = p.querySelector("#srFs"); if (b) b.textContent = "⛶"; syncFs(); } });
@@ -3500,14 +3503,15 @@ document.addEventListener("pointerdown", function (e) {
         '<label>لون التلوين<input type="color" data-lk="hlc" style="width:100%;height:36px"></label>' +
         '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-lk="hlbg"> تضليل الحرف بخلفية ملوّنة (بدل تلوين الحرف)</label>' +
         '<label>الخلفية والألوان<select data-lk="theme">' + Object.keys(THEMES).map(function (k) { return '<option value="' + k + '">' + THEMES[k].n + "</option>"; }).join("") + "</select></label>" +
+        '<label>👆 عرض منطقتي الحافة للسرعة: <b data-edv></b>٪ من كل جانب (٠ = إيقاف)<input type="range" data-lk="edge" min="0" max="40" step="2" style="width:100%"><small class="muted">الوسط = إيقاف/استمرار. الحافة: في العربي أقصى اليمين يبطّئ وأقصى اليسار يسرّع، وفي الإنجليزي العكس.</small></label>' +
         '<label>خط العربية (للتشكيل والقرآن اختر «مصحف»)<select data-lk="arf"><option value="auto">تلقائي (مصحف إن وُجد تشكيل)</option><option value="quran">خط المصحف (أميري قرآن)</option><option value="plain">خط عادي (تجوال)</option></select></label>' +
         '<label>نوع الخط<select data-lk="ff">' + Object.keys(FONTS).map(function (k) { return '<option value="' + k + '">' + FONTS[k][1] + "</option>"; }).join("") + "</select></label>" +
         '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-lk="guide"> أبقِ الحرف المركزي دائماً في الوسط مع خطوط إرشاد</label></div>';
     }
     function bindLook(root, cb) {
       root.querySelectorAll("[data-lk]").forEach(function (el) {
-        var k = el.getAttribute("data-lk"); if (el.type === "checkbox") el.checked = !!c[k]; else el.value = c[k];
-        el.addEventListener("input", function () { c[k] = el.type === "checkbox" ? el.checked : el.value; cfgSet(c); if (cb) cb(); });
+        var k = el.getAttribute("data-lk"); if (el.type === "checkbox") el.checked = !!c[k]; else el.value = c[k]; var ev = k === "edge" ? el.parentNode.querySelector("[data-edv]") : null; if (ev) ev.textContent = c.edge;
+        el.addEventListener("input", function () { c[k] = el.type === "checkbox" ? el.checked : (k === "edge" ? +el.value : el.value); cfgSet(c); var ev2 = k === "edge" ? el.parentNode.querySelector("[data-edv]") : null; if (ev2) ev2.textContent = c.edge; if (cb) cb(); });
       });
     }
 
@@ -3691,7 +3695,16 @@ document.addEventListener("pointerdown", function (e) {
       q("#srShT").onclick = function () { var was = playing; stop(); c.shadow = !c.shadow; cfgSet(c); segs = []; shStep = 0; if (c.shadow) { pos = segs.length ? pos : pos; buildSegs(); pos = segs[segOf(pos)][0]; } paintSht(); show(); if (was) play(); else explain(); };
       q("#srBt").onclick = function () { var b = q("#srBtSet"); if (b.style.display !== "none") { b.style.display = "none"; return; } b.style.display = "block"; b.innerHTML = '<div class="tile" style="margin:6px 0;padding:8px"><b style="font-size:.9rem">اختر الأزرار التي تظهر لك:</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin-top:6px">' + BTNS.map(function (x) { return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="' + x[0] + '"' + (c.hid.indexOf(x[0]) < 0 ? " checked" : "") + "> " + x[1] + "</label>"; }).join("") + "</div></div>"; b.querySelectorAll("[data-k]").forEach(function (cb) { cb.onchange = function () { var k = cb.getAttribute("data-k"), i = c.hid.indexOf(k); if (cb.checked && i >= 0) c.hid.splice(i, 1); if (!cb.checked && i < 0) c.hid.push(k); cfgSet(c); applyHid(); }; }); };
       applyHid();
-      q("#srPl").onclick = toggle; q("#srStage").onclick = toggle;
+      q("#srPl").onclick = toggle;
+      q("#srStage").onclick = function (e) {
+        var r = this.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, ed = (c.edge || 0) / 100;
+        if (ed > 0 && !e.target.closest("button,a,input,select")) {
+          // the side where the text starts = slower, the side where it ends = faster (Arabic: right slows; English: left slows)
+          var startSide = isAr ? fx > 1 - ed : fx < ed, endSide = isAr ? fx < ed : fx > 1 - ed;
+          if (startSide || endSide) { var before = c.si; if (startSide) { if (c.si > 0) c.si--; } else if (c.si < SPEEDS.length - 1) c.si++; cfgSet(c); show(); KZ.toast((startSide ? "🐢 " : "🐇 ") + wpm() + " ك/د" + (before === c.si ? " (الحد)" : ""), false); return; }
+        }
+        toggle();
+      };
       q("#srBack").onclick = function () { back(c.back); }; q("#srFw").onclick = function () { seek(pos + c.back); }; q("#srSent").onclick = sentBack;
       q("#srSl").onclick = function () { if (c.si > 0) { c.si--; cfgSet(c); show(); } }; q("#srFa").onclick = function () { if (c.si < SPEEDS.length - 1) { c.si++; cfgSet(c); show(); } };
       q("#srFm").onclick = function () { fz(-6); }; q("#srFp").onclick = function () { fz(6); };
