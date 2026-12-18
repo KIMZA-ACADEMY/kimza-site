@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxsz1393">
-<link rel="stylesheet" href="app.css?v=mxsz1393">
+<link rel="stylesheet" href="site.css?v=mxtb3yfx">
+<link rel="stylesheet" href="app.css?v=mxtb3yfx">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxsz1393"></script>
-<script src="portal-i18n.js?v=mxsz1393"></script>
+<script src="app.js?v=mxtb3yfx"></script>
+<script src="portal-i18n.js?v=mxtb3yfx"></script>
 
 <script>
 (async function () {
@@ -86,6 +86,7 @@
   var c = await sb.from("lesson_content").select("kind,body").eq("lesson_id", id);
   (c.data || []).forEach(function (x) { content[x.kind] = x.body; });
   if (content.conv) { var cvAt = TABS.map(function (t) { return t[0]; }).indexOf("story"); TABS.splice(cvAt + 1, 0, ["conv", LAB["tab.conv"] || "المحادثة", L.open_story || L.open_audio || PV]); }
+  if (content["class"] && /gcorner/.test(content["class"])) { var gAt = TABS.map(function (t) { return t[0]; }).indexOf(content.conv ? "conv" : "story"); TABS.splice(gAt + 1, 0, ["gram", LAB["tab.gram"] || "القاعدة", L.open_exercises || PV]); }
   var done = PV ? { data: null } : await sb.from("homework_submissions").select("first_score,total").eq("lesson_id", id).maybeSingle();
 
   var html = '<p><a href="' + BACK + '">&larr; العودة</a></p><h1>الدرس ' + L.num + ' <span class="en muted" style="font-size:.6em">' + esc(L.title || "") + "</span></h1>";
@@ -94,7 +95,7 @@
   }).join("") + '</div>' + (IS_T ? '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="labEdit" type="button">✎ تعديل أسماء الأزرار</button></p><div id="labBox"></div>' : "") + '<div id="pane"></div>';
   app.innerHTML = html;
   if (IS_T) document.getElementById("labEdit").addEventListener("click", function () {
-    var names = [["words", "الكلمات"], ["story", "القصة والصوت"], ["exercises", "التمارين"], ["homework", "الواجب"], ["files", "المجلد"]];
+    var names = [["words", "الكلمات"], ["story", "القصة والصوت"], ["conv", "المحادثة"], ["gram", "القاعدة"], ["exercises", "التمارين"], ["homework", "الواجب"], ["files", "المجلد"]];
     var bx = document.getElementById("labBox");
     bx.innerHTML = '<div class="tile" style="margin:8px 0"><p class="muted">غيّر اسم كل زر، وسيظهر الاسم الجديد لكل الطلاب في كل الدروس.</p><div class="form" style="display:grid;gap:8px;max-width:420px">' +
       names.map(function (n) { return '<label>' + n[1] + '</label><input data-lab="tab.' + n[0] + '" value="' + esc(LAB["tab." + n[0]] || n[1]) + '">'; }).join("") +
@@ -193,19 +194,37 @@
       var IBC = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/lesson-images/" + id + "-conv-1.";
       var who = {}; (cv.chars || []).forEach(function (n, i) { who[n] = i; });
       pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.08rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:.92rem;color:var(--muted)}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
-        '<div class="tile"><h3 style="margin:0 0 4px">💬 المحادثة</h3><p class="muted" style="margin:0 0 8px">حوار قصير بقاعدة اليوم وكلمات اليوم. اقرأه بصوت عالٍ مع زميلك، ثم غيّرا الأدوار. المظلّل بالأصفر تعبير اصطلاحي.</p>' +
+        '<div class="tile"><h3 style="margin:0 0 4px">💬 المحادثة</h3><p class="muted" style="margin:0 0 8px">حوار قصير بقاعدة اليوم وكلمات اليوم. اقرأه بصوت عالٍ مع زميلك، ثم غيّرا الأدوار. الترجمة تظهر بزر «أظهر الترجمة» لثوانٍ ثم تختفي، فتعوّد عينك على الإنجليزية. المظلّل بالأصفر تعبير اصطلاحي.</p>' +
         '<div style="text-align:center"><img id="cvImg" alt="" style="max-width:100%;max-height:300px;border-radius:14px;display:none"></div>' +
-        '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cvTr" checked style="width:auto;min-height:0"> الترجمة</label> ' +
+        '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <button class="btn btn-ghost sm" id="cvTr" type="button">👁 أظهر الترجمة</button>' + (IS_T ? ' <label class="muted" style="display:inline-flex;gap:6px;align-items:center">⏱ تختفي بعد <input id="cvSecs" type="number" min="3" max="120" style="width:64px;min-height:0;padding:4px"> ثانية</label>' : "") + ' ' +
         (cv.chars || []).map(function (n) { return '<button class="btn btn-ghost sm" data-role="' + esc(n) + '" type="button">أنا ' + esc(n) + "</button>"; }).join(" ") + ' <button class="btn btn-ghost sm" id="cvClr" type="button">إظهار الكل</button>' + (IS_T ? ' <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">🖼 صورة المحادثة<input type="file" id="cvUp" accept="image/*" hidden></label>' : "") + "</div>" +
-        '<div id="cvBox">' + (cv.lines || []).map(function (l, i) { var right = who[l.w] === 1; return '<div class="cv-b' + (right ? " r" : "") + '" data-w="' + esc(l.w) + '"><div class="cv-av" aria-hidden="true">' + esc(l.w.slice(0, 1)) + '</div><div class="cv-t"><div class="cv-nm">' + esc(l.w) + '<button class="cv-play" type="button" data-i="' + i + '" aria-label="استمع">🔊</button></div><div class="cv-en en" dir="ltr" data-w="' + esc(l.w) + '">' + cvMark(l.en) + '</div><div class="cv-ar cv-trl">' + esc(l.ar || "") + "</div></div></div>"; }).join("") + "</div></div>";
+        '<div id="cvBox">' + (cv.lines || []).map(function (l, i) { var right = who[l.w] === 1; return '<div class="cv-b' + (right ? " r" : "") + '" data-w="' + esc(l.w) + '"><div class="cv-av" aria-hidden="true">' + esc(l.w.slice(0, 1)) + '</div><div class="cv-t"><div class="cv-nm">' + esc(l.w) + '<button class="cv-play" type="button" data-i="' + i + '" aria-label="استمع">🔊</button></div><div class="cv-en en" dir="ltr" data-w="' + esc(l.w) + '">' + cvMark(l.en) + '</div><div class="cv-ar cv-trl" style="display:none">' + esc(l.ar || "") + "</div></div></div>"; }).join("") + "</div></div>";
       (function () { var exts = ["jpg", "png", "webp"], q = 0, im = document.getElementById("cvImg"); function tryNext() { if (q >= exts.length) { im.style.display = "none"; return; } im.onerror = function () { q++; tryNext(); }; im.onload = function () { im.style.display = "inline-block"; }; im.src = IBC + exts[q] + "?v=" + Date.now() % 100000; } tryNext(); })();
       var cvUp = document.getElementById("cvUp"); if (cvUp) cvUp.addEventListener("change", async function () { try { var blob = await KZ.prepImage(cvUp.files[0]); var up = await sb.storage.from("lesson-images").upload(id + "-conv-1.jpg", blob, { upsert: true, contentType: "image/jpeg" }); KZ.toast(up.error ? "تعذر الرفع: " + up.error.message : "رُفعت الصورة ✔", !!up.error); if (!up.error) show("conv"); } catch (e) { KZ.toast(e.message || "تعذر الرفع.", true); } });
-      document.getElementById("cvTr").addEventListener("change", function () { pane.querySelectorAll(".cv-trl").forEach(function (x) { x.style.display = document.getElementById("cvTr").checked ? "" : "none"; }); });
+      var cvSecs = 10; try { var sx = await sb.from("site_texts").select("ar").eq("key", "conv.ar_secs").maybeSingle(); if (sx.data && Number(sx.data.ar) >= 3) cvSecs = Number(sx.data.ar); } catch (e) {}
+      var cvIn = document.getElementById("cvSecs"); if (cvIn) { cvIn.value = cvSecs; cvIn.addEventListener("change", async function () { var v = Math.max(3, Math.min(120, Number(cvIn.value) || 10)); cvIn.value = v; cvSecs = v; var r = await sb.from("site_texts").upsert({ key: "conv.ar_secs", ar: String(v), en: String(v) }, { onConflict: "key" }); KZ.toast(r.error ? "تعذر الحفظ" : "تم حفظ المدة: " + v + " ثانية", !!r.error); }); }
+      var cvTmr = null;
+      function cvShowAr(els) { els.forEach(function (x) { x.style.display = ""; }); clearTimeout(cvTmr); cvTmr = setTimeout(function () { pane.querySelectorAll(".cv-trl").forEach(function (x) { x.style.display = "none"; }); }, cvSecs * 1000); }
+      document.getElementById("cvTr").addEventListener("click", function () { cvShowAr(Array.prototype.slice.call(pane.querySelectorAll(".cv-trl"))); });
+      pane.querySelectorAll(".cv-en").forEach(function (x) { x.addEventListener("dblclick", function () { var t = x.parentNode.querySelector(".cv-trl"); if (t) cvShowAr([t]); }); });
       pane.querySelectorAll("[data-role]").forEach(function (b) { b.addEventListener("click", function () { var me = b.getAttribute("data-role"); document.getElementById("cvBox").classList.add("cv-hide"); pane.querySelectorAll(".cv-en").forEach(function (x) { x.classList.toggle("me", x.getAttribute("data-w") === me); x.onclick = function () { x.classList.remove("me"); }; }); }); });
       document.getElementById("cvClr").addEventListener("click", function () { pane.querySelectorAll(".cv-en.me").forEach(function (x) { x.classList.remove("me"); }); });
       pane.querySelectorAll(".cv-play").forEach(function (b) { b.addEventListener("click", function () { var l = cv.lines[+b.getAttribute("data-i")]; if (KZ.speak) KZ.speak(l.en); }); });
       var cvStop = false; mediaStop = function () { cvStop = true; try { speechSynthesis.cancel(); } catch (e) {} };
-      document.getElementById("cvAll").addEventListener("click", function () { cvStop = false; var i = 0; (function nx() { if (cvStop || i >= cv.lines.length) return; var l = cv.lines[i++]; if (KZ.speak) KZ.speak(l.en, nx); else nx(); })(); });
+      document.getElementById("cvAll").addEventListener("click", function () { cvStop = false; var i = 0; (function nx() { if (cvStop || i >= cv.lines.length) if (IS_T) (function () {
+        var box = document.createElement("div"); box.className = "tile"; box.style.marginTop = "12px";
+        box.innerHTML = '<h3 style="margin:0 0 6px">🎲 ثنائيات الحصة (للمعلم)</h3><p class="muted" style="margin:0 0 8px">يختار طلاب هذا المستوى عشوائياً في ثنائيات. أحدهما يسأل والآخر يجيب ثم يتبادلان الأدوار. والفرد الزائد ينضم لآخر ثنائي.</p><div class="btns"><button class="btn btn-primary sm" id="prMk" type="button">🎲 كوّن ثنائيات عشوائية</button> <button class="btn btn-ghost sm" id="prNx" type="button">▶ الثنائي التالي</button></div><div id="prOut" style="margin-top:10px"></div>';
+        pane.appendChild(box); var pairs = [], cur = 0;
+        function draw() { var o = document.getElementById("prOut"); o.innerHTML = pairs.map(function (p, k) { return '<span style="display:inline-block;margin:4px;padding:8px 12px;border-radius:12px;border:2px solid ' + (k === cur ? "#D4AF37" : "rgba(127,127,127,.35)") + ';font-weight:' + (k === cur ? "800" : "500") + '">' + p.map(esc).join(" ↔ ") + "</span>"; }).join(""); if (pairs[cur]) { var pr = pairs[cur]; o.innerHTML += '<p style="margin-top:8px;font-weight:700">الآن: ' + esc(pr[0]) + " = " + esc((cv.chars || [])[0] || "A") + " · " + esc(pr[1]) + " = " + esc((cv.chars || [])[1] || "B") + (pr[2] ? " · " + esc(pr[2]) + " (يراقب)" : "") + "</p>"; } }
+        document.getElementById("prMk").addEventListener("click", async function () {
+          var r = await sb.from("profiles").select("full_name").eq("role", "student").eq("status", "active").eq("level", L.level);
+          var ns = (r.data || []).map(function (x) { return x.full_name; }).filter(Boolean); if (ns.length < 2) { KZ.toast("لا يوجد طلاب كفاية في هذا المستوى", true); return; }
+          for (var k = ns.length - 1; k > 0; k--) { var m = Math.floor(Math.random() * (k + 1)), tmp = ns[k]; ns[k] = ns[m]; ns[m] = tmp; }
+          pairs = []; for (var q = 0; q + 1 < ns.length; q += 2) pairs.push([ns[q], ns[q + 1]]); if (ns.length % 2) pairs[pairs.length - 1].push(ns[ns.length - 1]); cur = 0; draw();
+        });
+        document.getElementById("prNx").addEventListener("click", function () { if (pairs.length) { cur = (cur + 1) % pairs.length; draw(); } });
+      })();
+      return; var l = cv.lines[i++]; if (KZ.speak) KZ.speak(l.en, nx); else nx(); })(); });
       return;
     }
     if (t === "story") {
@@ -432,13 +451,22 @@
         } catch (er) { KZ.toast("تعذر التحميل: " + (er.message || ""), true); } }); });
       return;
     }
+    if (t === "gram") {
+      pane.innerHTML = '<div class="infobox">ركن القاعدة: افهم قاعدة اليوم وتدرّب عليها قبل التمارين.</div><div class="fswrap" id="exw"><div class="fsbar"><button class="btn btn-ghost sm" type="button" data-fs="exw">⛶ ملء الشاشة</button></div><iframe id="ex" title="ركن القاعدة" style="width:100%;border:0;min-height:600px;border-radius:14px"></iframe></div>';
+      wireFs();
+      var gf = document.getElementById("ex");
+      gf.addEventListener("load", function () { try { KZ.blockCopyIn(gf.contentDocument); } catch (e) {} });
+      gf.addEventListener("load", function () { autoFit(gf); });
+      gf.srcdoc = withMe(content["class"] || "").replace("<head>", "<head><script>window.KZ_ONLY='gcorner'<\/script>");
+      return;
+    }
     if (t === "exercises") {
       pane.innerHTML = '<div class="infobox">تمارين الحصة التفاعلية لهذا الدرس.</div><div class="fswrap" id="exw"><div class="fsbar"><button class="btn btn-ghost sm" type="button" data-fs="exw">⛶ ملء الشاشة</button></div><iframe class="frame" id="ex" sandbox="allow-scripts allow-same-origin allow-forms" title="Exercises"></iframe></div>';
       wireFs();
       var exf = document.getElementById("ex");
       exf.addEventListener("load", function () { try { KZ.blockCopyIn(exf.contentDocument); } catch (e) {} });
       exf.addEventListener("load", function () { autoFit(exf); });
-      exf.srcdoc = withMe(content["class"] || "");
+      exf.srcdoc = withMe(content["class"] || "").replace("<head>", "<head><script>window.KZ_HIDE=['gcorner','dialogue']<\/script>");
       return;
     }
     // homework: ask for confirmation before the timer starts
