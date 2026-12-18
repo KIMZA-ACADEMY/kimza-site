@@ -321,6 +321,8 @@ html[data-motion="off"] *{animation:none!important;transition:none!important}
   @page{size:A4 landscape;margin:0}
   html,body{background:#fff!important}
   .app-nav,.noprint,.kzFab,#kzbFab,#kzrFab,#kzInstall,.toast,#appHeader,.app-fab{display:none!important}
+  /* floating tools (whiteboard, pen, timer, bell, to-do, translator...) never appear on a printed certificate */
+  body > *:not(.app-main):not(main):not(#app):not(script):not(style):not(link),[id^="kz"][style*="fixed"],.kz-fab,[class*="kzFab"],canvas#kzPen,#kzPenCv{display:none!important}
   body.app .app-main{padding:0!important;max-width:none!important;margin:0!important}
   .cert-stage{margin:0!important;display:block!important}
   .cert-scale{transform:none!important;width:1123px;height:794px;margin:0!important}
