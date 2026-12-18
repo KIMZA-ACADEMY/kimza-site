@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxs20ehh">
-<link rel="stylesheet" href="app.css?v=mxs20ehh">
+<link rel="stylesheet" href="site.css?v=mxs86lph">
+<link rel="stylesheet" href="app.css?v=mxs86lph">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxs20ehh"></script>
-<script src="portal-i18n.js?v=mxs20ehh"></script>
-<script src="i18n.js?v=mxs20ehh"></script>
+<script src="app.js?v=mxs86lph"></script>
+<script src="portal-i18n.js?v=mxs86lph"></script>
+<script src="i18n.js?v=mxs86lph"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -1061,12 +1061,26 @@
   VIEWS.applications = async function () {
     var apps = (await sb.from("applications").select("*").order("created_at", { ascending: false }).limit(100)).data || [];
     var pls = (await sb.from("placement_attempts").select("*").order("created_at", { ascending: false }).limit(100)).data || [];
-    var h = "<h2>الطلاب الجدد (" + apps.length + ')</h2><div class="tile tablewrap"><table class="t"><thead><tr><th>الاسم</th><th>واتساب / إنستغرام</th><th>المستوى</th><th>الأوقات / السبب</th><th>الحالة</th><th></th></tr></thead><tbody>';
-    apps.forEach(function (a) {
-      h += "<tr><td>" + esc(a.full_name) + '<div class="muted">' + KZ.fmtDate(a.created_at) + '</div></td><td class="en">' + (a.phone ? '<a href="https://wa.me/' + esc(String(a.phone).replace(/\D/g, "")) + '" target="_blank" rel="noopener">' + esc(a.phone) + "</a>" : "") + (a.instagram ? "<div>" + esc(a.instagram) + "</div>" : "") + "</td><td class=\"en\">" + esc(a.placement_level || a.current_level || "") + "</td><td>" + esc(a.preferred_times || "") + "<div class=\"muted\">" + esc(a.reason || "") + "</div></td><td><select data-as=\"" + a.id + "\">" + opts([["new", "جديد"], ["approved", "مقبول"], ["rejected", "مرفوض"]], a.status) + "</select></td>" +
-        '<td><button class="btn btn-ghost sm" data-mk="' + a.id + '" type="button">إنشاء حساب</button></td></tr>';
-    });
-    h += "</tbody></table></div>";
+    var batchesW = (await sb.from("student_groups").select("id,name,level").not("batch_no", "is", null).order("level").order("batch_no")).data || [];
+    function pk(x) { var d = normPhone(x); return d.slice(-9); }
+    function scoreOf(ap) { var best = null, bt = 1e15, t0 = new Date(ap.created_at).getTime(); pls.forEach(function (p) { if (pk(p.contact) !== pk(ap.phone) || !p.total) return; var dt = Math.abs(new Date(p.created_at).getTime() - t0); if (dt < bt) { bt = dt; best = p; } }); return best ? { c: best.correct, t: best.total, r: best.correct / best.total } : null; }
+    apps.forEach(function (ap) { ap._s = scoreOf(ap); ap._k = pk(ap.phone) || ("n" + ap.id); });
+    var cntK = {}; apps.forEach(function (ap) { if (ap.status === "new") cntK[ap._k] = (cntK[ap._k] || 0) + 1; });
+    var waiting = apps.filter(function (x) { return x.status === "new"; }), done = apps.filter(function (x) { return x.status !== "new"; });
+    function appRow(a) {
+      var sc = a._s ? '<span class="badge ' + (a._s.r >= .8 ? "ok" : a._s.r >= .5 ? "gold" : "bad") + ' en">' + a._s.c + "/" + a._s.t + " (" + Math.round(a._s.r * 100) + "%)</span>" : '<span class="muted">—</span>';
+      var dup = a.status === "new" && cntK[a._k] > 1 ? ' <span class="badge bad">مكرر ×' + cntK[a._k] + "</span>" : "";
+      var lv = a.placement_level || a.current_level || "A1";
+      return "<tr" + (a.status === "new" ? "" : ' style="opacity:.6"') + "><td>" + esc(a.full_name) + dup + '<div class="muted">' + KZ.fmtDate(a.created_at) + '</div></td><td class="en">' + (a.phone ? '<a href="https://wa.me/' + esc(String(a.phone).replace(/\D/g, "")) + '" target="_blank" rel="noopener">' + esc(a.phone) + "</a>" : "") + (a.instagram ? "<div>" + esc(a.instagram) + "</div>" : "") + "</td><td>" + sc + '</td><td class="en">' + esc(a.placement_level || a.current_level || "") + "</td>" +
+        (a.status === "new" ? '<td style="white-space:nowrap"><select data-al="' + a.id + '" aria-label="المستوى" data-nosearch>' + opts(LEVELS, lv) + '</select> <select data-ab="' + a.id + '" aria-label="الباتش" data-nosearch><option value="">— باتش —</option>' + batchesW.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + "</option>"; }).join("") + '</select> <button class="btn btn-primary sm" data-acc="' + a.id + '" type="button">✅ قبول وتحويله للطلاب</button> <button class="btn danger sm" data-adel="' + a.id + '" type="button">🗑 حذف</button></td>'
+          : '<td><span class="badge">' + (a.status === "approved" ? "مقبول" : "مرفوض") + '</span> <button class="btn btn-ghost sm" data-adel="' + a.id + '" type="button">🗑</button></td>') + "</tr>";
+    }
+    var head = "<thead><tr><th>الاسم</th><th>واتساب / إنستغرام</th><th>درجة الاختبار</th><th>المستوى</th><th></th></tr></thead>";
+    var dupKeys = Object.keys(cntK).filter(function (k) { return cntK[k] > 1; });
+    var h = "<h2>⏳ قائمة الانتظار (" + waiting.length + ')</h2><p class="muted">كل من أنهى اختبار المستوى يظهر هنا. اضغط «قبول» فيُنشأ له حساب في قائمة الطلاب (برقمه، وكلمة المرور المؤقتة «' + DEFAULT_PW + '») ويدخل الباتش الذي تختاره. «حذف» يزيله من الانتظار. المكرر: يُحتفظ بالأعلى درجة.</p>' +
+      (dupKeys.length ? '<div class="btns" style="margin-bottom:10px"><button class="btn btn-ghost" id="dupClean" type="button">🧹 المكرر (' + dupKeys.length + ' أشخاص): احتفظ بالأعلى درجة واحذف الباقي</button></div>' : "") +
+      '<div class="tile tablewrap"><table class="t">' + head + "<tbody>" + (waiting.map(appRow).join("") || '<tr><td colspan="5" class="muted">لا أحد بالانتظار.</td></tr>') + "</tbody></table></div>" +
+      (done.length ? '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800">تمت معالجتهم (' + done.length + ')</summary><div class="tile tablewrap"><table class="t">' + head + "<tbody>" + done.map(appRow).join("") + "</tbody></table></div></details>" : "");
     h += '<h2 style="margin-top:24px">نتائج اختبار المستوى (' + pls.length + ')</h2><div class="tile tablewrap"><table class="t"><thead><tr><th>الاسم</th><th>التواصل</th><th>الموصى به</th><th>تعديل المعلم</th><th>الإجابات</th><th>الكتابة والصوت</th></tr></thead><tbody>';
     pls.forEach(function (p) {
       var by = p.by_level ? Object.keys(p.by_level).map(function (k) { return k + ":" + p.by_level[k].correct + "/" + p.by_level[k].total; }).join(" ") : "";
@@ -1085,9 +1099,24 @@
       var r = await sb.from("applications").update({ status: s.value }).eq("id", s.getAttribute("data-as")); KZ.toast(r.error ? "تعذر الحفظ." : "تم الحفظ.", !!r.error); }); });
     view.querySelectorAll("[data-pl]").forEach(function (s) { s.addEventListener("change", async function () {
       var r = await sb.from("placement_attempts").update({ adjusted_level: s.value || null }).eq("id", s.getAttribute("data-pl")); KZ.toast(r.error ? "تعذر الحفظ." : "تم الحفظ.", !!r.error); }); });
-    view.querySelectorAll("[data-mk]").forEach(function (b) { b.addEventListener("click", function () {
-      var a = apps.filter(function (x) { return String(x.id) === b.getAttribute("data-mk"); })[0];
-      pendingPrefill = { name: a.full_name, level: a.placement_level || a.current_level, ig: a.instagram }; go("students"); }); });
+    view.querySelectorAll("[data-adel]").forEach(function (b) { b.addEventListener("click", async function () {
+      if (!confirm("حذف هذا الطلب من القائمة؟")) return;
+      var r = await sb.from("applications").delete().eq("id", b.getAttribute("data-adel")); KZ.toast(r.error ? "تعذر الحذف." : "حُذف.", !!r.error); VIEWS.applications(); }); });
+    if ($("dupClean")) $("dupClean").addEventListener("click", async function () {
+      var kill = []; dupKeys.forEach(function (k) { var g = waiting.filter(function (x) { return x._k === k; }).sort(function (x, y) { return ((y._s ? y._s.r : -1) - (x._s ? x._s.r : -1)) || (new Date(y.created_at) - new Date(x.created_at)); }); g.slice(1).forEach(function (x) { kill.push(x.id); }); });
+      if (!kill.length || !confirm("سيُحذف " + kill.length + " طلب مكرر (الأقل درجة) ويبقى الأعلى لكل شخص. متابعة؟")) return;
+      var r = await sb.from("applications").delete().in("id", kill); KZ.toast(r.error ? "تعذر الحذف." : "حُذف " + kill.length + " ✔", !!r.error); VIEWS.applications(); });
+    view.querySelectorAll("[data-acc]").forEach(function (b) { b.addEventListener("click", async function () {
+      var id = b.getAttribute("data-acc"), a = apps.filter(function (x) { return String(x.id) === id; })[0]; if (!a) return;
+      var un = normPhone(a.phone); if (!un) { KZ.toast("لا يوجد رقم لهذا الطالب.", true); return; }
+      var lv = view.querySelector('[data-al="' + id + '"]').value, bt = view.querySelector('[data-ab="' + id + '"]').value;
+      var ex = (await sb.from("profiles").select("id").eq("username", un).maybeSingle()).data;
+      if (!ex) { try { await fn({ action: "create", full_name: a.full_name, username: un, password: DEFAULT_PW, level: lv, instagram: a.instagram || "" }); } catch (e) { KZ.toast("تعذر إنشاء الحساب.", true); return; } ex = (await sb.from("profiles").select("id").eq("username", un).maybeSingle()).data; }
+      if (ex && bt) { await sb.from("group_members").delete().eq("user_id", ex.id).in("group_id", batchesW.map(function (g) { return g.id; })); await sb.from("group_members").insert({ group_id: Number(bt), user_id: ex.id }); }
+      var dups = apps.filter(function (x) { return x.status === "new" && x._k === a._k && x.id !== a.id; }).map(function (x) { return x.id; });
+      if (dups.length) await sb.from("applications").delete().in("id", dups);
+      await sb.from("applications").update({ status: "approved" }).eq("id", a.id);
+      KZ.toast("✅ قُبل " + a.full_name + " وأُضيف لقائمة الطلاب (" + un + ")."); VIEWS.applications(); }); });
   };
 
   // ================= Speaking =================
