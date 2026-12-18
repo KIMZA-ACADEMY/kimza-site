@@ -2279,21 +2279,25 @@
   KZ.openSearch = function () {
     if (ov) { ov.querySelector("input").focus(); return; }
     loadLessons().then(function () { if (ov) draw(); });
+    var isStaff = KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff");
+    if (isStaff && !KZ._stuList) { KZ._stuList = []; KZ.sb.from("profiles").select("id,full_name,username,level,status,phone").eq("role", "student").limit(1000).then(function (r) { KZ._stuList = r.data || []; if (ov) draw(); }); }
+    function nz(t) { return String(t || "").toLowerCase().replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); }
+    function stuMatch(q) { q = nz(q).trim(); if (!isStaff || q.length < 2) return []; var ws = q.split(/\s+/); return (KZ._stuList || []).filter(function (p) { var h = nz((p.full_name || "") + " " + (p.username || "") + " " + (p.phone || "") + " " + (p.level || "")); return ws.every(function (w) { return h.indexOf(w) >= 0; }); }).slice(0, 8).map(function (p) { return { t: "👤 " + (p.full_name || p.username) + " · " + (p.username || "") + " · " + (p.level || "") + (p.status && p.status !== "active" ? " · " + p.status : ""), u: "admin.html#students", stu: p.username }; }); }
     ov = document.createElement("div"); ov.id = "kzSearch";
     ov.style.cssText = "position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:flex-start;padding:60px 12px 12px";
-    ov.innerHTML = '<div dir="rtl" role="dialog" aria-label="بحث في الموقع" style="width:min(620px,100%);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line,#ddd)"><span style="font-size:1.2rem">🔎</span><input id="kzSQ" type="search" autocomplete="off" placeholder="ابحث: تغيير الاسم، الدفع، A2 lesson 1، الأذكار..." style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:1.05rem;color:inherit;padding:6px 0"><button type="button" class="btn btn-ghost sm" id="kzSX" aria-label="إغلاق">✕</button></div><div id="kzSL" role="listbox" style="max-height:min(60vh,460px);overflow:auto;padding:6px"></div><div style="padding:6px 12px;font-size:.78rem;opacity:.7;border-top:1px solid var(--line,#ddd)">↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق · اختصار: Ctrl+K</div></div>';
+    ov.innerHTML = '<div dir="rtl" role="dialog" aria-label="بحث في الموقع" style="width:min(620px,100%);background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line,#ddd)"><span style="font-size:1.2rem">🔎</span><input id="kzSQ" type="search" autocomplete="off" placeholder="ابحث: اسم طالب أو رقمه، الدفع، A2 lesson 1، الأذكار..." style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:1.05rem;color:inherit;padding:6px 0"><button type="button" class="btn btn-ghost sm" id="kzSX" aria-label="إغلاق">✕</button></div><div id="kzSL" role="listbox" style="max-height:min(60vh,460px);overflow:auto;padding:6px"></div><div style="padding:6px 12px;font-size:.78rem;opacity:.7;border-top:1px solid var(--line,#ddd)">↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق · اختصار: Ctrl+K</div></div>';
     document.body.appendChild(ov);
     var inp = ov.querySelector("#kzSQ");
     function close() { if (ov) { ov.remove(); ov = null; } }
     function draw() {
       if (!ov) return;
-      cur = search(inp.value); if (sel >= cur.length) sel = 0;
+      cur = search(inp.value).concat(stuMatch(inp.value)); if (sel >= cur.length) sel = 0;
       var L = ov.querySelector("#kzSL");
       L.innerHTML = cur.length ? cur.map(function (it, i) { return '<a href="' + it.u + '" role="option" data-i="' + i + '" aria-selected="' + (i === sel) + '" style="display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit;' + (i === sel ? "background:rgba(212,175,55,.22);" : "") + '">' + KZ.esc(it.t) + "</a>"; }).join("") : '<p style="padding:10px;opacity:.75">لا نتائج. جرّب كلمة أخرى مثل: الدفع، الاسم، درس 3.</p>';
       L.querySelectorAll("[data-i]").forEach(function (a) { a.onmouseenter = function () { sel = +a.getAttribute("data-i"); mark(); }; a.onclick = function () { go(+a.getAttribute("data-i")); return false; }; });
     }
     function mark() { ov.querySelectorAll("[data-i]").forEach(function (a, i) { a.setAttribute("aria-selected", String(i === sel)); a.style.background = i === sel ? "rgba(212,175,55,.22)" : ""; }); var a = ov.querySelector('[data-i="' + sel + '"]'); if (a) a.scrollIntoView({ block: "nearest" }); }
-    function go(i) { var it = cur[i]; if (!it) return; close(); var here = location.pathname.split("/").pop() || "index.html", tgt = it.u.split("#")[0].split("?")[0]; if (tgt === here && it.u.indexOf("#") >= 0 && it.u.indexOf("?") < 0) location.hash = it.u.split("#")[1]; else location.href = it.u; }
+    function go(i) { var it = cur[i]; if (!it) return; if (it.stu) { try { sessionStorage.setItem("kz-find-stu", it.stu); } catch (e) {} } close(); var here = location.pathname.split("/").pop() || "index.html", tgt = it.u.split("#")[0].split("?")[0]; if (tgt === here && it.u.indexOf("#") >= 0 && it.u.indexOf("?") < 0) location.hash = it.u.split("#")[1]; else location.href = it.u; }
     inp.addEventListener("input", function () { sel = 0; draw(); });
     inp.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(cur.length - 1, sel + 1); mark(); }
