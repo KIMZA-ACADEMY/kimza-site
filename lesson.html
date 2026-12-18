@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxtkhv8x">
-<link rel="stylesheet" href="app.css?v=mxtkhv8x">
+<link rel="stylesheet" href="site.css?v=mxtkxku8">
+<link rel="stylesheet" href="app.css?v=mxtkxku8">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxtkhv8x"></script>
-<script src="portal-i18n.js?v=mxtkhv8x"></script>
+<script src="app.js?v=mxtkxku8"></script>
+<script src="portal-i18n.js?v=mxtkxku8"></script>
 
 <script>
 (async function () {
@@ -38,6 +38,15 @@
   var id = new URLSearchParams(location.search).get("id") || "";
   var IS_T = prof.role === "teacher"; var DEMO = prof.username === "demo"; var PV = IS_T || DEMO; // the teacher previews the lesson exactly as the student sees it (nothing is saved)
   var BACK = IS_T ? "admin.html#lessons" : "dashboard.html";
+  /*audiomaker*/ function audioMaker(host, bucket, fname, after) {
+    if (!IS_T || DEMO) return; var w = document.createElement("div"); w.style.cssText = "margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"; host.appendChild(w);
+    var rec = null, chunks = [], tmr = null, t0 = 0, blob = null;
+    function idle() { w.innerHTML = '<button class="btn btn-primary sm" type="button" id="amRec">🎙 سجّل صوتاً الآن</button> <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">📁 ارفع ملفاً<input type="file" accept="audio/*" hidden id="amUp"></label>';
+      w.querySelector("#amRec").addEventListener("click", start); w.querySelector("#amUp").addEventListener("change", function (e) { var fl = e.target.files[0]; if (fl) save(fl, fl.type || "audio/mpeg"); }); }
+    async function save(b, type) { if (b.size > 12 * 1024 * 1024) { KZ.toast("الملف كبير (الحد 12 ميغا)", true); return; } KZ.toast("جارٍ الحفظ..."); var r = await sb.storage.from(bucket).upload(fname, b, { upsert: true, contentType: type, cacheControl: "60" }); KZ.toast(r.error ? "تعذر الحفظ: " + r.error.message : "تم حفظ الصوت ✔", !!r.error); if (!r.error) { if (after) after(); else idle(); } }
+    async function start() { try { var st = await navigator.mediaDevices.getUserMedia({ audio: true }); chunks = []; rec = new MediaRecorder(st); rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); }; rec.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); clearInterval(tmr); blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" }); review(); }; rec.start(); t0 = Date.now(); w.innerHTML = '<span style="color:#c0392b;font-weight:800">● يسجّل <b id="amT">0:00</b></span> <button class="btn btn-primary sm" type="button" id="amStop">⏹ إيقاف</button>'; w.querySelector("#amStop").addEventListener("click", function () { rec.stop(); }); tmr = setInterval(function () { var n = Math.floor((Date.now() - t0) / 1000), e = w.querySelector("#amT"); if (e) e.textContent = Math.floor(n / 60) + ":" + ("0" + (n % 60)).slice(-2); if (n >= 300) rec.stop(); }, 500); } catch (e) { KZ.toast("لا يمكن الوصول للميكروفون: اسمح به من المتصفح", true); } }
+    function review() { var u = URL.createObjectURL(blob); w.innerHTML = '<audio controls src="' + u + '" style="max-width:100%"></audio> <button class="btn btn-primary sm" type="button" id="amSave">💾 احفظ هذا التسجيل</button> <button class="btn btn-ghost sm" type="button" id="amAgain">↺ أعد التسجيل</button>'; w.querySelector("#amSave").addEventListener("click", function () { save(blob, (blob.type || "audio/webm").split(";")[0]); }); w.querySelector("#amAgain").addEventListener("click", idle); }
+    idle(); }
 
   var l = await sb.from("lessons").select("id,num,level,title,open_words,open_story,open_audio,open_exercises,open_homework,hidden_tabs").eq("id", id).maybeSingle();
   if (!l.data) {
@@ -211,9 +220,11 @@
       document.getElementById("cvClr").addEventListener("click", function () { pane.querySelectorAll(".cv-en.me").forEach(function (x) { x.classList.remove("me"); }); });
       pane.querySelectorAll(".cv-play").forEach(function (b) { b.addEventListener("click", function () { var l = cv.lines[+b.getAttribute("data-i")]; if (KZ.speak) KZ.speak(l.en); }); });
       /*convaudio*/ (function () {
-        var base = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/conv-" + id + ".mp3", box = document.createElement("div"); box.style.cssText = "margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+        var base = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/conv-" + id + ".mp3", box = document.createElement("div"); box.style.cssText = "margin:8px 0";
         var head = pane.querySelector("#cvAll").parentNode; head.parentNode.insertBefore(box, head);
-        function render(has) { box.innerHTML = (has ? '<span class="muted">🎧 صوت المحادثة:</span><audio id="cvAud" controls preload="none" style="max-width:100%" src="' + base + "?v=" + Date.now() % 100000 + '"></audio>' : "") + (IS_T ? '<label class="btn btn-ghost sm" style="margin:0;cursor:pointer">🎙 ' + (has ? "استبدال" : "إضافة") + ' صوت المحادثة (MP3)<input type="file" id="cvAudUp" accept="audio/*" hidden></label>' + (has ? ' <button class="btn btn-ghost sm" id="cvAudDel" type="button">🗑 حذف الصوت</button>' : "") : ""); var up = box.querySelector("#cvAudUp"); if (up) up.addEventListener("change", async function () { var fl = up.files[0]; if (!fl) return; if (fl.size > 8 * 1024 * 1024) { KZ.toast("الملف كبير (الحد 8 ميغا)", true); return; } KZ.toast("جارٍ الرفع..."); var r = await sb.storage.from("card-media").upload("conv-" + id + ".mp3", fl, { upsert: true, contentType: "audio/mpeg", cacheControl: "60" }); KZ.toast(r.error ? "تعذر الرفع: " + r.error.message : "رُفع صوت المحادثة ✔", !!r.error); if (!r.error) render(true); }); var dl = box.querySelector("#cvAudDel"); if (dl) dl.addEventListener("click", async function () { if (!confirm("حذف صوت المحادثة؟")) return; await KZ.removeObjects("card-media", ["conv-" + id + ".mp3"]); render(false); }); }
+        function render(has) { box.innerHTML = '<div id="cvPl" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + (has ? '<span class="muted">🎧 صوت المحادثة:</span><audio id="cvAud" controls preload="none" style="max-width:100%" src="' + base + "?v=" + Date.now() % 100000 + '"></audio>' + (IS_T ? ' <button class="btn btn-ghost sm" id="cvAudDel" type="button">🗑 حذف الصوت</button>' : "") : "") + "</div>";
+          var dl = box.querySelector("#cvAudDel"); if (dl) dl.addEventListener("click", async function () { if (!confirm("حذف صوت المحادثة؟")) return; await KZ.removeObjects("card-media", ["conv-" + id + ".mp3"]); render(false); });
+          audioMaker(box, "card-media", "conv-" + id + ".mp3", function () { render(true); }); }
         render(false); fetch(base, { method: "HEAD", cache: "no-store" }).then(function (r) { if (r.ok) render(true); }).catch(function () {});
       })();
       var cvStop = false; mediaStop = function () { cvStop = true; try { speechSynthesis.cancel(); } catch (e) {} };
@@ -334,6 +345,7 @@
         })();
       }
       var sa = document.getElementById("saudio");
+      if (IS_T && !sa.querySelector("#saMk")) { var smk = document.createElement("div"); smk.id = "saMk"; smk.className = "tile"; smk.innerHTML = '<h3 style="margin:0 0 4px">🎙 صوت القصة (للمعلم)</h3><p class="muted" style="margin:0">سجّل القصة بصوتك أو ارفع ملفاً. يستبدل الصوت الحالي.</p>'; sa.parentNode.insertBefore(smk, sa); audioMaker(smk, "lesson-audio", id + ".mp3", function () { show("story"); }); }
       if (!L.open_audio && !PV) { if (!L.open_story) sa.innerHTML = locked("الصوت"); return; }
       sa.innerHTML = '<div class="tile"><p class="muted">جارٍ تحميل الصوت...</p></div>';
       var s = await sb.storage.from("lesson-audio").createSignedUrl(id + ".mp3", 3600);
