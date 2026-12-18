@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxtl567l">
-<link rel="stylesheet" href="app.css?v=mxtl567l">
+<link rel="stylesheet" href="site.css?v=mxtltfip">
+<link rel="stylesheet" href="app.css?v=mxtltfip">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxtl567l"></script>
-<script src="portal-i18n.js?v=mxtl567l"></script>
-<script src="i18n.js?v=mxtl567l"></script>
+<script src="app.js?v=mxtltfip"></script>
+<script src="portal-i18n.js?v=mxtltfip"></script>
+<script src="i18n.js?v=mxtltfip"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -78,7 +78,7 @@
 
   // ----- shell: 6 groups, each with its own tabs -----
   var GROUPS = [
-    ["👥", "الطلاب", ["online", "activity", "perf", "grades", "students", "applications", "batches", "groups", "attendance", "follow"]],
+    ["👥", "الطلاب", ["online", "presence", "activity", "perf", "grades", "students", "applications", "batches", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "disputes", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments", "refunds"]],
@@ -89,6 +89,7 @@
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
   TNAME.refunds = "↩️ الحجز والاسترداد"; TNAME.autoexcl = "🚫 الاستثناء التلقائي"; TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
+  TNAME.presence = "🧾 سجل الدخول والمتابعة";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
   TNAME.followup = "📡 المتابعة التلقائية"; TNAME.disputes = "✋ اعتراضات الاختبارات"; TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.slang = "🗣️ كلام الشارع"; TNAME.audit = "🕵️ مراقبة المراسلات";
@@ -3161,6 +3162,72 @@
     }
     view.innerHTML = '<h2>🟢 المتصلون الآن</h2><p class="muted">الطالب يُحسب متصلاً إذا كان الموقع مفتوحاً عنده والصفحة ظاهرة في آخر دقيقة ونصف تقريباً.</p><div id="onBox" class="tile">...</div>';
     await draw(); VIEWS._onT = setInterval(draw, 15000);
+  };
+  // ================= Presence: who entered, when they left, how long, counters =================
+  VIEWS.presence = async function () {
+    var days = VIEWS._prD || 7, F = VIEWS._prF || "all", lv = VIEWS._prL || "", q = "";
+    view.innerHTML = '<h2>🧾 سجل الدخول والمتابعة</h2><p class="muted">من دخل ومتى خرج وكم قضى من وقت، مع عدّادات كل طالب. الخروج = آخر لحظة نشاط. اضغط «تفاصيل» لترى كل زيارة.</p><div id="prBox" class="tile">جارٍ التحميل...</div>';
+    var r = await sb.rpc("teacher_presence", { p_days: days });
+    if (r.error) { $("prBox").innerHTML = '<p class="muted">تعذر التحميل: ' + esc(r.error.message) + "</p>"; return; }
+    var L = r.data || [], now = Date.now();
+    function fmtT(t) { return t ? new Date(t).toLocaleTimeString("en-GB", { timeZone: "Asia/Aden", hour: "2-digit", minute: "2-digit" }) : "—"; }
+    function fmtD(t) { return t ? new Date(t).toLocaleDateString("en-GB", { timeZone: "Asia/Aden", day: "2-digit", month: "2-digit" }) : "—"; }
+    function dur(s) { s = +s || 0; if (s < 60) return s + " ث"; var m = Math.round(s / 60); return m < 60 ? m + " د" : Math.floor(m / 60) + "س " + (m % 60) + "د"; }
+    function ago(t) { if (!t) return "لم يدخل أبداً"; var m = Math.round((now - new Date(t)) / 60000); if (m < 2) return "الآن"; if (m < 60) return "قبل " + m + " د"; var h = Math.round(m / 60); if (h < 24) return "قبل " + h + " س"; return "قبل " + Math.round(h / 24) + " يوم"; }
+    function idleDays(p) { return p.last_seen ? (now - new Date(p.last_seen)) / 86400000 : 999; }
+    function numOf(p) { var n = String(p.phone || (/^[0-9+]{8,}$/.test(p.username || "") ? p.username : "")).replace(/\D/g, ""); if (!n) return ""; if (n.length === 9 && n[0] === "7") n = "967" + n; return n; }
+    var FS = [["all", "الكل"], ["online", "🟢 متصل الآن"], ["today", "دخل اليوم"], ["notoday", "لم يدخل اليوم"], ["idle3", "😴 غائب 3+ أيام"], ["never", "لم يدخل أبداً"]];
+    function pass(p) {
+      if (lv && p.level !== lv) return false;
+      if (q) { var h = ((p.name || "") + " " + (p.username || "") + " " + (p.phone || "")).toLowerCase(); if (q.split(/\s+/).some(function (w) { return h.indexOf(w) < 0; })) return false; }
+      if (F === "online") return p.online;
+      if (F === "today") return p.today_first;
+      if (F === "notoday") return !p.today_first && p.status === "active";
+      if (F === "idle3") return p.status === "active" && idleDays(p) >= 3;
+      if (F === "never") return !p.last_seen;
+      return true;
+    }
+    function cnt(k) { var o = F; F = k; var n = L.filter(pass).length; F = o; return n; }
+    function draw() {
+      var rows = L.filter(pass);
+      var h = '<div class="btns" style="align-items:center">' + FS.map(function (f) { return '<button type="button" class="btn sm ' + (f[0] === F ? "btn-primary" : "btn-ghost") + '" data-pf="' + f[0] + '">' + f[1] + " (" + cnt(f[0]) + ")</button>"; }).join("") + "</div>" +
+        '<div class="btns" style="align-items:center;margin-top:8px"><input id="prQ" dir="auto" placeholder="🔎 اسم أو رقم" value="' + esc(q) + '" style="max-width:220px"><select id="prL" data-nosearch><option value="">كل المستويات</option>' + LEVELS.map(function (l) { return "<option" + (l === lv ? " selected" : "") + ">" + l + "</option>"; }).join("") + '</select><select id="prD" data-nosearch>' + [1, 7, 14, 30].map(function (d) { return "<option value=" + d + (d === days ? " selected" : "") + ">آخر " + d + " يوم</option>"; }).join("") + '</select><label style="font-weight:700"><input type="checkbox" id="prAll"> تحديد الكل</label><button class="btn btn-primary sm" type="button" id="prMsg">💬 رسالة في الموقع للمحدّدين</button></div>' +
+        '<div class="tablewrap" style="margin-top:8px" data-kzl-skip><table class="t"><thead><tr><th></th><th>الطالب</th><th>الحالة</th><th>اليوم: أول دخول</th><th>اليوم: المدة</th><th>زيارات (' + days + ' ي)</th><th>الوقت الكلي</th><th>تكرار القصة</th><th>بطاقات</th><th>أصوات</th><th>محاولات واجب</th><th></th></tr></thead><tbody>' +
+        rows.map(function (p) {
+          var st = p.online ? '<span class="badge ok">🟢 متصل</span>' : '<span class="badge ' + (idleDays(p) >= 3 ? "bad" : "") + '">' + ago(p.last_seen) + "</span>";
+          var n = numOf(p);
+          return '<tr><td><input type="checkbox" data-pc="' + p.id + '"></td><td><strong>' + esc(p.name || "") + '</strong> <span class="badge">' + esc(p.level || "") + '</span><div class="muted en" style="font-size:.8rem">' + esc(p.username || "") + (p.status !== "active" ? " · " + esc(p.status) : "") + "</div></td><td>" + st + "</td><td>" + fmtT(p.today_first) + "</td><td>" + (p.today_secs ? dur(p.today_secs) : "—") + "</td><td>" + p.sessions + "</td><td>" + dur(p.seconds) + "</td><td>" + p.story + "</td><td>" + p.cards + "</td><td>" + p.sounds + "</td><td>" + p.hw + '</td><td style="white-space:nowrap"><button class="btn btn-ghost sm" type="button" data-pd="' + p.id + '">📊 تفاصيل</button> <button class="btn btn-ghost sm" type="button" data-pm="' + p.id + '">💬</button>' + (n ? ' <a class="btn btn-ghost sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + n + '">📲</a>' : "") + "</td></tr>";
+        }).join("") + (rows.length ? "" : '<tr><td colspan="12" class="muted">لا نتائج.</td></tr>') + '</tbody></table></div><div id="prDet"></div>';
+      $("prBox").innerHTML = h;
+      $("prBox").querySelectorAll("[data-pf]").forEach(function (b) { b.onclick = function () { F = VIEWS._prF = b.getAttribute("data-pf"); draw(); }; });
+      $("prQ").oninput = function () { q = this.value.trim().toLowerCase(); var pos = this.selectionStart; draw(); var e = $("prQ"); e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} };
+      $("prL").onchange = function () { lv = VIEWS._prL = this.value; draw(); };
+      $("prD").onchange = function () { VIEWS._prD = +this.value; VIEWS.presence(); };
+      $("prAll").onchange = function () { var c = this.checked; $("prBox").querySelectorAll("[data-pc]").forEach(function (x) { x.checked = c; }); };
+      $("prMsg").onclick = async function () {
+        var ids = Array.prototype.map.call($("prBox").querySelectorAll("[data-pc]:checked"), function (x) { return x.getAttribute("data-pc"); });
+        if (!ids.length) { KZ.toast("حدّد طالباً واحداً على الأقل.", true); return; }
+        var t = prompt("نص الرسالة لـ " + ids.length + " طالب (تصلهم في «رسائلي»):"); if (!t || !t.trim()) return;
+        if (!confirm("إرسال هذه الرسالة إلى " + ids.length + " طالب؟\n\n" + t)) return;
+        var bad = 0; for (var i = 0; i < ids.length; i += 20) { var rr = await sb.from("direct_messages").insert(ids.slice(i, i + 20).map(function (id) { return { student_id: id, from_teacher: true, kind: "chat", body: t.trim() }; })); if (rr.error) bad++; }
+        KZ.toast(bad ? "تعذر إرسال بعضها." : "أُرسلت ✅", !!bad);
+      };
+      $("prBox").querySelectorAll("[data-pm]").forEach(function (b) { b.onclick = async function () {
+        var p = L.filter(function (x) { return x.id === b.getAttribute("data-pm"); })[0]; var t = prompt("رسالة إلى " + p.name + ":"); if (!t || !t.trim()) return;
+        var rr = await sb.from("direct_messages").insert({ student_id: p.id, from_teacher: true, kind: "chat", body: t.trim() }); KZ.toast(rr.error ? "تعذر الإرسال." : "أُرسلت ✅", !!rr.error); }; });
+      $("prBox").querySelectorAll("[data-pd]").forEach(function (b) { b.onclick = async function () {
+        var p = L.filter(function (x) { return x.id === b.getAttribute("data-pd"); })[0]; var box = $("prDet"); box.innerHTML = '<div class="tile" style="margin-top:12px">جارٍ التحميل...</div>';
+        var d = await sb.rpc("teacher_student_log", { p_user: p.id, p_days: Math.max(days, 14) }); if (d.error) { box.innerHTML = '<div class="tile">تعذر: ' + esc(d.error.message) + "</div>"; return; }
+        var x = d.data, KN = { card_review: "بطاقات", sound: "أصوات", hw_attempt: "محاولات واجب", hw_open: "فتح واجب" }, byDay = {};
+        (x.days || []).forEach(function (a) { (byDay[a.day] = byDay[a.day] || {})[a.kind] = a.n; }); (x.story || []).forEach(function (a) { (byDay[a.day] = byDay[a.day] || {}).story = a.n; });
+        var dk = Object.keys(byDay).sort().reverse();
+        box.innerHTML = '<div class="tile" style="margin-top:12px;border:2px solid var(--gold)"><h3 style="margin-top:0">📊 ' + esc(p.name) + ' · آخر ' + Math.max(days, 14) + ' يوماً</h3><div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px"><div><h4>🚪 الزيارات (دخول ← خروج)</h4>' +
+          ((x.sessions || []).length ? '<div class="tablewrap"><table class="t"><thead><tr><th>اليوم</th><th>دخل</th><th>خرج</th><th>المدة</th></tr></thead><tbody>' + x.sessions.map(function (s) { return "<tr><td>" + fmtD(s.start) + "</td><td>" + fmtT(s.start) + "</td><td>" + fmtT(s.end) + "</td><td>" + dur(s.secs) + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="muted">لا زيارات مسجّلة (التسجيل بدأ من اليوم).</p>') +
+          '</div><div><h4>🔢 العدّادات اليومية</h4>' + (dk.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>اليوم</th><th>تكرار القصة</th><th>بطاقات</th><th>أصوات</th><th>واجب</th></tr></thead><tbody>' + dk.map(function (k) { var o = byDay[k]; return "<tr><td>" + fmtD(k) + "</td><td>" + (o.story || 0) + "</td><td>" + (o.card_review || 0) + "</td><td>" + (o.sound || 0) + "</td><td>" + (o.hw_attempt || 0) + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="muted">لا عدّادات بعد.</p>') +
+          '<h4>📄 أكثر الصفحات وقتاً</h4>' + ((x.pages || []).length ? x.pages.map(function (g) { return '<div class="row" style="border:0;padding:2px 0"><span>' + esc(g.page) + '</span><span class="muted">' + dur(g.secs) + "</span></div>"; }).join("") : '<p class="muted">—</p>') + "</div></div></div>";
+        box.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
+    }
+    draw();
   };
   VIEWS.activity = async function () {
     var st = (await sb.from("teacher_settings").select("value").eq("key", "inactive_days").maybeSingle()).data;
