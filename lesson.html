@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxqrzbtc">
-<link rel="stylesheet" href="app.css?v=mxqrzbtc">
+<link rel="stylesheet" href="site.css?v=mxsz1393">
+<link rel="stylesheet" href="app.css?v=mxsz1393">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxqrzbtc"></script>
-<script src="portal-i18n.js?v=mxqrzbtc"></script>
+<script src="app.js?v=mxsz1393"></script>
+<script src="portal-i18n.js?v=mxsz1393"></script>
 
 <script>
 (async function () {
@@ -85,6 +85,7 @@
   var content = {};
   var c = await sb.from("lesson_content").select("kind,body").eq("lesson_id", id);
   (c.data || []).forEach(function (x) { content[x.kind] = x.body; });
+  if (content.conv) { var cvAt = TABS.map(function (t) { return t[0]; }).indexOf("story"); TABS.splice(cvAt + 1, 0, ["conv", LAB["tab.conv"] || "المحادثة", L.open_story || L.open_audio || PV]); }
   var done = PV ? { data: null } : await sb.from("homework_submissions").select("first_score,total").eq("lesson_id", id).maybeSingle();
 
   var html = '<p><a href="' + BACK + '">&larr; العودة</a></p><h1>الدرس ' + L.num + ' <span class="en muted" style="font-size:.6em">' + esc(L.title || "") + "</span></h1>";
@@ -142,12 +143,19 @@
       if (!words.length) { pane.innerHTML = '<div class="tile"><pre style="white-space:pre-wrap;font-family:inherit;direction:auto;margin:0;line-height:1.9">' + esc(content.words || "") + "</pre></div>"; return; }
       var MB = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/";
       var bar = '<div class="audiobar"><label for="wSpd">سرعة الصوت</label><select id="wSpd">' + SPEEDS.map(function (v) { return '<option value="' + v + '"' + (v === 1 ? " selected" : "") + ">" + v + "x</option>"; }).join("") + '</select><label class="wloop"><input type="checkbox" id="wLoop"> 🔁 كرّر الصوت الذي أضغط عليه حتى أضغط عليه مرة أخرى</label></div>';
-      pane.innerHTML = bar + '<div class="wgrid">' + words.map(function (w, i) {
+      var ankiB = '<div class="tile" style="border:2px solid var(--gold);margin-bottom:12px"><strong>📱 المراجعة الأساسية تكون في AnkiDroid</strong><p class="muted" style="margin:4px 0 8px">هذه الصفحة للتعرّف على كلمات الدرس وسماعها. راجع كلماتك كل يوم في تطبيق AnkiDroid، فهو مكان المراجعة الفعلية. المراجعة داخل الموقع إضافية فقط.</p><a class="btn btn-primary sm" href="dashboard.html">⬇ حمّل حزمة بطاقاتي (AnkiDroid)</a></div>';
+      var hasId = words.some(function (w) { return w.kind && w.kind !== "word"; }), idOn = false;
+      if (hasId && (IS_T || KZ.on("idiom_optional"))) {
+        try { var io = await sb.from("idiom_opt").select("on_").eq("user_id", prof.id).eq("lesson_id", id).maybeSingle(); idOn = !!(io.data && io.data.on_); } catch (e) {}
+        ankiB += '<div class="tile" style="margin-bottom:12px"><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="idOpt" style="width:auto;min-height:0"' + (idOn ? " checked" : "") + '> 🎭 أضف تعابير هذا الدرس (كلام الشارع) إلى مراجعتي</label><p class="muted" style="margin:4px 0 0">اختيارية: تظهر دائماً في القصة والمحادثة، لكنها لا تدخل مراجعتك إلا إذا أضفتها. ' + (IS_T ? "(معاينة المعلم)" : "") + "</p></div>";
+      }
+      pane.innerHTML = ankiB + bar + '<div class="wgrid">' + words.map(function (w, i) {
         return (i === firstSlang ? '<div style="grid-column:1/-1;margin:14px 0 2px"><h3 style="margin:0">🗣️ كلام الشارع والأمثال</h3><p class="muted" style="margin:2px 0 0">تعبيرات يستعملها أهل اللغة في حياتهم اليومية. غير رسمية، لكنها تجعل كلامك طبيعياً وطليقاً.</p></div>' : '') + '<article class="wcard"><button class="wimg" type="button" data-a="' + esc(w.audio || "") + '" data-tx="' + esc(w.english) + '" data-k="w' + i + '" aria-label="استمع إلى ' + esc(w.english) + '">' +
           (w.image ? '<img src="' + esc(MB + w.image) + '" alt="" loading="lazy">' : '<span class="wnone" aria-hidden="true">🔊</span>') + '<span class="wplay" aria-hidden="true">🔊</span></button>' +
           '<div class="wtxt">' + (IS_T ? '<button type="button" data-tw="' + i + '" title="أضف إلى كلمات المعلم (لا يراها الطلاب)" aria-label="أضف إلى كلمات المعلم" style="float:inline-end;opacity:.28;background:none;border:0;cursor:pointer;font-size:1.05rem;padding:0 2px">☆</button>' : '') + (w.kind && w.kind !== "word" ? '<span class="badge" style="margin-bottom:4px;display:inline-block">' + (KL[w.kind] || "") + '</span>' : '') + '<div class="wen" dir="ltr">' + esc(w.english) + '</div><div class="war">' + esc(w.arabic || "") + '</div>' +
           (w.example_en ? '<button class="wex" type="button" data-a="' + esc(w.example_audio || "") + '" data-tx="' + esc(w.example_en) + '" data-k="e' + i + '"><span class="wen2" dir="ltr">' + esc(w.example_en) + '</span><span class="war2">' + esc(w.example_ar || "") + '</span><span class="wplay2" aria-hidden="true">🔊</span></button>' : "") + "</div></article>";
       }).join("") + "</div>";
+      var idOpt = document.getElementById("idOpt"); if (idOpt) idOpt.addEventListener("change", async function () { var r = await sb.from("idiom_opt").upsert({ user_id: prof.id, lesson_id: id, on_: idOpt.checked }); KZ.toast(r.error ? "تعذر الحفظ." : (idOpt.checked ? "أُضيفت التعابير إلى مراجعتك ✔" : "أُزيلت التعابير من مراجعتك"), !!r.error); });
       if (IS_T) pane.querySelectorAll("[data-tw]").forEach(function (b) { b.addEventListener("click", async function (e) {
         e.stopPropagation(); var w = words[+b.getAttribute("data-tw")]; if (!w) return;
         var ex = (await sb.from("flashcards").select("id,english").eq("owner_id", prof.id)).data || [];
@@ -175,6 +183,29 @@
       pane.querySelectorAll("[data-k]").forEach(function (b2) { b2.addEventListener("click", function () { wPlay(b2); }); });
       document.getElementById("wSpd").addEventListener("change", function (ev) { wSpeed = Number(ev.target.value); if (wAudio) wAudio.playbackRate = wSpeed; });
       document.getElementById("wLoop").addEventListener("change", function (ev) { wLoop = ev.target.checked; });
+      return;
+    }
+    if (t === "conv") {
+      var cv = null; try { cv = JSON.parse(content.conv); } catch (e) {}
+      if (!cv) { pane.innerHTML = '<div class="tile"><p class="muted">لا توجد محادثة لهذا الدرس.</p></div>'; return; }
+      var hlw = (cv.hl || []).concat(cv.words || []);
+      function cvMark(tx) { var o = esc(tx); (cv.hl || []).forEach(function (p) { o = o.replace(new RegExp("(" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), '<mark class="cv-id">$1</mark>'); }); (cv.words || []).forEach(function (p) { o = o.replace(new RegExp("\\b(" + p + ")\\b", "ig"), '<b class="cv-w">$1</b>'); }); return o; }
+      var IBC = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/lesson-images/" + id + "-conv-1.";
+      var who = {}; (cv.chars || []).forEach(function (n, i) { who[n] = i; });
+      pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.08rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:.92rem;color:var(--muted)}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
+        '<div class="tile"><h3 style="margin:0 0 4px">💬 المحادثة</h3><p class="muted" style="margin:0 0 8px">حوار قصير بقاعدة اليوم وكلمات اليوم. اقرأه بصوت عالٍ مع زميلك، ثم غيّرا الأدوار. المظلّل بالأصفر تعبير اصطلاحي.</p>' +
+        '<div style="text-align:center"><img id="cvImg" alt="" style="max-width:100%;max-height:300px;border-radius:14px;display:none"></div>' +
+        '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cvTr" checked style="width:auto;min-height:0"> الترجمة</label> ' +
+        (cv.chars || []).map(function (n) { return '<button class="btn btn-ghost sm" data-role="' + esc(n) + '" type="button">أنا ' + esc(n) + "</button>"; }).join(" ") + ' <button class="btn btn-ghost sm" id="cvClr" type="button">إظهار الكل</button>' + (IS_T ? ' <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">🖼 صورة المحادثة<input type="file" id="cvUp" accept="image/*" hidden></label>' : "") + "</div>" +
+        '<div id="cvBox">' + (cv.lines || []).map(function (l, i) { var right = who[l.w] === 1; return '<div class="cv-b' + (right ? " r" : "") + '" data-w="' + esc(l.w) + '"><div class="cv-av" aria-hidden="true">' + esc(l.w.slice(0, 1)) + '</div><div class="cv-t"><div class="cv-nm">' + esc(l.w) + '<button class="cv-play" type="button" data-i="' + i + '" aria-label="استمع">🔊</button></div><div class="cv-en en" dir="ltr" data-w="' + esc(l.w) + '">' + cvMark(l.en) + '</div><div class="cv-ar cv-trl">' + esc(l.ar || "") + "</div></div></div>"; }).join("") + "</div></div>";
+      (function () { var exts = ["jpg", "png", "webp"], q = 0, im = document.getElementById("cvImg"); function tryNext() { if (q >= exts.length) { im.style.display = "none"; return; } im.onerror = function () { q++; tryNext(); }; im.onload = function () { im.style.display = "inline-block"; }; im.src = IBC + exts[q] + "?v=" + Date.now() % 100000; } tryNext(); })();
+      var cvUp = document.getElementById("cvUp"); if (cvUp) cvUp.addEventListener("change", async function () { try { var blob = await KZ.prepImage(cvUp.files[0]); var up = await sb.storage.from("lesson-images").upload(id + "-conv-1.jpg", blob, { upsert: true, contentType: "image/jpeg" }); KZ.toast(up.error ? "تعذر الرفع: " + up.error.message : "رُفعت الصورة ✔", !!up.error); if (!up.error) show("conv"); } catch (e) { KZ.toast(e.message || "تعذر الرفع.", true); } });
+      document.getElementById("cvTr").addEventListener("change", function () { pane.querySelectorAll(".cv-trl").forEach(function (x) { x.style.display = document.getElementById("cvTr").checked ? "" : "none"; }); });
+      pane.querySelectorAll("[data-role]").forEach(function (b) { b.addEventListener("click", function () { var me = b.getAttribute("data-role"); document.getElementById("cvBox").classList.add("cv-hide"); pane.querySelectorAll(".cv-en").forEach(function (x) { x.classList.toggle("me", x.getAttribute("data-w") === me); x.onclick = function () { x.classList.remove("me"); }; }); }); });
+      document.getElementById("cvClr").addEventListener("click", function () { pane.querySelectorAll(".cv-en.me").forEach(function (x) { x.classList.remove("me"); }); });
+      pane.querySelectorAll(".cv-play").forEach(function (b) { b.addEventListener("click", function () { var l = cv.lines[+b.getAttribute("data-i")]; if (KZ.speak) KZ.speak(l.en); }); });
+      var cvStop = false; mediaStop = function () { cvStop = true; try { speechSynthesis.cancel(); } catch (e) {} };
+      document.getElementById("cvAll").addEventListener("click", function () { cvStop = false; var i = 0; (function nx() { if (cvStop || i >= cv.lines.length) return; var l = cv.lines[i++]; if (KZ.speak) KZ.speak(l.en, nx); else nx(); })(); });
       return;
     }
     if (t === "story") {
