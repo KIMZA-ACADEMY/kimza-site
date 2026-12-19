@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxupa6nn">
-<link rel="stylesheet" href="app.css?v=mxupa6nn">
+<link rel="stylesheet" href="site.css?v=mxutr0f7">
+<link rel="stylesheet" href="app.css?v=mxutr0f7">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxupa6nn"></script>
-<script src="portal-i18n.js?v=mxupa6nn"></script>
-<script src="i18n.js?v=mxupa6nn"></script>
+<script src="app.js?v=mxutr0f7"></script>
+<script src="portal-i18n.js?v=mxutr0f7"></script>
+<script src="i18n.js?v=mxutr0f7"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -80,7 +80,7 @@
   var GROUPS = [
     ["👥", "الطلاب", ["online", "classfollow", "presence", "activity", "perf", "grades", "students", "applications", "packages", "batches", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
-    ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "disputes", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
+    ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "interest", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "disputes", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments", "refunds"]],
     ["🎨", "الموقع والتصميم", ["placetext", "designer", "texts", "courses", "themes", "features"]],
     ["⚙️", "الإعدادات", ["settings", "devices", "staff", "audit"]]
@@ -93,7 +93,7 @@
   TNAME.packages = "🎁 الباقات"; TNAME.presence = "🧾 سجل الدخول والمتابعة";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
-  TNAME.followup = "📡 المتابعة التلقائية"; TNAME.disputes = "✋ اعتراضات الاختبارات"; TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.slang = "🗣️ كلام الشارع"; TNAME.audit = "🕵️ مراقبة المراسلات";
+  TNAME.followup = "📡 المتابعة التلقائية"; TNAME.disputes = "✋ اعتراضات الاختبارات"; TNAME.interest = "🕒 المهتمون بالأوقات"; TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.slang = "🗣️ كلام الشارع"; TNAME.audit = "🕵️ مراقبة المراسلات";
   function groupOf(name) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][2].indexOf(name) >= 0) return i; return 0; }
   app.innerHTML = '<h1>لوحة المعلم</h1><div class="agroups" id="agroups" role="tablist">' +
     GROUPS.map(function (g, i) { return g[2].some(canTab) ? '<button type="button" data-g="' + i + '" aria-selected="false"><span aria-hidden="true">' + g[0] + "</span> " + g[1] + "</button>" : ""; }).join("") +
@@ -2566,6 +2566,43 @@
   }
 
   // ---------- speaking session bookings (single or pair) ----------
+  VIEWS.interest = async function () {
+    var LV = ["A1", "A2", "B1", "B2", "C1"];
+    var slots = (await sb.from("class_slots").select("*").order("level").order("sort").order("id")).data || [];
+    var rows = (await sb.from("class_interest").select("*").order("created_at", { ascending: false }).limit(1000)).data || [];
+    var st = (await sb.from("interest_settings").select("min_count").eq("id", 1).maybeSingle()).data || { min_count: 7 };
+    var feat = (await sb.from("site_features").select("enabled").eq("key", "place_interest").maybeSingle()).data;
+    var lv = view._ilv || "A1"; view._ilv = lv;
+    var mine = slots.filter(function (s) { return s.level === lv; });
+    var ppl = rows.filter(function (r) { return r.level === lv; });
+    function cnt(id) { return ppl.filter(function (r) { return r.status === "new" && (r.slot_ids || []).indexOf(id) >= 0; }); }
+    var h = '<h2>🕒 المهتمون بالأوقات</h2><p class="muted">بعد اختبار تحديد المستوى يرى الشخص (دون أن يعرف مستواه) الأوقات التي تضعها هنا لمستواه، ويختار ما يناسبه. لا حساب ولا دفع الآن. حين يصل موعد إلى العدد المطلوب يصلك تنبيه، وتتواصل مع أصحابه عبر واتساب.</p>' +
+      '<div class="tile form"><div class="row" style="border:0;padding:0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="inOn" style="width:auto;min-height:0"' + (!feat || feat.enabled !== false ? " checked" : "") + '> تفعيل الميزة (عرض الأوقات بعد الاختبار)</label><div style="display:flex;gap:8px;align-items:center">العدد المطلوب لفتح كلاس: <input id="inMin" type="number" min="2" max="30" value="' + st.min_count + '" style="width:80px"> <button class="btn btn-ghost sm" id="inMinS" type="button">حفظ</button></div></div></div>' +
+      '<div class="agroups" style="margin-top:10px">' + LV.map(function (l) { return '<button type="button" data-ilv="' + l + '" class="btn ' + (l === lv ? "btn-primary" : "btn-ghost") + ' sm">' + l + " (" + rows.filter(function (r) { return r.level === l && r.status === "new"; }).length + ")</button>"; }).join(" ") + "</div>" +
+      '<div class="tile" style="margin-top:10px"><strong>أوقات مستوى ' + lv + '</strong> (تظهر فقط لمن أنهى اختباره ووقع مستواه ' + lv + ")" +
+      (mine.length ? mine.map(function (s) {
+        var c = cnt(s.id); var full = c.length >= st.min_count;
+        return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1"><strong>' + esc(s.label) + "</strong> " + (s.active ? "" : '<span class="badge">مخفي</span> ') + '<span class="badge ' + (full ? "ok" : "gold") + '">' + c.length + " مهتم" + (full ? " ✅ اكتمل" : " / " + st.min_count) + "</span></div>" +
+          '<div class="btns"><button class="btn btn-ghost sm" data-sh="' + s.id + '" type="button">👥 الأسماء</button><button class="btn btn-ghost sm" data-sa="' + s.id + '" type="button">' + (s.active ? "إخفاء" : "إظهار") + '</button><button class="btn btn-ghost sm" data-sd="' + s.id + '" type="button">🗑</button></div></div><div id="inNames' + s.id + '" hidden></div>';
+      }).join("") : '<p class="muted" style="margin:8px 0">لا أوقات بعد لهذا المستوى. أضف أول وقت.</p>') +
+      '<div class="form" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><input id="inLbl" placeholder="مثال: الأحد والاثنين 8م (بتوقيت مكة)" style="flex:1;min-width:220px"><button class="btn btn-primary" id="inAdd" type="button">➕ أضف وقتاً</button></div></div>' +
+      '<div class="tile" style="margin-top:10px"><strong>كل المسجّلين في ' + lv + " (" + ppl.length + ')</strong>' + (ppl.length ? ppl.map(function (r) {
+        var names = (r.slot_ids || []).map(function (id) { var s = slots.filter(function (x) { return x.id === id; })[0]; return s ? s.label : ""; }).filter(Boolean).join(" · ");
+        return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1"><strong>' + esc(r.full_name || "—") + '</strong> <span class="muted">' + esc(r.contact) + '</span><br><span class="muted">' + esc(names) + "</span></div>" +
+          '<div class="btns"><a class="btn btn-ghost sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + encodeURIComponent(r.contact) + '">💬 واتساب</a><button class="btn btn-ghost sm" data-ist="' + r.id + '" type="button">' + (r.status === "new" ? "تم التواصل" : r.status === "contacted" ? "↩ أعده" : "↩ أعده") + '</button><button class="btn btn-ghost sm" data-idl="' + r.id + '" type="button">🗑</button></div></div>';
+      }).join("") : '<p class="muted" style="margin:8px 0">لا أحد بعد.</p>') + "</div>";
+    view.innerHTML = h;
+    view.querySelectorAll("[data-ilv]").forEach(function (b) { b.addEventListener("click", function () { view._ilv = b.getAttribute("data-ilv"); VIEWS.interest(); }); });
+    $("inOn").addEventListener("change", async function () { var r = await sb.from("site_features").update({ enabled: $("inOn").checked }).eq("key", "place_interest"); KZ.toast(r.error ? "تعذر الحفظ." : "تم.", !!r.error); });
+    $("inMinS").addEventListener("click", async function () { var r = await sb.from("interest_settings").update({ min_count: Math.max(2, Number($("inMin").value) || 7) }).eq("id", 1); KZ.toast(r.error ? "تعذر الحفظ." : "تم.", !!r.error); VIEWS.interest(); });
+    $("inAdd").addEventListener("click", async function () { var t = $("inLbl").value.trim(); if (t.length < 2) { KZ.toast("اكتب الوقت.", true); return; } var r = await sb.from("class_slots").insert({ level: lv, label: t, sort: mine.length + 1 }); KZ.toast(r.error ? "تعذر الإضافة: " + r.error.message : "تمت الإضافة.", !!r.error); VIEWS.interest(); });
+    view.querySelectorAll("[data-sa]").forEach(function (b) { b.addEventListener("click", async function () { var id = Number(b.getAttribute("data-sa")), s = slots.filter(function (x) { return x.id === id; })[0]; await sb.from("class_slots").update({ active: !s.active }).eq("id", id); VIEWS.interest(); }); });
+    view.querySelectorAll("[data-sd]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("حذف هذا الوقت؟ (يبقى المسجّلون، لكن يختفي هذا الوقت من اختياراتهم)")) return; await sb.from("class_slots").delete().eq("id", Number(b.getAttribute("data-sd"))); VIEWS.interest(); }); });
+    view.querySelectorAll("[data-sh]").forEach(function (b) { b.addEventListener("click", function () { var id = Number(b.getAttribute("data-sh")), box = $("inNames" + id), c = cnt(id); box.hidden = !box.hidden; box.innerHTML = c.length ? c.map(function (r) { return '<div style="padding:4px 12px">• ' + esc(r.full_name || "—") + ' <a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + encodeURIComponent(r.contact) + '">' + esc(r.contact) + "</a></div>"; }).join("") : '<div class="muted" style="padding:4px 12px">لا أحد بعد.</div>'; }); });
+    view.querySelectorAll("[data-ist]").forEach(function (b) { b.addEventListener("click", async function () { var id = Number(b.getAttribute("data-ist")), r0 = rows.filter(function (x) { return x.id === id; })[0]; await sb.from("class_interest").update({ status: r0.status === "new" ? "contacted" : "new" }).eq("id", id); VIEWS.interest(); }); });
+    view.querySelectorAll("[data-idl]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("حذف هذا التسجيل؟")) return; await sb.from("class_interest").delete().eq("id", Number(b.getAttribute("data-idl"))); VIEWS.interest(); }); });
+  };
+
   VIEWS.bookings = async function () {
     var nm = await nameMap();
     var rows = (await sb.from("speaking_bookings").select("*").order("created_at", { ascending: false }).limit(200)).data || [];

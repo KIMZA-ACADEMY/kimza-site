@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mxuhcclq">
+<link rel="stylesheet" href="site.css?v=mxutr03s">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -134,14 +134,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mxuhcclq"></script>
+<script src="i18n.js?v=mxutr03s"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mxuhcclq"></script>
-<script src="site.js?v=mxuhcclq"></script>
+<script src="site-config.js?v=mxutr03s"></script>
+<script src="site.js?v=mxutr03s"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=mxuhcclq"></script>
-<script src="placement-data.js?v=mxuhcclq"></script>
+<script src="speedtest.js?v=mxutr03s"></script>
+<script src="placement-data.js?v=mxutr03s"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -313,11 +313,12 @@
     // the level and the class time are NOT shown here: the student sees them inside the account after logging in
     var num = user;
     var txt = en
-      ? "🎉 Well done, " + first + "! Your request has been received" + (isZero ? " (starting from zero)" : " and your test is finished") + ".\n\nNext step: contact us on Instagram @kimza_academy and send us your number: " + num + "\n\nWe will activate your account, and then you can log in and see everything."
-      : "🎉 أحسنت يا " + first + (isZero ? "، تم استلام طلبك للبدء من الصفر ✅" : "، انتهى اختبارك وتم استلام طلبك ✅") + "\n\nالخطوة التالية:\n1️⃣ تواصل معنا على إنستغرام: @kimza_academy\n2️⃣ أعطنا رقمك: " + num + "\n3️⃣ سنفعّل لك حسابك، وبعدها تستطيع الدخول ورؤية كل شيء.\n\n⚠️ لا يمكنك الدخول قبل أن نفعّل حسابك.";
+      ? "🎉 Well done, " + first + "! Your test is finished" + (isZero ? " (starting from zero)" : "") + ".\n\nTo know your level, contact us on Instagram @kimza_academy and send us your number: " + num + "\nWe will tell you your level."
+      : "🎉 أحسنت يا " + first + (isZero ? "، تم استلام طلبك للبدء من الصفر ✅" : "، انتهى اختبارك ✅") + "\n\nلمعرفة مستواك تواصل معنا على إنستغرام: @kimza_academy\nوأعطنا رقمك: " + num + "\nوسنخبرك بمستواك.";
     document.querySelectorAll("#ptResult > p:not(#ptSave)").forEach(function (x) { x.hidden = true; });
     box.hidden = false; var hm = document.getElementById("ptHome"); if (hm) hm.hidden = false;
     box.innerHTML = '<div class="card" style="background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;white-space:pre-wrap;line-height:2;font-size:1.2rem;box-shadow:0 6px 22px rgba(0,0,0,.1)">' + esc(txt) + '</div><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost" type="button" id="ptCopy">' + (en ? "📋 Copy my number" : "📋 انسخ رقمي") + '</button><a class="btn btn-primary" href="https://www.instagram.com/kimza_academy/" target="_blank" rel="noopener">' + (en ? "Open Instagram" : "افتح إنستغرام") + ' ←</a></div>';
+    try { await interestBlock(level, name, user, en, box); } catch (e) {}
     var cp = document.getElementById("ptCopy");
     if (cp) cp.onclick = function () {
       function ok() { cp.textContent = en ? "✅ Copied" : "✅ تم النسخ"; }
@@ -325,6 +326,41 @@
     };
   }
 
+
+  // ----- after the test: the class times the teacher set for this level (the level itself is never shown)
+  async function interestBlock(level, name, user, en, box) {
+    if (!sb) return;
+    var f = await sb.from("site_features").select("enabled").eq("key", "place_interest").maybeSingle();
+    if (f && f.data && f.data.enabled === false) return;
+    var r = await sb.rpc("placement_slots", { p_level: level });
+    var slots = (r && r.data) || [];
+    if (!slots.length) return;
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    var wrap = document.createElement("div");
+    wrap.className = "card";
+    wrap.style.cssText = "background:var(--surface,#fff);color:var(--text,#111);border:2px solid var(--gold,#D4AF37);border-radius:16px;padding:20px;margin-top:14px;line-height:1.9;box-shadow:0 6px 22px rgba(0,0,0,.1)";
+    wrap.innerHTML = '<h3 style="margin:0 0 8px">' + (en ? "🕒 Do you really want to join us?" : "🕒 هل تريد فعلياً الانضمام إلينا؟") + '</h3>' +
+      '<p style="margin:0 0 10px">' + (en
+        ? "If you want us to contact you when we open a course, please choose the times that suit you. Choose more than one time if you can, so we do not leave you out. If you choose only one time and we do not pick it, your request will be cancelled; choosing several times raises your chance of joining a class. We only contact you when enough students of your level share a time, and we do not ask for payment now, only your seriousness that you will pay later."
+        : "إذا كنت تريد فعلياً أن نتواصل معك عندما نفتح دورة، فرجاءً حدّد الأوقات التي تناسبك. اختر أكثر من وقت قدر الإمكان حتى لا نُقصيك: إذا اخترت وقتاً واحداً ولم نعتمده سيُلغى طلبك، أما اختيارك عدة أوقات فيرفع فرصة انضمامك إلى أحد الكلاسات. لن نتواصل معك إلا عند اجتماع عدد كافٍ من طلاب مستواك على وقت واحد، ولا نطلب منك الدفع الآن، بل جدّيتك بأنك ستدفع لاحقاً.") + '</p>' +
+      '<div id="ptSlots" style="display:grid;gap:8px">' + slots.map(function (x) { return '<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px;cursor:pointer"><input type="checkbox" value="' + x.id + '" style="width:20px;height:20px"> ' + esc(x.label) + '</label>'; }).join("") + '</div>' +
+      '<label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-weight:500"><input type="checkbox" id="ptPledge" style="width:20px;height:20px;margin-top:4px"> <span>' + (en ? "I am serious about joining and I pledge to pay when the class starts." : "أنا جادّ في الانضمام، وألتزم بالدفع عند بدء الكلاس.") + '</span></label>' +
+      '<button class="btn btn-primary" type="button" id="ptSendSlots" disabled>' + (en ? "Send my times" : "أرسل أوقاتي") + '</button><p id="ptSlotsMsg" style="margin:8px 0 0"></p>';
+    box.appendChild(wrap);
+    var btn = wrap.querySelector("#ptSendSlots"), msg = wrap.querySelector("#ptSlotsMsg");
+    function chosen() { return [].slice.call(wrap.querySelectorAll("#ptSlots input:checked")).map(function (c) { return Number(c.value); }); }
+    function upd() { btn.disabled = !(wrap.querySelector("#ptPledge").checked && chosen().length); }
+    wrap.addEventListener("change", upd);
+    btn.addEventListener("click", async function () {
+      btn.disabled = true;
+      var one = chosen().length === 1;
+      if (one && !window.confirm(en ? "You chose only one time. If we do not pick it, your request is cancelled. Continue anyway?" : "اخترت وقتاً واحداً فقط، وإذا لم نعتمده سيُلغى طلبك. هل تريد المتابعة؟")) { btn.disabled = false; return; }
+      var rr = await sb.rpc("placement_interest", { p_name: name || "", p_contact: asciiDigits($("ptContact").value) || user, p_level: level, p_slots: chosen() });
+      var code = rr && rr.data;
+      if (code === "ok") { wrap.innerHTML = '<h3 style="margin:0">' + (en ? "✅ Your times are saved" : "✅ تم تسجيل أوقاتك") + '</h3><p>' + (en ? "We will contact you on WhatsApp when we open a course at a time that suits enough students of your level." : "سنتواصل معك على واتساب عندما نفتح دورة في وقت يناسب عدداً كافياً من طلاب مستواك.") + '</p>'; }
+      else { msg.style.color = "var(--bad,#c0392b)"; msg.textContent = code === "blocked" ? (en ? "Please contact us on Instagram." : "رجاءً تواصل معنا على إنستغرام.") : (en ? "Could not save. Try again." : "تعذّر الحفظ، حاول مرة ثانية."); btn.disabled = false; }
+    });
+  }
 
   // ----- joining steps: 1 policies, 2 name and WhatsApp, 3 about the test
   function step(n) {
