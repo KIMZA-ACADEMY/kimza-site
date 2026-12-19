@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxtnf4hi">
-<link rel="stylesheet" href="app.css?v=mxtnf4hi">
+<link rel="stylesheet" href="site.css?v=mxuh16ce">
+<link rel="stylesheet" href="app.css?v=mxuh16ce">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxtnf4hi"></script>
-<script src="portal-i18n.js?v=mxtnf4hi"></script>
+<script src="app.js?v=mxuh16ce"></script>
+<script src="portal-i18n.js?v=mxuh16ce"></script>
 
 <script>
 (async function () {
@@ -153,7 +153,7 @@
       if (!words.length) { pane.innerHTML = '<div class="tile"><pre style="white-space:pre-wrap;font-family:inherit;direction:auto;margin:0;line-height:1.9">' + esc(content.words || "") + "</pre></div>"; return; }
       var MB = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/";
       var bar = '<div class="audiobar"><label for="wSpd">سرعة الصوت</label><select id="wSpd">' + SPEEDS.map(function (v) { return '<option value="' + v + '"' + (v === 1 ? " selected" : "") + ">" + v + "x</option>"; }).join("") + '</select><label class="wloop"><input type="checkbox" id="wLoop"> 🔁 كرّر الصوت الذي أضغط عليه حتى أضغط عليه مرة أخرى</label></div>';
-      var ankiB = '<div class="tile" style="border:2px solid var(--gold);margin-bottom:12px"><strong>📱 المراجعة الأساسية تكون في AnkiDroid</strong><p class="muted" style="margin:4px 0 8px">هذه الصفحة للتعرّف على كلمات الدرس وسماعها. راجع كلماتك كل يوم في تطبيق AnkiDroid، فهو مكان المراجعة الفعلية. المراجعة داخل الموقع إضافية فقط.</p><div class="btns"><a class="btn btn-primary sm" href="review.html">📚 ادخل من هنا لمراجعة كلماتك</a> <a class="btn btn-ghost sm" href="dashboard.html">⬇ حمّل حزمة بطاقاتي (AnkiDroid)</a></div><p class="muted" style="margin:8px 0 0"><strong>المطلوب منك اليوم:</strong> راجع كلماتك من هذا الزر (أو من AnkiDroid)، فالمراجعة اليومية هي التي تثبّت الكلمات.</p></div>';
+      var ankiB = '<div class="tile" style="border:2px solid var(--gold);margin-bottom:12px"><strong>📚 راجع كلماتك كل يوم</strong><p class="muted" style="margin:4px 0 8px">هذه الصفحة للتعرّف على كلمات الدرس وسماعها. المراجعة اليومية للبطاقات هي التي تثبّت الكلمات.</p><div class="btns"><a class="btn btn-primary sm" href="review.html">📚 ادخل من هنا لمراجعة كلماتك</a></div><p class="muted" style="margin:8px 0 0"><strong>المطلوب منك اليوم:</strong> راجع كلماتك من هذا الزر، فالمراجعة اليومية هي التي تثبّت الكلمات.</p></div>';
       var hasId = words.some(function (w) { return w.kind && w.kind !== "word"; }), idOn = false;
       if (hasId && (IS_T || KZ.on("idiom_optional"))) {
         try { var io = await sb.from("idiom_opt").select("on_").eq("user_id", prof.id).eq("lesson_id", id).maybeSingle(); idOn = !!(io.data && io.data.on_); } catch (e) {}

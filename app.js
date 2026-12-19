@@ -1744,7 +1744,7 @@
       var T = [
         { k: "hw", icon: "📝", t: "حلّ واجب درسك", sub: d.hw_today > 0 ? "سلّمتَ واجباً اليوم" : "افتح درسك وحلّ الواجب (لا يزيد عن 15 دقيقة)", done: d.hw_today > 0 || ck.hw === true, link: "dashboard.html#lessons", lab: "افتح دروسي", manual: true },
         { k: "story", icon: "🔁", t: "كرّر القصة وظلِّلها", sub: "الاستماع الكامل اليوم: " + d.story_reps + " / " + d.story_target, done: repsOk || ck.story === true, link: "dashboard.html#lessons", lab: "افتح القصة", manual: true },
-        { k: "anki", icon: "🃏", t: "راجع كلمات AnkiDroid", sub: "افتح تطبيق AnkiDroid وراجع بطاقات اليوم (أو صفحة المراجعة هنا)", done: ck.anki === true, link: "review.html", lab: "مراجعة الموقع", manual: true }
+        { k: "anki", icon: "🃏", t: "راجع كلمات اليوم", sub: "افتح صفحة المراجعة وراجع بطاقات اليوم", done: ck.anki === true, link: "review.html", lab: "مراجعة الموقع", manual: true }
       ], n = T.filter(function (x) { return x.done; }).length, esc = KZ.esc;
       var c = document.createElement("div"); c.id = "kzDaily"; c.className = "tile"; c.style.cssText = "margin-top:14px;border:2px solid #D4AF37";
       c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:1.1rem">✅ مهامك الإلزامية اليوم (' + n + " / 3)</strong><span class=\"muted\" style=\"font-size:.85rem\">تتجدد كل يوم الساعة " + hr(d.reset_hour) + " (بتوقيت مكة المكرمة)</span></div>" +
@@ -2255,7 +2255,7 @@
     ["✏️ تغيير اسمي", "account.html", "اسم الاسم تغيير الاسم تعديل الاسم اسمي name", "s"],
     ["🔑 حسابي وكلمة المرور", "account.html", "حسابي كلمه المرور الباسورد password حساب رقم", "a"],
     ["💳 الدفع وإرسال الإيصال", "payments.html", "دفع الدفع ادفع اشتراك ايصال تحويل بنك حساب بنكي فلوس مبلغ تاجيل payment pay", "s", "payments.html"],
-    ["🃏 مراجعة الكلمات (البطاقات)", "review.html", "مراجعه كلمات بطاقات انكي anki review cards حفظ الكلمات", "s", "review.html"],
+    ["🃏 مراجعة الكلمات (البطاقات)", "review.html", "مراجعه كلمات بطاقات review cards حفظ الكلمات", "s", "review.html"],
     ["💬 رسائلي مع المعلم", "messages.html", "رسائل رساله المعلم تواصل محادثه شكوى messages", "s", "messages.html"],
     ["🤝 أصدقائي", "friends.html", "اصدقاء صديق friends", "s", "friends.html"],
     ["👥 المجتمع والدردشة", "community.html", "مجتمع دردشه غرفه لقب شخصيتي ايموجي community chat", "a", "community.html"],
