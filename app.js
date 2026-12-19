@@ -3033,7 +3033,8 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       };
       return q;
     }
-    sb.from = function (t) { if (t === "todos") return todoQ(); var q = of(t); ["insert", "update", "upsert", "delete"].forEach(function (m) { q[m] = fake; }); return q; };
+    var UT = ["homework_submissions","card_progress","study_time","story_reps","test_attempts","attendance","student_notes","dtask_done","test_grants","survey_answers","votes","student_card_cfg","skill_exam_attempts","proposal_votes","activity_counts","quran_log","quran_settings","brain_log","daily_checks","lesson_grants","card_grants","feature_overrides","login_sessions","page_time","lesson_feedback"];
+    sb.from = function (t) { if (t === "todos") return todoQ(); var q = of(t); if (KZ._as && UT.indexOf(t) >= 0) { var qs = q.select.bind(q); q.select = function () { return qs.apply(q, arguments).eq("user_id", KZ._as.id); }; } ["insert", "update", "upsert", "delete"].forEach(function (m) { q[m] = fake; }); return q; };
     var WR = /^(track|set_|log_|submit|start_|save_|claim|ping|release|kick|mark|answer|student_|vote_proposal|quran_(mark|rate|rep)|brain_add|notice_done|push_|request|send|cast|issue|teacher|owner|decide|room_(sub|unsub|mark)|club_join|lib_|register)/;
     var orpc = sb.rpc.bind(sb);
     sb.rpc = function (n, a) { if (WR.test(n)) return Promise.resolve({ data: null, error: null }); return orpc(n, a); };
