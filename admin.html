@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxto7l33">
-<link rel="stylesheet" href="app.css?v=mxto7l33">
+<link rel="stylesheet" href="site.css?v=mxuc74in">
+<link rel="stylesheet" href="app.css?v=mxuc74in">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxto7l33"></script>
-<script src="portal-i18n.js?v=mxto7l33"></script>
-<script src="i18n.js?v=mxto7l33"></script>
+<script src="app.js?v=mxuc74in"></script>
+<script src="portal-i18n.js?v=mxuc74in"></script>
+<script src="i18n.js?v=mxuc74in"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -97,7 +97,7 @@
   function groupOf(name) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][2].indexOf(name) >= 0) return i; return 0; }
   app.innerHTML = '<h1>لوحة المعلم</h1><div class="agroups" id="agroups" role="tablist">' +
     GROUPS.map(function (g, i) { return g[2].some(canTab) ? '<button type="button" data-g="' + i + '" aria-selected="false"><span aria-hidden="true">' + g[0] + "</span> " + g[1] + "</button>" : ""; }).join("") +
-    '</div><div class="tabs" role="tablist" id="tabs"></div><div id="view"></div>';
+    '<button type="button" class="btn btn-primary sm" style="margin-inline-start:auto" onclick="kzViewAs()">👁 شاهد الموقع كطالب</button></div><div class="tabs" role="tablist" id="tabs"></div><div id="view"></div>';
   var view = $("view");
   var VIEWS = {};
   function drawTabs(gi, name) {
@@ -741,15 +741,17 @@
       var lid = inp.getAttribute("data-fup"), bad = 0, last = "";
       for (var i = 0; i < fl.length; i++) {
         KZ.toast("جارٍ رفع " + (i + 1) + " من " + fl.length + "...");
+        var lbSmall = null, upFile = fl[i];
         if (/\.pdf$/i.test(fl[i].name) && fl[i].size > 3 * 1024 * 1024 && !lightOf[relKey(fl[i])]) {
-          try { var lb = await KZ.lightPdf(fl[i], function (a, b) { KZ.toast("جارٍ تصغير " + fl[i].name + ": صفحة " + a + " من " + b); }); if (lb.size < fl[i].size * 0.85) lightOf[relKey(fl[i])] = lb; } catch (e) { /* the original is uploaded as it is */ }
+          try { var lb = await KZ.lightPdf(fl[i], function (a, b) { KZ.toast("جارٍ تصغير " + fl[i].name + ": صفحة " + a + " من " + b); }); if (lb.size < fl[i].size * 0.85) { lbSmall = lb; } } catch (e) { /* the original is uploaded as it is */ }
         }
+        if (lbSmall) upFile = lbSmall; // only the light copy is stored: saves space
         var ext = (fl[i].name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin";
         var path = lid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "." + ext;
-        var up = await KZ.putFile("lesson-files", path, fl[i], fl[i].type || "application/octet-stream");
+        var up = await KZ.putFile("lesson-files", path, upFile, upFile.type || "application/octet-stream");
         if (up.error) { bad++; last = up.error.message; continue; }
         var rel = (fl[i].webkitRelativePath || fl[i].name).replace(/.[^./]+$/, "");
-        var row = { lesson_id: lid, title: rel, path: path, mime: fl[i].type || null, size: fl[i].size, is_open: true, downloadable: false, sort: i }, lt = lightOf[relKey(fl[i])];
+        var row = { lesson_id: lid, title: rel, path: path, mime: upFile.type || null, size: upFile.size, is_open: true, downloadable: false, sort: i }, lt = lightOf[relKey(fl[i])];
         if (lt) {
           var lp = lid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "-light.pdf";
           var lu = await KZ.putFile("lesson-files", lp, lt, "application/pdf");
@@ -1667,10 +1669,10 @@
 
   // ================= Lesson search: which lesson has this topic / word? =================
   VIEWS.lsearch = async function () {
-    view.innerHTML = '<h2>بحث الدروس</h2><p class="muted">اكتب موضوعاً أو كلمة (إنجليزي أو عربي) لتعرف أي درس يحتويها: في العنوان أو الكلمات أو القصة.</p><div class="tile form"><div><label for="lsq">🔎 ابحث</label><input id="lsq" dir="auto" autocomplete="off" placeholder="مثلاً: family أو travel أو الماضي"></div></div><div id="lsr" style="margin-top:14px"></div>';
+    view.innerHTML = '<h2>بحث الدروس</h2><p class="muted">اكتب موضوعاً أو كلمة (إنجليزي أو عربي) لتعرف أي درس يحتويها: في العنوان أو الكلمات أو القصة أو المحادثة أو صفحة الحصة أو الواجب.</p><div class="tile form"><div><label for="lsq">🔎 ابحث</label><input id="lsq" dir="auto" autocomplete="off" placeholder="مثلاً: family أو travel أو الماضي"></div></div><div id="lsr" style="margin-top:14px"></div>';
     var tm = null;
     $("lsq").addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(run, 350); });
-    function snip(body, q) { var i = body.toLowerCase().indexOf(q.toLowerCase()); if (i < 0) return ""; return (i > 40 ? "…" : "") + body.slice(Math.max(0, i - 40), i + q.length + 60).replace(/\s+/g, " ") + "…"; }
+    function snip(body, q) { body = String(body || "").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " "); var i = body.toLowerCase().indexOf(q.toLowerCase()); if (i < 0) return ""; return (i > 40 ? "…" : "") + body.slice(Math.max(0, i - 40), i + q.length + 60).replace(/\s+/g, " ") + "…"; }
     async function run() {
       var q = $("lsq").value.trim(), out = $("lsr");
       if (q.length < 2) { out.innerHTML = '<p class="muted">اكتب حرفين على الأقل.</p>'; return; }
@@ -1679,13 +1681,13 @@
       var res = await Promise.all([
         sb.from("lessons").select("id,level,num,title").ilike("title", like.replace(/"/g, "")).limit(60),
         sb.from("flashcards").select("level,lesson_num,english,arabic").or("english.ilike." + like + ",arabic.ilike." + like).limit(120),
-        sb.from("lesson_content").select("lesson_id,kind,body").in("kind", ["words", "story"]).ilike("body", like.replace(/"/g, "")).limit(80)
+        sb.from("lesson_content").select("lesson_id,kind,body").in("kind", ["words", "story", "conv", "class", "homework"]).ilike("body", like.replace(/"/g, "")).limit(250)
       ]);
       var hits = {};
       function H(id) { return hits[id] = hits[id] || { id: id, chips: [] }; }
       (res[0].data || []).forEach(function (l) { var h = H(l.id); h.level = l.level; h.num = l.num; h.title = l.title; h.chips.push("عنوان الدرس"); });
       (res[1].data || []).forEach(function (c) { var id = c.level + "-L" + String(c.lesson_num).padStart(2, "0"); H(id).chips.push("كلمة: " + c.english + (c.arabic ? " = " + c.arabic : "")); });
-      (res[2].data || []).forEach(function (c) { H(c.lesson_id).chips.push((c.kind === "story" ? "القصة: " : "الكلمات: ") + snip(c.body, q)); });
+      (res[2].data || []).forEach(function (c) { var sn = snip(c.body, q); if (sn) H(c.lesson_id).chips.push(({ story: "القصة: ", conv: "المحادثة: ", class: "صفحة الحصة: ", homework: "الواجب: " }[c.kind] || "الكلمات: ") + sn); });
       var ids = Object.keys(hits);
       if (!ids.length) { out.innerHTML = '<p class="muted">لا يوجد درس يحتوي هذه الكلمة.</p>'; return; }
       var need = ids.filter(function (i) { return !hits[i].title; });
