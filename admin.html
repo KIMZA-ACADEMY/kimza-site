@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxuc74in">
-<link rel="stylesheet" href="app.css?v=mxuc74in">
+<link rel="stylesheet" href="site.css?v=mxudfcro">
+<link rel="stylesheet" href="app.css?v=mxudfcro">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxuc74in"></script>
-<script src="portal-i18n.js?v=mxuc74in"></script>
-<script src="i18n.js?v=mxuc74in"></script>
+<script src="app.js?v=mxudfcro"></script>
+<script src="portal-i18n.js?v=mxudfcro"></script>
+<script src="i18n.js?v=mxudfcro"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -42,7 +42,7 @@
   var pendingPrefill = null;
   // ----- assistant teachers (staff): which tabs they may open -----
   var IS_OWNER = prof.role === "teacher", STAFF = KZ.staff || { perms: [], levels: [] };
-  var TABPERM = { students: "students_view", followup: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", grades: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups", batches: "groups", tests: ["tests_view", "tests_edit", "tests_open"] };
+  var TABPERM = { packages: "students_view", students: "students_view", followup: "students_view", follow: "students_view", lsearch: "students_view", results: "students_view", grades: "students_view", messages: "messages", attendance: "attendance", skillgrade: "grading", tasks: "grading", news: "announce", dtasks: "announce", lessons: ["lessons_view", "lessons_open"], cardextra: "lessons_open", groups: "groups", batches: "groups", tests: ["tests_view", "tests_edit", "tests_open"] };
   var CAN_TV = IS_OWNER || ["tests_view", "tests_edit"].some(function (p) { return STAFF.perms.indexOf(p) >= 0; }), CAN_TE = IS_OWNER || STAFF.perms.indexOf("tests_edit") >= 0;
   function canTab(k) { return IS_OWNER || (TABPERM[k] && [].concat(TABPERM[k]).some(function (p) { return STAFF.perms.indexOf(p) >= 0; })); }
 
@@ -72,13 +72,13 @@
   }
   function copy(text) { try { navigator.clipboard.writeText(text); KZ.toast("تم النسخ."); } catch (e) { KZ.toast("تعذر النسخ، انسخ يدوياً.", true); } }
   async function nameMap() {
-    var r = await sb.from("profiles").select("id,full_name,username,phone,level,status,role,completed_levels,vote_levels,pay_status,paid_until,delay_until,place_time_ok,chose_by_vote,created_at,no_broadcast,start_month").eq("role", "student").order("full_name");
+    var r = await sb.from("profiles").select("id,full_name,username,phone,level,status,role,package_id,completed_levels,vote_levels,pay_status,paid_until,delay_until,place_time_ok,chose_by_vote,created_at,no_broadcast,start_month").eq("role", "student").order("full_name");
     var m = {}; (r.data || []).forEach(function (p) { m[p.id] = p; }); return { list: r.data || [], map: m };
   }
 
   // ----- shell: 6 groups, each with its own tabs -----
   var GROUPS = [
-    ["👥", "الطلاب", ["online", "classfollow", "presence", "activity", "perf", "grades", "students", "applications", "batches", "groups", "attendance", "follow"]],
+    ["👥", "الطلاب", ["online", "classfollow", "presence", "activity", "perf", "grades", "students", "applications", "packages", "batches", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "disputes", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments", "refunds"]],
@@ -90,7 +90,7 @@
   TNAME.refunds = "↩️ الحجز والاسترداد"; TNAME.autoexcl = "🚫 الاستثناء التلقائي"; TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
   TNAME.classfollow = "📅 متابعة ما بعد الحصة";
-  TNAME.presence = "🧾 سجل الدخول والمتابعة";
+  TNAME.packages = "🎁 الباقات"; TNAME.presence = "🧾 سجل الدخول والمتابعة";
   if (!TNAME.perf) TNAME.perf = "📈 أداء الطلاب";
   if (!TNAME.friends) TNAME.friends = "الأصدقاء";
   TNAME.followup = "📡 المتابعة التلقائية"; TNAME.disputes = "✋ اعتراضات الاختبارات"; TNAME.bookings = "📅 حجوزات المحادثة"; TNAME.feedback = "📝 تقييمات الدروس"; TNAME.surveys = "📋 الاستبيانات"; TNAME.opinions = "⭐ آراء الطلاب"; TNAME.daily = "🗓 المهام الإلزامية اليومية"; TNAME.upgrades = "🚀 طلبات الترقية"; TNAME.leaderboard = "🏆 لوحة المتميزين"; TNAME.cardlayout = "🃏 شكل البطاقات"; TNAME.devices = "📱 الأجهزة المسموحة"; TNAME.events = "🔔 أحداث الطلاب"; TNAME.staff = "👩‍🏫 المعلمون والصلاحيات"; TNAME.cardextra = "🃏 كلمات إضافية"; TNAME.slang = "🗣️ كلام الشارع"; TNAME.audit = "🕵️ مراقبة المراسلات";
@@ -371,7 +371,8 @@
     var grants = {}; ((await sb.from("lesson_grants").select("lesson_id").eq("user_id", p.id)).data || []).forEach(function (g) { grants[g.lesson_id] = 1; });
     var gl = LEVELS[0];
     ov.innerHTML = '<div class="tile" style="max-width:560px;width:100%;max-height:88vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111)" role="dialog" aria-label="مستويات ودروس الطالب"><h2 style="margin-top:0">' + esc(p.full_name) + '</h2>' +
-      '<h3>المستويات التي يدرسها</h3><p class="muted">مستواه الأساسي ' + esc(p.level) + ' (يتغير من الجدول). اختر المستويات الإضافية:</p><div id="acLv" style="display:flex;gap:14px;flex-wrap:wrap"></div>' +
+      '<h3>🎁 الباقة والباتش والمجموعات</h3><div class="form"><div><label for="acPk">الباقة</label><select id="acPk" data-nosearch></select></div><div><label for="acBt">الباتش</label><select id="acBt" data-nosearch></select></div></div><div id="acGr" style="margin-top:8px"></div>' +
+      '<h3 style="margin-top:20px">المستويات التي يدرسها</h3><p class="muted">مستواه الأساسي ' + esc(p.level) + ' (يتغير من الجدول). اختر المستويات الإضافية:</p><div id="acLv" style="display:flex;gap:14px;flex-wrap:wrap"></div>' +
       '<h3 style="margin-top:20px">التصويت على مواعيد الحصص</h3><p class="muted">اختر المستويات التي يمثّلها في التصويت. يصوّت لكل مستوى على حدة. إن لم تختر شيئاً يصوّت لمستواه الأساسي فقط.</p><div id="acVt" style="display:flex;gap:14px;flex-wrap:wrap"></div>' +
       '<h3 style="margin-top:20px">دروس مفتوحة له وحده</h3><p class="muted">الدرس يفتح له بكل أجزائه حتى لو كان مغلقاً على بقية الطلاب.</p>' +
       '<div class="form"><div><label for="acL">المستوى</label><select id="acL">' + opts(LEVELS, gl) + '</select></div></div><div id="acList" style="margin-top:10px"></div>' +
@@ -380,6 +381,24 @@
     document.body.appendChild(ov);
     $("acX").addEventListener("click", function () { ov.remove(); VIEWS.students(); });
     ov.addEventListener("click", function (e) { if (e.target === ov) { ov.remove(); VIEWS.students(); } });
+    (async function () {
+      var pk = (await sb.from("packages").select("id,name").order("sort").order("id")).data || [];
+      $("acPk").innerHTML = '<option value="">— بدون باقة —</option>' + pk.map(function (k) { return '<option value="' + k.id + '"' + (p.package_id === k.id ? " selected" : "") + ">" + esc(k.name) + "</option>"; }).join("");
+      $("acPk").addEventListener("change", async function () { var v = $("acPk").value ? Number($("acPk").value) : null; var r = await sb.from("profiles").update({ package_id: v }).eq("id", p.id); if (!r.error) p.package_id = v; KZ.toast(r.error ? "تعذر الحفظ." : "تم حفظ الباقة.", !!r.error); });
+      var gs = (await sb.from("student_groups").select("id,name,level,batch_no,kind").order("kind").order("name")).data || [];
+      var mine = {}; ((await sb.from("group_members").select("group_id").eq("user_id", p.id)).data || []).forEach(function (m) { mine[m.group_id] = 1; });
+      var bs = gs.filter(function (x) { return x.batch_no != null; }), curB = bs.filter(function (x) { return mine[x.id]; })[0];
+      $("acBt").innerHTML = '<option value="">— بدون باتش —</option>' + bs.sort(function (a, b) { return (a.level === p.level ? 0 : 1) - (b.level === p.level ? 0 : 1) || a.level.localeCompare(b.level) || a.batch_no - b.batch_no; }).map(function (x) { return '<option value="' + x.id + '"' + (curB && curB.id === x.id ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("");
+      $("acBt").addEventListener("change", async function () {
+        if (bs.length) await sb.from("group_members").delete().eq("user_id", p.id).in("group_id", bs.map(function (x) { return x.id; }));
+        var v = $("acBt").value; var r = v ? await sb.from("group_members").insert({ group_id: Number(v), user_id: p.id }) : { error: null };
+        KZ.toast(r.error ? "تعذر الحفظ." : "تم حفظ الباتش.", !!r.error); });
+      var KN = [["general", "🌐 مجموعات عامة"], ["special", "⭐ مجموعات أخص"], ["private", "👤 مجموعات فردية"]], others = gs.filter(function (x) { return x.batch_no == null; });
+      $("acGr").innerHTML = others.length ? KN.map(function (k) { var L = others.filter(function (x) { return (x.kind || "general") === k[0]; }); return L.length ? '<div style="margin:6px 0"><strong>' + k[1] + '</strong><div style="display:flex;gap:12px;flex-wrap:wrap">' + L.map(function (x) { return '<label style="font-weight:400"><input type="checkbox" data-gm="' + x.id + '"' + (mine[x.id] ? " checked" : "") + ' style="width:auto;min-height:0"> ' + esc(x.name) + "</label>"; }).join("") + "</div></div>" : ""; }).join("") : '<p class="muted">لا توجد مجموعات بعد (أنشئها من «مجموعات الطلاب»).</p>';
+      $("acGr").querySelectorAll("[data-gm]").forEach(function (c) { c.addEventListener("change", async function () {
+        var gid = Number(c.getAttribute("data-gm")); var r = c.checked ? await sb.from("group_members").insert({ group_id: gid, user_id: p.id }) : await sb.from("group_members").delete().eq("group_id", gid).eq("user_id", p.id);
+        KZ.toast(r.error ? "تعذر الحفظ." : "تم الحفظ.", !!r.error); }); });
+    })();
     function drawLv() {
       $("acLv").innerHTML = LEVELS.map(function (lv) {
         var main = lv === p.level;
@@ -481,6 +500,9 @@
       if (batches.length) ((await sb.from("group_members").select("group_id,user_id").in("group_id", batches.map(function (b) { return b.id; })).limit(10000)).data || []).forEach(function (m) { bmem[m.user_id] = m.group_id; });
     } catch (e) {}
     var bname = {}; batches.forEach(function (b) { bname[b.id] = b.name; });
+    var pkgs = []; try { pkgs = (await sb.from("packages").select("*").order("sort").order("id")).data || []; } catch (e) {}
+    var pkgName = {}; pkgs.forEach(function (k) { pkgName[k.id] = k; });
+    function pkgOpts(sel) { return '<option value="">— بدون باقة —</option>' + pkgs.map(function (k) { return '<option value="' + k.id + '"' + (String(sel) === String(k.id) ? " selected" : "") + ">" + esc(k.name) + "</option>"; }).join(""); }
     function batchOpts(sel, lv) { return '<option value="">— بدون باتش —</option>' + batches.filter(function (b) { return !lv || b.level === lv; }).concat(lv ? batches.filter(function (b) { return b.level !== lv; }) : []).map(function (b) { return '<option value="' + b.id + '"' + (String(sel) === String(b.id) ? " selected" : "") + ">" + esc(b.name) + "</option>"; }).join(""); }
     async function setBatch(uid, gid) {
       if (batches.length) await sb.from("group_members").delete().eq("user_id", uid).in("group_id", batches.map(function (b) { return b.id; }));
@@ -493,11 +515,13 @@
       '<div><label for="aName">الاسم الكامل</label><input id="aName" required maxlength="120" value="' + esc(pf.name || "") + '"></div>' +
       '<div><label for="aUser">اسم المستخدم (حروف إنجليزية)</label><input id="aUser" dir="ltr" required value="' + esc(genUser()) + '"></div>' +
       '<div><label for="aLevel">المستوى</label><select id="aLevel">' + opts(LEVELS, pf.level || "A1") + "</select></div>" +
+      '<div><label for="aPkg">الباقة</label><select id="aPkg" data-nosearch>' + pkgOpts("") + '</select></div>' +
       '<div><label for="aBatch">الباتش</label><select id="aBatch" data-nosearch>' + batchOpts("", pf.level || "A1") + '</select></div>' +
       '<div><label for="aIg">إنستغرام (اختياري)</label><input id="aIg" dir="ltr" value="' + esc(pf.ig || "") + '"></div>' +
       '<div><label for="aPw">كلمة مرور مؤقتة</label><input id="aPw" dir="ltr" value="' + DEFAULT_PW + '"></div>' +
       '<div><button class="btn btn-primary" type="submit">إنشاء الحساب</button></div></form>' +
       '<form class="tile form" id="addMany"><h3>إضافة عدة طلاب</h3><p class="muted">اكتب لكل طالب: <strong dir="ltr">الرقم/المستوى</strong> مثل <span dir="ltr">776258366/A1</span>. افصل بين الطلاب بفاصلة أو بسطر جديد. الرقم يكون اسم الطالب واسم دخوله (بدون رمز الدولة). لمستويات إضافية: <span dir="ltr">776258366/A1/A2</span>. ويمكن كتابة اسم بدل الرقم: <span dir="ltr">سارة علي/B1</span>.</p>' +
+      '<div><label for="bPkg">باقتهم (اختياري)</label><select id="bPkg" data-nosearch>' + pkgOpts("") + '</select></div>' +
       '<div><label for="bBatch">ضعهم كلهم في باتش (اختياري)</label><select id="bBatch" data-nosearch>' + batchOpts("") + '</select></div>' +
       '<div><label for="bPw">كلمة المرور المؤقتة لكل هؤلاء</label><input id="bPw" dir="ltr" value="' + DEFAULT_PW + '"></div>' +
       '<textarea id="bulk" rows="6" placeholder="776258366/A1, 784979244/A2&#10;774172469/A1/A2"></textarea><div><button class="btn btn-primary" type="submit">إنشاء الحسابات</button></div></form></div>' +
@@ -519,7 +543,7 @@
     h += '<h2 style="margin-top:24px">الطلاب (' + nm.list.length + ')</h2><div class="tile tablewrap"><table class="t"><thead><tr><th>الاسم</th><th>المستخدم</th><th>المستوى</th><th>الحالة</th><th>مستويات إضافية</th><th>غياب</th><th></th></tr></thead><tbody>';
     nm.list.forEach(function (p) {
       var noPhone = !p.phone && !/^[0-9+]{8,}$/.test(p.username || "");
-      h += '<tr data-q="' + esc(((p.full_name || "") + " " + (p.username || "") + " " + (p.level || "") + " " + (bname[bmem[p.id]] || "")).toLowerCase()) + '" data-stf2="' + esc(p.pay_status || "unpaid") + '|' + esc(p.status || "") + (noPhone ? "|nophone" : "") + '"><td>' + esc(p.full_name) + '</td><td class="en">' + esc(p.username || "") + '</td>' +
+      h += '<tr data-q="' + esc(((p.full_name || "") + " " + (p.username || "") + " " + (p.level || "") + " " + (bname[bmem[p.id]] || "") + " " + (pkgName[p.package_id] ? pkgName[p.package_id].name : "")).toLowerCase()) + '" data-stf2="' + esc(p.pay_status || "unpaid") + '|' + esc(p.status || "") + (noPhone ? "|nophone" : "") + '"><td>' + esc(p.full_name) + (pkgName[p.package_id] ? ' <span class="badge" style="border-color:' + esc(pkgName[p.package_id].color || "#D4AF37") + '">🎁 ' + esc(pkgName[p.package_id].name) + "</span>" : "") + (bname[bmem[p.id]] ? ' <span class="badge">📦 ' + esc(bname[bmem[p.id]]) + "</span>" : "") + '</td><td class="en">' + esc(p.username || "") + '</td>' +
         '<td><select data-lv="' + p.id + '">' + opts(LEVELS, p.level) + '</select>' + (p.start_month === 2 ? ' <span class="badge" title="يبدأ من الشهر الثاني للمستوى">شهر 2</span>' : "") + '</td>' +
         '<td><select data-bt="' + p.id + '" data-nosearch>' + batchOpts(bmem[p.id], p.level) + '</select></td><td><select data-st="' + p.id + '">' + opts(Object.keys(ST).map(function (k) { return [k, ST[k]]; }), p.status) + '</select></td>' +
         '<td class="en">' + ((p.completed_levels || []).join(" ") || "—") + '</td><td>' + (abs[p.id] || 0) + (abs[p.id] > 3 ? ' <span class="badge bad">!</span>' : "") + '</td>' +
@@ -578,6 +602,7 @@
       var row = { name: $("aName").value.trim(), user: $("aUser").value.trim().toLowerCase(), pw: $("aPw").value };
       try {
         await fn({ action: "create", full_name: row.name, username: row.user, password: row.pw, level: $("aLevel").value, instagram: $("aIg").value.trim() });
+        if ($("aPkg").value) { await sb.from("profiles").update({ package_id: Number($("aPkg").value) }).eq("username", row.user); }
         if ($("aBatch").value) { var pr1 = (await sb.from("profiles").select("id").eq("username", row.user).maybeSingle()).data; if (pr1) await setBatch(pr1.id, $("aBatch").value); }
         showCreds([row]); KZ.toast("تم إنشاء الحساب.");
         var keep = $("creds").innerHTML; await VIEWS.students(); $("creds").innerHTML = keep; $("cp") && $("cp").addEventListener("click", function () { copy(row.name + " | " + row.user + " | " + row.pw); });
@@ -600,6 +625,7 @@
         if (!row.user || (phone && row.user.length < 6)) { failed.push(items[i] + " (رقم غير صالح)"); continue; }
         try {
           await fn({ action: "create", full_name: row.name, username: row.user, password: row.pw, level: lv[0] });
+          if ($("bPkg").value) { await sb.from("profiles").update({ package_id: Number($("bPkg").value) }).eq("username", row.user); }
           if ($("bBatch").value) { var pr2 = (await sb.from("profiles").select("id").eq("username", row.user).maybeSingle()).data; if (pr2) await setBatch(pr2.id, $("bBatch").value); }
           if (lv.length > 1) await sb.from("profiles").update({ completed_levels: lv.slice(1) }).eq("username", row.user);
           row.name += "  [" + lv.join("+") + "]"; done.push(row);
@@ -1704,7 +1730,7 @@
   // ================= Student groups =================
   var grpOpen = null, grpQ = "", grpSel = {}, grpLv = "A1";
   var grpBatch = false;
-  function grpAgain() { return grpBatch ? VIEWS.batches() : grpAgain(); }
+  function grpAgain() { return grpBatch ? VIEWS.batches() : VIEWS.groups(); }
   async function groupsView(batchMode) {
     grpBatch = batchMode;
     var nm = await nameMap();
@@ -1720,11 +1746,14 @@
     var nextNo = {}; LEVELS.forEach(function (l) { nextNo[l] = 1 + Math.max(0, ...groups.filter(function (g) { return g.level === l; }).map(function (g) { return g.batch_no; })); });
     var h = batchMode ? '<h2>📦 الباتشات</h2><p class="muted">كل باتش يُدار كأنه مستوى مستقل بذاته: طلابه، والدروس المفتوحة له (تبدأ من الصفر)، وإعلاناته، وتصويته، والمعلم المسؤول عنه. لا يتأثر بباقي الباتشات حتى لو كانوا بالمستوى نفسه. لإعطاء معلم مساعد باتشاً معيّناً: «الإعدادات ثم المعلمون والصلاحيات ثم الصلاحيات».</p>' +
       '<div class="tile form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label for="nbLv2">المستوى</label><select id="nbLv2" data-nosearch>' + opts(LEVELS, "A1") + '</select></div><div><button class="btn btn-primary" id="nbAdd2" type="button">➕ إنشاء باتش جديد</button></div></div>' : '<h2>مجموعات الطلاب</h2><p class="muted">أنشئ مجموعة بأي اسم (مثل «حصة السبت» أو «المتفوقون»)، ثم أضف إليها طلاباً. بعدها تفتح لهم درساً دفعة واحدة، أو ترسل لهم إعلاناً، أو تعطيهم لوناً خاصاً من «الألوان والثيمات».</p>' +
-      (batchMode ? "" : '<form class="tile form" id="gNew" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:200px"><label for="gName">اسم المجموعة</label><input id="gName" maxlength="60" required></div><div><button class="btn btn-primary" type="submit">إنشاء المجموعة</button></div></form>');
+      (batchMode ? "" : '<form class="tile form" id="gNew" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:200px"><label for="gName">اسم المجموعة</label><input id="gName" maxlength="60" required></div><div><label for="gKind">النوع</label><select id="gKind" data-nosearch><option value="general">🌐 عامة</option><option value="special">⭐ أخص</option><option value="private">👤 فردية</option></select></div><div><button class="btn btn-primary" type="submit">إنشاء المجموعة</button></div></form>');
     if (!groups.length) h += '<p class="muted" style="margin-top:14px">' + (batchMode ? "لا باتشات بعد. أنشئ أولها من الأعلى." : "لا توجد مجموعات بعد.") + "</p>";
+    var KINDS = [["general", "🌐 مجموعات عامة"], ["special", "⭐ مجموعات أخص"], ["private", "👤 مجموعات فردية"]], lastKind = null, KI = KINDS.map(function (k) { return k[0]; });
+    if (!batchMode) groups.sort(function (x, y) { return KI.indexOf(x.kind || "general") - KI.indexOf(y.kind || "general"); });
     groups.forEach(function (g) {
       var ids = by[g.id] || [], open = grpOpen === g.id;
-      h += '<div class="tile" style="margin-top:12px"><div class="row" style="border:0;padding:0"><div><strong style="font-size:1.1rem">' + esc(g.name) + '</strong> <span class="badge">' + ids.length + ' طالب</span>' + (batchMode ? ' <span class="badge gold">👩‍🏫 ' + (staffAll.filter(function (t) { return (spB[t.id] || []).indexOf(g.id) >= 0; }).map(function (t) { return esc(t.full_name); }).join("، ") || "بلا معلم مسند") + "</span>" : "") + GB.filter(function (a) { return (blk[g.id] || {})[a[0]]; }).map(function (a) { return ' <span class="badge bad">🚫 ' + esc(a[1]) + ' موقوف</span>'; }).join("") + '</div><div class="btns"><button class="btn btn-ghost sm" data-gopen="' + g.id + '" type="button">' + (open ? "طيّ" : "إدارة") + '</button> <button class="btn danger sm" data-gdel="' + g.id + '" type="button">حذف المجموعة</button></div></div>';
+      if (!batchMode && (g.kind || "general") !== lastKind) { lastKind = g.kind || "general"; h += '<h3 style="margin:22px 0 0">' + KINDS[KI.indexOf(lastKind)][1] + "</h3>"; }
+      h += '<div class="tile" style="margin-top:12px"><div class="row" style="border:0;padding:0"><div><strong style="font-size:1.1rem">' + esc(g.name) + '</strong> ' + (batchMode ? "" : '<select data-gkind="' + g.id + '" data-nosearch style="width:auto;min-height:0;padding:2px 6px">' + KINDS.map(function (k) { return '<option value="' + k[0] + '"' + ((g.kind || "general") === k[0] ? " selected" : "") + ">" + k[1] + "</option>"; }).join("") + "</select> ") + '<span class="badge">' + ids.length + ' طالب</span>' + (batchMode ? ' <span class="badge gold">👩‍🏫 ' + (staffAll.filter(function (t) { return (spB[t.id] || []).indexOf(g.id) >= 0; }).map(function (t) { return esc(t.full_name); }).join("، ") || "بلا معلم مسند") + "</span>" : "") + GB.filter(function (a) { return (blk[g.id] || {})[a[0]]; }).map(function (a) { return ' <span class="badge bad">🚫 ' + esc(a[1]) + ' موقوف</span>'; }).join("") + '</div><div class="btns"><button class="btn btn-ghost sm" data-gopen="' + g.id + '" type="button">' + (open ? "طيّ" : "إدارة") + '</button> <button class="btn danger sm" data-gdel="' + g.id + '" type="button">حذف المجموعة</button></div></div>';
       if (open) {
         h += '<h4 style="margin:14px 0 6px">القيود على المجموعة</h4><p class="muted" style="margin:0 0 6px">إيقاف إجراء عن كل أعضاء المجموعة حتى ترفع الإيقاف.</p><div class="btns">' + GB.map(function (a) { var on = (blk[g.id] || {})[a[0]]; return '<button type="button" class="btn ' + (on ? 'btn-primary' : 'danger') + ' sm" data-gblk="' + g.id + ':' + a[0] + ':' + (on ? 0 : 1) + '">' + (on ? '✅ رفع الإيقاف: ' : '🚫 إيقاف: ') + esc(a[1]) + '</button>'; }).join(' ') + '</div>' +
           '<h4 style="margin:14px 0 6px">الأعضاء</h4><div>' + (ids.length ? ids.map(function (u) { var p = nm.map[u]; return '<span class="badge" style="margin:2px">' + esc(p ? p.full_name : "؟") + ' <button type="button" data-grm="' + g.id + ":" + u + '" aria-label="إزالة" style="border:0;background:transparent;cursor:pointer;color:inherit">✕</button></span>'; }).join("") : '<span class="muted">لا أعضاء بعد.</span>') + '</div>' +
@@ -1736,8 +1765,9 @@
       h += "</div>";
     });
     view.innerHTML = h;
-    if ($("gNew")) $("gNew").addEventListener("submit", async function (e) { e.preventDefault(); var r = await sb.from("student_groups").insert({ name: $("gName").value.trim() }); KZ.toast(r.error ? "تعذر الإنشاء." : "تم إنشاء المجموعة.", !!r.error); grpAgain(); });
+    if ($("gNew")) $("gNew").addEventListener("submit", async function (e) { e.preventDefault(); var r = await sb.from("student_groups").insert({ name: $("gName").value.trim(), kind: $("gKind").value }); KZ.toast(r.error ? "تعذر الإنشاء." : "تم إنشاء المجموعة.", !!r.error); grpAgain(); });
     if ($("nbAdd2")) $("nbAdd2").addEventListener("click", async function () { var lv = $("nbLv2").value, n = nextNo[lv]; var r = await sb.from("student_groups").insert({ name: lv + " · باتش " + n, level: lv, batch_no: n }); KZ.toast(r.error ? "تعذر الإنشاء: " + r.error.message : "أُنشئ " + lv + " · باتش " + n, !!r.error); grpAgain(); });
+    view.querySelectorAll("[data-gkind]").forEach(function (s) { s.addEventListener("change", async function () { var r = await sb.from("student_groups").update({ kind: s.value }).eq("id", Number(s.getAttribute("data-gkind"))); KZ.toast(r.error ? "تعذر الحفظ." : "تم تغيير نوع المجموعة.", !!r.error); grpAgain(); }); });
     view.querySelectorAll("[data-gblk]").forEach(function (b) { b.addEventListener("click", async function () {
       var p = b.getAttribute("data-gblk").split(":"), gid = Number(p[0]), act = p[1], on = p[2] === "1", r;
       if (on && !confirm("إيقاف «" + (GB.find(function (a) { return a[0] === act; }) || [0, act])[1] + "» عن كل أعضاء هذه المجموعة؟")) return;
@@ -1815,6 +1845,31 @@
   }
   VIEWS.groups = function () { return groupsView(false); };
   VIEWS.batches = function () { return groupsView(true); };
+  VIEWS.packages = async function () {
+    var pk = (await sb.from("packages").select("*").order("sort").order("id")).data || [];
+    var ps = (await sb.from("profiles").select("id,full_name,username,level,status,package_id").eq("role", "student").order("full_name").limit(2000)).data || [];
+    var cnt = {}; ps.forEach(function (p) { if (p.package_id) cnt[p.package_id] = (cnt[p.package_id] || 0) + 1; });
+    var open = VIEWS._pkOpen || null;
+    var h = '<h2>🎁 الباقات</h2><p class="muted">عرّف الباقات المتوفرة (الأساسية، المجتمع، VIP…). بعدها تختار باقة كل طالب من إضافته، أو من «المستويات والدروس» في صفّه. حالياً الباقة تصنيف يُظهر ويُفلتر؛ ربط ميزات معيّنة بكل باقة يمكن إضافته لاحقاً.</p>' +
+      '<form class="tile form" id="pkNew" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label for="pkN">اسم الباقة</label><input id="pkN" maxlength="40" required></div><div style="flex:1;min-width:200px"><label for="pkD">وصف قصير</label><input id="pkD" maxlength="120"></div><div><label for="pkC">اللون</label><input id="pkC" type="color" value="#D4AF37" style="width:60px"></div><div><button class="btn btn-primary" type="submit">➕ إضافة باقة</button></div></form>';
+    h += pk.map(function (k) {
+      var mem = ps.filter(function (p) { return p.package_id === k.id; });
+      return '<div class="tile" style="margin-top:12px;border-inline-start:6px solid ' + esc(k.color || "#D4AF37") + '"><div class="row" style="border:0;padding:0"><div><strong style="font-size:1.1rem">' + esc(k.name) + '</strong> <span class="badge">' + (cnt[k.id] || 0) + ' طالب</span><div class="muted">' + esc(k.note || "") + '</div></div><div class="btns"><button class="btn btn-ghost sm" data-pkm="' + k.id + '" type="button">👥 الطلاب</button> <button class="btn btn-ghost sm" data-pke="' + k.id + '" type="button">✏️ تعديل</button> <button class="btn danger sm" data-pkd="' + k.id + '" type="button">🗑</button></div></div>' +
+        (open === k.id ? '<div style="margin-top:10px">' + (mem.length ? mem.map(function (p) { return '<span class="badge" style="margin:2px">' + esc(p.full_name) + " · " + esc(p.level || "") + "</span>"; }).join("") : '<span class="muted">لا طلاب في هذه الباقة.</span>') + '<div class="form" style="margin-top:10px"><div><label for="pkS">🔎 أضف طلاباً (اكتب حرفين من الاسم أو الرقم)</label><input id="pkS" dir="auto" autocomplete="off"></div><div id="pkR" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div></div>' : "") + "</div>";
+    }).join("");
+    view.innerHTML = h;
+    $("pkNew").addEventListener("submit", async function (e) { e.preventDefault(); var r = await sb.from("packages").insert({ name: $("pkN").value.trim(), note: $("pkD").value.trim() || null, color: $("pkC").value, sort: pk.length + 1 }); KZ.toast(r.error ? "تعذر الإضافة (الاسم مكرر؟)" : "تمت إضافة الباقة.", !!r.error); VIEWS.packages(); });
+    view.querySelectorAll("[data-pkm]").forEach(function (b) { b.addEventListener("click", function () { var id = Number(b.getAttribute("data-pkm")); VIEWS._pkOpen = VIEWS._pkOpen === id ? null : id; VIEWS.packages(); }); });
+    view.querySelectorAll("[data-pke]").forEach(function (b) { b.addEventListener("click", async function () { var k = pk.filter(function (x) { return x.id === Number(b.getAttribute("data-pke")); })[0], n = prompt("اسم الباقة:", k.name); if (!n) return; var d = prompt("الوصف:", k.note || ""); var r = await sb.from("packages").update({ name: n.trim(), note: d }).eq("id", k.id); KZ.toast(r.error ? "تعذر الحفظ." : "تم الحفظ.", !!r.error); VIEWS.packages(); }); });
+    view.querySelectorAll("[data-pkd]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("حذف هذه الباقة؟ (طلابها يصبحون بلا باقة، ولا يُحذف أي طالب)")) return; var r = await sb.from("packages").delete().eq("id", Number(b.getAttribute("data-pkd"))); KZ.toast(r.error ? "تعذر الحذف." : "تم الحذف.", !!r.error); VIEWS.packages(); }); });
+    if ($("pkS")) {
+      function nz(x) { return String(x || "").toLowerCase().replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); }
+      $("pkS").addEventListener("input", function () { var q = nz($("pkS").value).trim(); if (q.length < 2) { $("pkR").innerHTML = ""; return; }
+        var r = ps.filter(function (p) { return p.package_id !== open && nz((p.full_name || "") + " " + (p.username || "")).indexOf(q) >= 0; }).slice(0, 12);
+        $("pkR").innerHTML = r.map(function (p) { return '<button type="button" class="btn btn-ghost sm" data-pka="' + p.id + '">➕ ' + esc(p.full_name) + " · " + esc(p.level || "") + "</button>"; }).join("");
+        $("pkR").querySelectorAll("[data-pka]").forEach(function (b) { b.addEventListener("click", async function () { var x = await sb.from("profiles").update({ package_id: open }).eq("id", b.getAttribute("data-pka")); KZ.toast(x.error ? "تعذر الحفظ." : "أُضيف.", !!x.error); VIEWS.packages(); }); }); });
+    }
+  };
 
   // ================= Colour themes =================
   var THEME_KEYS = [["primary", "اللون الأساسي (الشريط والعناوين)"], ["accent", "لون التمييز (الذهبي)"], ["bg", "خلفية الصفحة"], ["surface", "خلفية البطاقات"], ["text", "لون النص"], ["link", "لون الروابط"]];
