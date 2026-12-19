@@ -62,7 +62,7 @@
     if (role === "student" && prof.role === "teacher") { location.replace("admin.html"); return null; }
     if (role === "student" && prof.role === "staff") { location.replace("admin.html"); return null; }
     if (prof.role === "student" && prof.status === "stopped") { await sb.auth.signOut(); alert("تم إيقاف حسابك. تقدّمك محفوظ بالكامل، وسيعيد المعلم تفعيل حسابك متى أردتَ العودة. تواصل مع المعلم."); location.replace("login.html"); return null; }
-    KZ.profile = prof; KZ.user = session.user;
+    KZ.profile = prof; KZ.user = KZ._as ? Object.assign({}, session.user, { id: prof.id }) : session.user;
     try { localStorage.setItem("kz-prof-lite", JSON.stringify({ id: prof.id, role: prof.role, level: prof.level, status: prof.status, full_name: prof.full_name, username: prof.username })); } catch (e) {}
     try { KZ.loadTheme(); } catch (e) {}
     KZ.features = {};
@@ -76,7 +76,7 @@
         PEND_KEYS.forEach(function (k) { KZ.features[k] = false; });
         ["p_messages", "p_payments", "p_quran"].forEach(function (k) { KZ.features[k] = true; });
         KZ.pendingOnly = true;
-        try { var tgr = await sb.from("test_grants").select("test_id").eq("user_id", session.user.id).limit(1); if (tgr.data && tgr.data.length) KZ.features.tests = true; } catch (e) {}
+        try { var tgr = await sb.from("test_grants").select("test_id").eq("user_id", prof.id).limit(1); if (tgr.data && tgr.data.length) KZ.features.tests = true; } catch (e) {}
       }
     } catch (e) {}
     if (prof.role === "student") {
@@ -3004,7 +3004,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     try { KZ.applyLook(); } catch (e) {}
     try { var c = await KZ.sb.from("site_texts").select("ar").eq("key", "demo.cfg").maybeSingle(); if (c.data && c.data.ar) CFG = JSON.parse(c.data.ar) || {}; } catch (e) {}
     var all = HIDE.concat(LOCK).concat(Object.keys(CFG));
-    all.forEach(function (k) { KZ.features[k] = mode(k) !== "hide"; });
+    if (!KZ._as) all.forEach(function (k) { KZ.features[k] = mode(k) !== "hide"; });
     ["kzBell", "kzBellP"].forEach(function (i) { var e = document.getElementById(i); if (e) e.remove(); });
     var sb = KZ.sb;
     // nothing is saved for the shared demo account
@@ -3860,7 +3860,7 @@ KZ.mfaTile = async function (host) {
     if (st.as) { var r = await KZ.sb.from("profiles").select("*").eq("id", st.as).maybeSingle(); if (!r.data) return null; p2 = Object.assign({}, r.data); }
     else if (st.lv) p2 = Object.assign({}, teacher, { level: st.lv, completed_levels: [], vote_levels: [], full_name: "طالب " + st.lv + " (معاينة عامة)", username: "preview", status: "active", must_change_password: false, phone: null });
     else return null;
-    p2.role = "student"; KZ._as = p2;
+    p2.role = "student"; if (!st.as) p2.id = "00000000-0000-0000-0000-000000000000"; KZ._as = p2;
     document.addEventListener("DOMContentLoaded", bar); if (document.body) bar();
     function bar() {
       if (document.getElementById("kzAsBar")) return;
