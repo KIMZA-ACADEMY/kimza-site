@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>عرض الموقع كما يظهر في الجوال · KIMZA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,Tahoma,Arial,sans-serif;background:#0B1F44;color:#F8F4E9;min-height:100vh;display:flex;flex-wrap:wrap}
+.panel{width:310px;max-width:100%;padding:18px;background:#0a1a39;border-inline-end:2px solid #D4AF37;overflow:auto}
+h1{font-size:1.15rem;margin:0 0 4px;color:#D4AF37}
+p.n{font-size:.85rem;line-height:1.7;opacity:.85;margin:4px 0 10px}
+h2{font-size:.95rem;margin:16px 0 6px;color:#D4AF37}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button,a.b{font:700 .9rem Tajawal,Tahoma,sans-serif;background:#16305f;color:#F8F4E9;border:1px solid #2c4a82;border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button.on{background:#D4AF37;color:#0B1F44;border-color:#D4AF37}
+select{font:inherit;width:100%;padding:8px;border-radius:10px;border:1px solid #2c4a82;background:#16305f;color:#F8F4E9}
+.warn{background:#3a1d2a;border:1px solid #a33;border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.7;margin-top:10px}
+.stage{flex:1;min-width:340px;display:flex;align-items:center;justify-content:center;padding:18px;min-height:100vh}
+.dev{position:relative;background:#111;border-radius:42px;padding:14px 12px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 2px #333;}
+.dev.tab{border-radius:26px;padding:16px}
+.dev:before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:90px;height:16px;background:#000;border-radius:0 0 12px 12px;z-index:2}
+.dev.tab:before{display:none}
+iframe{display:block;border:0;background:#fff;border-radius:28px}
+.dev.tab iframe{border-radius:12px}
+body.full .panel{display:none}
+body.full .stage{padding:0}
+.exit{display:none;position:fixed;top:8px;inset-inline-start:8px;z-index:9;opacity:.85}
+body.full .exit{display:block}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>📱 عرض الموقع كما يظهر في الجوال</h1>
+  <p class="n">لشرح الموقع للطلاب في أول حصة، أو للمعلمين المساعدين. شاشة الجوال في الوسط تعمل فعلاً (تضغط وتتنقل).</p>
+
+  <h2>1) ماذا تعرض؟</h2>
+  <div class="row" id="src">
+    <button data-s="demo" class="on">الحساب التجريبي</button>
+    <button data-s="A1">طالب A1</button><button data-s="A2">طالب A2</button>
+    <button data-s="B1">طالب B1</button><button data-s="B2">طالب B2</button><button data-s="C1">طالب C1</button>
+  </div>
+  <p class="n" id="srcN"></p>
+
+  <h2>2) أي صفحة؟</h2>
+  <select id="pg">
+    <option value="dashboard.html">الرئيسية (لوحة الطالب)</option>
+    <option value="review.html">مراجعة البطاقات</option>
+    <option value="flashcards.html">الكلمات</option>
+    <option value="schedule.html">مواعيد الحصص (التصويت)</option>
+    <option value="community.html">المجتمع</option>
+    <option value="messages.html">رسائلي</option>
+    <option value="payments.html">الدفع</option>
+    <option value="account.html">حسابي</option>
+    <option value="login.html">صفحة الدخول</option>
+    <option value="index.html">الموقع العام (الصفحة الرئيسية)</option>
+    <option value="placement.html">اختبار تحديد المستوى</option>
+  </select>
+
+  <h2>3) الجهاز</h2>
+  <div class="row" id="dv">
+    <button data-w="390" data-h="780" class="on">جوال</button>
+    <button data-w="360" data-h="700">جوال صغير</button>
+    <button data-w="768" data-h="1000">تابلت</button>
+    <button id="rot">⟲ تدوير</button>
+  </div>
+
+  <h2>4) عرض</h2>
+  <div class="row"><button id="go">▶ افتح / حدّث</button><button id="fs">⛶ ملء الشاشة (للبروجكتر)</button></div>
+
+  <div class="warn" id="wn"></div>
+</div>
+
+<div class="stage"><div class="dev" id="dev"><iframe id="fr" title="الموقع" allow="microphone; fullscreen"></iframe></div></div>
+<button class="exit" id="ex" type="button">✕ خروج من ملء الشاشة</button>
+
+<script>
+(function () {
+  var src = "demo", W = 390, H = 780, landscape = false;
+  var $ = function (i) { return document.getElementById(i); };
+  var q = location.search; if (/demo=1/.test(q)) src = "demo";
+  function url() {
+    var p = $("pg").value;
+    if (src === "demo") return p === "dashboard.html" ? "login.html?demo=1" : p;
+    if (/^(index|placement|login)\.html$/.test(p)) return p;
+    return p + (p.indexOf("?") > -1 ? "&" : "?") + "aslv=" + src;
+  }
+  function note() {
+    $("srcN").innerHTML = src === "demo"
+      ? "يدخل بالحساب التجريبي العام (للقراءة فقط). <b>مناسب لمن لم يسجّل دخوله في هذا المتصفح</b>، مثل جهاز البروجكتر أو المعلم المساعد."
+      : "معاينة مستوى " + src + " كما يراه الطالب، وأنت داخل بحساب المعلم. لا يُحفظ شيء ولا تظهر رسائل أحد.";
+    $("wn").innerHTML = src === "demo"
+      ? "⚠️ فتح الحساب التجريبي يخرجك من حسابك في هذا المتصفح (الدخول مشترك). إن كنت المعلم وتريد البقاء داخلاً، اختر «طالب A1» وما بعده."
+      : "ℹ️ هذه المعاينة تعمل فقط إذا كنت داخلاً بحساب المعلم في هذا المتصفح. وللمعلم المساعد أو جهاز العرض اختر «الحساب التجريبي».";
+  }
+  function size() {
+    var w = landscape ? H : W, h = landscape ? W : H, fr = $("fr"), d = $("dev");
+    fr.style.width = w + "px"; fr.style.height = h + "px";
+    d.className = "dev" + (W >= 700 ? " tab" : "");
+    var sw = (window.innerWidth - (document.body.classList.contains("full") ? 0 : 330) - 60) / (w + 30), sh = (window.innerHeight - 40) / (h + 40);
+    var s = Math.min(1, sw, sh); if (s < 0.3) s = 0.3; d.style.zoom = s;
+  }
+  function open() { $("fr").src = url(); }
+  function pick(box, fn) { var bs = box.querySelectorAll("button[data-s],button[data-w]"); for (var i = 0; i < bs.length; i++) bs[i].onclick = (function (b) { return function () { for (var j = 0; j < bs.length; j++) bs[j].className = ""; b.className = "on"; fn(b); }; })(bs[i]); }
+  pick($("src"), function (b) { src = b.getAttribute("data-s"); note(); open(); });
+  pick($("dv"), function (b) { W = +b.getAttribute("data-w"); H = +b.getAttribute("data-h"); landscape = false; size(); });
+  $("rot").onclick = function () { landscape = !landscape; size(); };
+  $("pg").onchange = open; $("go").onclick = open;
+  $("fs").onclick = function () { document.body.classList.add("full"); size(); var e = document.documentElement; if (e.requestFullscreen) e.requestFullscreen().catch(function () {}); };
+  $("ex").onclick = function () { document.body.classList.remove("full"); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); size(); };
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) { document.body.classList.remove("full"); size(); } });
+  window.addEventListener("resize", size);
+  note(); size(); open();
+})();
+</script>
+</body>
+</html>
