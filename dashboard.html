@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxuh16ce">
-<link rel="stylesheet" href="app.css?v=mxuh16ce">
+<link rel="stylesheet" href="site.css?v=mxuk4041">
+<link rel="stylesheet" href="app.css?v=mxuk4041">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxuh16ce"></script>
-<script src="portal-i18n.js?v=mxuh16ce"></script>
+<script src="app.js?v=mxuk4041"></script>
+<script src="portal-i18n.js?v=mxuk4041"></script>
 
 <script>
 (async function () {
@@ -352,7 +352,7 @@
     if (!lessons.length) html += '<div class="tile"><p class="muted">لم يفتح المعلم دروساً بعد. دروس مستواك ظاهرة أدناه وستُفتح تباعاً.</p></div>';
     var LVGOAL = {"A1":{"n":"المستوى A1 · مبتدئ","t":"بنهاية هذا المستوى ستستطيع:","b":["تعرّف بنفسك وتتحدث عن أسرتك وبيتك","تفهم وتستعمل الجمل اليومية البسيطة","تسأل وتجيب عن الوقت والأسعار والأماكن","تقرأ وتكتب نصوصاً قصيرة جداً بثقة"]},"A2":{"n":"المستوى A2 · أساسي","t":"بنهاية هذا المستوى ستستطيع:","b":["تتحدث عن الماضي والمستقبل والخطط","تتدبر أمرك في السفر والتسوق والمطعم","تكتب رسائل ورسائل بريد قصيرة","تفهم الحوارات البطيئة والواضحة"]},"B1":{"n":"المستوى B1 · متوسط","t":"بنهاية هذا المستوى ستستطيع:","b":["تتحدث بطلاقة عن الخبرات والآراء والأحلام","تفهم النقاط الرئيسية في الأخبار والقصص","تكتب فقرات منظمة وتشرح أسبابك","تتعامل مع معظم المواقف أثناء السفر والعمل"]},"B2":{"n":"المستوى B2 · فوق المتوسط","t":"بنهاية هذا المستوى ستستطيع:","b":["تناقش وتدافع عن رأيك بوضوح","تفهم المحاضرات والأفلام والنصوص الطويلة","تكتب مقالات وتقارير مفصلة","تتحدث مع الناطقين بالإنجليزية بسهولة"]},"C1":{"n":"المستوى C1 · متقدم","t":"بنهاية هذا المستوى ستستطيع:","b":["تستعمل الإنجليزية بمرونة في العمل والدراسة","تفهم النصوص الصعبة والمعاني الضمنية","تعبّر عن أفكارك بدقة وطلاقة","تكتب نصوصاً واضحة ومنظمة في مواضيع معقدة"]}}, lvSeen = {};
     var weeks = {};
-    allLessons.forEach(function (l) { var w = l.level + "|" + Math.ceil(l.num / 4); (weeks[w] = weeks[w] || []).push(l); });
+    allLessons.forEach(function (l) { var w = l.level + "|" + (l.num > 100 ? 100 + Math.ceil((l.num - 100) / 4) : Math.ceil(l.num / 4)); (weeks[w] = weeks[w] || []).push(l); });
     // which week / level is open by default: the week of the newest opened lesson of the student's own level
     var det = {}; try { det = JSON.parse(localStorage.getItem("kz-dash-det") || "{}"); } catch (e) {}
     var curW = null; Object.keys(weeks).forEach(function (w) { if (weeks[w].some(function (l) { return l.is_open; }) && (w.split("|")[0] === prof.level || !curW)) curW = w; });
@@ -369,12 +369,12 @@
           (gg.b.length ? '<div class="lvgoal"><p>' + gg.t + '</p><ul>' + gg.b.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>" : "");
       }
       var wOpen = weeks[w].filter(function (l) { return l.is_open; }).length;
-      html += '<details class="wkdet" data-k="W:' + w + '"' + (isOpen("W:" + w, w === curW) ? " open" : "") + '><summary class="wksum"><b>' + (wn > 0 ? "الأسبوع " + wn : "🔤 ابدأ من هنا (دورة الحروف)") + '</b><small>' + wOpen + " من " + weeks[w].length + ' مفتوح</small><i class="chev" aria-hidden="true">▾</i></summary><div class="lgrid">';
+      html += '<details class="wkdet" data-k="W:' + w + '"' + (isOpen("W:" + w, w === curW) ? " open" : "") + '><summary class="wksum"><b>' + (wn > 100 ? "⚡ المسار المكثف · الأسبوع " + (wn - 100) : wn > 0 ? "الأسبوع " + wn : "🔤 ابدأ من هنا (دورة الحروف)") + '</b><small>' + wOpen + " من " + weeks[w].length + ' مفتوح</small><i class="chev" aria-hidden="true">▾</i></summary><div class="lgrid">';
       weeks[w].forEach(function (l) {
         var h = hwMap[l.id];
         var chips = [["words", "الكلمات"], ["story", "القصة"], ["audio", "الصوت"], ["exercises", "التمارين"], ["homework", "الواجب"]].filter(function (c) { return l["open_" + c[0]]; }).map(function (c) { return '<span class="badge">' + c[1] + "</span>"; }).join(" ");
-        if (!l.is_open) { html += '<div class="lcard locked" aria-disabled="true"><span class="lnum">' + (l.num > 0 ? l.num : "🔤") + '</span><span class="lbody"><strong>' + (l.num > 0 ? "الدرس " + l.num : "ابدأ من هنا") + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips"><span class="badge">🔒 سيُفتح قريباً</span></span></span></div>'; return; }
-        html += '<a class="lcard" href="lesson.html?id=' + esc(l.id) + '"><span class="lnum">' + (l.num > 0 ? l.num : "🔤") + '</span><span class="lbody"><strong>' + (l.num > 0 ? "الدرس " + l.num : "ابدأ من هنا") + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips">' + chips + (h ? ' <span class="badge ok">الواجب ' + h.first_score + "/" + h.total + "</span>" : "") + '</span></span><span class="go" aria-hidden="true">‹</span></a>';
+        if (!l.is_open) { html += '<div class="lcard locked" aria-disabled="true"><span class="lnum">' + (l.num > 100 ? "⚡" + (l.num - 100) : l.num > 0 ? l.num : "🔤") + '</span><span class="lbody"><strong>' + (l.num > 0 ? (l.num > 100 ? "⚡ مكثف " + (l.num - 100) : "الدرس " + l.num) : "ابدأ من هنا") + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips"><span class="badge">🔒 سيُفتح قريباً</span></span></span></div>'; return; }
+        html += '<a class="lcard" href="lesson.html?id=' + esc(l.id) + '"><span class="lnum">' + (l.num > 100 ? "⚡" + (l.num - 100) : l.num > 0 ? l.num : "🔤") + '</span><span class="lbody"><strong>' + (l.num > 0 ? (l.num > 100 ? "⚡ مكثف " + (l.num - 100) : "الدرس " + l.num) : "ابدأ من هنا") + '</strong><span class="muted en">' + esc(l.title || "") + '</span><span class="lchips">' + chips + (h ? ' <span class="badge ok">الواجب ' + h.first_score + "/" + h.total + "</span>" : "") + '</span></span><span class="go" aria-hidden="true">‹</span></a>';
       });
       html += "</div></details>";
     });

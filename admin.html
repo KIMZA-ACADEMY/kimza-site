@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxudfcro">
-<link rel="stylesheet" href="app.css?v=mxudfcro">
+<link rel="stylesheet" href="site.css?v=mxuk4041">
+<link rel="stylesheet" href="app.css?v=mxuk4041">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxudfcro"></script>
-<script src="portal-i18n.js?v=mxudfcro"></script>
-<script src="i18n.js?v=mxudfcro"></script>
+<script src="app.js?v=mxuk4041"></script>
+<script src="portal-i18n.js?v=mxuk4041"></script>
+<script src="i18n.js?v=mxuk4041"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -685,17 +685,17 @@
       h += '<button class="btn ' + (allHid ? "btn-ghost" : "btn-primary") + ' sm" data-htall="' + t[0] + "|" + (allHid ? "0" : "1") + '" type="button">' + (allHid ? "🚫 " : "✓ ") + t[1] + "</button>"; });
     h += "</div><p class=\"muted\" style=\"margin:8px 0 0\">الأزرق = ظاهر للطلاب، الرمادي = مخفي. يمكنك أيضاً التحكم في كل درس على حدة أسفل.</p></div>";
     h += '<p class="muted">تحكّم في كل جزء من كل درس على حدة: الكلمات، القصة، الصوت، التمارين (صفحة الحصة التفاعلية)، والواجب. الأجزاء المقفلة تظهر للطالب بقفل.</p>';
-    var weeks = {}; ls.forEach(function (l) { var w = Math.ceil(l.num / 4); (weeks[w] = weeks[w] || []).push(l); });
+    var weeks = {}; ls.forEach(function (l) { var w = (l.num > 100 ? 100 + Math.ceil((l.num - 100) / 4) : Math.ceil(l.num / 4)); (weeks[w] = weeks[w] || []).push(l); });
     Object.keys(weeks).forEach(function (w) {
       var wOn = weeks[w].filter(function (l) { return PARTS.some(function (p) { return l["open_" + p[0]]; }); }).length;
-      h += '<details class="tile wkd" data-wk-k="' + lessonLevel + "|" + w + '" style="margin:10px 0"' + (lessonOpen[lessonLevel + "|" + w] ? " open" : "") + '><summary class="wkd-s"><b>الأسبوع ' + w + '</b><small>' + wOn + " من " + weeks[w].length + ' دروس فيها أجزاء مفتوحة</small><i class="chev" aria-hidden="true">▾</i></summary><div class="row" style="padding-top:8px"><span class="muted">تحكّم بكل دروس هذا الأسبوع دفعة واحدة:</span><div class="btns">';
+      h += '<details class="tile wkd" data-wk-k="' + lessonLevel + "|" + w + '" style="margin:10px 0"' + (lessonOpen[lessonLevel + "|" + w] ? " open" : "") + '><summary class="wkd-s"><b>' + (Number(w) > 100 ? '⚡ المسار المكثف · الأسبوع ' + (Number(w) - 100) : 'الأسبوع ' + w) + '</b><small>' + wOn + " من " + weeks[w].length + ' دروس فيها أجزاء مفتوحة</small><i class="chev" aria-hidden="true">▾</i></summary><div class="row" style="padding-top:8px"><span class="muted">تحكّم بكل دروس هذا الأسبوع دفعة واحدة:</span><div class="btns">';
       PARTS.forEach(function (p) {
         var all = weeks[w].every(function (l) { return l["open_" + p[0]]; });
         h += '<button class="btn btn-ghost sm" data-wk="' + w + '|' + p[0] + '|' + (all ? "0" : "1") + '" type="button">' + (all ? "إغلاق " : "فتح ") + p[1] + "</button>";
       });
       h += "</div></div>";
       weeks[w].forEach(function (l) {
-        h += '<div class="row" style="align-items:flex-start"><div><strong>الدرس ' + l.num + '</strong> <span class="muted en">' + esc(l.title || "") + '</span><div class="btns" style="margin-top:8px">';
+        h += '<div class="row" style="align-items:flex-start"><div><strong>' + (l.num > 100 ? '⚡ مكثف ' + (l.num - 100) : 'الدرس ' + l.num) + '</strong> <span class="muted en">' + esc(l.title || "") + '</span><div class="btns" style="margin-top:8px">';
         PARTS.forEach(function (p) {
           var on = l["open_" + p[0]];
           h += '<button class="btn ' + (on ? "btn-primary" : "btn-ghost") + ' sm" data-tg="' + esc(l.id) + "|" + p[0] + "|" + (on ? "0" : "1") + '" type="button">' + (on ? "✓ " : "🔒 ") + p[1] + "</button>";
