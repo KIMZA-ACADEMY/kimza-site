@@ -555,3 +555,13 @@ section h2:not(.faq-cat){position:relative}
   .hero2 h1{font-size:clamp(1.9rem,8.5vw,2.6rem)} .phero h1{font-size:clamp(1.8rem,8vw,2.4rem)} .band h2{font-size:clamp(1.5rem,7vw,2.1rem)}
   .btn{font-size:.95rem}
 }
+
+/* placement: clear choice beginner vs test */
+.pt-choose{display:grid;gap:12px;margin:0 0 18px}
+.pt-choose-h{margin:0;font-weight:800;text-align:center}
+.pt-choose .btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 18px;border-radius:14px;min-height:0;white-space:normal;text-align:center}
+.pt-choose .btn b{font-size:1.2rem}.pt-choose .btn span{font-size:.92rem;font-weight:500}
+.btn-zero{background:#FFD60A;color:#1a1400;border:3px solid #0B1F44;box-shadow:0 6px 18px rgba(255,214,10,.45)}
+.btn-zero:hover{background:#ffe14d}
+.btn-test{background:transparent;color:inherit;border:3px solid var(--gold,#D4AF37)}
+.btn-zero-sm{background:#FFD60A;color:#1a1400;border:2px solid #0B1F44;font-weight:800}
