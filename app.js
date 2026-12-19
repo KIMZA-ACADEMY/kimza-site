@@ -50,6 +50,7 @@
     var p = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
     if (!p.data) { await sb.auth.signOut(); location.replace("login.html"); return null; }
     var prof = p.data;
+    if (prof.role === "teacher" && role !== "teacher" && KZ._asSwap) { try { var sw = await KZ._asSwap(prof); if (sw) prof = sw; } catch (e) {} }
     var pgName = (location.pathname.split("/").pop() || "").replace(".html", "");
     if (prof.role === "staff") {
       // assistant teacher: only the teacher panel, only while active
@@ -68,7 +69,7 @@
     try {
       var fr = await sb.from("site_features").select("key,enabled");
       (fr.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; });
-      if (prof.role === "student") { var fo = await sb.from("feature_overrides").select("key,enabled").eq("user_id", session.user.id); (fo.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; }); }
+      if (prof.role === "student") { var fo = await sb.from("feature_overrides").select("key,enabled").eq("user_id", prof.id); (fo.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; }); }
       // a student still waiting for acceptance: everything is closed except messages, payment and the Quran page
       if (prof.role === "student" && prof.status === "pending") {
         var PEND_KEYS = ["review", "flashcards", "attendance", "speaking", "certificates", "lessons", "tests", "friends", "p_tasks", "skills", "p_skills", "exam_prep", "p_exams", "p_schedule", "p_live", "p_account", "p_community", "p_library", "p_brain"];
@@ -81,7 +82,7 @@
     if (prof.role === "student") {
       var page = (location.pathname.split("/").pop() || "").replace(".html", "");
       var PAGE_FEATURE = { review: "review", flashcards: "flashcards", attendance: "attendance", speaking: "speaking", certificates: "certificates", lesson: "lessons", test: "tests", friends: "friends", tasks: "p_tasks", messages: "p_messages", skills: "p_skills", examprep: "exam_prep", exams: "p_exams", schedule: "p_schedule", live: "p_live", payments: "p_payments", account: "p_account", community: "p_community", quran: "p_quran", library: "p_library", brain: "p_brain" };
-      if (prof.username === "demo" && KZ.demoSetup) await KZ.demoSetup();
+      if ((prof.username === "demo" || KZ._as) && KZ.demoSetup) await KZ.demoSetup();
       var key = !KZ.on("portal") ? "portal" : PAGE_FEATURE[page];
       if (key && KZ.demoBlur && KZ.demoBlur(key)) KZ.demoBlurOn();
       if (key && KZ.demoLocked && KZ.demoLocked(key)) { KZ.shell(""); var dp = document.getElementById("app"); if (dp) dp.innerHTML = KZ.demoLockHtml(); return null; }
@@ -850,6 +851,49 @@
   };
   // Any picture (jpg, png, webp, gif, heic on Safari) is resized and saved as a light JPEG, so uploads do not fail on size or type
   // delete storage objects one by one with a plain DELETE (the bulk call with a body fails in some browsers)
+  // ===== automatic light PDF + reliable big-file upload (raw fetch, with retry) =====
+  KZ.putFile = async function (bucket, path, blob, ct, upsert) {
+    var err = "";
+    for (var t = 0; t < 3; t++) {
+      try {
+        var s = (await sb.auth.getSession()).data.session;
+        var res = await fetch(window.KIMZA_SUPABASE.url + "/storage/v1/object/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/"), { method: "POST", headers: { apikey: window.KIMZA_SUPABASE.publishableKey, Authorization: "Bearer " + s.access_token, "Content-Type": ct || "application/octet-stream", "x-upsert": upsert ? "true" : "false", "cache-control": "max-age=3600" }, body: blob });
+        if (res.ok) return { error: null };
+        var tx = ""; try { tx = await res.text(); } catch (e) {}
+        err = "HTTP " + res.status + " " + tx.slice(0, 160);
+        if (res.status < 500 && res.status !== 408 && res.status !== 429) break;
+      } catch (e) { err = e.message || "network"; }
+      await new Promise(function (r) { setTimeout(r, 1500 * (t + 1)); });
+    }
+    return { error: { message: err } };
+  };
+  KZ.lightPdf = async function (file, prog) {
+    await KZ.loadScript("pdf.min.js"); var lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
+    var doc = await lib.getDocument({ data: await file.arrayBuffer(), disableFontFace: true }).promise, N = doc.numPages;
+    var enc = new TextEncoder(), parts = [], off = 0, xr = [];
+    function add(b) { if (typeof b === "string") b = enc.encode(b); parts.push(b); off += b.length; }
+    function obj(n, head, stream) { xr[n] = off; add(n + " 0 obj\n" + head + (stream ? "\nstream\n" : "\nendobj\n")); if (stream) { add(stream); add("\nendstream\nendobj\n"); } }
+    add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    var kids = []; for (var k = 0; k < N; k++) kids.push((3 + 3 * k) + " 0 R");
+    obj(2, "<< /Type /Pages /Count " + N + " /Kids [" + kids.join(" ") + "] >>");
+    for (var i = 1; i <= N; i++) {
+      var pg = await doc.getPage(i), v1 = pg.getViewport({ scale: 1 }), sc = Math.min(120 / 72, 1500 / v1.width), vp = pg.getViewport({ scale: sc });
+      var cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp, background: "#ffffff" }).promise;
+      var jb = await new Promise(function (r) { cv.toBlob(r, "image/jpeg", 0.7); }), jd = new Uint8Array(await jb.arrayBuffer());
+      var w = v1.width.toFixed(2), h = v1.height.toFixed(2), base = 3 + 3 * (i - 1), cs = "q " + w + " 0 0 " + h + " 0 0 cm /Im0 Do Q";
+      obj(base, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + w + " " + h + "] /Resources << /XObject << /Im0 " + (base + 2) + " 0 R >> >> /Contents " + (base + 1) + " 0 R >>");
+      obj(base + 1, "<< /Length " + cs.length + " >>", enc.encode(cs));
+      obj(base + 2, "<< /Type /XObject /Subtype /Image /Width " + cv.width + " /Height " + cv.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jd.length + " >>", jd);
+      cv.width = cv.height = 0; if (prog) prog(i, N);
+    }
+    var total = 3 + 3 * N, xo = off, x = "xref\n0 " + total + "\n0000000000 65535 f \n";
+    for (var n = 1; n < total; n++) x += ("0000000000" + xr[n]).slice(-10) + " 00000 n \n";
+    add(x + "trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xo + "\n%%EOF");
+    return new Blob(parts, { type: "application/pdf" });
+  };
+
   KZ.removeObjects = async function (bucket, names) {
     var s = (await sb.auth.getSession()).data.session, err = null, n = 0;
     for (var i = 0; i < names.length; i++) {
@@ -2934,11 +2978,12 @@ KZ.lessonSwitcher = async function (currentId, prof) {
   var BLUR = ["p_library"];
   var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "p_tasks", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule"];
   KZ.isDemo = function () {
+    if (KZ._as) return true;
     if (KZ.profile) return KZ.profile.username === "demo";
     try { var l = JSON.parse(localStorage.getItem("kz-prof-lite") || "{}"); return l.username === "demo"; } catch (e) { return false; }
   };
   var CFG = {}; // teacher setting: key -> hide | lock | open (stored in site_texts "demo.cfg")
-  function mode(k) { if (CFG[k]) return CFG[k]; if (LOCK.indexOf(k) >= 0) return "lock"; if (HIDE.indexOf(k) >= 0) return "hide"; if (BLUR.indexOf(k) >= 0) return "blur"; return "open"; }
+  function mode(k) { if (KZ._as) return "open"; if (CFG[k]) return CFG[k]; if (LOCK.indexOf(k) >= 0) return "lock"; if (HIDE.indexOf(k) >= 0) return "hide"; if (BLUR.indexOf(k) >= 0) return "blur"; return "open"; }
   KZ.demoMode = mode;
   KZ.demoLocked = function (key) { return KZ.isDemo() && mode(key) !== "open" && mode(key) !== "blur" && !!key; };
   KZ.demoBlur = function (key) { return KZ.isDemo() && mode(key) === "blur" && !!key; };
@@ -3800,3 +3845,29 @@ KZ.mfaTile = async function (host) {
   }
   draw();
 };
+
+/* ===== teacher: "see the site as a student" (nothing is saved; reads follow that student) ===== */
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  if (/admin\.html/.test(location.pathname)) { try { sessionStorage.removeItem("kz-as"); } catch (e) {} }
+  var q = new URLSearchParams(location.search), as = q.get("as"), lv = q.get("aslv");
+  if (as || lv) { try { sessionStorage.setItem("kz-as", JSON.stringify({ as: as, lv: lv })); } catch (e) {} }
+  var st = null; try { st = JSON.parse(sessionStorage.getItem("kz-as") || "null"); } catch (e) {}
+  KZ.asExit = function () { try { sessionStorage.removeItem("kz-as"); } catch (e) {} location.href = "admin.html"; };
+  if (!st) return;
+  KZ._asSwap = async function (teacher) {
+    var p2;
+    if (st.as) { var r = await KZ.sb.from("profiles").select("*").eq("id", st.as).maybeSingle(); if (!r.data) return null; p2 = Object.assign({}, r.data); }
+    else if (st.lv) p2 = Object.assign({}, teacher, { level: st.lv, completed_levels: [], vote_levels: [], full_name: "طالب " + st.lv + " (معاينة عامة)", username: "preview", status: "active", must_change_password: false, phone: null });
+    else return null;
+    p2.role = "student"; KZ._as = p2;
+    document.addEventListener("DOMContentLoaded", bar); if (document.body) bar();
+    function bar() {
+      if (document.getElementById("kzAsBar")) return;
+      var b = document.createElement("div"); b.id = "kzAsBar"; b.style.cssText = "position:fixed;inset-inline:0;top:0;z-index:100003;background:#0B1F44;color:#fff;padding:6px 12px;text-align:center;font-size:.9rem;border-bottom:3px solid #D4AF37";
+      b.innerHTML = "👁 وضع المعاينة: أنت ترى الموقع كما يراه <strong>" + KZ.esc(p2.full_name || "") + "</strong> " + (p2.level ? "(" + KZ.esc(p2.level) + ")" : "") + " — لا يُحفظ شيء. <button type=\"button\" style=\"margin-inline-start:10px;background:#D4AF37;border:0;border-radius:8px;padding:3px 12px;font-weight:700;cursor:pointer\" onclick=\"KZ.asExit()\">⏹ خروج من المعاينة</button>";
+      document.body.appendChild(b); document.body.style.paddingTop = "40px";
+    }
+    return p2;
+  };
+})();

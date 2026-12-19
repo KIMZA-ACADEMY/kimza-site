@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxtnf4hi">
-<link rel="stylesheet" href="app.css?v=mxtnf4hi">
+<link rel="stylesheet" href="site.css?v=mxto7l33">
+<link rel="stylesheet" href="app.css?v=mxto7l33">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxtnf4hi"></script>
-<script src="portal-i18n.js?v=mxtnf4hi"></script>
-<script src="i18n.js?v=mxtnf4hi"></script>
+<script src="app.js?v=mxto7l33"></script>
+<script src="portal-i18n.js?v=mxto7l33"></script>
+<script src="i18n.js?v=mxto7l33"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -510,6 +510,7 @@
     var nextNo = {}; LEVELS.forEach(function (l) { nextNo[l] = 1 + Math.max(0, ...batches.filter(function (b) { return b.level === l; }).map(function (b) { return b.batch_no; })); });
     var cnt = {}; Object.keys(bmem).forEach(function (u) { cnt[bmem[u]] = (cnt[bmem[u]] || 0) + 1; });
     h += '<div class="tile" style="margin-top:24px"><h3 style="margin-top:0">📦 الباتشات (دفعات الطلاب)</h3><p class="muted">الباتش = مجموعة طلاب لمستوى معيّن ورقم (مثل A1 · باتش 1). اختر الباتش عند إضافة الطالب أو قبوله، ومن تبويب «المجموعات» تفتح دروساً أو تغلقها لباتش كامل.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + (batches.length ? batches.map(function (b) { return '<span class="badge" style="font-size:.95rem">' + esc(b.name) + " · " + (cnt[b.id] || 0) + " طالب</span>"; }).join("") : '<span class="muted">لا باتشات بعد.</span>') + '</div><div class="btns"><select id="nbLv" data-nosearch>' + opts(LEVELS, "A1") + '</select> <button class="btn btn-primary sm" id="nbAdd" type="button">➕ إنشاء باتش جديد لهذا المستوى</button></div></div>';
+    h += '<div class="tile" style="margin-top:24px;border:2px solid var(--gold);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-primary" type="button" onclick="kzViewAs()">👁 شاهد الموقع كطالب</button><span class="muted">اعرض للطلاب شكل الحساب من الداخل (الدروس والكلمات) كما يراه طالب معيّن أو أي طالب في مستوى، بدون أن يُحفظ شيء.</span></div>';
     h += '<div class="tile form" style="margin-top:24px"><div><label for="stQ">🔎 بحث عن طالب (الاسم أو اسم المستخدم أو الرقم أو المستوى)</label><input id="stQ" dir="auto" autocomplete="off" placeholder="اكتب جزءاً من الاسم أو الرقم..."></div>' +
       '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">' +
       ['', 'unpaid', 'paid', 'delayed', 'nophone', 'stopped'].map(function (k) { var labels = {'': 'الكل', unpaid: '💳 غير مدفوع', paid: '💰 مدفوع', delayed: '⏳ مؤجَّل', nophone: '📵 بلا رقم', stopped: '📦 مؤرشف'}; return '<button class="btn btn-ghost sm stfil' + (k ? '' : ' active') + '" data-stf="' + k + '" type="button">' + labels[k] + '</button>'; }).join('') +
@@ -740,15 +741,18 @@
       var lid = inp.getAttribute("data-fup"), bad = 0, last = "";
       for (var i = 0; i < fl.length; i++) {
         KZ.toast("جارٍ رفع " + (i + 1) + " من " + fl.length + "...");
+        if (/\.pdf$/i.test(fl[i].name) && fl[i].size > 3 * 1024 * 1024 && !lightOf[relKey(fl[i])]) {
+          try { var lb = await KZ.lightPdf(fl[i], function (a, b) { KZ.toast("جارٍ تصغير " + fl[i].name + ": صفحة " + a + " من " + b); }); if (lb.size < fl[i].size * 0.85) lightOf[relKey(fl[i])] = lb; } catch (e) { /* the original is uploaded as it is */ }
+        }
         var ext = (fl[i].name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin";
         var path = lid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "." + ext;
-        var up = await sb.storage.from("lesson-files").upload(path, fl[i], { contentType: fl[i].type || "application/octet-stream" });
+        var up = await KZ.putFile("lesson-files", path, fl[i], fl[i].type || "application/octet-stream");
         if (up.error) { bad++; last = up.error.message; continue; }
         var rel = (fl[i].webkitRelativePath || fl[i].name).replace(/.[^./]+$/, "");
         var row = { lesson_id: lid, title: rel, path: path, mime: fl[i].type || null, size: fl[i].size, is_open: true, downloadable: false, sort: i }, lt = lightOf[relKey(fl[i])];
         if (lt) {
           var lp = lid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "-light.pdf";
-          var lu = await sb.storage.from("lesson-files").upload(lp, lt, { contentType: "application/pdf" });
+          var lu = await KZ.putFile("lesson-files", lp, lt, "application/pdf");
           if (!lu.error) { row.light_path = lp; row.light_size = lt.size; } else { last = lu.error.message; }
         }
         var ins = await sb.from("lesson_files").insert(row);
@@ -771,6 +775,15 @@
     d.innerHTML = '<div style="max-width:820px;margin:0 auto;background:var(--surface,#fff);color:var(--text,#111);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.5)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:var(--surface,#fff);padding-bottom:8px;z-index:2"><h2 style="margin:0">' + title + '</h2><button type="button" class="btn btn-ghost sm" data-x>✕ إغلاق</button></div><div data-body></div></div>';
     document.body.appendChild(d); d.querySelector("[data-x]").onclick = function () { d.remove(); }; return d;
   }
+  window.kzViewAs = async function () {
+    var d = kzModal("kzVA", "👁 شاهد الموقع كطالب"), body = d.querySelector("[data-body]");
+    body.innerHTML = '<p class="muted">اختر مستوى لتشاهد شكل الحساب العام، أو ابحث عن طالب بعينه لترى حسابه كما يراه (يفتح في تبويب جديد، ولا يُحفظ فيه شيء).</p><div class="btns">' + LEVELS.map(function (l) { return '<a class="btn btn-primary sm" target="_blank" rel="noopener" href="dashboard.html?aslv=' + l + '">مستوى ' + l + "</a>"; }).join("") + '</div><div style="margin-top:12px"><input id="vaQ" dir="auto" placeholder="🔎 اسم الطالب أو رقمه أو مستواه" style="width:100%"></div><div id="vaL" style="margin-top:8px"></div>';
+    var all = (await sb.from("profiles").select("id,full_name,username,level,status").eq("role", "student").limit(1000)).data || [];
+    function nz(x) { return String(x || "").toLowerCase().replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); }
+    function draw() { var q = nz($("vaQ").value).trim(), ws = q ? q.split(/\s+/) : [], r = all.filter(function (p) { var h = nz((p.full_name || "") + " " + (p.username || "") + " " + (p.level || "")); return ws.every(function (w) { return h.indexOf(w) >= 0; }); }).slice(0, 30);
+      $("vaL").innerHTML = r.map(function (p) { return '<div class="row"><div><strong>' + esc(p.full_name || p.username) + '</strong> <span class="badge">' + esc(p.level || "") + '</span> <span class="muted en">' + esc(p.username || "") + '</span></div><a class="btn btn-ghost sm" target="_blank" rel="noopener" href="dashboard.html?as=' + p.id + '">👁 شاهد</a></div>'; }).join("") || '<p class="muted">لا نتائج.</p>'; }
+    $("vaQ").oninput = draw; draw();
+  };
   window.kzTestViewer = async function (id) {
     if (!CAN_TV) { KZ.toast("هذه الميزة للمدير فقط.", true); return; }
     var d = kzModal("kzTV", "👁 اختبار " + esc(id)), body = d.querySelector("[data-body]"); body.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
