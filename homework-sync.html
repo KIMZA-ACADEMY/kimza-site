@@ -53,7 +53,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin:8px 0}
       }
     }
     files.forEach(function (f) {
-      var id, kind, fm = /^([A-C][12]-L\d\d)__(homework|class)\.html$/.exec(f.name);
+      var id, kind, fm = /^([A-C][12]-L\d\d\d?)__(homework|class)\.html$/.exec(f.name);
       if (fm) { id = fm[1]; kind = fm[2]; }
       else { var rel = f.webkitRelativePath || "", m = /([A-C][12]) Lesson (\d+)[^\/]*\/(8-homework-v2|7-class-page-v2)\.html$/.exec(rel); if (!m) return; id = m[1] + "-L" + ("0" + m[2]).slice(-2); kind = m[3] === "8-homework-v2" ? "homework" : "class"; }
       if ($("skip1").checked && /^(A1|A2)-L01$/.test(id)) return;
