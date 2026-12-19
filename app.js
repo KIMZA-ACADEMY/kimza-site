@@ -1300,10 +1300,10 @@
   KZ.requireAuth = async function (role) {
     var prof = await _ra.apply(KZ, arguments);
     try { if (prof && prof.username !== "demo" && (prof.role === "teacher" || prof.role === "staff")) { var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (aal.data && aal.data.nextLevel === "aal2" && aal.data.currentLevel !== "aal2") { location.href = "login.html"; return null; } } } catch (e) {}
-    if (prof && prof.role === "student" && prof.status === "paused") { KZ.pausedScreen(prof); return null; }
+    if (prof && prof.role === "student" && prof.status === "paused" && !KZ._as) { KZ.pausedScreen(prof); return null; }
     if (prof && prof.role === "student") {
       try { if (!localStorage.getItem("kz-since")) { var sn = await sb.rpc("server_now"); if (sn.data) localStorage.setItem("kz-since", sn.data); } } catch (e) {}
-      if (prof.username !== "demo") { var ok = await KZ.deviceGuard(); if (!ok) return null; KZ.phoneCheck(); }
+      if (prof.username !== "demo" && !KZ._as) { var ok = await KZ.deviceGuard(); if (!ok) return null; KZ.phoneCheck(); }
     }
     return prof;
   };
