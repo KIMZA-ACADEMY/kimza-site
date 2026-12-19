@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxukyfzz">
-<link rel="stylesheet" href="app.css?v=mxukyfzz">
+<link rel="stylesheet" href="site.css?v=mxupa6nn">
+<link rel="stylesheet" href="app.css?v=mxupa6nn">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxukyfzz"></script>
-<script src="portal-i18n.js?v=mxukyfzz"></script>
-<script src="i18n.js?v=mxukyfzz"></script>
+<script src="app.js?v=mxupa6nn"></script>
+<script src="portal-i18n.js?v=mxupa6nn"></script>
+<script src="i18n.js?v=mxupa6nn"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -1745,7 +1745,7 @@
     var by = {}; mem.forEach(function (m) { (by[m.group_id] = by[m.group_id] || []).push(m.user_id); });
     var nextNo = {}; LEVELS.forEach(function (l) { nextNo[l] = 1 + Math.max(0, ...groups.filter(function (g) { return g.level === l; }).map(function (g) { return g.batch_no; })); });
     var h = batchMode ? '<h2>📦 الباتشات</h2><p class="muted">كل باتش يُدار كأنه مستوى مستقل بذاته: طلابه، والدروس المفتوحة له (تبدأ من الصفر)، وإعلاناته، وتصويته، والمعلم المسؤول عنه. لا يتأثر بباقي الباتشات حتى لو كانوا بالمستوى نفسه. لإعطاء معلم مساعد باتشاً معيّناً: «الإعدادات ثم المعلمون والصلاحيات ثم الصلاحيات».</p>' +
-      '<div class="tile form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label for="nbLv2">المستوى</label><select id="nbLv2" data-nosearch>' + opts(LEVELS, "A1") + '</select></div><div><button class="btn btn-primary" id="nbAdd2" type="button">➕ إنشاء باتش جديد</button></div></div>' : '<h2>مجموعات الطلاب</h2><p class="muted">أنشئ مجموعة بأي اسم (مثل «حصة السبت» أو «المتفوقون»)، ثم أضف إليها طلاباً. بعدها تفتح لهم درساً دفعة واحدة، أو ترسل لهم إعلاناً، أو تعطيهم لوناً خاصاً من «الألوان والثيمات».</p>' +
+      '<div class="tile form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label for="nbLv2">المستوى</label><select id="nbLv2" data-nosearch>' + opts(LEVELS, "A1") + '</select></div><div><label for="nbTr">المسار</label><select id="nbTr" data-nosearch><option value="normal">عادي (8 أسابيع لكل مستوى)</option><option value="intensive">⚡ مكثف (6 أسابيع)</option></select></div><div><button class="btn btn-primary" id="nbAdd2" type="button">➕ إنشاء باتش جديد</button></div></div>' : '<h2>مجموعات الطلاب</h2><p class="muted">أنشئ مجموعة بأي اسم (مثل «حصة السبت» أو «المتفوقون»)، ثم أضف إليها طلاباً. بعدها تفتح لهم درساً دفعة واحدة، أو ترسل لهم إعلاناً، أو تعطيهم لوناً خاصاً من «الألوان والثيمات».</p>' +
       (batchMode ? "" : '<form class="tile form" id="gNew" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:200px"><label for="gName">اسم المجموعة</label><input id="gName" maxlength="60" required></div><div><label for="gKind">النوع</label><select id="gKind" data-nosearch><option value="general">🌐 عامة</option><option value="special">⭐ أخص</option><option value="private">👤 فردية</option></select></div><div><button class="btn btn-primary" type="submit">إنشاء المجموعة</button></div></form>');
     if (!groups.length) h += '<p class="muted" style="margin-top:14px">' + (batchMode ? "لا باتشات بعد. أنشئ أولها من الأعلى." : "لا توجد مجموعات بعد.") + "</p>";
     var KINDS = [["general", "🌐 مجموعات عامة"], ["special", "⭐ مجموعات أخص"], ["private", "👤 مجموعات فردية"]], lastKind = null, KI = KINDS.map(function (k) { return k[0]; });
@@ -1759,14 +1759,14 @@
           '<h4 style="margin:14px 0 6px">الأعضاء</h4><div>' + (ids.length ? ids.map(function (u) { var p = nm.map[u]; return '<span class="badge" style="margin:2px">' + esc(p ? p.full_name : "؟") + ' <button type="button" data-grm="' + g.id + ":" + u + '" aria-label="إزالة" style="border:0;background:transparent;cursor:pointer;color:inherit">✕</button></span>'; }).join("") : '<span class="muted">لا أعضاء بعد.</span>') + '</div>' +
           '<div class="form" style="margin-top:10px"><div><label for="gSearch">🔎 ابحث عن طالب لإضافته (اكتب أول حرفين من الاسم أو الرقم)</label><input id="gSearch" dir="auto" autocomplete="off" placeholder="مثلاً: سا أو 7762"></div><div id="gRes" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>' +
           '<div class="form" style="margin-top:10px"><div><label for="gAdd">أو ألصق عدة أسماء مستخدمين/أرقام دفعة واحدة (أسماء المستخدمين أو الأرقام، افصل بفاصلة أو سطر)</label><textarea id="gAdd" rows="2" dir="ltr"></textarea></div><div class="btns"><button class="btn btn-primary sm" data-gadd="' + g.id + '" type="button">إضافة</button> <select id="gLv" style="width:auto">' + opts(LEVELS) + '</select> <button class="btn btn-ghost sm" data-gaddlv="' + g.id + '" type="button">إضافة كل طلاب هذا المستوى</button></div></div>' +
-          '<h4 style="margin:16px 0 6px">فتح دروس لكل المجموعة (من عدة مستويات في وقت واحد)</h4><p class="muted" style="margin:0 0 8px">اختر مستوى، علّم الدروس التي تريدها، ثم انتقل إلى مستوى آخر وعلّم منه أيضاً. بضغطة واحدة تُفتح كلها لكل أعضاء المجموعة.</p><div id="gLs"></div>' +
+          '<h4 style="margin:16px 0 6px">فتح دروس لكل المجموعة (من عدة مستويات في وقت واحد)</h4><p class="muted" style="margin:0 0 8px">اختر مستوى، علّم الدروس التي تريدها، ثم انتقل إلى مستوى آخر وعلّم منه أيضاً. بضغطة واحدة تُفتح كلها لكل أعضاء المجموعة.</p><div id="gLs"></div><h4 style="margin:16px 0 6px">فتح الاختبارات لكل المجموعة (الحاليين ومن ينضم لاحقاً)</h4><div id="gTs"></div>' +
           '<h4 style="margin:16px 0 6px">إعلان للمجموعة</h4><div class="form"><div><label for="gaT">العنوان</label><input id="gaT" maxlength="150"></div><div><label for="gaB">الرسالة</label><textarea id="gaB" rows="3"></textarea></div><div><button class="btn btn-primary sm" data-gann="' + g.id + '" type="button">إرسال الإعلان للمجموعة</button></div></div>';
       }
       h += "</div>";
     });
     view.innerHTML = h;
     if ($("gNew")) $("gNew").addEventListener("submit", async function (e) { e.preventDefault(); var r = await sb.from("student_groups").insert({ name: $("gName").value.trim(), kind: $("gKind").value }); KZ.toast(r.error ? "تعذر الإنشاء." : "تم إنشاء المجموعة.", !!r.error); grpAgain(); });
-    if ($("nbAdd2")) $("nbAdd2").addEventListener("click", async function () { var lv = $("nbLv2").value, n = nextNo[lv]; var r = await sb.from("student_groups").insert({ name: lv + " · باتش " + n, level: lv, batch_no: n }); KZ.toast(r.error ? "تعذر الإنشاء: " + r.error.message : "أُنشئ " + lv + " · باتش " + n, !!r.error); grpAgain(); });
+    if ($("nbAdd2")) $("nbAdd2").addEventListener("click", async function () { var lv = $("nbLv2").value, n = nextNo[lv], tr = $("nbTr").value; var r = await sb.from("student_groups").insert({ name: lv + " · " + (tr === "intensive" ? "⚡ مكثف " : "") + "باتش " + n, level: lv, batch_no: n, track: tr }); KZ.toast(r.error ? "تعذر الإنشاء: " + r.error.message : "أُنشئ " + lv + " · باتش " + n, !!r.error); grpAgain(); });
     view.querySelectorAll("[data-gkind]").forEach(function (s) { s.addEventListener("change", async function () { var r = await sb.from("student_groups").update({ kind: s.value }).eq("id", Number(s.getAttribute("data-gkind"))); KZ.toast(r.error ? "تعذر الحفظ." : "تم تغيير نوع المجموعة.", !!r.error); grpAgain(); }); });
     view.querySelectorAll("[data-gblk]").forEach(function (b) { b.addEventListener("click", async function () {
       var p = b.getAttribute("data-gblk").split(":"), gid = Number(p[0]), act = p[1], on = p[2] === "1", r;
@@ -1815,28 +1815,43 @@
         var perLv = {}; chosen.forEach(function (k) { perLv[byId[k].level] = (perLv[byId[k].level] || 0) + 1; });
         var open = Object.keys(cnt).filter(function (k) { return byId[k]; }).sort(function (a, b) { return byId[a].level.localeCompare(byId[b].level) || byId[a].num - byId[b].num; });
         box.innerHTML = '<div class="btns" style="margin-bottom:8px">' + LEVELS.map(function (lv) { return '<button type="button" data-glv="' + lv + '" class="btn ' + (lv === grpLv ? "btn-primary" : "btn-ghost") + ' sm">' + lv + (perLv[lv] ? " (" + perLv[lv] + ")" : "") + "</button>"; }).join(" ") + "</div>" +
-          '<div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px">' + allL.filter(function (l) { return l.level === grpLv; }).map(function (l) {
-            return '<label style="display:block;font-weight:400;padding:2px 0"><input type="checkbox" data-gl="' + esc(l.id) + '"' + (sel[l.id] ? " checked" : "") + ' style="width:auto;min-height:0"> الدرس ' + l.num + (l.title ? " — " + esc(l.title) : "") + (cnt[l.id] ? ' <span class="badge ok">مفتوح لـ ' + cnt[l.id] + "/" + idsL.length + "</span>" : "") + "</label>"; }).join("") + "</div>" +
+          '<div class="btns" style="margin-bottom:8px"><span class="muted">⚡ المسار المكثف لـ' + grpLv + ':</span> <button type="button" class="btn btn-ghost sm" data-gint="0">كله (24 درساً)</button> ' + [1,2,3,4,5,6].map(function (w) { return '<button type="button" class="btn btn-ghost sm" data-gint="' + w + '">أسبوع ' + w + '</button>'; }).join(' ') + '</div><div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px">' + allL.filter(function (l) { return l.level === grpLv; }).map(function (l) {
+            return '<label style="display:block;font-weight:400;padding:2px 0"><input type="checkbox" data-gl="' + esc(l.id) + '"' + (sel[l.id] ? " checked" : "") + ' style="width:auto;min-height:0">' + (l.num > 100 ? ' ⚡ مكثف ' + (l.num - 100) : ' الدرس ' + l.num) + (l.title ? " — " + esc(l.title) : "") + (cnt[l.id] ? ' <span class="badge ok">مفتوح لـ ' + cnt[l.id] + "/" + idsL.length + "</span>" : "") + "</label>"; }).join("") + "</div>" +
           '<div style="margin-top:8px"><strong>المحدد:</strong> ' + (chosen.length ? chosen.sort(function (a, b) { return byId[a].level.localeCompare(byId[b].level) || byId[a].num - byId[b].num; }).map(function (k) { return '<span class="badge" style="margin:2px">' + esc(byId[k].level) + " · " + byId[k].num + ' <button type="button" data-gx="' + esc(k) + '" aria-label="إزالة" style="border:0;background:transparent;cursor:pointer;color:inherit">✕</button></span>'; }).join("") : '<span class="muted">لم تحدد دروساً بعد.</span>') + "</div>" +
           '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" id="gOpen"' + (chosen.length ? "" : " disabled") + '>فتح المحدد لكل المجموعة</button> <button type="button" class="btn btn-ghost sm" id="gClose"' + (chosen.length ? "" : " disabled") + '>إغلاق المحدد عنهم</button> <button type="button" class="btn btn-ghost sm" id="gClear"' + (chosen.length ? "" : " disabled") + '>مسح التحديد</button></div>' +
           '<h5 style="margin:14px 0 4px">المفتوح حالياً لهذه المجموعة</h5>' + (open.length ? open.map(function (k) { return '<div class="row" style="padding:6px 0"><div><strong class="en">' + esc(byId[k].level) + " · " + byId[k].num + '</strong> <span class="muted en">' + esc(byId[k].title || "") + '</span> <span class="badge ok">' + cnt[k] + "/" + idsL.length + '</span></div><button type="button" class="btn danger sm" data-gcl="' + esc(k) + '">إغلاق</button></div>'; }).join("") : '<p class="muted" style="margin:0">لا توجد دروس مفتوحة للمجموعة بعد.</p>');
         box.querySelectorAll("[data-glv]").forEach(function (b) { b.addEventListener("click", function () { grpLv = b.getAttribute("data-glv"); drawLs(false); }); });
         box.querySelectorAll("[data-gl]").forEach(function (c) { c.addEventListener("change", function () { sel[c.getAttribute("data-gl")] = c.checked; drawLs(false); }); });
+        box.querySelectorAll("[data-gint]").forEach(function (b) { b.addEventListener("click", function () { var w = Number(b.getAttribute("data-gint")); allL.forEach(function (l) { if (l.level === grpLv && l.num > 100 && (!w || Math.ceil((l.num - 100) / 4) === w)) sel[l.id] = true; }); drawLs(false); }); });
         box.querySelectorAll("[data-gx]").forEach(function (b) { b.addEventListener("click", function () { delete sel[b.getAttribute("data-gx")]; drawLs(false); }); });
         if ($("gClear")) $("gClear").addEventListener("click", function () { Object.keys(sel).forEach(function (k) { delete sel[k]; }); drawLs(false); });
         async function apply(on) {
           if (!idsL.length) { KZ.toast("المجموعة بلا أعضاء.", true); return; }
           var lids = Object.keys(sel).filter(function (k) { return sel[k] && byId[k]; }); if (!lids.length) return;
           var r;
-          if (on) { var rows = []; idsL.forEach(function (u) { lids.forEach(function (l) { rows.push({ user_id: u, lesson_id: l }); }); }); for (var i = 0; i < rows.length; i += 500) { r = await sb.from("lesson_grants").upsert(rows.slice(i, i + 500), { onConflict: "user_id,lesson_id" }); if (r.error) break; } }
-          else r = await sb.from("lesson_grants").delete().in("user_id", idsL).in("lesson_id", lids);
+          if (on) { var rows = []; idsL.forEach(function (u) { lids.forEach(function (l) { rows.push({ user_id: u, lesson_id: l }); }); }); for (var i = 0; i < rows.length; i += 500) { r = await sb.from("lesson_grants").upsert(rows.slice(i, i + 500), { onConflict: "user_id,lesson_id" }); if (r.error) break; } await sb.from("group_lesson_grants").upsert(lids.map(function (l) { return { group_id: gidL, lesson_id: l }; }), { onConflict: "group_id,lesson_id" }); }
+          else { r = await sb.from("lesson_grants").delete().in("user_id", idsL).in("lesson_id", lids); await sb.from("group_lesson_grants").delete().eq("group_id", gidL).in("lesson_id", lids); }
           KZ.toast(r && r.error ? "تعذر التنفيذ." : (on ? "فُتحت " + lids.length + " دروس لـ" + idsL.length + " طالباً." : "أُغلقت عنهم."), !!(r && r.error)); drawLs(true);
         }
         if ($("gOpen")) $("gOpen").addEventListener("click", function () { apply(true); });
         if ($("gClose")) $("gClose").addEventListener("click", function () { apply(false); });
-        box.querySelectorAll("[data-gcl]").forEach(function (b) { b.addEventListener("click", async function () { var r = await sb.from("lesson_grants").delete().in("user_id", idsL).eq("lesson_id", b.getAttribute("data-gcl")); KZ.toast(r.error ? "تعذر الإغلاق." : "أُغلق عن المجموعة.", !!r.error); drawLs(true); }); });
+        box.querySelectorAll("[data-gcl]").forEach(function (b) { b.addEventListener("click", async function () { var r = await sb.from("lesson_grants").delete().in("user_id", idsL).eq("lesson_id", b.getAttribute("data-gcl")); await sb.from("group_lesson_grants").delete().eq("group_id", gidL).eq("lesson_id", b.getAttribute("data-gcl")); KZ.toast(r.error ? "تعذر الإغلاق." : "أُغلق عن المجموعة.", !!r.error); drawLs(true); }); });
       }
       drawLs(true);
+      (async function () {
+        var tb = $("gTs"); if (!tb) return;
+        var tests = (await sb.from("tests").select("id,level,kind,minutes").order("id")).data || [], tsel = {};
+        async function drawT() {
+          var gg = ((await sb.from("group_test_grants").select("test_id").eq("group_id", gidL)).data || []).map(function (x) { return x.test_id; });
+          var KN = { weekly: "أسبوعي", monthly: "نصفي", final: "نهائي", transfer: "نقل" };
+          tb.innerHTML = '<div class="btns" style="margin-bottom:8px">' + LEVELS.map(function (lv) { return '<button type="button" data-tlv="' + lv + '" class="btn ' + (lv === grpLv ? "btn-primary" : "btn-ghost") + ' sm">' + lv + "</button>"; }).join(" ") + '</div><div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px">' + tests.filter(function (t) { return t.level === grpLv; }).map(function (t) { return '<label style="display:block;font-weight:400;padding:2px 0"><input type="checkbox" data-tt="' + esc(t.id) + '"' + (tsel[t.id] ? " checked" : "") + ' style="width:auto;min-height:0"> ' + esc(t.id) + " · " + (KN[t.kind] || t.kind) + " · " + t.minutes + " د" + (/-I(W|M|FINAL)/.test(t.id) ? " ⚡" : "") + (gg.indexOf(t.id) >= 0 ? ' <span class="badge ok">مفتوح للمجموعة</span>' : "") + "</label>"; }).join("") + '</div><div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" id="gtOn">فتح المحدد للمجموعة</button> <button type="button" class="btn btn-ghost sm" id="gtOff">إغلاق المحدد عنهم</button></div>';
+          tb.querySelectorAll("[data-tlv]").forEach(function (b) { b.addEventListener("click", function () { grpLv = b.getAttribute("data-tlv"); drawT(); }); });
+          tb.querySelectorAll("[data-tt]").forEach(function (c) { c.addEventListener("change", function () { tsel[c.getAttribute("data-tt")] = c.checked; }); });
+          async function go(on) { var ids = Object.keys(tsel).filter(function (k) { return tsel[k]; }); if (!ids.length) { KZ.toast("علّم اختباراً أولاً.", true); return; } var r = await sb.rpc("teacher_group_tests", { p_group: gidL, p_tests: ids, p_on: on }); KZ.toast(r.error ? "تعذر التنفيذ." : (on ? "فُتحت لأعضاء المجموعة (ولمن ينضم لاحقاً)." : "أُغلقت عنهم."), !!r.error); drawT(); }
+          $("gtOn").addEventListener("click", function () { go(true); }); $("gtOff").addEventListener("click", function () { go(false); });
+        }
+        drawT();
+      })();
     }
     view.querySelectorAll("[data-gann]").forEach(function (b) { b.addEventListener("click", async function () {
       var t = $("gaT").value.trim(); if (!t) { KZ.toast("اكتب عنواناً.", true); return; }
