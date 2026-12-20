@@ -2775,7 +2775,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     if (host && host.parentNode) host.parentNode.insertBefore(box, host);
   }
   function render(level) {
-    var list = all.filter(function (x) { return x.level === level && (isT || openFor(x)); }).sort(function (a, b) { return a.num - b.num; });
+    var list = all.filter(function (x) { return x.level === level && (isT || (openFor(x) && ((x.num > 100) === !!(cur && cur.num > 100)))); }).sort(function (a, b) { return a.num - b.num; });
     var idx = list.findIndex(function (x) { return x.id === currentId; });
     var prev = idx > 0 ? list[idx - 1] : null, next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
     var go = function (x) { return "lesson.html?id=" + encodeURIComponent(x.id); };
