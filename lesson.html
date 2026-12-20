@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxukyfzz">
-<link rel="stylesheet" href="app.css?v=mxukyfzz">
+<link rel="stylesheet" href="site.css?v=mxvnflcw">
+<link rel="stylesheet" href="app.css?v=mxvnflcw">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxukyfzz"></script>
-<script src="portal-i18n.js?v=mxukyfzz"></script>
+<script src="app.js?v=mxvnflcw"></script>
+<script src="portal-i18n.js?v=mxvnflcw"></script>
 
 <script>
 (async function () {
@@ -202,7 +202,7 @@
       function cvMark(tx) { var o = esc(tx); (cv.hl || []).forEach(function (p) { o = o.replace(new RegExp("(" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), '<mark class="cv-id">$1</mark>'); }); (cv.words || []).forEach(function (p) { o = o.replace(new RegExp("\\b(" + p + ")\\b", "ig"), '<b class="cv-w">$1</b>'); }); return o; }
       var IBC = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/lesson-images/" + id + "-conv-1.";
       var who = {}; (cv.chars || []).forEach(function (n, i) { who[n] = i; });
-      pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.08rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:.92rem;color:var(--muted)}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
+      pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.45rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:1.2rem;color:var(--muted)}.cv-t{cursor:pointer}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
         '<div class="tile"><h3 style="margin:0 0 4px">💬 المحادثة</h3><p class="muted" style="margin:0 0 8px">حوار قصير بقاعدة اليوم وكلمات اليوم. اقرأه بصوت عالٍ مع زميلك، ثم غيّرا الأدوار. الترجمة تظهر بزر «أظهر الترجمة» لثوانٍ ثم تختفي، فتعوّد عينك على الإنجليزية. المظلّل بالأصفر تعبير اصطلاحي.</p>' +
         '<div style="text-align:center"><img id="cvImg" alt="" style="max-width:100%;max-height:300px;border-radius:14px;display:none"></div>' +
         '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <button class="btn btn-ghost sm" id="cvTr" type="button">👁 أظهر الترجمة</button>' + (IS_T ? ' <label class="muted" style="display:inline-flex;gap:6px;align-items:center">⏱ تختفي بعد <input id="cvSecs" type="number" min="3" max="120" style="width:64px;min-height:0;padding:4px"> ثانية</label>' : "") + ' ' +
@@ -215,7 +215,7 @@
       var cvTmr = null;
       function cvShowAr(els) { els.forEach(function (x) { x.style.display = ""; }); clearTimeout(cvTmr); cvTmr = setTimeout(function () { pane.querySelectorAll(".cv-trl").forEach(function (x) { x.style.display = "none"; }); }, cvSecs * 1000); }
       document.getElementById("cvTr").addEventListener("click", function () { cvShowAr(Array.prototype.slice.call(pane.querySelectorAll(".cv-trl"))); });
-      pane.querySelectorAll(".cv-en").forEach(function (x) { x.addEventListener("dblclick", function () { var t = x.parentNode.querySelector(".cv-trl"); if (t) cvShowAr([t]); }); });
+      pane.querySelectorAll(".cv-en").forEach(function (x) { x.parentNode.addEventListener("click", function (ev) { if (ev.target.closest(".cv-play") || String(window.getSelection&&window.getSelection()).trim()) return; var t = x.parentNode.querySelector(".cv-trl"); if (t) cvShowAr([t]); }); });
       pane.querySelectorAll("[data-role]").forEach(function (b) { b.addEventListener("click", function () { var me = b.getAttribute("data-role"); document.getElementById("cvBox").classList.add("cv-hide"); pane.querySelectorAll(".cv-en").forEach(function (x) { x.classList.toggle("me", x.getAttribute("data-w") === me); x.onclick = function () { x.classList.remove("me"); }; }); }); });
       document.getElementById("cvClr").addEventListener("click", function () { pane.querySelectorAll(".cv-en.me").forEach(function (x) { x.classList.remove("me"); }); });
       pane.querySelectorAll(".cv-play").forEach(function (b) { b.addEventListener("click", function () { var l = cv.lines[+b.getAttribute("data-i")]; if (KZ.speak) KZ.speak(l.en); }); });
@@ -251,14 +251,29 @@
       var h = "";
       if (L.open_story || PV) {
         h += '<div id="simgs" class="simgs"></div>';
-        var sl = String(content.story || "").split("\n"), sh = "";
+        var sl = String(content.story || "").split("\n"), sh = "", stRows = [];
         sl.forEach(function (ln) {
-          if (!ln.trim()) { sh += '<div style="height:10px"></div>'; return; }
-          if (/[؀-ۿ]/.test(ln)) sh += '<div dir="rtl" style="color:#8a6d00;font-family:Tajawal,sans-serif;line-height:1.9;font-size:1.05rem;margin:0 0 4px">' + esc(ln) + "</div>";
-          else sh += '<div dir="ltr" style="line-height:1.9;font-size:1.1rem;font-weight:600">' + esc(ln) + "</div>";
+          if (!ln.trim()) return;
+          if (/[؀-ۿ]/.test(ln)) { if (stRows.length && !stRows[stRows.length - 1].ar) stRows[stRows.length - 1].ar = ln; else stRows.push({ en: "", ar: ln }); }
+          else stRows.push({ en: ln, ar: "" });
         });
+        stRows.forEach(function (r, i) {
+          sh += '<div class="st-row" data-i="' + i + '"><div class="st-en" dir="ltr">' + esc(r.en) + '</div>' + (r.ar ? '<button type="button" class="st-tr" aria-label="ترجمة">🌐</button><div class="st-ar" dir="rtl" style="display:none">' + esc(r.ar) + "</div>" : "") + "</div>";
+        });
+        h += '<style>.st-row{position:relative;padding:10px 44px 10px 8px;border-radius:12px;cursor:pointer}.st-row:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.st-en{font-size:1.5rem;line-height:1.8;font-weight:600}.st-ar{font-family:Tajawal,sans-serif;font-size:1.25rem;line-height:1.9;color:#8a6d00;margin-top:4px}.st-tr{position:absolute;inset-inline-end:6px;top:8px;background:none;border:0;cursor:pointer;font-size:1.2rem;opacity:.6}@media(max-width:600px){.st-en{font-size:1.3rem}}</style>';
+        h += '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="stReadAll" type="button">📖 اقرأ القصة كاملة</button> <button class="btn btn-ghost sm" id="stTrAll" type="button">👁 أظهر الترجمة</button> <span class="muted">اضغط على أي سطر لترى ترجمته، وتختفي بعد ثوانٍ. للاستماع إلى الملف الصوتي انظر أسفل القصة.</span></div>';
         if (IS_T) h += '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="stEdit" type="button">✎ تعديل نص القصة</button></p>';
         h += '<div class="tile story kz-copyok" id="stText">' + sh + "</div>";
+        setTimeout(function () {
+          var box = document.getElementById("stText"); if (!box) return; var tm = {}, secs = 10;
+          function hide(row) { var a = row.querySelector(".st-ar"); if (a) a.style.display = "none"; }
+          function showAr(row) { var a = row.querySelector(".st-ar"); if (!a) return; a.style.display = ""; var i = row.getAttribute("data-i"); clearTimeout(tm[i]); tm[i] = setTimeout(function () { hide(row); }, secs * 1000); }
+          box.querySelectorAll(".st-row").forEach(function (row) { row.addEventListener("click", function (e) { if (String(window.getSelection && window.getSelection()).trim()) return; var a = row.querySelector(".st-ar"); if (!a) return; if (e.target.closest(".st-tr") || e.target === row || e.target.classList.contains("st-en")) { if (a.style.display === "none") showAr(row); else hide(row); } }); });
+          var ra = document.getElementById("stReadAll"), stop = false;
+          if (ra) ra.addEventListener("click", function () { if (ra.getAttribute("data-on")) { stop = true; ra.removeAttribute("data-on"); ra.textContent = "📖 اقرأ القصة كاملة"; try { speechSynthesis.cancel(); } catch (e) {} return; } stop = false; ra.setAttribute("data-on", "1"); ra.textContent = "⏹ إيقاف"; var k = 0; (function nx() { if (stop || k >= stRows.length) { ra.removeAttribute("data-on"); ra.textContent = "📖 اقرأ القصة كاملة"; return; } var r = stRows[k++]; if (!r.en) return nx(); if (KZ.speak) KZ.speak(r.en, nx); else nx(); })(); });
+          var ta = document.getElementById("stTrAll"); if (ta) ta.addEventListener("click", function () { box.querySelectorAll(".st-row").forEach(showAr); });
+          var prev = mediaStop; mediaStop = function () { stop = true; try { speechSynthesis.cancel(); } catch (e) {} if (prev) prev(); };
+        }, 0);
       }
       h += '<div id="saudio"></div>';
       if (!PV && (L.open_story || L.open_audio)) h += '<div id="srep" class="tile" style="margin-top:16px"></div>';
