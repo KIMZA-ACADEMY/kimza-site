@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>رفع نص الدرس (7 صفحات) · KIMZA</title>
+<style>
+body{font-family:Tajawal,Segoe UI,Arial,sans-serif;background:#F8F4E9;color:#0B1F44;margin:0;padding:24px}
+.box{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e3dcc6;border-radius:14px;padding:24px}
+h1{margin:0 0 8px;font-size:1.4rem}p{line-height:1.9}
+.btn{display:inline-block;background:#0B1F44;color:#F8F4E9;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+.bar{height:14px;background:#eee;border-radius:8px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;width:0;background:#D4AF37}
+#log{font-size:.95rem;background:#faf7ec;border-radius:8px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap}
+</style></head><body><div class="box">
+<h1>رفع «نص الدرس (7 صفحات)» لكل الدروس</h1>
+<p id="who">جارٍ التحقق من تسجيل دخولك...</p>
+<p>اختر ملف zip (أو عدة ملفات zip). أسماء الملفات داخلها: <b>A1-L05__text.pdf</b>. يحذف الملف القديم بنفس العنوان للدرس ثم يرفع الجديد ويظهر للطلاب.</p>
+<label class="btn">اختيار الملفات وبدء الرفع<input type="file" id="f" multiple accept=".zip,.pdf" style="display:none"></label>
+<div class="bar"><i id="bar"></i></div><p id="st"></p><div id="log"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="supabase-lib.js"></script><script src="config.js"></script>
+<script>
+(function () {
+  var C = window.KIMZA_SUPABASE, sb = supabase.createClient(C.url, C.publishableKey), $ = function (i) { return document.getElementById(i); }, ok = false, TITLE = "📄 نص الدرس (7 صفحات)";
+  function log(t) { $("log").textContent += t + "\n"; $("log").scrollTop = 1e9; }
+  (async function () { var s = await sb.auth.getSession(); if (!s.data.session) { $("who").textContent = "سجّل دخولك كمعلم أولاً."; return; }
+    var p = await sb.from("profiles").select("role,full_name").eq("id", s.data.session.user.id).maybeSingle();
+    if (!p.data || p.data.role !== "teacher") { $("who").textContent = "للمعلم فقط."; return; } ok = true; $("who").textContent = "مسجّل الدخول كمعلم: " + p.data.full_name; })();
+  $("f").addEventListener("change", async function (e) {
+    if (!ok) return; var jobs = [], fl = Array.prototype.slice.call(e.target.files);
+    for (var z = 0; z < fl.length; z++) {
+      if (/\.zip$/i.test(fl[z].name)) { var zz = await JSZip.loadAsync(fl[z]); var ns = Object.keys(zz.files); for (var k = 0; k < ns.length; k++) { if (zz.files[ns[k]].dir) continue; jobs.push({ name: ns[k].split("/").pop(), get: (function (en) { return function () { return en.async("blob"); }; })(zz.files[ns[k]]) }); } }
+      else jobs.push({ name: fl[z].name, get: (function (ff) { return function () { return Promise.resolve(ff); }; })(fl[z]) });
+    }
+    var tok = (await sb.auth.getSession()).data.session.access_token, done = 0, bad = 0;
+    for (var i = 0; i < jobs.length; i++) {
+      var m = /^([A-C][12]-L\d\d\d?)__text\.pdf$/.exec(jobs[i].name); if (!m) { log("تخطّي: " + jobs[i].name); continue; }
+      var id = m[1], blob = await jobs[i].get(), path = id + "/text7-" + Date.now().toString(36) + i + ".pdf";
+      var r = await fetch(C.url + "/storage/v1/object/lesson-files/" + path, { method: "POST", headers: { Authorization: "Bearer " + tok, apikey: C.publishableKey, "Content-Type": "application/pdf", "x-upsert": "true" }, body: blob });
+      if (!r.ok) { bad++; log("فشل رفع " + id + ": " + (await r.text()).slice(0, 120)); continue; }
+      var old = await sb.from("lesson_files").select("id,path").eq("lesson_id", id).eq("title", TITLE);
+      (old.data || []).forEach(function (o) { fetch(C.url + "/storage/v1/object/lesson-files/" + o.path, { method: "DELETE", headers: { Authorization: "Bearer " + tok, apikey: C.publishableKey } }); });
+      if ((old.data || []).length) await sb.from("lesson_files").delete().eq("lesson_id", id).eq("title", TITLE);
+      var ins = await sb.from("lesson_files").insert({ lesson_id: id, title: TITLE, path: path, mime: "application/pdf", size: blob.size, is_open: true, downloadable: true, sort: -1 });
+      if (ins.error) { bad++; log("فشل الإدراج " + id + ": " + ins.error.message); } else done++;
+      $("bar").style.width = Math.round((i + 1) / jobs.length * 100) + "%"; $("st").textContent = done + " تم، " + bad + " فشل، من " + jobs.length;
+    }
+    log("انتهى: " + done + " ملف، فشل " + bad);
+  });
+})();
+</script></body></html>

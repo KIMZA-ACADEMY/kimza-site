@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxvnflcw">
-<link rel="stylesheet" href="app.css?v=mxvnflcw">
+<link rel="stylesheet" href="site.css?v=mxwgex4r">
+<link rel="stylesheet" href="app.css?v=mxwgex4r">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxvnflcw"></script>
-<script src="portal-i18n.js?v=mxvnflcw"></script>
+<script src="app.js?v=mxwgex4r"></script>
+<script src="portal-i18n.js?v=mxwgex4r"></script>
 
 <script>
 (async function () {
@@ -202,10 +202,10 @@
       function cvMark(tx) { var o = esc(tx); (cv.hl || []).forEach(function (p) { o = o.replace(new RegExp("(" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), '<mark class="cv-id">$1</mark>'); }); (cv.words || []).forEach(function (p) { o = o.replace(new RegExp("\\b(" + p + ")\\b", "ig"), '<b class="cv-w">$1</b>'); }); return o; }
       var IBC = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/lesson-images/" + id + "-conv-1.";
       var who = {}; (cv.chars || []).forEach(function (n, i) { who[n] = i; });
-      pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.45rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:1.2rem;color:var(--muted)}.cv-t{cursor:pointer}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
+      pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.45rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:1.2rem;color:var(--muted)}.cv-t{cursor:pointer}.cv-b.on .cv-t{outline:3px solid var(--gold)}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
         '<div class="tile"><h3 style="margin:0 0 4px">💬 المحادثة</h3><p class="muted" style="margin:0 0 8px">حوار قصير بقاعدة اليوم وكلمات اليوم. اقرأه بصوت عالٍ مع زميلك، ثم غيّرا الأدوار. الترجمة تظهر بزر «أظهر الترجمة» لثوانٍ ثم تختفي، فتعوّد عينك على الإنجليزية. المظلّل بالأصفر تعبير اصطلاحي.</p>' +
         '<div style="text-align:center"><img id="cvImg" alt="" style="max-width:100%;max-height:300px;border-radius:14px;display:none"></div>' +
-        '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <button class="btn btn-ghost sm" id="cvTr" type="button">👁 أظهر الترجمة</button>' + (IS_T ? ' <label class="muted" style="display:inline-flex;gap:6px;align-items:center">⏱ تختفي بعد <input id="cvSecs" type="number" min="3" max="120" style="width:64px;min-height:0;padding:4px"> ثانية</label>' : "") + ' ' +
+        '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <label class="muted" style="display:inline-flex;gap:6px;align-items:center">السرعة <select id="cvSpd" data-nosearch style="min-height:0;padding:4px"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label> <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cvLoop"> 🔁 كرّر الحوار</label> <button class="btn btn-ghost sm" id="cvTr" type="button">👁 أظهر الترجمة</button>' + (IS_T ? ' <label class="muted" style="display:inline-flex;gap:6px;align-items:center">⏱ تختفي بعد <input id="cvSecs" type="number" min="3" max="120" style="width:64px;min-height:0;padding:4px"> ثانية</label>' : "") + ' ' +
         (cv.chars || []).map(function (n) { return '<button class="btn btn-ghost sm" data-role="' + esc(n) + '" type="button">أنا ' + esc(n) + "</button>"; }).join(" ") + ' <button class="btn btn-ghost sm" id="cvClr" type="button">إظهار الكل</button>' + (IS_T ? ' <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">🖼 صورة المحادثة<input type="file" id="cvUp" accept="image/*" hidden></label>' : "") + "</div>" +
         '<div id="cvBox">' + (cv.lines || []).map(function (l, i) { var right = who[l.w] === 1; return '<div class="cv-b' + (right ? " r" : "") + '" data-w="' + esc(l.w) + '"><div class="cv-av" aria-hidden="true">' + esc(l.w.slice(0, 1)) + '</div><div class="cv-t"><div class="cv-nm">' + esc(l.w) + '<button class="cv-play" type="button" data-i="' + i + '" aria-label="استمع">🔊</button></div><div class="cv-en en" dir="ltr" data-w="' + esc(l.w) + '">' + cvMark(l.en) + '</div><div class="cv-ar cv-trl" style="display:none">' + esc(l.ar || "") + "</div></div></div>"; }).join("") + "</div></div>";
       (function () { var exts = ["jpg", "png", "webp"], q = 0, im = document.getElementById("cvImg"); function tryNext() { if (q >= exts.length) { im.style.display = "none"; return; } im.onerror = function () { q++; tryNext(); }; im.onload = function () { im.style.display = "inline-block"; }; im.src = IBC + exts[q] + "?v=" + Date.now() % 100000; } tryNext(); })();
@@ -231,7 +231,8 @@
         scan();
       })();
       var cvStop = false; mediaStop = function () { cvStop = true; try { speechSynthesis.cancel(); } catch (e) {} };
-      document.getElementById("cvAll").addEventListener("click", function () { cvStop = false; var i = 0; (function nx() { if (cvStop || i >= cv.lines.length) if (IS_T) (function () {
+      var cvBtn = document.getElementById("cvAll"), cvPlaying = false; function cvEnd() { cvPlaying = false; cvBtn.textContent = "▶ استمع للحوار كاملاً"; pane.querySelectorAll(".cv-b.on").forEach(function (x) { x.classList.remove("on"); }); }
+      cvBtn.addEventListener("click", function () { if (cvPlaying) { cvStop = true; try { speechSynthesis.cancel(); } catch (e) {} cvEnd(); return; } cvStop = false; cvPlaying = true; cvBtn.textContent = "⏹ إيقاف"; var i = 0; (function nx() { if (cvStop || i >= cv.lines.length) { if (!cvStop && document.getElementById("cvLoop") && document.getElementById("cvLoop").checked) { i = 0; } else { cvEnd(); if (IS_T && !cvStop) (function () {
         var box = document.createElement("div"); box.className = "tile"; box.style.marginTop = "12px";
         box.innerHTML = '<h3 style="margin:0 0 6px">🎲 ثنائيات الحصة (للمعلم)</h3><p class="muted" style="margin:0 0 8px">يختار طلاب هذا المستوى عشوائياً في ثنائيات. أحدهما يسأل والآخر يجيب ثم يتبادلان الأدوار. والفرد الزائد ينضم لآخر ثنائي.</p><div class="btns"><button class="btn btn-primary sm" id="prMk" type="button">🎲 كوّن ثنائيات عشوائية</button> <button class="btn btn-ghost sm" id="prNx" type="button">▶ الثنائي التالي</button></div><div id="prOut" style="margin-top:10px"></div>';
         pane.appendChild(box); var pairs = [], cur = 0;
@@ -244,7 +245,8 @@
         });
         document.getElementById("prNx").addEventListener("click", function () { if (pairs.length) { cur = (cur + 1) % pairs.length; draw(); } });
       })();
-      return; var l = cv.lines[i++]; if (KZ.speak) KZ.speak(l.en, nx); else nx(); })(); });
+      } if (cvStop || i >= cv.lines.length) return; }
+      var l = cv.lines[i], bl = pane.querySelectorAll(".cv-b")[i]; i++; pane.querySelectorAll(".cv-b.on").forEach(function (x) { x.classList.remove("on"); }); if (bl) { bl.classList.add("on"); try { bl.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} } if (KZ.speak) KZ.speak(l.en, nx, parseFloat(document.getElementById("cvSpd").value) * 0.92); else nx(); })(); });
       return;
     }
     if (t === "story") {
@@ -260,7 +262,7 @@
         stRows.forEach(function (r, i) {
           sh += '<div class="st-row" data-i="' + i + '"><div class="st-en" dir="ltr">' + esc(r.en) + '</div>' + (r.ar ? '<button type="button" class="st-tr" aria-label="ترجمة">🌐</button><div class="st-ar" dir="rtl" style="display:none">' + esc(r.ar) + "</div>" : "") + "</div>";
         });
-        h += '<style>.st-row{position:relative;padding:10px 44px 10px 8px;border-radius:12px;cursor:pointer}.st-row:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.st-en{font-size:1.5rem;line-height:1.8;font-weight:600}.st-ar{font-family:Tajawal,sans-serif;font-size:1.25rem;line-height:1.9;color:#8a6d00;margin-top:4px}.st-tr{position:absolute;inset-inline-end:6px;top:8px;background:none;border:0;cursor:pointer;font-size:1.2rem;opacity:.6}@media(max-width:600px){.st-en{font-size:1.3rem}}</style>';
+        h += '<style>.st-row{position:relative;padding:10px 8px 10px 44px;border-radius:12px;cursor:pointer}.st-row:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.st-en{font-size:1.5rem;line-height:1.8;font-weight:600}.st-ar{font-family:Tajawal,sans-serif;font-size:1.25rem;line-height:1.9;color:#8a6d00;margin-top:4px}.st-tr{position:absolute;left:6px;right:auto;top:8px;background:none;border:0;cursor:pointer;font-size:1.2rem;opacity:.6}@media(max-width:600px){.st-en{font-size:1.3rem}}</style>';
         h += '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="stReadAll" type="button">📖 اقرأ القصة كاملة</button> <button class="btn btn-ghost sm" id="stTrAll" type="button">👁 أظهر الترجمة</button> <span class="muted">اضغط على أي سطر لترى ترجمته، وتختفي بعد ثوانٍ. للاستماع إلى الملف الصوتي انظر أسفل القصة.</span></div>';
         if (IS_T) h += '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="stEdit" type="button">✎ تعديل نص القصة</button></p>';
         h += '<div class="tile story kz-copyok" id="stText">' + sh + "</div>";

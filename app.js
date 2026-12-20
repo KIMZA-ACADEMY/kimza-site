@@ -2806,13 +2806,13 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     function score(v) { return (/natural|neural|online/i.test(v.name) ? 50 : 0) + (/google/i.test(v.name) ? 30 : 0) + (/aria|jenny|guy|sonia|libby|ryan|michelle|steffan|davis|jane|nancy|brian|emma|samantha|serena|daniel/i.test(v.name) ? 20 : 0) + (/en-GB|en-US/i.test(v.lang) ? 5 : 0) - ((/david|zira|mark|hazel|george|james|catherine|susan/i.test(v.name) && !/online|natural/i.test(v.name)) ? 15 : 0); }
     return vs.slice().sort(function (a, b) { return score(b) - score(a); })[0];
   };
-  KZ.speak = function (text, done) {
+  KZ.speak = function (text, done, rate) {
     if (!("speechSynthesis" in window) || !text) { if (done) done(); return; }
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(text)), v = KZ.pickVoice();
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-      u.rate = parseFloat(get("kz_rate", "0.92")) || 0.92; u.pitch = 1;
+      u.rate = rate || parseFloat(get("kz_rate", "0.92")) || 0.92; u.pitch = 1;
       if (done) u.onend = done;
       speechSynthesis.speak(u);
     } catch (e) { if (done) done(); }
