@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxuk4041">
-<link rel="stylesheet" href="app.css?v=mxuk4041">
+<link rel="stylesheet" href="site.css?v=mxwe706k">
+<link rel="stylesheet" href="app.css?v=mxwe706k">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxuk4041"></script>
-<script src="portal-i18n.js?v=mxuk4041"></script>
+<script src="app.js?v=mxwe706k"></script>
+<script src="portal-i18n.js?v=mxwe706k"></script>
 
 <script>
 (async function () {
@@ -63,11 +63,14 @@
   var NL = 10; try { var cfgD = (await sb.from("student_card_cfg").select("new_per_day").maybeSingle()).data; if (cfgD && cfgD.new_per_day != null) NL = cfgD.new_per_day; } catch (e) {}
   var newAvail = Math.min(unseen, Math.max(0, NL - newToday));
   var learnedCards = prog.filter(function (p) { return cardIds[p.card_id] && p.state === "review"; }).length;
-  var allLessons = (res[0].data || []).map(function (l) { return KZ.applyGrant(l, GR); }), tests = res[1].data || [], attempts = res[2].data || [], hw = res[3].data || [];
+  var allLessons = (res[0].data || []).map(function (l) { return KZ.applyGrant(l, GR); }), myTrack = "normal", tests = res[1].data || [], attempts = res[2].data || [], hw = res[3].data || [];
   var news = res[4].data || [], info = res[5].data, att = res[6].data || [];
   var hwMap = {}; hw.forEach(function (h) { hwMap[h.lesson_id] = h; });
   var atMap = {}; attempts.forEach(function (a) { atMap[a.test_id] = a; });
   // The student only sees lessons the teacher has opened (any part)
+  // tracks: an intensive-batch student sees only the intensive weeks (plus any lesson given to him by name); a normal student sees only the normal weeks
+  try { var gm_ = (await sb.from("group_members").select("group_id").eq("user_id", KZ.user.id)).data || []; if (gm_.length) { var sg_ = (await sb.from("student_groups").select("id,track").in("id", gm_.map(function (g) { return g.group_id; }))).data || []; if (sg_.some(function (g) { return g.track === "intensive"; })) myTrack = "intensive"; } } catch (e) {}
+  if (prof.role === "student") allLessons = allLessons.filter(function (l) { return myTrack === "intensive" ? (l.num > 100 || GR[l.id]) : l.num <= 100; });
   var lessons = allLessons.filter(function (l) { return l.is_open; });
   // ...and only tests that are open now or that he already started
   try { var tg = (await sb.from("test_grants").select("test_id")).data || []; tg.forEach(function (g) { tests.forEach(function (t) { if (t.id === g.test_id) t.is_open = true; }); }); } catch (e) {}
