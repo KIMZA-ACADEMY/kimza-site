@@ -1243,6 +1243,7 @@
       ".advice{background:" + sf2 + "!important;color:" + tx + "!important;border-color:" + ac + "!important}.wrong{background:rgba(185,28,28,.22)!important;color:" + tx + "!important}" +
       ".chip.good,.opts label.good{background:rgba(21,128,61,.25)!important;border-color:#16a34a!important}.chip.bad{background:rgba(185,28,28,.25)!important;border-color:#dc2626!important}" +
       "#sboard #sbBtns{background:" + sf + "!important;border-color:" + ac + "!important}#sboard #sbBtns button,#sboard #sbBtns label{color:" + tx + "!important;border-color:" + ac + "!important}#sboard #sbTog,#kzSetBtn{background:" + btn + "!important;border-color:" + ac + "!important;color:" + btnTx + "!important}" +
+      ".gc-row{background:" + sf2 + "!important;border-color:" + ln + "!important}.gc-t{color:" + tx + "!important}.gc-ins{background:" + sf2 + "!important;border-color:" + ac + "!important;color:" + tx + "!important}.gc-l{box-shadow:0 0 0 1px " + ac + "}" +
       "#kitBtn,#kitPanel,#themeBtn{display:none!important}" +
       "main{max-width:880px!important;margin-top:8px!important}";
   };
