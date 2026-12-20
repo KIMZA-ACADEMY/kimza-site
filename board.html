@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مجلس الإدارة · KIMZA Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
+<script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
+<link rel="stylesheet" href="site.css?v=mxw2wlif">
+<link rel="stylesheet" href="app.css?v=mxw2wlif">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1F44">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>(function(){var shown=false;function show(){if(shown||window.KZ)return;shown=true;var d=document.createElement("div");d.id="kzGuard";d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0B1F44;color:#fff;padding:12px 16px;text-align:center;font:15px/1.6 Tahoma,Arial,sans-serif";d.innerHTML='الصفحة لا تكتمل التحميل؟ قد يكون الاتصال ضعيفاً أو متصفحك قديماً. <a href="check.html" style="color:#D4AF37;font-weight:bold">اضغط هنا لاختبار الاتصال</a>';(document.body||document.documentElement).appendChild(d)}function hide(){var e=document.getElementById("kzGuard");if(e&&e.parentNode)e.parentNode.removeChild(e)}addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT")setTimeout(show,300)},true);setTimeout(function(){show();var i=setInterval(function(){if(window.KZ){hide();clearInterval(i)}},1000)},9000)})()</script>
+
+</head>
+<body class="app">
+<header class="app-nav" id="appHeader"></header>
+<main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
+<script src="supabase-lib.js"></script>
+<script src="config.js"></script>
+<script src="app.js?v=mxw2wlif"></script>
+<script src="portal-i18n.js?v=mxw2wlif"></script>
+
+<script>
+(async function () {
+  var prof = await KZ.requireAuth("any");
+  if (!prof) return;
+  KZ.shell("board");
+  var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app");
+  var IS_T = prof.role === "teacher", uid = KZ.user.id;
+  var PUB = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/site-images/";
+  var KINDS = [["chair", "رئيس مجلس الإدارة"], ["curriculum", "مدير المناهج"], ["programmer", "مدير التقنية والبرمجة"], ["finance", "المدير المالي"], ["marketing", "مدير التسويق والإعلام"], ["sales", "مدير المبيعات وخدمة العملاء"], ["teacher", "معلّم"], ["other", "أخرى"]];
+  var MEMBERS = [], MY = [], tab = "members";
+  function when(d) { return d ? new Date(d).toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" }) : ""; }
+  function avatar(m, size) {
+    size = size || 84;
+    if (m.photo) return '<img src="' + esc(m.photo) + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:var(--surface)">';
+    return '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:' + Math.round(size / 2.4) + 'px;font-weight:800;background:var(--navy,#0B1F44);color:var(--gold)">' + esc((m.name || "?").replace(/^أ\.\s*/, "").charAt(0)) + "</div>";
+  }
+  function modal(html, wide) {
+    var o = document.createElement("div");
+    o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px";
+    o.innerHTML = '<div style="background:var(--surface);color:var(--text);border-radius:16px;max-width:' + (wide ? 720 : 520) + 'px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4)">' + html + "</div>";
+    o.addEventListener("click", function (e) { if (e.target === o) o.remove(); });
+    document.body.appendChild(o);
+    o.close = function () { o.remove(); };
+    return o;
+  }
+  async function loadMembers() {
+    MEMBERS = (await sb.from("board_members").select("*").order("sort").order("id")).data || [];
+    try { MY = (await sb.rpc("board_my_member")).data || []; } catch (e) { MY = []; }
+  }
+  function canWrite(m) { return IS_T ? true : (m.visible && m.student_contact); }
+
+  // ---------- chat ----------
+  async function openChat(m, studentId, studentName) {
+    // student: own thread with the member; owner: internal thread (student_id null) or a given student thread
+    var sid = IS_T || MY.indexOf(m.id) >= 0 ? (studentId === undefined ? null : studentId) : uid;
+    var asMember = MY.indexOf(m.id) >= 0 || (IS_T && studentId !== undefined && studentId !== null);
+    var box = modal("", true), inner = box.firstChild;
+    async function draw() {
+      var q = sb.from("board_messages").select("*").eq("member_id", m.id).order("created_at").limit(300);
+      q = sid ? q.eq("student_id", sid) : q.is("student_id", null);
+      var rows = (await q).data || [];
+      var h = '<div style="display:flex;gap:12px;align-items:center">' + avatar(m, 54) + '<div><h2 style="margin:0">' + esc(m.name) + '</h2><div class="muted">' + esc(m.title) + (studentName ? " · مع: " + esc(studentName) : "") + '</div></div><button class="btn" id="bcX" style="margin-inline-start:auto">إغلاق</button></div>';
+      h += '<div id="bcBox" style="display:flex;flex-direction:column;gap:8px;margin:14px 0;max-height:46vh;overflow:auto">';
+      if (!rows.length) h += '<p class="muted">لا توجد رسائل بعد.</p>';
+      rows.forEach(function (r) {
+        var mine = asMember ? r.from_member : !r.from_member;
+        h += '<div style="align-self:' + (mine ? "flex-end" : "flex-start") + ';max-width:85%;background:' + (r.kind === "complaint" ? "#fde8e8" : mine ? "var(--gold-soft,#f3e7bd)" : "var(--bg)") + ';color:' + (r.kind === "complaint" ? "#7a1f1f" : "inherit") + ';border:1px solid var(--line);border-radius:14px;padding:8px 12px"><small class="muted">' + (r.kind === "complaint" ? "⚠️ شكوى · " : "") + when(r.created_at) + '</small><div style="white-space:pre-wrap">' + esc(r.body) + "</div></div>";
+      });
+      h += '</div>';
+      if (canWrite(m) || asMember) h += '<textarea id="bcT" rows="3" maxlength="1500" style="width:100%" placeholder="اكتب رسالتك…"></textarea><div class="btns" style="margin-top:8px"><button class="btn primary" id="bcS">إرسال</button>' + (IS_T && !asMember ? '<button class="btn" id="bcC" title="تُسجَّل كشكوى مميّزة لهذا العضو">⚠️ رفع شكوى</button>' : "") + "</div>";
+      inner.innerHTML = h;
+      var bx = inner.querySelector("#bcBox"); bx.scrollTop = bx.scrollHeight;
+      inner.querySelector("#bcX").onclick = function () { box.close(); };
+      async function send(kind) {
+        var t = inner.querySelector("#bcT").value.trim(); if (!t) return;
+        var row = { member_id: m.id, student_id: sid, from_member: asMember, kind: kind, body: t };
+        var r = await sb.from("board_messages").insert(row);
+        if (r.error) { KZ.toast("تعذر الإرسال.", true); return; }
+        KZ.toast(kind === "complaint" ? "رُفعت الشكوى ✔" : "أُرسلت رسالتك ✔"); draw();
+      }
+      var s = inner.querySelector("#bcS"); if (s) s.onclick = function () { send("chat"); };
+      var c = inner.querySelector("#bcC"); if (c) c.onclick = function () { send("complaint"); };
+      // mark as read
+      try { var u = sb.from("board_messages").update({ read: true }).eq("member_id", m.id).eq("from_member", !asMember); u = sid ? u.eq("student_id", sid) : u.is("student_id", null); await u; } catch (e) {}
+    }
+    draw();
+  }
+
+  // ---------- meetings ----------
+  function meetingForm(preMember) {
+    var rnd = Math.random().toString(36).slice(2, 8);
+    var o = modal('<h2 style="margin-top:0">📅 اجتماع جديد</h2><div class="form">' +
+      '<div><label>موضوع الاجتماع</label><input id="mT" maxlength="120"></div>' +
+      '<div><label>التفاصيل / جدول الأعمال</label><textarea id="mTopic" rows="3" maxlength="800"></textarea></div>' +
+      '<div><label>الموعد</label><input id="mAt" type="datetime-local"></div>' +
+      '<div><label>رابط الاجتماع (اتركه كما هو أو ضع رابط Zoom / Meet)</label><input id="mL" value="https://meet.ffmuc.net/KIMZA-Board-' + rnd + '"></div>' +
+      '<div><label>المدعوّون</label><div id="mMem" style="display:flex;flex-wrap:wrap;gap:8px">' + MEMBERS.map(function (x) { return '<label style="display:flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:4px 10px"><input type="checkbox" value="' + x.id + '"' + (preMember === x.id ? " checked" : "") + "> " + esc(x.name) + "</label>"; }).join("") + "</div></div>" +
+      '<div id="mMsg" class="msg" hidden></div><div class="btns"><button class="btn primary" id="mGo">حفظ الاجتماع</button><button class="btn" id="mX">إلغاء</button></div></div>');
+    o.querySelector("#mX").onclick = o.close;
+    o.querySelector("#mGo").onclick = async function () {
+      var t = o.querySelector("#mT").value.trim(), at = o.querySelector("#mAt").value;
+      var ids = Array.prototype.map.call(o.querySelectorAll("#mMem input:checked"), function (i) { return Number(i.value); });
+      var m = o.querySelector("#mMsg");
+      if (!t || !at || !ids.length) { m.textContent = "اكتب الموضوع والموعد واختر مدعواً واحداً على الأقل."; m.className = "msg bad"; m.hidden = false; return; }
+      var r = await sb.from("board_meetings").insert({ title: t, topic: o.querySelector("#mTopic").value.trim(), starts_at: new Date(at).toISOString(), link: o.querySelector("#mL").value.trim(), member_ids: ids });
+      if (r.error) { m.textContent = "تعذر الحفظ: " + r.error.message; m.className = "msg bad"; m.hidden = false; return; }
+      KZ.toast("حُفظ الاجتماع ✔"); o.close(); tab = "meetings"; render();
+    };
+  }
+  async function viewMeetings() {
+    var rows = (await sb.from("board_meetings").select("*").order("starts_at", { ascending: false }).limit(100)).data || [];
+    var byId = {}; MEMBERS.forEach(function (x) { byId[x.id] = x; });
+    var h = IS_T ? '<div class="btns" style="margin-bottom:10px"><button class="btn primary" id="mNew">+ اجتماع جديد</button></div>' : "";
+    if (!rows.length) h += '<p class="muted">لا توجد اجتماعات.</p>';
+    rows.forEach(function (r) {
+      var names = (r.member_ids || []).map(function (i) { return byId[i] ? byId[i].name : ""; }).filter(Boolean).join("، ");
+      var st = { planned: "مقرّر", done: "انتهى", cancelled: "أُلغي" }[r.status];
+      h += '<div class="tile" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">' + esc(r.title) + '</h3><span class="muted">' + st + ' · ' + when(r.starts_at) + '</span></div>' +
+        (r.topic ? '<p style="white-space:pre-wrap;margin:6px 0">' + esc(r.topic) + "</p>" : "") + '<p class="muted" style="margin:4px 0">المدعوّون: ' + esc(names) + "</p>" +
+        '<div class="btns">' + (r.link ? '<a class="btn primary" target="_blank" rel="noopener" href="' + esc(r.link) + '">دخول الاجتماع</a>' : "") +
+        '<button class="btn" data-copy="' + r.id + '">نسخ الدعوة</button>' +
+        (IS_T ? '<button class="btn" data-st="' + r.id + '|done">تم</button><button class="btn" data-st="' + r.id + '|cancelled">إلغاء</button><button class="btn" data-st="' + r.id + '|planned">إعادة</button><button class="btn" data-del="' + r.id + '">🗑</button>' : "") + "</div></div>";
+    });
+    return { html: h, wire: function (root) {
+      var n = root.querySelector("#mNew"); if (n) n.onclick = function () { meetingForm(); };
+      root.querySelectorAll("[data-copy]").forEach(function (b) { b.onclick = function () { var r = rows.filter(function (x) { return x.id == b.dataset.copy; })[0]; var t = "دعوة إلى اجتماع مجلس الإدارة\n" + r.title + "\nالموعد: " + when(r.starts_at) + (r.topic ? "\n" + r.topic : "") + (r.link ? "\nالرابط: " + r.link : ""); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { KZ.toast("نُسخت الدعوة ✔"); }, function () { window.prompt("انسخ الدعوة:", t); }); }; });
+      root.querySelectorAll("[data-st]").forEach(function (b) { b.onclick = async function () { var p = b.dataset.st.split("|"); await sb.from("board_meetings").update({ status: p[1] }).eq("id", p[0]); render(); }; });
+      root.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = async function () { if (!window.confirm("حذف الاجتماع؟")) return; await sb.from("board_meetings").delete().eq("id", b.dataset.del); render(); }; });
+    } };
+  }
+
+  // ---------- inbox (owner: everything; member: own) ----------
+  async function viewInbox() {
+    var q = sb.from("board_messages").select("*").order("created_at", { ascending: false }).limit(400);
+    var rows = (await q).data || [];
+    var byId = {}; MEMBERS.forEach(function (x) { byId[x.id] = x; });
+    var sids = Array.from(new Set(rows.map(function (r) { return r.student_id; }).filter(Boolean)));
+    var nm = {};
+    if (sids.length) ((await sb.from("profiles").select("id,full_name").in("id", sids)).data || []).forEach(function (p) { nm[p.id] = p.full_name; });
+    var th = {};
+    rows.forEach(function (r) {
+      var k = r.member_id + "|" + (r.student_id || "-");
+      if (!th[k]) th[k] = { m: r.member_id, s: r.student_id, last: r, unread: 0, complaint: false };
+      if (r.kind === "complaint") th[k].complaint = true;
+      if (!r.read && ((IS_T && !r.from_member) || (!IS_T && !r.from_member))) th[k].unread++;
+    });
+    var list = Object.keys(th).map(function (k) { return th[k]; });
+    var h = "";
+    if (!list.length) h = '<p class="muted">لا توجد رسائل.</p>';
+    list.forEach(function (t, i) {
+      var m = byId[t.m]; if (!m) return;
+      h += '<div class="tile" data-th="' + i + '" style="margin-bottom:8px;cursor:pointer;display:flex;gap:10px;align-items:center">' + avatar(m, 44) + '<div style="flex:1;min-width:0"><strong>' + esc(m.name) + "</strong> · " + (t.s ? esc(nm[t.s] || "طالب") : "داخلي") + (t.complaint ? ' <span style="color:#c62828">⚠️ شكوى</span>' : "") + '<div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.last.body) + '</div></div><small class="muted">' + when(t.last.created_at) + "</small>" + (t.unread ? '<span style="background:#c62828;color:#fff;border-radius:20px;padding:0 8px;font-weight:800">' + t.unread + "</span>" : "") + "</div>";
+    });
+    return { html: h, wire: function (root) {
+      root.querySelectorAll("[data-th]").forEach(function (d) { d.onclick = function () { var t = list[d.dataset.th]; openChat(byId[t.m], t.s || (IS_T ? null : null), t.s ? nm[t.s] : ""); }; });
+    } };
+  }
+
+  // ---------- members ----------
+  function memberCard(m) {
+    var open = m.student_contact && m.visible;
+    var h = '<div class="tile" style="text-align:center;' + (m.visible ? "" : "opacity:.55;") + '">' + '<div style="display:flex;justify-content:center;margin-bottom:8px">' + avatar(m) + '</div><h3 style="margin:4px 0">' + esc(m.name) + '</h3><div class="muted" style="margin-bottom:10px">' + esc(m.title) + "</div>" + (m.bio ? '<p style="font-size:.92em">' + esc(m.bio) + "</p>" : "");
+    h += '<div class="btns" style="justify-content:center">';
+    if (IS_T) {
+      h += '<button class="btn primary" data-chat="' + m.id + '">✉️ تواصل</button><button class="btn" data-meet="' + m.id + '">📅 ادعُ لاجتماع</button><button class="btn" data-edit="' + m.id + '">✏️ تعديل</button>';
+      h += '<button class="btn" data-vis="' + m.id + '">' + (m.visible ? "🙈 إخفاء" : "👁 إظهار") + '</button><button class="btn" data-stc="' + m.id + '">' + (m.student_contact ? "🔓 الطلاب يراسلونه" : "🔒 مغلق على الطلاب") + "</button>";
+    } else if (open) h += '<button class="btn primary" data-chat="' + m.id + '">✉️ تواصل معه</button>';
+    h += "</div>" + (IS_T && m.user_id ? '<div class="muted" style="margin-top:6px">🔗 له حساب</div>' : "") + "</div>";
+    return h;
+  }
+  function editForm(m) {
+    m = m || { name: "", title: "", kind: "other", bio: "", visible: true, student_contact: false, sort: MEMBERS.length + 1 };
+    var o = modal('<h2 style="margin-top:0">' + (m.id ? "تعديل عضو" : "إضافة عضو") + '</h2><div class="form">' +
+      '<div style="text-align:center">' + avatar(m, 90) + '</div><div><label>الصورة</label><input type="file" id="eP" accept="image/*"></div>' +
+      '<div><label>الاسم</label><input id="eN" maxlength="80" value="' + esc(m.name) + '"></div>' +
+      '<div><label>المنصب</label><input id="eT" maxlength="80" value="' + esc(m.title) + '"></div>' +
+      '<div><label>النوع</label><select id="eK" data-nosearch>' + KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === m.kind ? " selected" : "") + ">" + k[1] + "</option>"; }).join("") + "</select></div>" +
+      '<div><label>نبذة قصيرة (اختياري)</label><textarea id="eB" rows="2" maxlength="300">' + esc(m.bio || "") + "</textarea></div>" +
+      '<div><label>الترتيب</label><input id="eS" type="number" value="' + (m.sort || 0) + '"></div>' +
+      '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="eV"' + (m.visible ? " checked" : "") + '> ظاهر في الصفحة</label>' +
+      '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="eC"' + (m.student_contact ? " checked" : "") + '> يستطيع الطلاب مراسلته</label>' +
+      (m.id ? '<hr><div><label>الحساب (اسم المستخدم)</label><input id="eU" placeholder="اتركه فارغاً لفك الربط"><div class="btns" style="margin-top:6px"><button class="btn" id="eLink">🔗 ربط بحساب موجود</button><button class="btn" id="eMk">➕ إنشاء حساب جديد له</button></div><p class="muted" style="margin:4px 0">الحساب الجديد يُنشأ كحساب عادي بكلمة مرور مؤقتة، ويرى صندوقه واجتماعاته في هذه الصفحة.</p></div>' : "") +
+      '<div id="eMsg" class="msg" hidden></div><div class="btns"><button class="btn primary" id="eGo">حفظ</button>' + (m.id ? '<button class="btn" id="eDel" style="color:#c62828">🗑 حذف</button>' : "") + '<button class="btn" id="eX">إغلاق</button></div></div>');
+    function say(t, ok) { var e = o.querySelector("#eMsg"); e.textContent = t; e.className = "msg " + (ok ? "ok" : "bad"); e.hidden = false; }
+    o.querySelector("#eX").onclick = o.close;
+    o.querySelector("#eGo").onclick = async function () {
+      var row = { name: o.querySelector("#eN").value.trim(), title: o.querySelector("#eT").value.trim(), kind: o.querySelector("#eK").value, bio: o.querySelector("#eB").value.trim() || null, sort: Number(o.querySelector("#eS").value) || 0, visible: o.querySelector("#eV").checked, student_contact: o.querySelector("#eC").checked, photo: m.photo || null };
+      if (row.name.length < 2 || row.title.length < 2) { say("اكتب الاسم والمنصب."); return; }
+      var f = o.querySelector("#eP").files[0];
+      try {
+        if (f) { var blob = await KZ.prepImage(f, 600), nm = "board-" + Date.now().toString(36) + ".jpg"; var up = await sb.storage.from("site-images").upload(nm, blob, { contentType: "image/jpeg", upsert: true }); if (up.error) throw up.error; row.photo = PUB + nm; }
+      } catch (e) { say("تعذر رفع الصورة: " + (e.message || e)); return; }
+      var r = m.id ? await sb.from("board_members").update(row).eq("id", m.id) : await sb.from("board_members").insert(row);
+      if (r.error) { say("تعذر الحفظ: " + r.error.message); return; }
+      KZ.toast("تم الحفظ ✔"); o.close(); await loadMembers(); render();
+    };
+    var del = o.querySelector("#eDel"); if (del) del.onclick = async function () { if (!window.confirm("حذف هذا العضو ورسائله؟ لا يمكن التراجع.")) return; await sb.from("board_members").delete().eq("id", m.id); o.close(); await loadMembers(); render(); };
+    var lk = o.querySelector("#eLink"); if (lk) lk.onclick = async function () { var r = await sb.rpc("board_link_user", { p_member: m.id, p_username: o.querySelector("#eU").value.trim() }); say(r.error ? (/no such/.test(r.error.message) ? "لا يوجد حساب بهذا الاسم." : "تعذر الربط.") : "تم ✔", !r.error); if (!r.error) await loadMembers(); };
+    var mk = o.querySelector("#eMk"); if (mk) mk.onclick = async function () {
+      var un = o.querySelector("#eU").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, ""); if (un.length < 3) { say("اكتب اسم مستخدم لاتينياً (3 أحرف على الأقل) في خانة الحساب."); return; }
+      var pw = window.prompt("اكتب كلمة مرور مؤقتة (8 أحرف أو أكثر):"); if (!pw || pw.length < 8) { say("كلمة المرور قصيرة."); return; }
+      try {
+        var s = await sb.auth.getSession();
+        var res = await fetch(window.KIMZA_SUPABASE.url + "/functions/v1/admin-users", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.data.session.access_token, apikey: window.KIMZA_SUPABASE.publishableKey }, body: JSON.stringify({ action: "create", full_name: m.name, username: un, password: pw, level: "A1" }) });
+        var j = {}; try { j = await res.json(); } catch (e) {}
+        if (!res.ok && j.error) { say("تعذر إنشاء الحساب: " + j.error); return; }
+      } catch (e) { say("تعذر إنشاء الحساب."); return; }
+      var r = await sb.rpc("board_link_user", { p_member: m.id, p_username: un });
+      say(r.error ? "أُنشئ الحساب لكن تعذر ربطه." : "أُنشئ الحساب وربط بالعضو ✔ (اسم الدخول: " + un + ")", !r.error); await loadMembers();
+    };
+  }
+  function viewMembers() {
+    var list = MEMBERS.filter(function (m) { return IS_T || (m.visible && (m.student_contact || m.user_id === uid)); });
+    var h = IS_T ? '<div class="btns" style="margin-bottom:10px"><button class="btn primary" id="mAdd">+ إضافة عضو</button></div>' : "";
+    if (!list.length) h += '<p class="muted">لا يوجد أعضاء ظاهرون حالياً.</p>';
+    h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px">' + list.map(memberCard).join("") + "</div>";
+    return { html: h, wire: function (root) {
+      var a = root.querySelector("#mAdd"); if (a) a.onclick = function () { editForm(); };
+      function by(id) { return MEMBERS.filter(function (x) { return x.id == id; })[0]; }
+      root.querySelectorAll("[data-chat]").forEach(function (b) { b.onclick = function () { openChat(by(b.dataset.chat)); }; });
+      root.querySelectorAll("[data-meet]").forEach(function (b) { b.onclick = function () { meetingForm(Number(b.dataset.meet)); }; });
+      root.querySelectorAll("[data-edit]").forEach(function (b) { b.onclick = function () { editForm(by(b.dataset.edit)); }; });
+      root.querySelectorAll("[data-vis]").forEach(function (b) { b.onclick = async function () { var m = by(b.dataset.vis); await sb.from("board_members").update({ visible: !m.visible }).eq("id", m.id); await loadMembers(); render(); }; });
+      root.querySelectorAll("[data-stc]").forEach(function (b) { b.onclick = async function () { var m = by(b.dataset.stc); await sb.from("board_members").update({ student_contact: !m.student_contact }).eq("id", m.id); await loadMembers(); render(); }; });
+    } };
+  }
+
+  async function render() {
+    var isMember = MY.length > 0;
+    var tabs = [["members", "👥 الأعضاء"]];
+    if (IS_T || isMember) tabs.push(["inbox", "📥 الوارد والشكاوى"], ["meetings", "📅 الاجتماعات"]);
+    else {
+      // students: replies from members
+      tabs.push(["inbox", "📥 ردودي"]);
+    }
+    var v;
+    if (tab === "inbox") v = await viewInbox(); else if (tab === "meetings") v = await viewMeetings(); else v = viewMembers();
+    var h = "<h1>🏛 مجلس الإدارة</h1><p class=\"muted\">" + (IS_T ? "أعضاء الإدارة: راسلهم، ادعُهم إلى اجتماع، أضف أو أخفِ أي عضو، وحدّد من يستطيع الطلاب مراسلته." : "تواصل مباشرة مع معلميك وفريق الأكاديمية. رسائلك خاصة ولا يراها إلا من تراسله.") + '</p><div class="btns" style="margin-bottom:12px">' + tabs.map(function (t) { return '<button class="btn' + (tab === t[0] ? " primary" : "") + '" data-tab="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div><div id="bdv">' + v.html + "</div>";
+    app.innerHTML = h;
+    app.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; render(); }; });
+    v.wire(app);
+  }
+  await loadMembers();
+  render();
+})();
+
+</script>
+</body>
+</html>
