@@ -70,6 +70,10 @@
       var fr = await sb.from("site_features").select("key,enabled");
       (fr.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; });
       if (prof.role === "student") { var fo = await sb.from("feature_overrides").select("key,enabled").eq("user_id", prof.id); (fo.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; }); }
+      // package (الباقة): sections switched on/off for every student of the package; off = shown with a lock
+      KZ.pkgOff = {};
+      if (prof.role === "student" && prof.package_id) { try { var pf = await sb.from("package_features").select("key,enabled").eq("package_id", prof.package_id); (pf.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; if (!f.enabled) KZ.pkgOff[f.key] = true; }); } catch (e) {}
+        try { var fo2 = await sb.from("feature_overrides").select("key,enabled").eq("user_id", prof.id); (fo2.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; if (f.enabled) delete KZ.pkgOff[f.key]; }); } catch (e) {} }
       // a student still waiting for acceptance: everything is closed except messages, payment and the Quran page
       if (prof.role === "student" && prof.status === "pending") {
         var PEND_KEYS = ["review", "flashcards", "attendance", "speaking", "certificates", "lessons", "tests", "friends", "p_tasks", "skills", "p_skills", "exam_prep", "p_exams", "p_schedule", "p_live", "p_account", "p_community", "p_library", "p_brain"];
@@ -89,7 +93,7 @@
       if (key && !KZ.on(key)) {
         shell("");
         var ap = document.getElementById("app");
-        if (ap) ap.innerHTML = '<div class="tile" style="text-align:center;padding:36px"><div style="font-size:2.4rem">🔒</div><h2>' + (KZ.pendingOnly ? 'تُفتح هذه الميزة بعد قبولك وإتمام الدفع' : 'هذه الميزة متوقفة مؤقتاً') + '</h2><p class="muted">' + (KZ.pendingOnly ? 'كل المميزات التي عليها 🔒 بانتظارك بعد الاشتراك. الآن يمكنك استخدام: الرئيسية، ورسائلي للتواصل مع المعلم، والدفع، والقرآن والأذكار.' : 'سيعيد المعلم تشغيلها قريباً.') + '</p>' + (key === "portal" ? "" : '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p>') + "</div>";
+        if (ap) ap.innerHTML = '<div class="tile" style="text-align:center;padding:36px"><div style="font-size:2.4rem">🔒</div><h2>' + (KZ.pendingOnly ? 'تُفتح هذه الميزة بعد قبولك وإتمام الدفع' : (KZ.pkgOff && KZ.pkgOff[key] ? 'هذه الميزة غير مشمولة في باقتك الحالية' : 'هذه الميزة متوقفة مؤقتاً')) + '</h2><p class="muted">' + (KZ.pendingOnly ? 'كل المميزات التي عليها 🔒 بانتظارك بعد الاشتراك. الآن يمكنك استخدام: الرئيسية، ورسائلي للتواصل مع المعلم، والدفع، والقرآن والأذكار.' : (KZ.pkgOff && KZ.pkgOff[key] ? 'تواصل مع المعلم إن رغبت بالترقية إلى باقة تشمل هذه الميزة.' : 'سيعيد المعلم تشغيلها قريباً.')) + '</p>' + (key === "portal" ? "" : '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p>') + "</div>";
         return null;
       }
     }
@@ -105,7 +109,7 @@
       ? [["admin.html", "لوحة المعلم", "admin"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["account.html", "🔐 الأمان والأسماء", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"], ["board.html", "🏛 مجلس الإدارة", "board"], ["review.html", "🧑‍🏫 كلماتي (مراجعة المعلم)", "review"]]
       :[["dashboard.html", "الرئيسية", "home"], ["review.html", "المراجعة", "review"], ["flashcards.html", "البطاقات", "cards"], ["attendance.html", "الحضور", "att"], ["tasks.html", "مهامي", "tasks"], ["messages.html", "رسائلي", "messages"], ["skills.html", "الكتابة والمحادثة", "skills"], ["examprep.html", "IELTS / TOEFL", "examprep"], ["exams.html", "الامتحانات", "exams"], ["friends.html", "أصدقائي", "friends"], ["speaking.html", "المحادثة", "speak"], ["certificates.html", "الشهادات", "cert"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["payments.html", "الدفع", "payments"], ["account.html", "حسابي", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"], ["board.html", "🏛 مجلس الإدارة", "board"]].filter(function (l) { return KZ.pendingOnly || !FOFF[l[0]] || KZ.on(FOFF[l[0]]); });
     var h = '<div class="wrap"><a href="' + (isT ? "admin.html" : "dashboard.html") + '"><img src="kimza-logo-gold.png" alt="KIMZA Academy"></a>' + '' +
-      '<nav class="links" aria-label="Main">' + links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' aria-current="page"' : "") + ">" + l[1] + (KZ.pendingOnly && FOFF[l[0]] && !KZ.on(FOFF[l[0]]) ? " 🔒" : "") + "</a>"; }).join("") +
+      '<nav class="links" aria-label="Main">' + links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' aria-current="page"' : "") + ">" + l[1] + ((KZ.pendingOnly || (KZ.pkgOff && KZ.pkgOff[FOFF[l[0]]])) && FOFF[l[0]] && !KZ.on(FOFF[l[0]]) ? " 🔒" : "") + "</a>"; }).join("") +
       '<button class="btn btn-ghost sm" id="lookBtn" type="button" title="مظهري" aria-label="مظهري" style="color:var(--cream)">🎨</button>' + '<span class="who">' + esc(prof ? prof.full_name : "") + '</span><button class="btn btn-ghost sm" id="logoutBtn" type="button" style="color:var(--cream)">خروج</button></nav></div>';
     var el = document.getElementById("appHeader");
     if (el) el.innerHTML = h;

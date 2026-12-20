@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxuxmxfv">
-<link rel="stylesheet" href="app.css?v=mxuxmxfv">
+<link rel="stylesheet" href="site.css?v=mxwdbb6q">
+<link rel="stylesheet" href="app.css?v=mxwdbb6q">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxuxmxfv"></script>
-<script src="portal-i18n.js?v=mxuxmxfv"></script>
-<script src="i18n.js?v=mxuxmxfv"></script>
+<script src="app.js?v=mxwdbb6q"></script>
+<script src="portal-i18n.js?v=mxwdbb6q"></script>
+<script src="i18n.js?v=mxwdbb6q"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -1864,16 +1864,21 @@
     var pk = (await sb.from("packages").select("*").order("sort").order("id")).data || [];
     var ps = (await sb.from("profiles").select("id,full_name,username,level,status,package_id").eq("role", "student").order("full_name").limit(2000)).data || [];
     var cnt = {}; ps.forEach(function (p) { if (p.package_id) cnt[p.package_id] = (cnt[p.package_id] || 0) + 1; });
-    var open = VIEWS._pkOpen || null;
-    var h = '<h2>🎁 الباقات</h2><p class="muted">عرّف الباقات المتوفرة (الأساسية، المجتمع، VIP…). بعدها تختار باقة كل طالب من إضافته، أو من «المستويات والدروس» في صفّه. حالياً الباقة تصنيف يُظهر ويُفلتر؛ ربط ميزات معيّنة بكل باقة يمكن إضافته لاحقاً.</p>' +
+    var open = VIEWS._pkOpen || null, fOpen = VIEWS._pkF || null;
+    var sfs = (await sb.from("site_features").select("key,label,enabled,area,sort").eq("area", "student").order("sort")).data || [];
+    var pfs = {}; if (fOpen) ((await sb.from("package_features").select("key,enabled").eq("package_id", fOpen)).data || []).forEach(function (x) { pfs[x.key] = x.enabled; });
+    var h = '<h2>🎁 الباقات</h2><p class="muted">عرّف الباقات المتوفرة (الأساسية، المجتمع، VIP…). بعدها تختار باقة كل طالب من إضافته، أو من «المستويات والدروس» في صفّه. حالياً الباقة تصنيف يُظهر ويُفلتر؛ زر «⚙️ الأقسام» يحدد لكل باقة ما يظهر للطالب وما يظهر مغلقاً 🔒.</p>' +
       '<form class="tile form" id="pkNew" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label for="pkN">اسم الباقة</label><input id="pkN" maxlength="40" required></div><div style="flex:1;min-width:200px"><label for="pkD">وصف قصير</label><input id="pkD" maxlength="120"></div><div><label for="pkC">اللون</label><input id="pkC" type="color" value="#D4AF37" style="width:60px"></div><div><button class="btn btn-primary" type="submit">➕ إضافة باقة</button></div></form>';
     h += pk.map(function (k) {
       var mem = ps.filter(function (p) { return p.package_id === k.id; });
-      return '<div class="tile" style="margin-top:12px;border-inline-start:6px solid ' + esc(k.color || "#D4AF37") + '"><div class="row" style="border:0;padding:0"><div><strong style="font-size:1.1rem">' + esc(k.name) + '</strong> <span class="badge">' + (cnt[k.id] || 0) + ' طالب</span><div class="muted">' + esc(k.note || "") + '</div></div><div class="btns"><button class="btn btn-ghost sm" data-pkm="' + k.id + '" type="button">👥 الطلاب</button> <button class="btn btn-ghost sm" data-pke="' + k.id + '" type="button">✏️ تعديل</button> <button class="btn danger sm" data-pkd="' + k.id + '" type="button">🗑</button></div></div>' +
+      return '<div class="tile" style="margin-top:12px;border-inline-start:6px solid ' + esc(k.color || "#D4AF37") + '"><div class="row" style="border:0;padding:0"><div><strong style="font-size:1.1rem">' + esc(k.name) + '</strong> <span class="badge">' + (cnt[k.id] || 0) + ' طالب</span><div class="muted">' + esc(k.note || "") + '</div></div><div class="btns"><button class="btn btn-ghost sm" data-pkf="' + k.id + '" type="button">⚙️ الأقسام</button> <button class="btn btn-ghost sm" data-pkm="' + k.id + '" type="button">👥 الطلاب</button> <button class="btn btn-ghost sm" data-pke="' + k.id + '" type="button">✏️ تعديل</button> <button class="btn danger sm" data-pkd="' + k.id + '" type="button">🗑</button></div></div>' +
+        (fOpen === k.id ? '<div class="tile" style="margin-top:10px"><p class="muted">اختر لكل قسم: <b>حسب الإعداد العام</b>، أو <b>مفتوح</b> لطلاب هذه الباقة، أو <b>مغلق 🔒</b> (يظهر عندهم في القائمة مع قفل وتظهر رسالة «غير مشمول في باقتك»). تُطبَّق فوراً على كل طالب في الباقة، ويبقى استثناء الطالب الفردي أقوى.</p>' + sfs.map(function (f) { var v = pfs[f.key] === undefined ? "" : (pfs[f.key] ? "1" : "0"); return '<div class="row" style="align-items:center"><div><strong>' + esc(f.label) + '</strong> <span class="muted en" style="font-size:.75rem">' + esc(f.key) + '</span></div><select data-pkfs="' + esc(f.key) + '" data-nosearch="1"><option value=""' + (v === "" ? " selected" : "") + '>حسب الإعداد العام</option><option value="1"' + (v === "1" ? " selected" : "") + '>مفتوح ✅</option><option value="0"' + (v === "0" ? " selected" : "") + '>مغلق 🔒</option></select></div>'; }).join("") + "</div>" : "") +
         (open === k.id ? '<div style="margin-top:10px">' + (mem.length ? mem.map(function (p) { return '<span class="badge" style="margin:2px">' + esc(p.full_name) + " · " + esc(p.level || "") + "</span>"; }).join("") : '<span class="muted">لا طلاب في هذه الباقة.</span>') + '<div class="form" style="margin-top:10px"><div><label for="pkS">🔎 أضف طلاباً (اكتب حرفين من الاسم أو الرقم)</label><input id="pkS" dir="auto" autocomplete="off"></div><div id="pkR" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div></div>' : "") + "</div>";
     }).join("");
     view.innerHTML = h;
     $("pkNew").addEventListener("submit", async function (e) { e.preventDefault(); var r = await sb.from("packages").insert({ name: $("pkN").value.trim(), note: $("pkD").value.trim() || null, color: $("pkC").value, sort: pk.length + 1 }); KZ.toast(r.error ? "تعذر الإضافة (الاسم مكرر؟)" : "تمت إضافة الباقة.", !!r.error); VIEWS.packages(); });
+    view.querySelectorAll("[data-pkf]").forEach(function (b) { b.addEventListener("click", function () { var id = Number(b.getAttribute("data-pkf")); VIEWS._pkF = VIEWS._pkF === id ? null : id; VIEWS.packages(); }); });
+    view.querySelectorAll("[data-pkfs]").forEach(function (sel) { sel.addEventListener("change", async function () { var key = sel.getAttribute("data-pkfs"), r; if (sel.value === "") r = await sb.from("package_features").delete().eq("package_id", fOpen).eq("key", key); else r = await sb.from("package_features").upsert({ package_id: fOpen, key: key, enabled: sel.value === "1" }); KZ.toast(r.error ? "تعذر الحفظ." : "تم الحفظ.", !!r.error); }); });
     view.querySelectorAll("[data-pkm]").forEach(function (b) { b.addEventListener("click", function () { var id = Number(b.getAttribute("data-pkm")); VIEWS._pkOpen = VIEWS._pkOpen === id ? null : id; VIEWS.packages(); }); });
     view.querySelectorAll("[data-pke]").forEach(function (b) { b.addEventListener("click", async function () { var k = pk.filter(function (x) { return x.id === Number(b.getAttribute("data-pke")); })[0], n = prompt("اسم الباقة:", k.name); if (!n) return; var d = prompt("الوصف:", k.note || ""); var r = await sb.from("packages").update({ name: n.trim(), note: d }).eq("id", k.id); KZ.toast(r.error ? "تعذر الحفظ." : "تم الحفظ.", !!r.error); VIEWS.packages(); }); });
     view.querySelectorAll("[data-pkd]").forEach(function (b) { b.addEventListener("click", async function () { if (!confirm("حذف هذه الباقة؟ (طلابها يصبحون بلا باقة، ولا يُحذف أي طالب)")) return; var r = await sb.from("packages").delete().eq("id", Number(b.getAttribute("data-pkd"))); KZ.toast(r.error ? "تعذر الحذف." : "تم الحذف.", !!r.error); VIEWS.packages(); }); });
