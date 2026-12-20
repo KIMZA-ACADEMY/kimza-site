@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxwdbb6q">
-<link rel="stylesheet" href="app.css?v=mxwdbb6q">
+<link rel="stylesheet" href="site.css?v=mxwfdo57">
+<link rel="stylesheet" href="app.css?v=mxwfdo57">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxwdbb6q"></script>
-<script src="portal-i18n.js?v=mxwdbb6q"></script>
-<script src="i18n.js?v=mxwdbb6q"></script>
+<script src="app.js?v=mxwfdo57"></script>
+<script src="portal-i18n.js?v=mxwfdo57"></script>
+<script src="i18n.js?v=mxwfdo57"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2808,12 +2808,12 @@
   VIEWS.daily = async function () {
     var rh = (await sb.rpc("daily_reset_hour")).data, ov = await sb.rpc("teacher_daily_overview"), rows = ov.data || [];
     function hrs(h) { return (h % 12 === 0 ? 12 : h % 12) + ":00 " + (h < 12 ? "صباحاً" : "مساءً"); }
-    var done = rows.filter(function (x) { return x.hw && x.story && x.anki; }).length;
-    var h = '<h2 style="margin-top:0">🗓 المهام الإلزامية اليومية</h2><p class="muted">كل طالب عنده ثلاث مهام يومية في لوحته: حلّ الواجب، تكرار القصة، مراجعة كلمات AnkiDroid. تتجدد (تبدأ من الصفر) كل يوم في الساعة التي تحددها هنا بتوقيت اليمن. الواجب والقصة تُحسبان تلقائياً من الموقع، ومراجعة AnkiDroid يؤكدها الطالب بزر «أنجزتُها». عدد مرات القصة المطلوب يُضبط من تبويب «الطلاقة والجهد».</p>' +
+    var done = rows.filter(function (x) { return x.hw && x.story && x.anki && x.conv; }).length;
+    var h = '<h2 style="margin-top:0">🗓 المهام الإلزامية اليومية</h2><p class="muted">كل طالب عنده أربع مهام يومية في لوحته: مراجعة الكلمات، تكرار القصة، حفظ المحادثة، حلّ الواجب. تتجدد (تبدأ من الصفر) كل يوم في الساعة التي تحددها هنا بتوقيت اليمن. الواجب والقصة تُحسبان تلقائياً من الموقع، ومراجعة الكلمات وحفظ المحادثة يؤكدهما الطالب بزر «أنجزتُها». عدد مرات القصة المطلوب يُضبط من تبويب «الطلاقة والجهد».</p>' +
       '<div class="tile form" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><div><label for="dyH">ساعة تجدد المهام يومياً</label><select id="dyH" data-nosearch>' + Array.from({ length: 24 }, function (_, i) { return '<option value="' + i + '"' + (i === rh ? " selected" : "") + ">" + hrs(i) + "</option>"; }).join("") + '</select></div><div class="btns"><button class="btn btn-primary" id="dyS" type="button">حفظ الساعة</button></div><span class="muted" id="dyM"></span></div>' +
-      '<h3 style="margin-top:18px">اليوم: أنجز الثلاث ' + done + " من " + rows.length + " طالباً</h3>" +
-      '<div class="tile tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>المستوى</th><th>📝 الواجب</th><th>🔁 القصة</th><th>🃏 AnkiDroid</th></tr></thead><tbody>' +
-      rows.map(function (x) { var c = function (b) { return b ? '<span class="badge ok">✅</span>' : '<span class="badge">—</span>'; }; return "<tr><td>" + esc(x.full_name) + '</td><td class="en">' + esc(x.level || "") + "</td><td>" + c(x.hw) + "</td><td>" + c(x.story) + " <span class=\"muted\">" + x.reps + "</span></td><td>" + c(x.anki) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      '<h3 style="margin-top:18px">اليوم: أنجز الأربع ' + done + " من " + rows.length + " طالباً</h3>" +
+      '<div class="tile tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>المستوى</th><th>📝 الواجب</th><th>🔁 القصة</th><th>🃏 مراجعة الكلمات</th><th>💬 حفظ المحادثة</th></tr></thead><tbody>' +
+      rows.map(function (x) { var c = function (b) { return b ? '<span class="badge ok">✅</span>' : '<span class="badge">—</span>'; }; return "<tr><td>" + esc(x.full_name) + '</td><td class="en">' + esc(x.level || "") + "</td><td>" + c(x.hw) + "</td><td>" + c(x.story) + " <span class=\"muted\">" + x.reps + "</span></td><td>" + c(x.anki) + "</td><td>" + c(x.conv) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     view.innerHTML = h;
     $("dyS").addEventListener("click", async function () { var r = await sb.rpc("teacher_set_daily_reset", { p_hour: Number($("dyH").value) }); $("dyM").textContent = r.error ? "تعذر الحفظ." : "✅ حُفظ. ستتجدد المهام الساعة " + hrs(Number($("dyH").value)); });
   };
