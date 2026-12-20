@@ -1747,17 +1747,18 @@
       var r = await KZ.sb.rpc("my_daily"); var d = r.data; if (r.error || !d) return;
       var ck = d.checks || {}, repsOk = d.story_reps >= d.story_target;
       var T = [
-        { k: "hw", icon: "📝", t: "حلّ واجب درسك", sub: d.hw_today > 0 ? "سلّمتَ واجباً اليوم" : "افتح درسك وحلّ الواجب (لا يزيد عن 15 دقيقة)", done: d.hw_today > 0 || ck.hw === true, link: "dashboard.html#lessons", lab: "افتح دروسي", manual: true },
+        { k: "anki", icon: "🃏", t: "مراجعة كلماتك", sub: "هذه مراجعة لك، لا حفظ جديد: هذه كلماتك وتحفظها مع الأيام. وخلال نهاية الأسبوع ما عليك إلا كلماتك.", done: ck.anki === true, link: "review.html", lab: "افتح المراجعة", manual: true },
         { k: "story", icon: "🔁", t: "كرّر القصة وظلِّلها", sub: "الاستماع الكامل اليوم: " + d.story_reps + " / " + d.story_target, done: repsOk || ck.story === true, link: "dashboard.html#lessons", lab: "افتح القصة", manual: true },
-        { k: "anki", icon: "🃏", t: "راجع كلمات اليوم", sub: "افتح صفحة المراجعة وراجع بطاقات اليوم", done: ck.anki === true, link: "review.html", lab: "مراجعة الموقع", manual: true }
+        { k: "conv", icon: "💬", t: "احفظ المحادثة", sub: "افتح تبويب «المحادثة» في درسك، وكرّرها مع زميلك أو وحدك حتى تحفظها", done: ck.conv === true, link: "dashboard.html#lessons", lab: "افتح درسي", manual: true },
+        { k: "hw", icon: "📝", t: "حلّ واجب درسك", sub: d.hw_today > 0 ? "سلّمتَ واجباً اليوم" : "افتح درسك وحلّ الواجب (لا يزيد عن 15 دقيقة)", done: d.hw_today > 0 || ck.hw === true, link: "dashboard.html#lessons", lab: "افتح دروسي", manual: true }
       ], n = T.filter(function (x) { return x.done; }).length, esc = KZ.esc;
       var c = document.createElement("div"); c.id = "kzDaily"; c.className = "tile"; c.style.cssText = "margin-top:14px;border:2px solid #D4AF37";
-      c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:1.1rem">✅ مهامك الإلزامية اليوم (' + n + " / 3)</strong><span class=\"muted\" style=\"font-size:.85rem\">تتجدد كل يوم الساعة " + hr(d.reset_hour) + " (بتوقيت مكة المكرمة)</span></div>" +
-        '<div style="height:8px;background:var(--line,#ddd);border-radius:6px;margin:8px 0"><i style="display:block;height:8px;border-radius:6px;background:#D4AF37;width:' + Math.round(n / 3 * 100) + '%"></i></div>' +
+      c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:1.1rem">✅ مهامك الإلزامية اليوم (' + n + " / 4)</strong><span class=\"muted\" style=\"font-size:.85rem\">تتجدد كل يوم الساعة " + hr(d.reset_hour) + " (بتوقيت مكة المكرمة)</span></div>" +
+        '<div style="height:8px;background:var(--line,#ddd);border-radius:6px;margin:8px 0"><i style="display:block;height:8px;border-radius:6px;background:#D4AF37;width:' + Math.round(n / 4 * 100) + '%"></i></div>' +
         T.map(function (x) {
           return '<div class="row" style="align-items:center;gap:10px;' + (x.done ? "opacity:.65" : "") + '"><div style="flex:1"><strong>' + x.icon + " " + x.t + '</strong><div class="muted" style="font-size:.88rem">' + esc(x.sub) + "</div></div>" +
             (x.done ? '<span class="badge ok">تمّ ✅</span>' + (ck[x.k] === true ? ' <button class="btn btn-ghost sm" data-dlu="' + x.k + '" type="button" title="إلغاء العلامة">↩</button>' : "") : '<a class="btn btn-ghost sm" href="' + x.link + '">' + x.lab + '</a> <button class="btn btn-primary sm" data-dl="' + x.k + '" type="button">أنجزتُها ✔</button>') + "</div>";
-        }).join("") + (n === 3 ? '<p style="margin:8px 0 0">🎉 أنجزتَ كل مهام اليوم. أحسنت!</p>' : "");
+        }).join("") + (n === 4 ? '<p style="margin:8px 0 0">🎉 أنجزتَ كل مهام اليوم. أحسنت!</p>' : '<p class="muted" style="margin:8px 0 0;font-size:.88rem">📝 اختبارك الأسبوعي من كلمات دروسك، وتقدر تنجزه خلال نهاية الأسبوع.</p>');
       var q = await KZ.quranToday();
       if (q && q.total) c.innerHTML += '<div style="margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>📖 وردي من القرآن والأذكار (' + q.done + " / " + q.total + ')</strong><a class="btn btn-ghost sm" href="quran.html#today">افتح وردي</a></div>' +
         q.items.map(function (x) { return '<div class="row" style="padding:6px 0;' + (x.done ? "opacity:.6" : "") + '"><span>' + esc(x.t) + "</span>" + (x.done ? '<span class="badge ok">تمّ ✅</span> <button class="btn btn-ghost sm" type="button" data-qu="' + esc(x.k) + '" title="إلغاء العلامة">↩</button>' : '<a class="btn btn-ghost sm" href="' + x.link + '">افتح</a> <button class="btn btn-primary sm" type="button" data-qd="' + esc(x.k) + '">أنجزتُها ✔</button>') + "</div>"; }).join("") + "</div>";
