@@ -2719,12 +2719,12 @@
   function put(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function sendHw(row) {
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 6; i++) {
       try {
         var r = await KZ.sb.rpc("submit_homework", { p_lesson: row.lesson_id, p_first: row.first_score, p_total: row.total, p_answers: row.answers });
         if (!r.error && r.data) return r.data; // ok | dup | denied
       } catch (e) {}
-      await wait(1500 * (i + 1));
+      await wait(2500 * (i + 1));
     }
     return "fail";
   }
