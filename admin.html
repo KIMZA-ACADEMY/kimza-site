@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxx1a0e5">
-<link rel="stylesheet" href="app.css?v=mxx1a0e5">
+<link rel="stylesheet" href="site.css?v=mxx4bdwe">
+<link rel="stylesheet" href="app.css?v=mxx4bdwe">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxx1a0e5"></script>
-<script src="portal-i18n.js?v=mxx1a0e5"></script>
-<script src="i18n.js?v=mxx1a0e5"></script>
+<script src="app.js?v=mxx4bdwe"></script>
+<script src="portal-i18n.js?v=mxx4bdwe"></script>
+<script src="i18n.js?v=mxx4bdwe"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -670,7 +670,7 @@
 
   // ================= Lessons: open or lock every part of every lesson =================
   var lessonLevel = "A1", lessonOpen = {};
-  var TABL = [["words", "الكلمات"], ["story", "القصة والصوت"], ["exercises", "التمارين"], ["homework", "الواجب"], ["files", "المجلد"]];
+  var TABL = [["words", "الكلمات"], ["story", "القصة والصوت"], ["conv", "المحادثة"], ["gram", "القاعدة"], ["exercises", "التمارين"], ["homework", "الواجب"], ["files", "المجلد"]];
   var PARTS = [["words", "📚 كلمات المراجعة"], ["story", "القصة"], ["audio", "الصوت"], ["exercises", "التمارين"], ["homework", "الواجب"]];
   VIEWS.lessons = async function () {
     var r = await sb.from("lessons").select("id,num,title,open_words,open_story,open_audio,open_exercises,open_homework,hidden_tabs").eq("level", lessonLevel).order("num");

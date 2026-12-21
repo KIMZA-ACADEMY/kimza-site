@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxsz1393">
-<link rel="stylesheet" href="app.css?v=mxsz1393">
+<link rel="stylesheet" href="site.css?v=mxx4bdwe">
+<link rel="stylesheet" href="app.css?v=mxx4bdwe">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxsz1393"></script>
-<script src="portal-i18n.js?v=mxsz1393"></script>
+<script src="app.js?v=mxx4bdwe"></script>
+<script src="portal-i18n.js?v=mxx4bdwe"></script>
 
 <script>
 (async function () {
@@ -43,6 +43,7 @@
     try { var optRows = (await sb.from("idiom_opt").select("lesson_id,on_").eq("user_id", prof.id)).data || [], optOn = {}; optRows.forEach(function (o) { if (o.on_) optOn[o.lesson_id] = 1; });
       cards = cards.filter(function (c) { return !c.kind || c.kind === "word" || optOn[c.level + "-L" + String(c.lesson_num).padStart(2, "0")]; }); } catch (e) {}
   }
+  if (!IS_TEACHER) { var gHide = await KZ.hiddenGrantCards(); cards = cards.filter(function (c) { return !gHide[c.level + "|" + c.lesson_num]; }); }
   var progRows = (await sb.from("card_progress").select("*")).data || [];
   var prog = {}; progRows.forEach(function (p) { prog[p.card_id] = p; });
   var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });

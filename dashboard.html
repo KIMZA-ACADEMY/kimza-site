@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxx3t2p3">
-<link rel="stylesheet" href="app.css?v=mxx3t2p3">
+<link rel="stylesheet" href="site.css?v=mxx4bdwe">
+<link rel="stylesheet" href="app.css?v=mxx4bdwe">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxx3t2p3"></script>
-<script src="portal-i18n.js?v=mxx3t2p3"></script>
+<script src="app.js?v=mxx4bdwe"></script>
+<script src="portal-i18n.js?v=mxx4bdwe"></script>
 
 <script>
 (async function () {
@@ -47,10 +47,11 @@
     sb.from("announcements").select("title,body,created_at,level").order("created_at", { ascending: false }).limit(5),
     sb.from("level_info").select("*").eq("level", prof.level).maybeSingle(),
     sb.from("attendance").select("status"),
-    sb.from("flashcards").select("id").in("level", LV),
+    sb.from("flashcards").select("id,level,lesson_num").in("level", LV),
     sb.from("card_progress").select("card_id,state,due,first_seen"),
   ]);
   var allCards = res[7].data || [], prog = res[8].data || [];
+  try { var gHide = await KZ.hiddenGrantCards(); allCards = allCards.filter(function (c) { return !gHide[c.level + "|" + c.lesson_num]; }); } catch (e) {}
   try { var pwd = (await sb.from("flashcards").select("id").eq("owner_id", prof.id)).data || []; pwd.forEach(function (c) { allCards.push({ id: c.id }); }); } catch (e) {}
   try { var gx = (await sb.rpc("extra_cards", { p_levels: LV, p_allow_new: false })).data || []; gx.forEach(function (c) { if (!allCards.some(function (a) { return a.id === c.id; })) allCards.push({ id: c.id }); }); } catch (e) {}
   var endToday = new Date(); endToday.setHours(23, 59, 59, 999);

@@ -733,8 +733,19 @@
     try { ((await KZ.sb.from("lesson_grants").select("lesson_id")).data || []).forEach(function (g) { set[g.lesson_id] = 1; }); } catch (e) {}
     return set;
   };
+  // cards of lessons opened only for this student (grant, words not open for everybody) stay out of his review unless he opted in
+  KZ.hiddenGrantCards = async function () {
+    var hide = {};
+    try {
+      var gs = Object.keys(await KZ.grants()); if (!gs.length) return hide;
+      var ls = (await KZ.sb.from("lessons").select("id,level,num,open_words").in("id", gs)).data || [];
+      var op = {}; ((await KZ.sb.from("grant_opt").select("lesson_id,on_")).data || []).forEach(function (o) { if (o.on_) op[o.lesson_id] = 1; });
+      ls.forEach(function (l) { if (!l.open_words && !op[l.id]) hide[l.level + "|" + l.num] = 1; });
+    } catch (e) {}
+    return hide;
+  };
   KZ.applyGrant = function (l, set) {
-    if (l && set && set[l.id]) { if (!l.open_homework) l._grant = true; l.is_open = true; l.open_words = l.open_story = l.open_audio = l.open_exercises = l.open_homework = true; }
+    if (l && set && set[l.id]) { if (!l.open_homework) l._grant = true; if (!l.open_words) l._grantWords = true; l.is_open = true; l.open_words = l.open_story = l.open_audio = l.open_exercises = l.open_homework = true; }
     return l;
   };
 

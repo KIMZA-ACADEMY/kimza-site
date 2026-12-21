@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxwmb73j">
-<link rel="stylesheet" href="app.css?v=mxwmb73j">
+<link rel="stylesheet" href="site.css?v=mxx4bdwe">
+<link rel="stylesheet" href="app.css?v=mxx4bdwe">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxwmb73j"></script>
-<script src="portal-i18n.js?v=mxwmb73j"></script>
+<script src="app.js?v=mxx4bdwe"></script>
+<script src="portal-i18n.js?v=mxx4bdwe"></script>
 
 <script>
 (async function () {
@@ -111,6 +111,7 @@
   (c.data || []).forEach(function (x) { content[x.kind] = x.body; });
   if (content.conv) { var cvAt = TABS.map(function (t) { return t[0]; }).indexOf("story"); TABS.splice(cvAt + 1, 0, ["conv", LAB["tab.conv"] || "المحادثة", L.open_story || L.open_audio || PV]); }
   if (content["class"] && /gcorner/.test(content["class"])) { var gAt = TABS.map(function (t) { return t[0]; }).indexOf(content.conv ? "conv" : "story"); TABS.splice(gAt + 1, 0, ["gram", LAB["tab.gram"] || "القاعدة", L.open_exercises || PV]); }
+  if (!IS_T) TABS = TABS.filter(function (t) { return HID.indexOf(t[0]) < 0; });
   var done = PV ? { data: null } : await sb.from("homework_submissions").select("first_score,total").eq("lesson_id", id).maybeSingle();
 
   var html = '<p><a href="' + BACK + '">&larr; العودة</a></p><h1>الدرس ' + L.num + ' <span class="en muted" style="font-size:.6em">' + esc(L.title || "") + "</span></h1>";
@@ -174,12 +175,17 @@
         try { var io = await sb.from("idiom_opt").select("on_").eq("user_id", prof.id).eq("lesson_id", id).maybeSingle(); idOn = !!(io.data && io.data.on_); } catch (e) {}
         ankiB += '<div class="tile" style="margin-bottom:12px"><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="idOpt" style="width:auto;min-height:0"' + (idOn ? " checked" : "") + '> 🎭 أضف تعابير هذا الدرس (كلام الشارع) إلى مراجعتي</label><p class="muted" style="margin:4px 0 0">اختيارية: تظهر دائماً في القصة والمحادثة، لكنها لا تدخل مراجعتك إلا إذا أضفتها. ' + (IS_T ? "(معاينة المعلم)" : "") + "</p></div>";
       }
+      if (L._grantWords && !PV) {
+        var gOn = false; try { var go = await sb.from("grant_opt").select("on_").eq("user_id", prof.id).eq("lesson_id", id).maybeSingle(); gOn = !!(go.data && go.data.on_); } catch (e) {}
+        ankiB += '<div class="tile" style="margin-bottom:12px"><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="gwOpt" style="width:auto;min-height:0"' + (gOn ? " checked" : "") + '> 📚 أضف كلمات هذا الدرس إلى مراجعتي</label><p class="muted" style="margin:4px 0 0">هذا درس إضافي فتحه لك المعلم. كلماته لا تدخل مراجعتك اليومية إلا إذا أضفتها أنت.</p></div>';
+      }
       pane.innerHTML = ankiB + bar + '<div class="wgrid">' + words.map(function (w, i) {
         return (i === firstSlang ? '<div style="grid-column:1/-1;margin:14px 0 2px"><h3 style="margin:0">🗣️ كلام الشارع والأمثال</h3><p class="muted" style="margin:2px 0 0">تعبيرات يستعملها أهل اللغة في حياتهم اليومية. غير رسمية، لكنها تجعل كلامك طبيعياً وطليقاً.</p></div>' : '') + '<article class="wcard"><button class="wimg" type="button" data-a="' + esc(w.audio || "") + '" data-tx="' + esc(w.english) + '" data-k="w' + i + '" aria-label="استمع إلى ' + esc(w.english) + '">' +
           (w.image ? '<img src="' + esc(MB + w.image) + '" alt="" loading="lazy">' : '<span class="wnone" aria-hidden="true">🔊</span>') + '<span class="wplay" aria-hidden="true">🔊</span></button>' +
           '<div class="wtxt">' + (IS_T ? '<button type="button" data-tw="' + i + '" title="أضف إلى كلمات المعلم (لا يراها الطلاب)" aria-label="أضف إلى كلمات المعلم" style="float:inline-end;opacity:.28;background:none;border:0;cursor:pointer;font-size:1.05rem;padding:0 2px">☆</button>' : '') + (w.kind && w.kind !== "word" ? '<span class="badge" style="margin-bottom:4px;display:inline-block">' + (KL[w.kind] || "") + '</span>' : '') + '<div class="wen" dir="ltr">' + esc(w.english) + '</div><div class="war">' + esc(w.arabic || "") + '</div>' +
           (w.example_en ? '<button class="wex" type="button" data-a="' + esc(w.example_audio || "") + '" data-tx="' + esc(w.example_en) + '" data-k="e' + i + '"><span class="wen2" dir="ltr">' + esc(w.example_en) + '</span><span class="war2">' + esc(w.example_ar || "") + '</span><span class="wplay2" aria-hidden="true">🔊</span></button>' : "") + "</div></article>";
       }).join("") + "</div>";
+      var gwOpt = document.getElementById("gwOpt"); if (gwOpt) gwOpt.addEventListener("change", async function () { var r = await sb.from("grant_opt").upsert({ user_id: prof.id, lesson_id: id, on_: gwOpt.checked }); KZ.toast(r.error ? "تعذر الحفظ." : (gwOpt.checked ? "أُضيفت كلمات الدرس إلى مراجعتك ✔" : "أُزيلت كلمات الدرس من مراجعتك"), !!r.error); });
       var idOpt = document.getElementById("idOpt"); if (idOpt) idOpt.addEventListener("change", async function () { var r = await sb.from("idiom_opt").upsert({ user_id: prof.id, lesson_id: id, on_: idOpt.checked }); KZ.toast(r.error ? "تعذر الحفظ." : (idOpt.checked ? "أُضيفت التعابير إلى مراجعتك ✔" : "أُزيلت التعابير من مراجعتك"), !!r.error); });
       if (IS_T) pane.querySelectorAll("[data-tw]").forEach(function (b) { b.addEventListener("click", async function (e) {
         e.stopPropagation(); var w = words[+b.getAttribute("data-tw")]; if (!w) return;
