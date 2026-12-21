@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxwlner2">
-<link rel="stylesheet" href="app.css?v=mxwlner2">
+<link rel="stylesheet" href="site.css?v=mxwmb73j">
+<link rel="stylesheet" href="app.css?v=mxwmb73j">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxwlner2"></script>
-<script src="portal-i18n.js?v=mxwlner2"></script>
+<script src="app.js?v=mxwmb73j"></script>
+<script src="portal-i18n.js?v=mxwmb73j"></script>
 
 <script>
 (async function () {
@@ -448,8 +448,8 @@
       $("pvM").onclick = function () { zoom = Math.max(0.5, zoom - 0.25); draw(); }; $("pvZ").onclick = function () { zoom = Math.min(4, zoom + 0.25); draw(); };
       $("pvF").onclick = function () { zoom = 1; mode = mode === "page" ? "width" : "page"; this.textContent = mode === "page" ? "ملاءمة الشاشة" : "ملاءمة العرض"; draw(); };
       function setFull(on) {
-        full = on; root.style.cssText = on ? "position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border-radius:0" : "display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border:1px solid var(--line,#ddd);border-radius:14px;overflow:hidden";
-        stage.style.height = on ? "auto" : "calc(100vh - 190px)"; stage.style.flex = on ? "1" : ""; draw();
+        full = on; root.style.cssText = on ? "position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border-radius:0;overflow:hidden" : "display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border:1px solid var(--line,#ddd);border-radius:14px;overflow:hidden";
+        stage.style.height = on ? "auto" : "calc(100vh - 190px)"; stage.style.flex = on ? "1" : ""; stage.style.minHeight = on ? "0" : "380px"; draw();
       }
       $("pvW").onclick = function () { setFull(!full); };
       var key = function (e) { if (!document.body.contains(host)) { document.removeEventListener("keydown", key); return; } if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
