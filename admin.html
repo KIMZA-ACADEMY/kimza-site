@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxx4bdwe">
-<link rel="stylesheet" href="app.css?v=mxx4bdwe">
+<link rel="stylesheet" href="site.css?v=mxxv459d">
+<link rel="stylesheet" href="app.css?v=mxxv459d">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxx4bdwe"></script>
-<script src="portal-i18n.js?v=mxx4bdwe"></script>
-<script src="i18n.js?v=mxx4bdwe"></script>
+<script src="app.js?v=mxxv459d"></script>
+<script src="portal-i18n.js?v=mxxv459d"></script>
+<script src="i18n.js?v=mxxv459d"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -530,16 +530,17 @@
     var grpC = {}; pend.forEach(function (p) { var k = (p.level || "?") + " · الشهر " + (p.start_month || 1); grpC[k] = (grpC[k] || 0) + 1; });
     var grpH = Object.keys(grpC).sort().map(function (k) { return '<span class="badge" style="font-size:.95rem">' + esc(k) + ' : ' + grpC[k] + '</span>'; }).join(' ');
     if (pend.length) h += '<div class="tile" style="margin-top:24px;border:2px solid var(--gold)"><h2 style="margin-top:0">🆕 طلبات انضمام جديدة (' + pend.length + ')</h2><div style="margin:6px 0 10px"><strong>تجميعهم حسب المستوى والشهر الذي يبدؤون منه:</strong> ' + grpH + '</div><p class="muted">أنهى هؤلاء اختبار تحديد المستوى وسُجّلوا تلقائياً. اسم الدخول رقمهم، وكلمة المرور المؤقتة Kimza2026Demo. اقبل من تريد ليدخل ويدرس.</p>' +
-      pend.map(function (p) { return '<div class="row"><div><strong>' + esc(p.full_name) + '</strong> <span class="muted en">' + esc(p.username || "") + '</span> <span class="badge">' + esc(p.level || "") + '</span> <select data-pm="' + p.id + '" aria-label="الشهر" title="من أي شهر يبدأ داخل المستوى"><option value="1"' + (p.start_month === 2 ? "" : " selected") + '>يبدأ من الشهر 1</option><option value="2"' + (p.start_month === 2 ? " selected" : "") + '>يبدأ من الشهر 2</option></select> ' + (p.chose_by_vote ? '<span class="badge ok">🗳 صوّت على المواعيد</span>' : p.place_time_ok === true ? '<span class="badge ok">⏰ الوقت يناسبه</span>' : p.place_time_ok === false ? '<span class="badge bad">⏰ الوقت لا يناسبه</span>' : '<span class="badge">⏰ لم يجب</span>') + '</div><div class="btns"><select data-pl="' + p.id + '" aria-label="المستوى">' + opts(LEVELS, p.level) + '</select> <select data-pb="' + p.id + '" aria-label="الباتش" data-nosearch>' + batchOpts("", p.level) + '</select> <button class="btn btn-primary sm" data-pok="' + p.id + '" type="button">✅ قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|accept" type="button">📲 رسالة قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|reject" type="button">📲 رسالة رفض</button> <button class="btn danger sm" data-pno="' + p.id + '" type="button">رفض</button></div></div>'; }).join("") + "</div>";
+      pend.map(function (p) { return '<div class="row" data-pq="' + esc(((p.full_name || "") + " " + (p.username || "") + " " + (p.level || "")).toLowerCase()) + '"><div><strong>' + esc(p.full_name) + '</strong> <span class="muted en">' + esc(p.username || "") + '</span> <span class="badge">' + esc(p.level || "") + '</span> <select data-pm="' + p.id + '" aria-label="الشهر" title="من أي شهر يبدأ داخل المستوى"><option value="1"' + (p.start_month === 2 ? "" : " selected") + '>يبدأ من الشهر 1</option><option value="2"' + (p.start_month === 2 ? " selected" : "") + '>يبدأ من الشهر 2</option></select> ' + (p.chose_by_vote ? '<span class="badge ok">🗳 صوّت على المواعيد</span>' : p.place_time_ok === true ? '<span class="badge ok">⏰ الوقت يناسبه</span>' : p.place_time_ok === false ? '<span class="badge bad">⏰ الوقت لا يناسبه</span>' : '<span class="badge">⏰ لم يجب</span>') + '</div><div class="btns"><select data-pl="' + p.id + '" aria-label="المستوى">' + opts(LEVELS, p.level) + '</select> <select data-pb="' + p.id + '" aria-label="الباتش" data-nosearch>' + batchOpts("", p.level) + '</select> <button class="btn btn-primary sm" data-pok="' + p.id + '" type="button">✅ قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|accept" type="button">📲 رسالة قبول</button> <button class="btn btn-ghost sm" data-wa="' + p.id + '|reject" type="button">📲 رسالة رفض</button> <button class="btn danger sm" data-pno="' + p.id + '" type="button">رفض</button></div></div>'; }).join("") + "</div>";
     var nextNo = {}; LEVELS.forEach(function (l) { nextNo[l] = 1 + Math.max(0, ...batches.filter(function (b) { return b.level === l; }).map(function (b) { return b.batch_no; })); });
     var cnt = {}; Object.keys(bmem).forEach(function (u) { cnt[bmem[u]] = (cnt[bmem[u]] || 0) + 1; });
     h += '<div class="tile" style="margin-top:24px"><h3 style="margin-top:0">📦 الباتشات (دفعات الطلاب)</h3><p class="muted">الباتش = مجموعة طلاب لمستوى معيّن ورقم (مثل A1 · باتش 1). اختر الباتش عند إضافة الطالب أو قبوله، ومن تبويب «المجموعات» تفتح دروساً أو تغلقها لباتش كامل.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + (batches.length ? batches.map(function (b) { return '<span class="badge" style="font-size:.95rem">' + esc(b.name) + " · " + (cnt[b.id] || 0) + " طالب</span>"; }).join("") : '<span class="muted">لا باتشات بعد.</span>') + '</div><div class="btns"><select id="nbLv" data-nosearch>' + opts(LEVELS, "A1") + '</select> <button class="btn btn-primary sm" id="nbAdd" type="button">➕ إنشاء باتش جديد لهذا المستوى</button></div></div>';
     h += '<div class="tile" style="margin-top:24px;border:2px solid var(--gold);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-primary" type="button" onclick="kzViewAs()">👁 شاهد الموقع كطالب</button><span class="muted">اعرض للطلاب شكل الحساب من الداخل (الدروس والكلمات) كما يراه طالب معيّن أو أي طالب في مستوى، بدون أن يُحفظ شيء.</span></div>';
-    h += '<div class="tile form" style="margin-top:24px"><div><label for="stQ">🔎 بحث عن طالب (الاسم أو اسم المستخدم أو الرقم أو المستوى)</label><input id="stQ" dir="auto" autocomplete="off" placeholder="اكتب جزءاً من الاسم أو الرقم..."></div>' +
+    var searchHtml = '<div class="tile form" style="margin-bottom:16px;position:sticky;top:8px;z-index:20;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.15)"><div><label for="stQ">🔎 بحث عن طالب (الاسم أو اسم المستخدم أو الرقم أو المستوى)</label><input id="stQ" dir="auto" autocomplete="off" placeholder="اكتب جزءاً من الاسم أو الرقم..."></div>' +
       '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">' +
       ['', 'unpaid', 'paid', 'delayed', 'nophone', 'stopped'].map(function (k) { var labels = {'': 'الكل', unpaid: '💳 غير مدفوع', paid: '💰 مدفوع', delayed: '⏳ مؤجَّل', nophone: '📵 بلا رقم', stopped: '📦 مؤرشف'}; return '<button class="btn btn-ghost sm stfil' + (k ? '' : ' active') + '" data-stf="' + k + '" type="button">' + labels[k] + '</button>'; }).join('') +
       '</div>' +
       '<div class="btns" style="margin-top:8px"><button class="btn btn-primary" id="bwBtn" type="button">📣 رسالة واتساب لعدة طلاب (فلترة بالملاحظات)</button> <button class="btn btn-ghost" id="lgBtn" type="button">🚫 من لم يدخل الموقع</button></div></div>';
+    h = searchHtml + h;
     h += '<h2 style="margin-top:24px">الطلاب (' + nm.list.length + ')</h2><div class="tile tablewrap"><table class="t"><thead><tr><th>الاسم</th><th>المستخدم</th><th>المستوى</th><th>الحالة</th><th>مستويات إضافية</th><th>غياب</th><th></th></tr></thead><tbody>';
     nm.list.forEach(function (p) {
       var noPhone = !p.phone && !/^[0-9+]{8,}$/.test(p.username || "");
@@ -576,6 +577,7 @@
     var activeFil = "";
     function applyStFilters() {
       var q = $("stQ").value.trim().toLowerCase().replace(/^\+?967/, "");
+      view.querySelectorAll("[data-pq]").forEach(function (r) { r.style.display = !q || r.getAttribute("data-pq").indexOf(q) >= 0 ? "" : "none"; });
       view.querySelectorAll("tr[data-q]").forEach(function (tr) {
         var stf2 = tr.getAttribute("data-stf2") || "";
         var matchQ = !q || tr.getAttribute("data-q").indexOf(q) >= 0;
