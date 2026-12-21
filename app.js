@@ -734,7 +734,7 @@
     return set;
   };
   KZ.applyGrant = function (l, set) {
-    if (l && set && set[l.id]) { l.is_open = true; l.open_words = l.open_story = l.open_audio = l.open_exercises = l.open_homework = true; }
+    if (l && set && set[l.id]) { if (!l.open_homework) l._grant = true; l.is_open = true; l.open_words = l.open_story = l.open_audio = l.open_exercises = l.open_homework = true; }
     return l;
   };
 

@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxwe706k">
-<link rel="stylesheet" href="app.css?v=mxwe706k">
+<link rel="stylesheet" href="site.css?v=mxx3t2p3">
+<link rel="stylesheet" href="app.css?v=mxx3t2p3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxwe706k"></script>
-<script src="portal-i18n.js?v=mxwe706k"></script>
+<script src="app.js?v=mxx3t2p3"></script>
+<script src="portal-i18n.js?v=mxx3t2p3"></script>
 
 <script>
 (async function () {
@@ -77,7 +77,7 @@
   var myTests = tests.filter(function (t) { return t.is_open || atMap[t.id]; });
 
   var absences = att.filter(function (a) { return a.status === "absent"; }).length;
-  var hwOpen = allLessons.filter(function (l) { return l.open_homework; });
+  var hwOpen = allLessons.filter(function (l) { return l.open_homework && !l._grant; });
   var doneHw = hwOpen.filter(function (l) { return hwMap[l.id]; }).length;
   var testsDone = myTests.filter(function (t) { return atMap[t.id] && atMap[t.id].submitted_at; }).length;
 
@@ -298,7 +298,7 @@
   // to-do
   var todo = [];
   if (KZ.on("review") && dueCards + newAvail > 0) todo.push('<div class="row"><div><strong>مراجعة البطاقات</strong><div class="muted">' + dueCards + ' للمراجعة · ' + newAvail + ' جديدة اليوم</div></div><a class="btn btn-primary sm" href="review.html">ابدأ</a></div>');
-  (KZ.on("homework") && KZ.on("lessons") ? lessons.filter(function (l) { return l.open_homework && !hwMap[l.id]; }) : []).forEach(function (l) {
+  (KZ.on("homework") && KZ.on("lessons") ? lessons.filter(function (l) { return l.open_homework && !l._grant && !hwMap[l.id]; }) : []).forEach(function (l) {
     todo.push('<div class="row"><div><strong>واجب الدرس ' + l.num + '</strong><div class="muted">لم يُسلَّم بعد</div></div><a class="btn btn-primary sm" href="lesson.html?id=' + esc(l.id) + '">افتح</a></div>');
   });
   (KZ.on("tests") ? myTests.filter(function (t) { return t.is_open && !atMap[t.id]; }) : []).forEach(function (t) {
