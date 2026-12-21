@@ -543,7 +543,7 @@
       panel.style.cssText = "position:fixed;z-index:950;left:" + x + "px;top:" + Math.max(8, y) + "px;width:290px;max-width:calc(100vw - 16px);max-height:70vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)";
       document.body.appendChild(panel); draw(); load();
     });
-    load(); setInterval(load, 20000);
+    load(); setInterval(function () { if (document.visibilityState === "visible") load(); }, 90000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") load(); });
     KZ._bellRefresh = load;
   };
@@ -795,7 +795,7 @@
       try { if (KZ._bellRefresh) KZ._bellRefresh(); } catch (e) {}
     }
     KZ.pollNow = poll;
-    setTimeout(poll, 1500); setInterval(poll, 20000);
+    setTimeout(poll, 1500); setInterval(function () { if (document.visibilityState === "visible") poll(); }, 75000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") poll(); });
   };
   // Web Push: register this device so the server can notify even when the app is closed
@@ -861,8 +861,8 @@
     ["mousemove", "keydown", "touchstart", "scroll", "click"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
     setInterval(function () {
       if (document.visibilityState === "visible" && Date.now() - lastAct >= 120000) { try { sb.rpc("track_time", { p_seconds: 0 }).then(function () {}, function () {}); } catch (e) {} }
-      if (document.visibilityState === "visible" && Date.now() - lastAct < 120000) { try { sb.rpc("track_time", { p_seconds: 30 }).then(function () {}, function () {}); sb.rpc("track_page", { p_page: KZ.pageKey(), p_seconds: 30 }).then(function () {}, function () {}); } catch (e) {} }
-    }, 30000);
+      if (document.visibilityState === "visible" && Date.now() - lastAct < 120000) { try { sb.rpc("track_time", { p_seconds: 60 }).then(function () {}, function () {}); sb.rpc("track_page", { p_page: KZ.pageKey(), p_seconds: 60 }).then(function () {}, function () {}); } catch (e) {} }
+    }, 60000);
   };
   // Any picture (jpg, png, webp, gif, heic on Safari) is resized and saved as a light JPEG, so uploads do not fail on size or type
   // delete storage objects one by one with a plain DELETE (the bulk call with a body fails in some browsers)
