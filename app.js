@@ -3891,3 +3891,88 @@ KZ.mfaTile = async function (host) {
     return p2;
   };
 })();
+
+/* ===== teacher global drag & drop (any page): audio / images / files -> lesson or site ===== */
+(function () {
+  var sb = (window.KZ && KZ.sb) || null;
+  function S() { return window.KZ && (KZ.sb || KZ.supabase) || window.sb || null; }
+  function isT() { try { return window.KZ && KZ.profile && KZ.profile.role === "teacher" && !(KZ.isDemo && KZ.isDemo()); } catch (e) { return false; } }
+  var ov = null, depth = 0;
+  function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; if (!t) return false; for (var i = 0; i < t.length; i++) if (t[i] === "Files") return true; return false; }
+  function skip(e) { var t = e.target; return !!(t && t.closest && t.closest("#kzbOv,.lb-stage,input[type=file],[data-nodrop],#kzDropDlg,#kzFileHost,.kzb-wrap")); }
+  function showOv() {
+    if (ov) return; ov = document.createElement("div"); ov.id = "kzDropOv";
+    ov.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(11,31,68,.82);display:flex;align-items:center;justify-content:center;pointer-events:none;direction:rtl";
+    ov.innerHTML = '<div style="border:4px dashed #D4AF37;border-radius:26px;padding:44px 64px;color:#F8F4E9;font:700 28px Tajawal,sans-serif;text-align:center">⬇️ أفلت الملفات هنا<div style="font-size:17px;font-weight:500;margin-top:10px;opacity:.85">صوت · صور · PDF · أي ملف: ثم تختار أين تذهب</div></div>';
+    document.body.appendChild(ov);
+  }
+  function hideOv() { depth = 0; if (ov) { ov.remove(); ov = null; } }
+  document.addEventListener("dragenter", function (e) { if (!hasFiles(e) || !isT() || skip(e)) return; depth++; showOv(); });
+  document.addEventListener("dragover", function (e) { if (!hasFiles(e) || !isT() || skip(e)) return; e.preventDefault(); });
+  document.addEventListener("dragleave", function (e) { if (!ov) return; depth--; if (depth <= 0) hideOv(); });
+  document.addEventListener("drop", function (e) {
+    if (!hasFiles(e) || !isT() || skip(e)) { hideOv(); return; }
+    e.preventDefault(); hideOv();
+    var fl = Array.prototype.slice.call(e.dataTransfer.files || []); if (fl.length) dialog(fl);
+  });
+  function kind(f) { var n = (f.name || "").toLowerCase(); if (/^audio\//.test(f.type) || /\.(mp3|m4a|wav|ogg|aac)$/.test(n)) return "audio"; if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif)$/.test(n)) return "image"; if (/^video\//.test(f.type) || /\.(mp4|webm|mov)$/.test(n)) return "video"; return "file"; }
+  function ext(f) { var m = /\.([a-z0-9]+)$/i.exec(f.name || ""); return m ? m[1].toLowerCase() : "bin"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  async function dialog(files) {
+    var db = S(); if (!db) { KZ.toast("غير جاهز.", true); return; }
+    var old = document.getElementById("kzDropDlg"); if (old) old.remove();
+    var ks = files.map(kind), anyA = ks.indexOf("audio") >= 0, anyI = ks.indexOf("image") >= 0;
+    var def = anyA && files.length === 1 ? "audio" : (anyI && ks.every(function (k) { return k === "image"; }) ? "story" : "files");
+    var lr = await db.from("lessons").select("id,title,level,num").order("level").order("num");
+    var ls = lr.data || [], levels = Array.from(new Set(ls.map(function (l) { return l.level; })));
+    var cur = (/[?&]id=([^&]+)/.exec(location.search) || [])[1]; cur = cur ? decodeURIComponent(cur) : "";
+    var curL = ls.filter(function (l) { return l.id === cur; })[0];
+    var d = document.createElement("div"); d.id = "kzDropDlg";
+    d.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl";
+    d.innerHTML = '<div style="background:var(--surface,#fff);color:var(--text,#111);border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px;font-family:inherit">' +
+      '<h3 style="margin:0 0 8px">⬇️ ' + files.length + ' ملف: أين تريد وضعها؟</h3>' +
+      '<div style="font-size:.85rem;opacity:.8;margin-bottom:10px;max-height:90px;overflow:auto">' + files.map(function (f, i) { return (ks[i] === "audio" ? "🔊 " : ks[i] === "image" ? "🖼 " : ks[i] === "video" ? "🎬 " : "📄 ") + esc(f.name) + " (" + Math.round(f.size / 1024) + " KB)"; }).join("<br>") + '</div>' +
+      '<label style="display:block;margin:8px 0 4px">الوجهة</label><select id="kzDdDest" style="width:100%;padding:8px;border-radius:8px">' +
+      '<option value="files">📁 ملفات الدرس (يراها الطلاب في تبويب المجلد)</option>' +
+      '<option value="audio">🔊 صوت القصة لدرس (ملف واحد، يستبدل القديم)</option>' +
+      '<option value="story">🖼 صور القصة لدرس (تُرتَّب بالاسم، تستبدل القديمة)</option>' +
+      '<option value="site">🌐 صورة أو فيديو للموقع (أحصل على رابط للتصميم)</option></select>' +
+      '<div id="kzDdL"><label style="display:block;margin:8px 0 4px">المستوى</label><select id="kzDdLv" style="width:100%;padding:8px;border-radius:8px">' + levels.map(function (v) { return '<option' + (curL && curL.level === v ? " selected" : "") + ">" + esc(v) + "</option>"; }).join("") + '</select>' +
+      '<label style="display:block;margin:8px 0 4px">الدرس</label><select id="kzDdLs" style="width:100%;padding:8px;border-radius:8px"></select>' +
+      '<label id="kzDdDlw" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="kzDdDl"> يسمح للطلاب بتحميل الملف</label></div>' +
+      '<div id="kzDdRes" style="margin-top:10px;font-size:.9rem"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end"><button type="button" class="btn btn-ghost" id="kzDdX">إلغاء</button><button type="button" class="btn btn-primary" id="kzDdGo">رفع</button></div></div>';
+    document.body.appendChild(d);
+    var $ = function (id) { return d.querySelector("#" + id); };
+    $("kzDdDest").value = def;
+    function fillL() { var lv = $("kzDdLv").value; $("kzDdLs").innerHTML = ls.filter(function (l) { return l.level === lv; }).map(function (l) { return '<option value="' + esc(l.id) + '"' + (l.id === cur ? " selected" : "") + ">" + esc(l.id) + " · " + esc(l.title || "") + "</option>"; }).join(""); }
+    function upd() { var v = $("kzDdDest").value; $("kzDdL").style.display = v === "site" ? "none" : ""; $("kzDdDlw").style.display = v === "files" ? "flex" : "none"; }
+    $("kzDdLv").onchange = fillL; $("kzDdDest").onchange = upd; fillL(); upd();
+    $("kzDdX").onclick = function () { d.remove(); };
+    $("kzDdGo").onclick = async function () {
+      var dest = $("kzDdDest").value, lid = $("kzDdLs").value, res = $("kzDdRes"), go = $("kzDdGo"); go.disabled = true;
+      var ok = 0, bad = 0, last = "", links = [];
+      try {
+        if (dest === "audio") {
+          var af = files.filter(function (f, i) { return ks[i] === "audio"; })[0]; if (!af) throw new Error("لا يوجد ملف صوت بين الملفات.");
+          res.textContent = "جارٍ رفع الصوت..."; var up = await db.storage.from("lesson-audio").upload(lid + ".mp3", af, { upsert: true, contentType: af.type || "audio/mpeg" });
+          if (up.error) throw new Error(up.error.message); ok = 1;
+        } else if (dest === "story") {
+          var im = files.filter(function (f, i) { return ks[i] === "image"; }).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+          if (!im.length) throw new Error("لا توجد صور بين الملفات.");
+          for (var k = 0; k < im.length; k++) { res.textContent = "رفع صورة " + (k + 1) + " من " + im.length + "..."; try { var blob = await KZ.prepImage(im[k]); var u2 = await db.storage.from("lesson-images").upload(lid + "-story-" + (k + 1) + ".jpg", blob, { upsert: true, contentType: "image/jpeg" }); if (u2.error) { bad++; last = u2.error.message; } else ok++; } catch (e) { bad++; last = e.message; } }
+        } else if (dest === "site") {
+          for (var j = 0; j < files.length; j++) { res.textContent = "رفع " + (j + 1) + " من " + files.length + "..."; var f = files[j], blob2 = f, kd = ks[j]; try { if (kd === "image") { blob2 = await KZ.prepImage(f); } var nm = Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + "." + (kd === "image" ? "jpg" : ext(f)); var u3 = await db.storage.from("site-images").upload(nm, blob2, { contentType: kd === "image" ? "image/jpeg" : (f.type || "application/octet-stream") }); if (u3.error) { bad++; last = u3.error.message; } else { ok++; links.push(db.storage.from("site-images").getPublicUrl(nm).data.publicUrl); } } catch (e) { bad++; last = e.message; } }
+        } else {
+          for (var m = 0; m < files.length; m++) { res.textContent = "رفع " + (m + 1) + " من " + files.length + "..."; var g = files[m]; try { var path = lid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "." + ext(g); var u4 = await db.storage.from("lesson-files").upload(path, g, { contentType: g.type || "application/octet-stream" }); if (u4.error) { bad++; last = u4.error.message; continue; } var ins = await db.from("lesson_files").insert({ lesson_id: lid, title: g.name.replace(/\.[^.]+$/, ""), path: path, mime: g.type || null, size: g.size, is_open: true, downloadable: !!$("kzDdDl").checked, sort: 900 }); if (ins.error) { bad++; last = ins.error.message; } else ok++; } catch (e) { bad++; last = e.message; } }
+        }
+      } catch (e) { bad++; last = e.message; }
+      go.disabled = false;
+      res.innerHTML = (ok ? "✅ تم رفع " + ok + (dest === "audio" ? " (صوت)" : "") + ". " : "") + (bad ? '<span style="color:#c0392b">تعذّر ' + bad + ": " + esc(last) + "</span>" : "") +
+        (links.length ? '<div style="margin-top:8px;direction:ltr;text-align:left;word-break:break-all;font-size:.78rem">' + links.map(function (u) { return esc(u); }).join("<br>") + '</div><button type="button" class="btn btn-ghost sm" id="kzDdCp" style="margin-top:6px">📋 نسخ الروابط</button>' : "");
+      var cp = d.querySelector("#kzDdCp"); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(links.join("\n")); KZ.toast("تم النسخ ✔"); } catch (e) {} };
+      if (ok && !bad && !links.length) { KZ.toast("تم الرفع ✔"); setTimeout(function () { d.remove(); }, 900); }
+    };
+  }
+  window.KZ = window.KZ || {}; KZ.dropDialog = dialog;
+})();
