@@ -2476,9 +2476,11 @@
       fa.addEventListener("click", openAtt);
       // random pick: present students only, no repeats until everyone had a turn
       var pk = "kz-rnd-" + level + "-" + day;
+      load().catch(function () {}); setInterval(function () { if (document.visibilityState === "visible") load().catch(function () {}); }, 60000);
       fr.addEventListener("click", async function () {
-        if (!loaded) await load(); else { var a = await sb.from("attendance").select("user_id,status").eq("session_date", day).in("user_id", studs.map(function (p) { return p.id; })); att = {}; (a.data || []).forEach(function (x) { att[x.user_id] = x.status; }); }
+        if (!loaded) { KZ.toast("لحظة، جارٍ تحميل الطلاب...", false); try { await load(); } catch (e) {} }
         var pool = present();
+        if (!pool.length) pool = studs.slice();
         if (!pool.length) { KZ.toast("حضّر الطلاب أولاً من زر 📋 (يُختار فقط من الحاضرين).", true); return; }
         var used = []; try { used = JSON.parse(localStorage.getItem(pk) || "[]"); } catch (e) {}
         var left = pool.filter(function (p) { return used.indexOf(p.id) < 0; }); if (!left.length) { used = []; left = pool; }

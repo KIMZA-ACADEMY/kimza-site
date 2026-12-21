@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxwhqwfl">
-<link rel="stylesheet" href="app.css?v=mxwhqwfl">
+<link rel="stylesheet" href="site.css?v=mxwlner2">
+<link rel="stylesheet" href="app.css?v=mxwlner2">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxwhqwfl"></script>
-<script src="portal-i18n.js?v=mxwhqwfl"></script>
+<script src="app.js?v=mxwlner2"></script>
+<script src="portal-i18n.js?v=mxwlner2"></script>
 
 <script>
 (async function () {
@@ -414,6 +414,52 @@
       document.getElementById("auLoop").addEventListener("click", function (ev) { au.loop = !au.loop; ev.target.setAttribute("aria-pressed", String(au.loop)); ev.target.className = "btn " + (au.loop ? "btn-primary" : "btn-ghost") + " sm"; ev.target.textContent = au.loop ? "⏹ إيقاف التكرار" : "🔁 تكرار تلقائي"; });
       return;
     }
+
+    /* KZ_PDFVIEW: the academy's own file viewer (pdf.js): one page fitted to the screen, no browser toolbar */
+    async function pdfViewer(host, url, f) {
+      host.innerHTML = '<p class="muted">جارٍ تجهيز العارض...</p>';
+      var lib; try { await KZ.loadScript("pdf.min.js"); lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js"; } catch (e) { host.innerHTML = '<p class="muted">تعذر تحميل العارض.</p>'; return; }
+      var doc; try { doc = await lib.getDocument({ url: url, disableFontFace: true }).promise; } catch (e) { host.innerHTML = '<p class="muted">تعذر قراءة الملف.</p>'; return; }
+      var n = doc.numPages, pg = 1, zoom = 1, mode = "page", full = false, token = 0;
+      var bs = "border:1.5px solid var(--line,#ccc);background:var(--surface,#fff);color:var(--text,#111);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer;min-width:38px";
+      host.innerHTML = '<div id="pvR" dir="ltr" style="display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border:1px solid var(--line,#ddd);border-radius:14px;overflow:hidden">' +
+        '<div style="display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#ddd)">' +
+        '<button type="button" id="pvP" style="' + bs + '" aria-label="السابق">◀</button>' +
+        '<span style="min-width:110px;text-align:center"><input id="pvN" type="number" min="1" max="' + n + '" value="1" style="width:56px;text-align:center;font:inherit;border:1px solid var(--line,#ccc);border-radius:8px;padding:4px;background:var(--surface,#fff);color:var(--text,#111)"> / ' + n + '</span>' +
+        '<button type="button" id="pvX" style="' + bs + '" aria-label="التالي">▶</button>' +
+        '<span style="width:10px"></span><button type="button" id="pvM" style="' + bs + '" aria-label="تصغير">−</button><button type="button" id="pvF" style="' + bs + '">ملاءمة الشاشة</button><button type="button" id="pvZ" style="' + bs + '" aria-label="تكبير">+</button>' +
+        '<span style="width:10px"></span><button type="button" id="pvW" style="' + bs + '">⛶</button>' + (f.downloadable ? '<a id="pvD" download="' + KZ.esc(f.title || "file") + '.pdf" href="' + KZ.esc(url) + '" style="' + bs + ';text-decoration:none">⬇</a>' : "") + '</div>' +
+        '<div id="pvS" style="overflow:auto;height:calc(100vh - 190px);min-height:380px;display:flex;padding:8px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch"><canvas id="pvC" style="margin:auto;display:block;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.18);border-radius:4px"></canvas></div></div>';
+      var $ = function (i) { return host.querySelector("#" + i); }, stage = $("pvS"), cv = $("pvC"), root = $("pvR");
+      async function draw() {
+        var t = ++token, page = await doc.getPage(pg), v1 = page.getViewport({ scale: 1 });
+        var aw = Math.max(120, stage.clientWidth - 18), ah = Math.max(120, stage.clientHeight - 18);
+        var fit = mode === "page" ? Math.min(aw / v1.width, ah / v1.height) : aw / v1.width, sc = fit * zoom, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        var vp = page.getViewport({ scale: sc * dpr });
+        var off = document.createElement("canvas"); off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
+        await page.render({ canvasContext: off.getContext("2d"), viewport: vp }).promise;
+        if (t !== token) return;
+        cv.width = off.width; cv.height = off.height; cv.style.width = Math.floor(vp.width / dpr) + "px"; cv.style.height = Math.floor(vp.height / dpr) + "px";
+        cv.getContext("2d").drawImage(off, 0, 0); $("pvN").value = pg; stage.scrollTop = 0;
+      }
+      function go(p) { p = Math.max(1, Math.min(n, p)); if (p === pg) return; pg = p; draw(); }
+      $("pvP").onclick = function () { go(pg - 1); }; $("pvX").onclick = function () { go(pg + 1); };
+      $("pvN").onchange = function () { go(parseInt(this.value, 10) || 1); };
+      $("pvM").onclick = function () { zoom = Math.max(0.5, zoom - 0.25); draw(); }; $("pvZ").onclick = function () { zoom = Math.min(4, zoom + 0.25); draw(); };
+      $("pvF").onclick = function () { zoom = 1; mode = mode === "page" ? "width" : "page"; this.textContent = mode === "page" ? "ملاءمة الشاشة" : "ملاءمة العرض"; draw(); };
+      function setFull(on) {
+        full = on; root.style.cssText = on ? "position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border-radius:0" : "display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border:1px solid var(--line,#ddd);border-radius:14px;overflow:hidden";
+        stage.style.height = on ? "auto" : "calc(100vh - 190px)"; stage.style.flex = on ? "1" : ""; draw();
+      }
+      $("pvW").onclick = function () { setFull(!full); };
+      var key = function (e) { if (!document.body.contains(host)) { document.removeEventListener("keydown", key); return; } if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+        if (e.key === "ArrowLeft" || e.key === "PageDown") { go(pg + 1); e.preventDefault(); } else if (e.key === "ArrowRight" || e.key === "PageUp") { go(pg - 1); e.preventDefault(); } else if (e.key === "Escape" && full) setFull(false); };
+      document.addEventListener("keydown", key);
+      var rt; window.addEventListener("resize", function () { if (!document.body.contains(host)) return; clearTimeout(rt); rt = setTimeout(draw, 200); });
+      var sx = null; stage.addEventListener("touchstart", function (e) { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+      stage.addEventListener("touchend", function (e) { if (sx === null || zoom > 1.01) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 70) go(pg + (dx < 0 ? 1 : -1)); }, { passive: true });
+      draw();
+    }
     async function fileBlobUrl(f, onp) {
       var su = await sb.storage.from("lesson-files").createSignedUrl(f.path, 600);
       if (su.error || !su.data) throw new Error(su.error ? su.error.message : "no url");
@@ -475,11 +521,12 @@
         try { u = await fileBlobUrl(f, function (p) { box.innerHTML = '<div class="tile"><p class="muted">جارٍ فتح الملف... ' + p + "%</p></div>"; }); }
         catch (er) { box.innerHTML = '<div class="tile"><p class="muted">تعذر فتح الملف: ' + esc(er.message || "") + "</p></div>"; return; }
         if (/^image\//.test(m)) inner = '<img src="' + esc(u) + '" alt="" style="max-width:100%;border-radius:14px">';
-        else if (/pdf/.test(m)) inner = '<iframe class="frame" src="' + esc(u) + '#toolbar=' + (f.downloadable ? "1" : "0") + '&navpanes=0" title="' + esc(f.title) + '"></iframe>';
+        else if (/pdf/.test(m)) inner = '<div id="pdfHost"></div>';
         else if (/^audio\//.test(m)) inner = '<audio controls ' + (f.downloadable ? "" : 'controlsList="nodownload"') + ' style="width:100%" src="' + esc(u) + '"></audio>';
         else if (/^video\//.test(m)) inner = '<video controls ' + (f.downloadable ? "" : 'controlsList="nodownload"') + ' style="width:100%;border-radius:14px" src="' + esc(u) + '"></video>';
         else inner = '<p class="muted">لا يمكن عرض هذا النوع داخل الصفحة.' + (f.downloadable ? " استخدم زر التحميل." : "") + "</p>";
         box.innerHTML = '<div class="tile" style="margin-top:14px"><h3>' + esc(f.title) + "</h3>" + inner + "</div>";
+        if (/pdf/.test(m)) pdfViewer(document.getElementById("pdfHost"), u, f);
         box.scrollIntoView({ behavior: "smooth", block: "start" });
       }); });
       pane.querySelectorAll("[data-fh]").forEach(function (b) { b.addEventListener("click", async function () {
