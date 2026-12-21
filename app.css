@@ -482,3 +482,8 @@ details.wkd>summary small{opacity:.7;font-weight:600}
   .lb-modal>.lb-box,.look-ov>*{max-height:80dvh;overflow:auto}
   body.app{font-size:15px}
 }
+
+/* file viewer "full screen" is a fixed layer (z-index 99990): keep the floating tools (board, pen, timer, bell, translator...) and their panels above it */
+body.kz-pvfull>[id^="kz"]{z-index:100001!important}
+body.kz-pvfull>#kzPenCv{z-index:100000!important}
+body.kz-pvfull>.kz-modal,body.kz-pvfull>.look-ov{z-index:100002!important}
