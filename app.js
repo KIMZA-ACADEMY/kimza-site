@@ -3215,7 +3215,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     var teacher = isTeacher(), me = KZ.user && KZ.user.id;
     var d = document.createElement("div"); d.id = "kzAwP"; d.setAttribute("role", "dialog");
     d.style.cssText = "position:fixed;z-index:100005;bottom:70px;left:50%;transform:translateX(-50%);width:min(480px,94vw);background:var(--surface,#0B1F44);color:var(--text,#F8F4E9);border:2px solid #D4AF37;border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);max-height:calc(100dvh - 90px);overflow-y:auto";
-    var target = teacher ? '<label for="awT">أضف الكلمة إلى</label><select id="awT" data-nosearch><option value="me">🙋 كلماتي أنا (مراجعتي الخاصة)</option><option value="lesson">📚 درس (لكل من فُتحت له كلمات الدرس)</option><option value="users">👤 طالب أو عدة طلاب أحدّدهم</option><option value="group">👥 مجموعة</option><option value="club">📖 أعضاء نادٍ</option></select>' +
+    var target = teacher ? '<label for="awT">أضف الكلمة إلى</label><select id="awT" data-nosearch><option value="me">🖥 النظام</option><option value="lesson">📚 درس (لكل من فُتحت له كلمات الدرس)</option><option value="users">👤 طالب أو عدة طلاب أحدّدهم</option><option value="group">👥 مجموعة</option><option value="club">📖 أعضاء نادٍ</option></select>' +
       '<div id="awTL" class="grid2"><div><label for="awL1">المستوى</label><select id="awL1" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div><div><label for="awN">الدرس</label><select id="awN" data-nosearch></select></div></div>' +
       '<div id="awTU" hidden><input id="awQ" placeholder="🔎 ابحث باسم الطالب" style="width:100%"><div class="btns" style="margin:4px 0"><button type="button" class="btn btn-ghost sm" id="awAll">حدّد كل الظاهر</button><button type="button" class="btn btn-ghost sm" id="awNone">إلغاء التحديد</button></div><div id="awUL" style="max-height:150px;overflow:auto;border:1px solid var(--line,#345);border-radius:10px;padding:4px 8px"></div></div>' +
       '<div id="awTG" hidden><select id="awG" data-nosearch></select></div><div id="awTC" hidden><select id="awC" data-nosearch></select></div><p class="muted" id="awCnt" style="margin:4px 0"></p><div id="awDef" style="margin:6px 0"></div>' : '';
@@ -3224,15 +3224,16 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       '<label for="awE">الكلمة بالإنجليزية</label><div style="display:flex;gap:6px"><input id="awE" dir="ltr" autocomplete="off" style="flex:1"><button type="button" class="btn btn-ghost sm" id="awG2">✨ اقترح</button></div>' +
       '<label for="awA">المعنى بالعربية</label><input id="awA" dir="rtl"><label for="awX1">مثال بالإنجليزية (اختياري)</label><input id="awX1" dir="ltr"><label for="awX2">ترجمة المثال (اختياري)</label><input id="awX2" dir="rtl">' +
       '<div class="btns"><button type="button" class="btn btn-primary" id="awS">💾 أضف</button><span class="muted" id="awM"></span></div>' +
-      '<p class="muted" style="font-size:.8rem;margin:6px 0 0">' + (teacher ? "«كلماتي أنا»: تُضاف إلى مراجعتك الخاصة فوراً. للدرس: تصل لمن فُتحت له كلمات الدرس. للطلاب والمجموعة والنادي: تُضاف إلى كلماتهم الخاصة وتظهر في مراجعتهم بعد بطاقات الدروس." : "تُضاف إلى مراجعتك تلقائياً وتظهر بعد مراجعة كلمات دروسك. أضف ما شئت من الكلمات (حتى 500).") + '</p></div><div id="awList" hidden></div>';
+      '<p class="muted" style="font-size:.8rem;margin:6px 0 0">' + (teacher ? "«النظام»: تُضاف فوراً. للدرس: تصل لمن فُتحت له كلمات الدرس. للطلاب والمجموعة والنادي: تُضاف إلى كلماتهم الخاصة وتظهر في مراجعتهم بعد بطاقات الدروس." : "تُضاف إلى مراجعتك تلقائياً وتظهر بعد مراجعة كلمات دروسك. أضف ما شئت من الكلمات (حتى 500).") + '</p></div><div id="awList" hidden></div>';
     document.body.appendChild(d);
     var g = function (i) { return d.querySelector("#" + i); };
     d.querySelector("[data-x]").onclick = function () { d.remove(); };
     var lessons = [], students = [], groups = [], clubs = [], picked = {};
     function say2(t) { g("awM").textContent = t; }
     if (teacher) {
-      try { lessons = (await sb.from("lessons").select("id,level,num,title").order("level").order("num")).data || []; } catch (e) {}
-      var curId = new URLSearchParams(location.search).get("id"), cur = lessons.filter(function (l) { return l.id === curId; })[0];
+      try { lessons = KZ._lsCache || JSON.parse(sessionStorage.getItem("kz-ls-cache") || "null") || []; } catch (e) { lessons = []; }
+      if (!lessons.length) { try { lessons = (await sb.from("lessons").select("id,level,num,title").order("level").order("num")).data || []; KZ._lsCache = lessons; try { sessionStorage.setItem("kz-ls-cache", JSON.stringify(lessons)); } catch (e) {} } catch (e) {} } else KZ._lsCache = lessons;
+      var curId = new URLSearchParams(location.search).get("id"), cur = lessons.filter(function (l) { return l.id === curId; })[0] || (function () { var m = /^([A-C][12])-L(\d+)$/.exec(curId || ""); return m ? { id: curId, level: m[1], num: Number(m[2]) } : null; })();
       var fillLessons = function () { var lv = g("awL1").value; g("awN").innerHTML = lessons.filter(function (l) { return l.level === lv; }).map(function (l) { return '<option value="' + l.num + '">الدرس ' + l.num + " · " + esc(l.title || "") + "</option>"; }).join(""); };
       if (cur) g("awL1").value = cur.level; fillLessons(); if (cur) g("awN").value = String(cur.num);
       g("awL1").onchange = fillLessons;
@@ -3274,7 +3275,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       };
       var defSave = function () {
         var t = g("awT").value, o = { t: t, until: Date.now() + 7200000 };
-        if (t === "me") o.label = "كلماتي أنا"; else if (t === "lesson") { o.lv = g("awL1").value; o.num = Number(g("awN").value); o.label = "الدرس " + o.lv + " · " + o.num; }
+        if (t === "me") o.label = "النظام"; else if (t === "lesson") { o.lv = g("awL1").value; o.num = Number(g("awN").value); o.label = "الدرس " + o.lv + " · " + o.num; }
         else if (t === "users") { o.ids = Object.keys(picked); if (!o.ids.length) { say2("اختر طالباً واحداً على الأقل أولاً."); return; } o.label = o.ids.length + " طالب محدّدين"; }
         else { var sel = g(t === "group" ? "awG" : "awC"); o.id = sel.value; if (!o.id) { say2("اختر هدفاً أولاً."); return; } o.label = (t === "group" ? "مجموعة: " : "نادي: ") + (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : ""); }
         try { localStorage.setItem(DEFK, JSON.stringify(o)); } catch (e) {} defPaint(); KZ.toast("📌 صار هذا هدفك الثابت ساعتين");
@@ -3285,7 +3286,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
         else if (o.t === "users") { picked = {}; o.ids.forEach(function (i) { picked[i] = 1; }); count(); }
         else if (o.t === "group") { g("awG").value = o.id; count(); } else if (o.t === "club") { g("awC").value = o.id; count(); }
       };
-      var DEF0 = defGet(); d._kzDef = DEF0; d._kzDefApply = defApply; defPaint();
+      var DEF0 = defGet(); if (cur && DEF0 && DEF0.t !== "lesson") DEF0 = null; d._kzDef = DEF0; d._kzDefApply = defApply; defPaint();
       g("awQ").oninput = drawUsers; g("awG").onchange = count; g("awC").onchange = count;
       g("awAll").onclick = function () { g("awUL").querySelectorAll("[data-u]").forEach(function (c) { c.checked = true; picked[c.getAttribute("data-u")] = 1; }); count(); };
       g("awNone").onclick = function () { picked = {}; drawUsers(); };
@@ -3325,7 +3326,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
           if (!uids.length) { say2("لا يوجد طلاب مختارون."); return; }
           var res = await addPersonal(uids, en, ar, e1, e2);
           if (res.error) { say2(/limit/i.test(res.error.message || "") ? "وصلتَ إلى الحد الأقصى (500 كلمة). احذف بعضها من «كلماتي»." : "تعذر الحفظ: " + res.error.message); return; }
-          KZ.toast(res.added ? "أُضيفت «" + en + "» إلى " + (t === "me" ? "كلماتك" : res.added + " طالب") + " ✔" + (res.skipped ? " (وتخطّينا " + res.skipped + " عنده الكلمة)" : "") : "الكلمة موجودة عندهم من قبل.");
+          KZ.toast(res.added ? "أُضيفت «" + en + "» إلى " + (t === "me" ? "النظام" : res.added + " طالب") + " ✔" + (res.skipped ? " (وتخطّينا " + res.skipped + " عنده الكلمة)" : "") : "الكلمة موجودة عندهم من قبل.");
         }
         ["awE", "awA", "awX1", "awX2"].forEach(function (k) { g(k).value = ""; }); say2("أضف كلمة أخرى أو أغلق."); g("awE").focus();
       } finally { btn.disabled = false; }
