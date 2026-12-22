@@ -93,7 +93,7 @@
       if (key && !KZ.on(key)) {
         shell("");
         var ap = document.getElementById("app");
-        if (ap) ap.innerHTML = '<div class="tile" style="text-align:center;padding:36px"><div style="font-size:2.4rem">🔒</div><h2>' + (KZ.pendingOnly ? 'تُفتح هذه الميزة بعد قبولك وإتمام الدفع' : (KZ.pkgOff && KZ.pkgOff[key] ? 'هذه الميزة غير مشمولة في باقتك الحالية' : 'هذه الميزة متوقفة مؤقتاً')) + '</h2><p class="muted">' + (KZ.pendingOnly ? 'كل المميزات التي عليها 🔒 بانتظارك بعد الاشتراك. الآن يمكنك استخدام: الرئيسية، ورسائلي للتواصل مع المعلم، والدفع، والقرآن والأذكار.' : (KZ.pkgOff && KZ.pkgOff[key] ? 'تواصل مع المعلم إن رغبت بالترقية إلى باقة تشمل هذه الميزة.' : 'سيعيد المعلم تشغيلها قريباً.')) + '</p>' + (key === "portal" ? "" : '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p>') + "</div>";
+        if (ap) ap.innerHTML = '<div class="tile" style="text-align:center;padding:36px"><div style="font-size:2.4rem">🔒</div><h2>' + (KZ.pendingOnly ? 'تُفتح هذه الميزة بعد قبولك وإتمام الدفع' : (KZ.pkgOff && KZ.pkgOff[key] ? 'هذه الميزة غير مشمولة في باقتك الحالية' : 'هذه الميزة متوقفة مؤقتاً')) + '</h2><p class="muted">' + (KZ.pendingOnly ? 'كل المميزات التي عليها 🔒 بانتظارك بعد الاشتراك. الآن يمكنك استخدام: الرئيسية، ورسائلي للتواصل مع المعلم، والدفع، والقرآن والأذكار.' : (KZ.pkgOff && KZ.pkgOff[key] ? '<span data-upk="' + key + '">تواصل مع المعلم إن رغبت بالترقية إلى باقة تشمل هذه الميزة.</span>' : 'سيعيد المعلم تشغيلها قريباً.')) + '</p>' + (key === "portal" ? "" : '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p>') + "</div>";
         return null;
       }
     }
@@ -3975,4 +3975,21 @@ KZ.mfaTile = async function (host) {
     };
   }
   window.KZ = window.KZ || {}; KZ.dropDialog = dialog;
+})();
+
+/* package lock: show "upgrade to <package>" under every locked item */
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  var cache = {};
+  function fill() {
+    document.querySelectorAll("[data-upk]:not([data-upd])").forEach(function (el) {
+      el.setAttribute("data-upd", "1");
+      var k = el.getAttribute("data-upk");
+      (cache[k] = cache[k] || Promise.resolve(KZ.sb.rpc("pkg_upgrade_names", { p_key: k })).then(function (r) { return r.error ? [] : (r.data || []); }, function () { return []; })).then(function (n) {
+        if (n.length) el.textContent = "ترقَّ إلى باقة «" + n.join("» أو «") + "» لتحصل على دخول هذه الميزة. تواصل مع المعلم للترقية.";
+      });
+    });
+  }
+  try { new MutationObserver(function () { fill(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  fill();
 })();
