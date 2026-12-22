@@ -24,7 +24,7 @@
     var el = document.createElement("div");
     el.className = "toast" + (bad ? " bad" : "");
     el.textContent = msg; el.setAttribute("role", "status");
-    document.body.appendChild(el);
+    (document.fullscreenElement || document.body).appendChild(el);
     setTimeout(function () { el.remove(); }, 4500);
   }
   var ERR = {
@@ -963,7 +963,7 @@
     return new Promise(function (resolve) {
       var m = document.createElement("div"); m.className = "kz-modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
       m.innerHTML = '<div class="box"><h2>' + title + '</h2><div>' + bodyHtml + '</div><div class="btns"><button class="btn btn-ghost" data-n type="button">' + (no || "ليس بعد") + '</button><button class="btn btn-primary" data-y type="button">' + (yes || "نعم، ابدأ") + '</button></div></div>';
-      document.body.appendChild(m);
+      (document.fullscreenElement || document.body).appendChild(m);
       function done(v) { m.remove(); resolve(v); }
       m.querySelector("[data-y]").addEventListener("click", function () { done(true); });
       m.querySelector("[data-n]").addEventListener("click", function () { done(false); });
