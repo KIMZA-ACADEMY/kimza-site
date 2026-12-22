@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxxv459d">
-<link rel="stylesheet" href="app.css?v=mxxv459d">
+<link rel="stylesheet" href="site.css?v=mxys6mjx">
+<link rel="stylesheet" href="app.css?v=mxys6mjx">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxxv459d"></script>
-<script src="portal-i18n.js?v=mxxv459d"></script>
-<script src="i18n.js?v=mxxv459d"></script>
+<script src="app.js?v=mxys6mjx"></script>
+<script src="portal-i18n.js?v=mxys6mjx"></script>
+<script src="i18n.js?v=mxys6mjx"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -1014,6 +1014,11 @@
         '<div><label>ملاحظة للطالب (اختياري)</label><input data-rn="' + r.id + '" maxlength="300"></div>' +
         '<div class="btns"><button class="btn btn-primary sm" data-rok="' + r.id + '" data-rk="' + r.kind + '" type="button">✅ ' + (isR ? "أؤكد الاستلام" : "أوافق على التأجيل") + '</button><button class="btn danger sm" data-rno="' + r.id + '" type="button">رفض</button></div></div></div>';
     }).join("") : '<p class="muted">لا توجد طلبات جديدة.</p>') + "</div>";
+    var hist = (await sb.from("payment_requests").select("*").neq("status", "pending").order("created_at", { ascending: false }).limit(300)).data || [];
+    rq += '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">🧾 سجل السندات والطلبات السابقة (' + hist.length + ')</h2><p class="muted">كل السندات التي أرسلها الطلاب وتم اعتمادها أو رفضها، مع إمكانية عرض صورة السند.</p><div class="tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>النوع</th><th>الحالة</th><th>التاريخ</th><th>المبلغ</th><th>السند</th></tr></thead><tbody>' + hist.map(function (r) {
+      var n = nm.map[r.user_id], isR = r.kind === "receipt";
+      return "<tr><td>" + esc(n ? n.full_name : "—") + "</td><td>" + (isR ? "إيصال" : "تأجيل") + "</td><td>" + esc(r.status === "approved" ? "✅ معتمد" : r.status === "rejected" ? "❌ مرفوض" : r.status) + "</td><td>" + esc(String(r.created_at || "").slice(0, 10)) + "</td><td>" + esc(r.amount ? r.amount + " " + (r.currency || "") : "") + "</td><td>" + (isR && r.receipt_path ? '<button class="btn btn-ghost sm" data-vr="' + r.id + '" data-vp="' + esc(r.receipt_path) + '" type="button">🖼 عرض</button><div data-rimg="' + r.id + '"></div>' : "") + "</td></tr>";
+    }).join("") + "</tbody></table></div></div>";
     var stu = nm.list.filter(function (p) { return p.status === "active" || p.status === "graduated"; });
     var stt = '<div class="tile" style="margin-top:14px"><h2 style="margin-top:0">حالة الدفع لكل طالب</h2><div class="tablewrap"><table class="t"><thead><tr><th>الطالب</th><th>الحالة</th><th>حتى</th><th></th></tr></thead><tbody>' +
       stu.map(function (p) { var s = PS[p.pay_status || "unpaid"] || PS.unpaid; return "<tr><td>" + esc(p.full_name) + '</td><td><span class="badge ' + s[1] + '">' + s[0] + "</span></td><td>" + esc(p.pay_status === "delayed" ? (p.delay_until || "") : (p.paid_until || "")) + '</td><td><select data-ps="' + p.id + '"><option value="">تغيير…</option><option value="paid">مدفوع (31 يوماً)</option><option value="unpaid">غير مدفوع</option></select></td></tr>'; }).join("") + "</tbody></table></div></div>";
