@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxxw6p7q">
-<link rel="stylesheet" href="app.css?v=mxxw6p7q">
+<link rel="stylesheet" href="site.css?v=mxyyc7yr">
+<link rel="stylesheet" href="app.css?v=mxyyc7yr">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxxw6p7q"></script>
-<script src="portal-i18n.js?v=mxxw6p7q"></script>
+<script src="app.js?v=mxyyc7yr"></script>
+<script src="portal-i18n.js?v=mxyyc7yr"></script>
 
 <script>
 (async function () {
@@ -227,7 +227,7 @@
         '<div class="tile"><h3 style="margin:0 0 4px">💬 المحادثة</h3><p class="muted" style="margin:0 0 8px">حوار قصير بقاعدة اليوم وكلمات اليوم. اقرأه بصوت عالٍ مع زميلك، ثم غيّرا الأدوار. الترجمة تظهر بزر «أظهر الترجمة» لثوانٍ ثم تختفي، فتعوّد عينك على الإنجليزية. المظلّل بالأصفر تعبير اصطلاحي.</p>' +
         '<div style="text-align:center"><img id="cvImg" alt="" style="max-width:100%;max-height:300px;border-radius:14px;display:none"></div>' +
         '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <label class="muted" style="display:inline-flex;gap:6px;align-items:center">السرعة <select id="cvSpd" data-nosearch style="min-height:0;padding:4px"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label> <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cvLoop"> 🔁 كرّر الحوار</label> <button class="btn btn-ghost sm" id="cvTr" type="button">👁 أظهر الترجمة</button>' + (IS_T ? ' <label class="muted" style="display:inline-flex;gap:6px;align-items:center">⏱ تختفي بعد <input id="cvSecs" type="number" min="3" max="120" style="width:64px;min-height:0;padding:4px"> ثانية</label>' : "") + ' ' +
-        (cv.chars || []).map(function (n) { return '<button class="btn btn-ghost sm" data-role="' + esc(n) + '" type="button">أنا ' + esc(n) + "</button>"; }).join(" ") + ' <button class="btn btn-ghost sm" id="cvClr" type="button">إظهار الكل</button>' + (IS_T ? ' <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">🖼 صورة المحادثة<input type="file" id="cvUp" accept="image/*" hidden></label>' : "") + "</div>" +
+        (cv.chars || []).map(function (n) { return '<button class="btn btn-ghost sm" data-role="' + esc(n) + '" type="button">أنا ' + esc(n) + "</button>"; }).join(" ") + ' <button class="btn btn-ghost sm" id="cvClr" type="button">إظهار الكل</button>' + (IS_T ? ' <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">🖼 صورة المحادثة<input type="file" id="cvUp" accept="image/*" hidden></label> <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">📎 ارفع ملفاً<input type="file" id="cvFile" multiple hidden></label>' : "") + "</div>" +
         '<div id="cvBox">' + (cv.lines || []).map(function (l, i) { var right = who[l.w] === 1; return '<div class="cv-b' + (right ? " r" : "") + '" data-w="' + esc(l.w) + '"><div class="cv-av" aria-hidden="true">' + esc(l.w.slice(0, 1)) + '</div><div class="cv-t"><div class="cv-nm">' + esc(l.w) + '<button class="cv-play" type="button" data-i="' + i + '" aria-label="استمع">🔊</button></div><div class="cv-en en" dir="ltr" data-w="' + esc(l.w) + '">' + cvMark(l.en) + '</div><div class="cv-ar cv-trl" style="display:none">' + esc(l.ar || "") + "</div></div></div>"; }).join("") + "</div></div>";
       (function () { var exts = ["jpg", "png", "webp"], q = 0, im = document.getElementById("cvImg"); function tryNext() { if (q >= exts.length) { im.style.display = "none"; return; } im.onerror = function () { q++; tryNext(); }; im.onload = function () { im.style.display = "inline-block"; }; im.src = IBC + exts[q] + "?v=" + Date.now() % 100000; } tryNext(); })();
       var cvUp = document.getElementById("cvUp"); if (cvUp) cvUp.addEventListener("change", async function () { try { var blob = await KZ.prepImage(cvUp.files[0]); var up = await sb.storage.from("lesson-images").upload(id + "-conv-1.jpg", blob, { upsert: true, contentType: "image/jpeg" }); KZ.toast(up.error ? "تعذر الرفع: " + up.error.message : "رُفعت الصورة ✔", !!up.error); if (!up.error) show("conv"); } catch (e) { KZ.toast(e.message || "تعذر الرفع.", true); } });
@@ -240,6 +240,29 @@
       pane.querySelectorAll("[data-role]").forEach(function (b) { b.addEventListener("click", function () { var me = b.getAttribute("data-role"); document.getElementById("cvBox").classList.add("cv-hide"); pane.querySelectorAll(".cv-en").forEach(function (x) { x.classList.toggle("me", x.getAttribute("data-w") === me); x.onclick = function () { x.classList.remove("me"); }; }); }); });
       document.getElementById("cvClr").addEventListener("click", function () { pane.querySelectorAll(".cv-en.me").forEach(function (x) { x.classList.remove("me"); }); });
       pane.querySelectorAll(".cv-play").forEach(function (b) { b.addEventListener("click", function () { var l = cv.lines[+b.getAttribute("data-i")]; if (KZ.speak) KZ.speak(l.en); }); });
+      /*convfiles*/ (function () {
+        var fb = document.createElement("div"); fb.id = "cvFiles"; fb.style.cssText = "margin:8px 0";
+        var hd = pane.querySelector("#cvAll").parentNode; hd.parentNode.insertBefore(fb, hd);
+        async function load() {
+          var r = await sb.from("lesson_files").select("*").eq("lesson_id", id).like("title", "💬%").order("id");
+          var fl = (r.data || []).filter(function (x) { return IS_T || x.is_open; });
+          fb.innerHTML = fl.map(function (x) { return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span>📎 ' + esc(String(x.title).replace(/^💬\s*/, "")) + '</span><button class="btn btn-ghost sm" type="button" data-cfo="' + x.id + '">فتح</button>' + (IS_T ? '<button class="btn btn-ghost sm" type="button" data-cfd="' + x.id + '">🗑 حذف</button>' : "") + "</div>"; }).join("");
+          var by = {}; fl.forEach(function (x) { by[x.id] = x; });
+          fb.querySelectorAll("[data-cfo]").forEach(function (b2) { b2.addEventListener("click", async function () { var x = by[b2.getAttribute("data-cfo")]; b2.disabled = true; try { var u = await fileBlobUrl(x, function () {}); var a2 = document.createElement("a"); a2.href = u; a2.target = "_blank"; a2.rel = "noopener"; if (!/^(image|audio|video)\/|pdf/.test(x.mime || "")) a2.download = String(x.title).replace(/^💬\s*/, ""); document.body.appendChild(a2); a2.click(); a2.remove(); } catch (e) { KZ.toast("تعذر فتح الملف", true); } b2.disabled = false; }); });
+          fb.querySelectorAll("[data-cfd]").forEach(function (b2) { b2.addEventListener("click", async function () { var x = by[b2.getAttribute("data-cfd")]; if (!confirm("حذف هذا الملف؟")) return; try { await KZ.removeObjects("lesson-files", [x.path]); } catch (e) {} await sb.from("lesson_files").delete().eq("id", x.id); load(); }); });
+        }
+        var up = document.getElementById("cvFile");
+        if (up) up.addEventListener("change", async function () {
+          var list = Array.prototype.slice.call(up.files || []); up.value = ""; if (!list.length) return;
+          var ok = 0;
+          for (var i = 0; i < list.length; i++) {
+            var fl = list[i]; KZ.toast("جارٍ رفع " + (i + 1) + " من " + list.length + "...");
+            try { var ex = (fl.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin"; await KZ.saveBlobToLesson(fl, id, "💬 " + fl.name, ex); ok++; } catch (e) { KZ.toast("تعذر رفع " + fl.name + ": " + (e.message || ""), true); }
+          }
+          if (ok) KZ.toast("✅ رُفع " + ok + " ملف في المحادثة"); load();
+        });
+        load();
+      })();
       /*convaudio*/ (function () {
         var PB = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/", box = document.createElement("div"); box.style.cssText = "margin:8px 0";
         var head = pane.querySelector("#cvAll").parentNode; head.parentNode.insertBefore(box, head);
