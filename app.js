@@ -730,7 +730,11 @@
   // lessons the teacher opened for this student only: all parts become open
   KZ.grants = async function () {
     var set = {};
-    try { ((await KZ.sb.from("lesson_grants").select("lesson_id")).data || []).forEach(function (g) { set[g.lesson_id] = 1; }); } catch (e) {}
+    try {
+      var gr = await KZ.sb.from("lesson_grants").select("lesson_id,words_only");
+      if (gr.error) gr = await KZ.sb.from("lesson_grants").select("lesson_id");
+      (gr.data || []).forEach(function (g) { set[g.lesson_id] = g.words_only ? 2 : 1; }); /* 2 = words only */
+    } catch (e) {}
     return set;
   };
   // cards of lessons opened only for this student (grant, words not open for everybody) stay out of his review unless he opted in
@@ -745,7 +749,8 @@
     return hide;
   };
   KZ.applyGrant = function (l, set) {
-    if (l && set && set[l.id]) { if (!l.open_homework) l._grant = true; if (!l.open_words) l._grantWords = true; l.is_open = true; l.open_words = l.open_story = l.open_audio = l.open_exercises = l.open_homework = true; }
+    if (l && set && set[l.id] === 2) { if (!l.open_words) l._grantWords = true; l.is_open = true; l.open_words = true; }
+    else if (l && set && set[l.id]) { if (!l.open_homework) l._grant = true; if (!l.open_words) l._grantWords = true; l.is_open = true; l.open_words = l.open_story = l.open_audio = l.open_exercises = l.open_homework = true; }
     return l;
   };
 
