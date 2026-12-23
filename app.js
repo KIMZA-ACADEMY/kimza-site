@@ -2502,8 +2502,13 @@
         o.innerHTML = '<div style="background:#0B1F44;color:#F8F4E9;border:3px solid #D4AF37;border-radius:24px;padding:28px 40px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:90vw"><div style="font-size:2.2rem">🎲</div><div style="font-size:clamp(2rem,7vw,4rem);font-weight:800;line-height:1.3">' + esc(p.full_name) + '</div><div style="opacity:.75;margin-top:6px;font-size:.95rem">' + "الدور " + (pool.length - left.length + 1) + " من " + pool.length + " (الحاضرون)</div></div>";
         document.body.appendChild(o);
         try { KZ.confetti && KZ.confetti(); } catch (e) {}
-        o.onclick = function () { o.remove(); };
+        // a finger tap makes the phone send a late "click" at the same spot: it landed on this new overlay and closed it at once (or left a stuck shade in full screen)
+        var t0o = Date.now();
+        o.addEventListener("click", function (ev) { ev.stopPropagation(); ev.preventDefault(); if (Date.now() - t0o < 900) return; o.remove(); }, true);
+        o.addEventListener("pointerup", function (ev) { ev.stopPropagation(); }, true);
         setTimeout(function () { if (o.parentNode) o.remove(); }, 5000);
+        var fsGone = function () { if (o.parentNode) o.remove(); var cc = document.getElementById("kzConf"); if (cc) cc.remove(); document.removeEventListener("fullscreenchange", fsGone); };
+        document.addEventListener("fullscreenchange", fsGone);
       });
     } catch (e) {}
   };
