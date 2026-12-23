@@ -268,7 +268,7 @@ html[data-motion="off"] *{animation:none!important;transition:none!important}
 .look-sw i b{flex:1}
 .look-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
 .look-row .btns{display:flex;gap:6px;flex-wrap:wrap}
-#kzConf{position:fixed;inset:0;z-index:3000;pointer-events:none}
+#kzConf{position:fixed;inset:0;z-index:100010;pointer-events:none}
 
 /* ===== design v4: certificate (modern v5) ===== */
 .cert-stage{width:100%;display:flex;justify-content:center;margin:10px 0 20px}
