@@ -3928,7 +3928,12 @@ KZ.mfaTile = async function (host) {
     var db = S(); if (!db) { KZ.toast("غير جاهز.", true); return; }
     var old = document.getElementById("kzDropDlg"); if (old) old.remove();
     var ks = files.map(kind), anyA = ks.indexOf("audio") >= 0, anyI = ks.indexOf("image") >= 0;
-    var def = anyA && files.length === 1 ? "audio" : (anyI && ks.every(function (k) { return k === "image"; }) ? "story" : "files");
+    var allI = anyI && ks.every(function (k) { return k === "image"; });
+    var tabNow = ""; try { var tb = /lesson\.html/.test(location.pathname) && document.querySelector('.tabs button[aria-selected="true"]'); tabNow = tb ? tb.getAttribute("data-t") : ""; } catch (e) {}
+    var def = anyA && files.length === 1 ? "story_audio" : (allI ? "story_img" : "files");
+    if (tabNow === "story") def = allI ? "story_img" : (anyA && files.length === 1 ? "story_audio" : "story_file");
+    else if (tabNow === "conv") def = allI ? "conv_img" : (anyA && files.length === 1 ? "conv_audio" : "conv_file");
+    else if (tabNow === "files") def = "files";
     var lr = await db.from("lessons").select("id,title,level,num").order("level").order("num");
     var ls = lr.data || [], levels = Array.from(new Set(ls.map(function (l) { return l.level; })));
     var cur = (/[?&]id=([^&]+)/.exec(location.search) || [])[1]; cur = cur ? decodeURIComponent(cur) : "";
@@ -3939,44 +3944,61 @@ KZ.mfaTile = async function (host) {
       '<h3 style="margin:0 0 8px">⬇️ ' + files.length + ' ملف: أين تريد وضعها؟</h3>' +
       '<div style="font-size:.85rem;opacity:.8;margin-bottom:10px;max-height:90px;overflow:auto">' + files.map(function (f, i) { return (ks[i] === "audio" ? "🔊 " : ks[i] === "image" ? "🖼 " : ks[i] === "video" ? "🎬 " : "📄 ") + esc(f.name) + " (" + Math.round(f.size / 1024) + " KB)"; }).join("<br>") + '</div>' +
       '<label style="display:block;margin:8px 0 4px">الوجهة</label><select id="kzDdDest" style="width:100%;padding:8px;border-radius:8px">' +
-      '<option value="files">📁 ملفات الدرس (يراها الطلاب في تبويب المجلد)</option>' +
-      '<option value="audio">🔊 صوت القصة لدرس (ملف واحد، يستبدل القديم)</option>' +
-      '<option value="story">🖼 صور القصة لدرس (تُرتَّب بالاسم، تستبدل القديمة)</option>' +
+      '<option value="files">📁 مجلد الدرس (أي ملف: PDF أو صورة أو صوت)</option>' +
+      '<option value="story_audio">📖🔊 صوت القصة (ملف واحد، يستبدل القديم)</option>' +
+      '<option value="story_img">📖🖼 صور القصة (تُرتَّب بالاسم)</option>' +
+      '<option value="story_file">📖📎 ملف داخل تبويب القصة (PDF أو غيره)</option>' +
+      '<option value="conv_img">💬🖼 صورة المحادثة (تستبدل القديمة)</option>' +
+      '<option value="conv_audio">💬🎧 تسجيل صوتي للمحادثة (حتى 5)</option>' +
+      '<option value="conv_file">💬📎 ملف داخل تبويب المحادثة (PDF أو غيره)</option>' +
       '<option value="site">🌐 صورة أو فيديو للموقع (أحصل على رابط للتصميم)</option></select>' +
       '<div id="kzDdL"><label style="display:block;margin:8px 0 4px">المستوى</label><select id="kzDdLv" style="width:100%;padding:8px;border-radius:8px">' + levels.map(function (v) { return '<option' + (curL && curL.level === v ? " selected" : "") + ">" + esc(v) + "</option>"; }).join("") + '</select>' +
       '<label style="display:block;margin:8px 0 4px">الدرس</label><select id="kzDdLs" style="width:100%;padding:8px;border-radius:8px"></select>' +
-      '<label id="kzDdDlw" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="kzDdDl"> يسمح للطلاب بتحميل الملف</label></div>' +
+      '<label id="kzDdDlw" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="kzDdDl"> يسمح للطلاب بتحميل الملف</label>' +
+      '<label id="kzDdApw" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="kzDdAp" checked> أضفها بعد صور القصة الحالية (بدل استبدالها)</label></div>' +
       '<div id="kzDdRes" style="margin-top:10px;font-size:.9rem"></div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end"><button type="button" class="btn btn-ghost" id="kzDdX">إلغاء</button><button type="button" class="btn btn-primary" id="kzDdGo">رفع</button></div></div>';
     document.body.appendChild(d);
     var $ = function (id) { return d.querySelector("#" + id); };
     $("kzDdDest").value = def;
     function fillL() { var lv = $("kzDdLv").value; $("kzDdLs").innerHTML = ls.filter(function (l) { return l.level === lv; }).map(function (l) { return '<option value="' + esc(l.id) + '"' + (l.id === cur ? " selected" : "") + ">" + esc(l.id) + " · " + esc(l.title || "") + "</option>"; }).join(""); }
-    function upd() { var v = $("kzDdDest").value; $("kzDdL").style.display = v === "site" ? "none" : ""; $("kzDdDlw").style.display = v === "files" ? "flex" : "none"; }
+    function upd() { var v = $("kzDdDest").value; $("kzDdL").style.display = v === "site" ? "none" : ""; $("kzDdDlw").style.display = (v === "files" || v === "story_file" || v === "conv_file") ? "flex" : "none"; $("kzDdApw").style.display = v === "story_img" ? "flex" : "none"; }
     $("kzDdLv").onchange = fillL; $("kzDdDest").onchange = upd; fillL(); upd();
     $("kzDdX").onclick = function () { d.remove(); };
     $("kzDdGo").onclick = async function () {
       var dest = $("kzDdDest").value, lid = $("kzDdLs").value, res = $("kzDdRes"), go = $("kzDdGo"); go.disabled = true;
       var ok = 0, bad = 0, last = "", links = [];
       try {
-        if (dest === "audio") {
+        if (dest === "story_audio") {
           var af = files.filter(function (f, i) { return ks[i] === "audio"; })[0]; if (!af) throw new Error("لا يوجد ملف صوت بين الملفات.");
           res.textContent = "جارٍ رفع الصوت..."; var up = await db.storage.from("lesson-audio").upload(lid + ".mp3", af, { upsert: true, contentType: af.type || "audio/mpeg" });
           if (up.error) throw new Error(up.error.message); ok = 1;
-        } else if (dest === "story") {
+        } else if (dest === "story_img") {
           var im = files.filter(function (f, i) { return ks[i] === "image"; }).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
           if (!im.length) throw new Error("لا توجد صور بين الملفات.");
-          for (var k = 0; k < im.length; k++) { res.textContent = "رفع صورة " + (k + 1) + " من " + im.length + "..."; try { var blob = await KZ.prepImage(im[k]); var u2 = await db.storage.from("lesson-images").upload(lid + "-story-" + (k + 1) + ".jpg", blob, { upsert: true, contentType: "image/jpeg" }); if (u2.error) { bad++; last = u2.error.message; } else ok++; } catch (e) { bad++; last = e.message; } }
+          var base = 0;
+          if ($("kzDdAp").checked) { try { var lr2 = await db.storage.from("lesson-images").list("", { limit: 1000, search: lid + "-story-" }); (lr2.data || []).forEach(function (o) { var mm = new RegExp("^" + lid.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "-story-(\\d+)\\.").exec(o.name); if (mm) base = Math.max(base, Number(mm[1])); }); } catch (e) {} }
+          for (var k = 0; k < im.length; k++) { res.textContent = "رفع صورة " + (k + 1) + " من " + im.length + "..."; try { var blob = await KZ.prepImage(im[k]); var u2 = await db.storage.from("lesson-images").upload(lid + "-story-" + (base + k + 1) + ".jpg", blob, { upsert: true, contentType: "image/jpeg" }); if (u2.error) { bad++; last = u2.error.message; } else ok++; } catch (e) { bad++; last = e.message; } }
+        } else if (dest === "conv_img") {
+          var ci = files.filter(function (f, i) { return ks[i] === "image"; })[0]; if (!ci) throw new Error("لا توجد صورة بين الملفات.");
+          res.textContent = "جارٍ رفع صورة المحادثة..."; var cb = await KZ.prepImage(ci); var cu = await db.storage.from("lesson-images").upload(lid + "-conv-1.jpg", cb, { upsert: true, contentType: "image/jpeg" });
+          if (cu.error) throw new Error(cu.error.message); ok = 1;
+        } else if (dest === "conv_audio") {
+          var ca = files.filter(function (f, i) { return ks[i] === "audio"; }); if (!ca.length) throw new Error("لا يوجد ملف صوت بين الملفات.");
+          var PBU = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/", have = [];
+          for (var n1 = 1; n1 <= 5; n1++) { try { var hr = await fetch(PBU + "conv-" + lid + (n1 > 1 ? "-" + n1 : "") + ".mp3", { method: "HEAD", cache: "no-store" }); if (hr.ok) have.push(n1); } catch (e) {} }
+          for (var q1 = 0; q1 < ca.length; q1++) { var fr1 = 1; while (have.indexOf(fr1) >= 0) fr1++; if (fr1 > 5) { bad++; last = "اكتمل الحد الأقصى (5 تسجيلات). احذف تسجيلاً من تبويب المحادثة أولاً."; break; } res.textContent = "رفع تسجيل " + (q1 + 1) + " من " + ca.length + "..."; var cq = await db.storage.from("card-media").upload("conv-" + lid + (fr1 > 1 ? "-" + fr1 : "") + ".mp3", ca[q1], { upsert: true, contentType: ca[q1].type || "audio/mpeg" }); if (cq.error) { bad++; last = cq.error.message; } else { ok++; have.push(fr1); } }
         } else if (dest === "site") {
           for (var j = 0; j < files.length; j++) { res.textContent = "رفع " + (j + 1) + " من " + files.length + "..."; var f = files[j], blob2 = f, kd = ks[j]; try { if (kd === "image") { blob2 = await KZ.prepImage(f); } var nm = Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + "." + (kd === "image" ? "jpg" : ext(f)); var u3 = await db.storage.from("site-images").upload(nm, blob2, { contentType: kd === "image" ? "image/jpeg" : (f.type || "application/octet-stream") }); if (u3.error) { bad++; last = u3.error.message; } else { ok++; links.push(db.storage.from("site-images").getPublicUrl(nm).data.publicUrl); } } catch (e) { bad++; last = e.message; } }
         } else {
-          for (var m = 0; m < files.length; m++) { res.textContent = "رفع " + (m + 1) + " من " + files.length + "..."; var g = files[m]; try { var path = lid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "." + ext(g); var u4 = await db.storage.from("lesson-files").upload(path, g, { contentType: g.type || "application/octet-stream" }); if (u4.error) { bad++; last = u4.error.message; continue; } var ins = await db.from("lesson_files").insert({ lesson_id: lid, title: g.name.replace(/\.[^.]+$/, ""), path: path, mime: g.type || null, size: g.size, is_open: true, downloadable: !!$("kzDdDl").checked, sort: 900 }); if (ins.error) { bad++; last = ins.error.message; } else ok++; } catch (e) { bad++; last = e.message; } }
+          for (var m = 0; m < files.length; m++) { res.textContent = "رفع " + (m + 1) + " من " + files.length + "..."; var g = files[m]; try { var path = lid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "." + ext(g); var u4 = await db.storage.from("lesson-files").upload(path, g, { contentType: g.type || "application/octet-stream" }); if (u4.error) { bad++; last = u4.error.message; continue; } var ins = await db.from("lesson_files").insert({ lesson_id: lid, title: (dest === "story_file" ? "📖 " : dest === "conv_file" ? "💬 " : "") + g.name.replace(/\.[^.]+$/, ""), path: path, mime: g.type || null, size: g.size, is_open: true, downloadable: !!$("kzDdDl").checked, sort: 900 }); if (ins.error) { bad++; last = ins.error.message; } else ok++; } catch (e) { bad++; last = e.message; } }
         }
       } catch (e) { bad++; last = e.message; }
       go.disabled = false;
       res.innerHTML = (ok ? "✅ تم رفع " + ok + (dest === "audio" ? " (صوت)" : "") + ". " : "") + (bad ? '<span style="color:#c0392b">تعذّر ' + bad + ": " + esc(last) + "</span>" : "") +
         (links.length ? '<div style="margin-top:8px;direction:ltr;text-align:left;word-break:break-all;font-size:.78rem">' + links.map(function (u) { return esc(u); }).join("<br>") + '</div><button type="button" class="btn btn-ghost sm" id="kzDdCp" style="margin-top:6px">📋 نسخ الروابط</button>' : "");
       var cp = d.querySelector("#kzDdCp"); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(links.join("\n")); KZ.toast("تم النسخ ✔"); } catch (e) {} };
+      if (ok) { try { if (KZ.afterDrop) KZ.afterDrop(lid); } catch (e) {} }
       if (ok && !bad && !links.length) { KZ.toast("تم الرفع ✔"); setTimeout(function () { d.remove(); }, 900); }
     };
   }

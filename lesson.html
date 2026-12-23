@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my07470y">
-<link rel="stylesheet" href="app.css?v=my07470y">
+<link rel="stylesheet" href="site.css?v=my0d3bq9">
+<link rel="stylesheet" href="app.css?v=my0d3bq9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my07470y"></script>
-<script src="portal-i18n.js?v=my07470y"></script>
+<script src="app.js?v=my0d3bq9"></script>
+<script src="portal-i18n.js?v=my0d3bq9"></script>
 
 <script>
 (async function () {
@@ -106,6 +106,7 @@
     var js = "<script>window.KZ_ME=" + cfg + ";document.addEventListener('DOMContentLoaded',function(){try{var m=window.KZ_ME;var b=document.createElement('div');b.id='kzMe';b.style.cssText='position:fixed;top:8px;left:8px;z-index:99999;display:flex;align-items:center;gap:8px;background:#fff;color:#0B1F44;border:3px solid '+m.color+';border-radius:30px;padding:3px 14px 3px 4px;font:700 15px Tajawal,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)';var e=document.createElement('span');e.style.cssText='font-size:26px;line-height:1';e.textContent=m.emoji;var n=document.createElement('span');n.textContent=m.name;b.appendChild(e);b.appendChild(n);document.body.appendChild(b);document.querySelectorAll('.kz-me-emoji').forEach(function(x){x.textContent=m.emoji});document.querySelectorAll('.kz-me-name').forEach(function(x){x.textContent=m.name})}catch(err){}});<" + "/script>";
     return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, function () { return js + "</body>"; }) : html + js;
   }
+  KZ.afterDrop = function (lid) { try { if (lid && lid !== id) return; var tb = document.querySelector('.tabs button[aria-selected="true"]'); if (tb) show(tb.getAttribute("data-t")); } catch (e) {} };
   var content = {};
   var c = await sb.from("lesson_content").select("kind,body").eq("lesson_id", id);
   (c.data || []).forEach(function (x) { content[x.kind] = x.body; });
@@ -425,6 +426,33 @@
         })();
       }
       var sa = document.getElementById("saudio");
+      /*storyfiles*/ (function () {
+        var fb = document.createElement("div"); fb.id = "stFiles"; fb.style.cssText = "margin:8px 0"; var fvw = document.createElement("div"); fvw.id = "stView";
+        sa.parentNode.insertBefore(fb, sa); sa.parentNode.insertBefore(fvw, sa);
+        async function load() {
+          var r = await sb.from("lesson_files").select("*").eq("lesson_id", id).like("title", "📖%").order("id");
+          var fl = (r.data || []).filter(function (x) { return IS_T || x.is_open; });
+          fb.innerHTML = fl.map(function (x) { return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span>📎 ' + esc(String(x.title).replace(/^📖\s*/, "")) + '</span><button class="btn btn-ghost sm" type="button" data-sfo="' + x.id + '">فتح</button>' + (IS_T ? '<button class="btn btn-ghost sm" type="button" data-sfd="' + x.id + '">🗑 حذف</button>' : "") + "</div>"; }).join("");
+          var by = {}; fl.forEach(function (x) { by[x.id] = x; });
+          fb.querySelectorAll("[data-sfo]").forEach(function (b2) { b2.addEventListener("click", async function () {
+            var x = by[b2.getAttribute("data-sfo")], box = document.getElementById("stView"), m = x.mime || "", inner, u;
+            box.innerHTML = '<div class="tile"><p class="muted">جارٍ فتح الملف...</p></div>';
+            try { u = await fileBlobUrl(x, function (p) { box.innerHTML = '<div class="tile"><p class="muted">جارٍ فتح الملف... ' + p + "%</p></div>"; }); }
+            catch (er) { box.innerHTML = '<div class="tile"><p class="muted">تعذر فتح الملف: ' + esc(er.message || "") + "</p></div>"; return; }
+            if (/^image\//.test(m)) inner = '<img src="' + esc(u) + '" alt="" style="max-width:100%;border-radius:14px">';
+            else if (/pdf/.test(m)) inner = '<div id="stPdfHost"></div>';
+            else if (/^audio\//.test(m)) inner = '<audio controls ' + (x.downloadable ? "" : 'controlsList="nodownload"') + ' style="width:100%" src="' + esc(u) + '"></audio>';
+            else if (/^video\//.test(m)) inner = '<video controls ' + (x.downloadable ? "" : 'controlsList="nodownload"') + ' style="width:100%;border-radius:14px" src="' + esc(u) + '"></video>';
+            else inner = '<p class="muted">لا يمكن عرض هذا النوع داخل الصفحة.</p>' + (IS_T || x.downloadable ? '<a class="btn btn-ghost sm" href="' + esc(u) + '" download="' + esc(String(x.title).replace(/^📖\s*/, "")) + '">⬇ تحميل</a>' : "");
+            box.innerHTML = '<div class="tile" style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">' + esc(String(x.title).replace(/^📖\s*/, "")) + '</h3><button class="btn btn-ghost sm" type="button" id="stVx">✕ إغلاق</button></div>' + inner + "</div>";
+            document.getElementById("stVx").onclick = function () { box.innerHTML = ""; };
+            if (/pdf/.test(m)) pdfViewer(document.getElementById("stPdfHost"), u, x);
+            box.scrollIntoView({ behavior: "smooth", block: "start" });
+          }); });
+          fb.querySelectorAll("[data-sfd]").forEach(function (b2) { b2.addEventListener("click", async function () { var x = by[b2.getAttribute("data-sfd")]; if (!confirm("حذف هذا الملف؟")) return; try { await KZ.removeObjects("lesson-files", [x.path]); } catch (e) {} await sb.from("lesson_files").delete().eq("id", x.id); load(); }); });
+        }
+        load();
+      })();
       if (IS_T && !sa.querySelector("#saMk")) { var smk = document.createElement("div"); smk.id = "saMk"; smk.className = "tile"; smk.innerHTML = '<h3 style="margin:0 0 4px">🎙 صوت القصة (للمعلم)</h3><p class="muted" style="margin:0">سجّل القصة بصوتك أو ارفع ملفاً. يستبدل الصوت الحالي.</p>'; sa.parentNode.insertBefore(smk, sa); audioMaker(smk, "lesson-audio", id + ".mp3", function () { show("story"); }); }
       if (!L.open_audio && !PV) { if (!L.open_story) sa.innerHTML = locked("الصوت"); return; }
       sa.innerHTML = '<div class="tile"><p class="muted">جارٍ تحميل الصوت...</p></div>';
@@ -545,7 +573,7 @@
       }); });
       if (!pane.querySelector('.fgrid,.fcard')) pane.innerHTML = '<div class="tile"><p class="muted">جارٍ تحميل الملفات...</p></div>';
       var fr0 = await sb.from("lesson_files").select("*").eq("lesson_id", id).order("sort").order("id");
-      var files = (fr0.data || []).filter(function (f) { return IS_T || f.is_open; });
+      var files = (fr0.data || []).filter(function (f) { return (IS_T || f.is_open) && !/^(💬|📖)/.test(f.title || ""); });
       var vnHdr = IS_T ? '<div class="tile" style="margin-bottom:12px"><strong>🎙 ملاحظة صوتية للدرس:</strong> <span id="vnHost"></span><span class="muted" style="font-size:.85rem"> تُحفظ في مجلد الدرس ويستمع لها الطلاب (حتى دقيقتين).</span></div>' : "";
       function vnMount() { var hh = document.getElementById("vnHost"); if (hh) KZ.voiceBar(hh, async function (blob, secs, ext) { await KZ.saveBlobToLesson(blob, id, "ملاحظة صوتية " + new Date().toLocaleDateString("ar") + " (" + secs + " ث)", ext); KZ.toast("✅ حُفظت الملاحظة في مجلد الدرس. ستظهر في القائمة عند فتح التبويب مجدداً."); }, "سجّل"); }
       if (!files.length) { pane.innerHTML = vnHdr + '<div class="tile"><p class="muted">لا توجد ملفات في مجلد هذا الدرس بعد.</p></div>'; vnMount(); return; }
