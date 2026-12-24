@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my1dgkcc">
-<link rel="stylesheet" href="app.css?v=my1dgkcc">
+<link rel="stylesheet" href="site.css?v=my1dv6vx">
+<link rel="stylesheet" href="app.css?v=my1dv6vx">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my1dgkcc"></script>
-<script src="portal-i18n.js?v=my1dgkcc"></script>
+<script src="app.js?v=my1dv6vx"></script>
+<script src="portal-i18n.js?v=my1dv6vx"></script>
 
 <script>
 (async function () {
@@ -40,10 +40,14 @@
   try { var cfgR = (await sb.from("student_card_cfg").select("new_per_day").maybeSingle()).data; if (cfgR && cfgR.new_per_day != null && cfgR.new_per_day > 0) NEW_LIMIT = cfgR.new_per_day; } catch (e) {}
 
   var cards = (await sb.from("flashcards").select("id,level,lesson_num,english,arabic,example_en,example_ar,image,audio,example_audio,kind").in("level", IS_TEACHER ? ["-"] : CLV).order("level").order("lesson_num").order("id")).data || [];
-  // idioms are optional per lesson when the teacher switched "idiom_optional" on: only lessons the student added keep their idiom cards
-  if (!IS_TEACHER && KZ.on("idiom_optional") === true) {
-    try { var optRows = (await sb.from("idiom_opt").select("lesson_id,on_").eq("user_id", prof.id)).data || [], optOn = {}; optRows.forEach(function (o) { if (o.on_) optOn[o.lesson_id] = 1; });
-      cards = cards.filter(function (c) { return !c.kind || c.kind === "word" || optOn[c.level + "-L" + (c.lesson_num < 100 ? String(c.lesson_num).padStart(2, "0") : c.lesson_num)]; }); } catch (e) {}
+  // street expressions (slang/idioms/everyday expressions): optional for lessons opened OUTSIDE his level (he adds them with the button),
+  // and for every lesson when the teacher switched "idiom_optional" on
+  function lidOf(c) { return c.level + "-L" + (c.lesson_num < 100 ? String(c.lesson_num).padStart(2, "0") : c.lesson_num); }
+  var optOn = {}, GRK = {}; Object.keys(GRm || {}).forEach(function (k) { GRK[k] = 1; });
+  var OPT_ALL = !IS_TEACHER && KZ.on("idiom_optional") === true, OPT_GR = !IS_TEACHER && KZ.on("street_words") !== false;
+  if (!IS_TEACHER && (OPT_ALL || OPT_GR)) {
+    try { ((await sb.from("idiom_opt").select("lesson_id,on_").eq("user_id", prof.id)).data || []).forEach(function (o) { if (o.on_) optOn[o.lesson_id] = 1; });
+      cards = cards.filter(function (c) { if (!c.kind || c.kind === "word") return true; var id = lidOf(c); return optOn[id] || !((OPT_GR && GRK[id]) || OPT_ALL); }); } catch (e) {}
   }
   if (!IS_TEACHER) { var gHide = await KZ.hiddenGrantCards(); cards = cards.filter(function (c) { return !gHide[c.level + "|" + c.lesson_num]; }); }
   var progRows = (await sb.from("card_progress").select("*")).data || [];
@@ -130,13 +134,14 @@
   // 4) then granted lessons from other levels (new, then reviews), 5) teacher extras, 6) his personal words
   function tier(id) { var c = byId[id]; if (!c) return 3; if (c.extra) return 2; return c.level === prof.level ? 0 : 1; }
   function byTier(arr, t) { return arr.filter(function (id) { return tier(id) === t; }); }
-  var freshAll = fresh.slice().sort(function (a, b) { var x = byId[a], y = byId[b]; return tier(a) - tier(b) || (tier(a) === 0 ? (y.lesson_num - x.lesson_num) : 0) || a - b; }).slice(0, newAllowed);
+  var freshCore = fresh.filter(function (id) { return !byId[id].extra; }), freshExtra = fresh.filter(function (id) { return byId[id].extra; });
+  var freshAll = freshCore.slice().sort(function (a, b) { var x = byId[a], y = byId[b]; return tier(a) - tier(b) || (tier(a) === 0 ? (y.lesson_num - x.lesson_num) : 0) || a - b; }).slice(0, newAllowed).concat(freshExtra);
   var queue = learningDue.slice();
   [0, 1, 2].forEach(function (t) {
     queue = queue.concat(freshAll.filter(function (id) { return tier(id) === t; })).concat(byTier(reviewDue, t));
   });
   queue = queue.concat(pLearn).concat(pReview).concat(pFresh);
-  var stat = { nw: Math.min(fresh.length, newAllowed) + pFresh.length, lr: learningDue.length + pLearn.length, rv: reviewDue.length + pReview.length };
+  var stat = { nw: freshAll.length + pFresh.length, lr: learningDue.length + pLearn.length, rv: reviewDue.length + pReview.length };
   var total = queue.length, doneCount = 0, showing = false;
 
   var BASE = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/";
@@ -172,6 +177,47 @@
     render();
   }
 
+
+  // ----- buttons: street expressions of his lessons, and extra words (from the surplus) -----
+  var TOOLS_ON = !IS_TEACHER && prof.status === "active";
+  function toolsHtml() {
+    if (!TOOLS_ON) return "";
+    var h = '<div class="tile" style="margin-top:14px"><h3 style="margin:0 0 8px">➕ زد على مراجعتك</h3><div class="btns" style="flex-wrap:wrap;gap:10px;align-items:center">';
+    if (OPT_GR || OPT_ALL) h += '<button class="btn btn-ghost" id="stBtn" type="button">🗣️ كلام الشارع لدروسي</button>';
+    if (KZ.on("extra_words") !== false) h += '<span style="display:inline-flex;gap:6px;align-items:center"><label for="exN" class="muted">كلمات إضافية اليوم:</label><input id="exN" type="number" min="1" max="50" value="5" style="width:80px"><button class="btn btn-primary" id="exBtn" type="button">أضِف</button></span>';
+    return h + '</div><div id="toolMsg" class="muted" style="margin-top:6px"></div></div>';
+  }
+  function bindTools() {
+    var sb1 = document.getElementById("stBtn"), eb = document.getElementById("exBtn"), msg = document.getElementById("toolMsg");
+    if (sb1) sb1.onclick = streetDialog;
+    if (eb) eb.onclick = async function () {
+      var n = Math.max(1, Math.min(50, Number(document.getElementById("exN").value) || 5)); eb.disabled = true; if (msg) msg.textContent = "جارٍ الإضافة…";
+      var lvs = KZ.levelsOf(prof), lv = prof.level;
+      var res = await sb.rpc("student_take_extra", { p_count: n, p_level: lv });
+      if (res.error) { eb.disabled = false; if (msg) msg.textContent = "تعذرت الإضافة."; return; }
+      if (!res.data) { eb.disabled = false; if (msg) msg.textContent = "لا توجد كلمات إضافية متبقية في مستواك."; return; }
+      KZ.toast("أُضيفت " + res.data + " كلمة إلى مراجعتك ✔"); setTimeout(function () { location.reload(); }, 700);
+    };
+  }
+  async function streetDialog() {
+    var ids = Object.keys(GRK).filter(function (id) { return OPT_GR; });
+    if (OPT_ALL) { var lo = (await sb.from("lessons").select("id").eq("open_words", true).in("level", KZ.levelsOf(prof))).data || []; lo.forEach(function (l) { if (ids.indexOf(l.id) < 0) ids.push(l.id); }); }
+    if (!ids.length) { KZ.toast("لا توجد دروس لإضافة كلام الشارع لها."); return; }
+    var ls = (await sb.from("lessons").select("id,level,num,title").in("id", ids)).data || [];
+    ls.sort(function (a, b) { return a.level < b.level ? -1 : a.level > b.level ? 1 : a.num - b.num; });
+    var ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px";
+    ov.innerHTML = '<div style="max-width:520px;width:100%;max-height:88vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:18px" role="dialog"><h3 style="margin:0 0 6px">🗣️ كلام الشارع (عامية وأمثال وتعابير)</h3><p class="muted" style="margin:0 0 10px">أشّر على الدروس التي تريد إضافة كلام الشارع الخاص بها إلى مراجعتك.</p>' +
+      ls.map(function (l) { return '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-l="' + esc(l.id) + '"' + (optOn[l.id] ? " checked" : "") + ' style="width:20px;height:20px"> <span>' + esc(l.level) + " — الدرس " + (l.num >= 100 ? l.num - 100 : l.num) + (l.title ? " — " + esc(l.title) : "") + "</span></label>"; }).join("") +
+      '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="stSave" type="button">حفظ</button><button class="btn btn-ghost" id="stX" type="button">إغلاق</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector("#stX").onclick = function () { ov.remove(); };
+    ov.querySelector("#stSave").onclick = async function () {
+      var rows = []; ov.querySelectorAll("[data-l]").forEach(function (c) { rows.push({ user_id: prof.id, lesson_id: c.getAttribute("data-l"), on_: c.checked }); });
+      var e = (await sb.from("idiom_opt").upsert(rows)).error; if (e) { KZ.toast("تعذر الحفظ.", true); return; }
+      KZ.toast("حُفظ ✔"); setTimeout(function () { location.reload(); }, 600);
+    };
+  }
+
   function finished() {
     var nextDue = progRows.concat(Object.keys(prog).map(function (k) { return prog[k]; })).filter(function (p) { return byId[p.card_id] && new Date(p.due) > new Date(); })
       .sort(function (a, b) { return new Date(a.due) - new Date(b.due); })[0];
@@ -179,7 +225,7 @@
     app.innerHTML = '<h1>مراجعة البطاقات</h1><div class="tile" style="text-align:center;padding:36px"><div style="font-size:3rem">🎉</div><h2>' + (total ? "أحسنت! أنهيت مراجعة اليوم" : "لا توجد بطاقات مستحقة الآن") + '</h2>' +
       '<p class="muted">' + (total ? "راجعت " + doneCount + " بطاقة." : "") + (unseen ? " تبقى " + unseen + " بطاقة جديدة." : " راجعت كل البطاقات المفتوحة.") + '</p>' +
       (nextDue ? '<p class="muted">أقرب مراجعة قادمة: ' + KZ.fmtDate(nextDue.due, true) + "</p>" : "") +
-      '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p></div>';
+      '<p><a class="btn btn-primary" href="dashboard.html">العودة للرئيسية</a></p></div>' + toolsHtml(); bindTools();
   }
 
   function render() {
