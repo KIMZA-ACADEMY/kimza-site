@@ -1656,13 +1656,17 @@
 // ----- students write their opinion about the academy (teacher approves it; shown on the public home page) -----
 (function () {
   var KZ = window.KZ; if (!KZ) return;
-  var QS = [
-    ["like", "ما أكثر شيء أعجبك في الأكاديمية؟", "مثال: الشرح الواضح، أو أن الحصص مرتبة، أو الجو اللطيف"],
-    ["change", "ماذا تغيّر في إنجليزيتك أو في ثقتك بنفسك منذ بدأتَ؟", "مثال: صرتُ أفهم القصص، أو أتكلم دون خوف"],
-    ["teacher", "ما رأيك في الشرح والمعلم؟", "مثال: يشرح ببساطة ويصبر علينا"],
-    ["tools", "ما رأيك في الواجبات والبطاقات والموقع؟", "مثال: البطاقات ساعدتني على حفظ الكلمات"],
-    ["advice", "لمن تنصح بالأكاديمية؟ وماذا تقول لمن يتردد؟", "مثال: أنصح بها كل من يريد أن يتعلم بجدية"]
+  var EX = [
+    "«تغيّر عندي أنني صرتُ أفهم القصص الإنجليزية بدون ترجمة، وكنت قبل أشهر لا أفهم جملة كاملة.»",
+    "«أرشّح الأكاديمية لمن يريد أن يبدأ من الصفر، فالمعلم يشرح ببساطة ولا يملّ من الإعادة.»",
+    "«ما أعجبني أن كل درس فيه مراجعة لما سبق، فلم أعد أنسى الكلمات بسرعة.»",
+    "«أتمنى فقط أن تُضاف حصص محادثة أكثر، وغير ذلك أنا راضٍ جداً.»"
   ];
+  var ST2 = [
+    "تغيّر عندي أنني…", "أرشّح الأكاديمية لمن…", "أكثر ما أعجبني هو…",
+    "كنتُ قبلها أجد صعوبة في…", "أنصح من يتردد بأن…", "أتمنى أن يتغيّر شيء واحد وهو…"
+  ];
+
   var ST = { pending: "بانتظار موافقة المعلم", approved: "ظاهر على الموقع ✅", hidden: "غير ظاهر حالياً" };
   async function mine() { try { var r = await KZ.sb.from("testimonials").select("*").maybeSingle(); return r.data || null; } catch (e) { return null; } }
   KZ.openOpinion = async function () {
@@ -1671,11 +1675,15 @@
     var ov = document.createElement("div"); ov.id = "kzOp"; ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
     ov.innerHTML = '<div style="max-width:620px;width:100%;max-height:94vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;padding:20px;line-height:1.7" role="dialog" aria-label="شاركنا رأيك">' +
       '<h2 style="margin:0 0 4px">💬 شاركنا رأيك في أكاديمية كيمزا</h2>' +
-      '<p class="muted" style="margin:0 0 8px">رأيك الصادق يساعد من يفكّر بالانضمام. أجب عن الأسئلة التي تريد (كلها اختيارية)، ثم اضغط «اجمع لي رأياً» وعدّل النص كما تشاء.</p>' +
+      '<p class="muted" style="margin:0 0 8px">رأيك الصادق يساعد من يفكّر بالانضمام. اكتب بكلماتك ما تغيّر معك، وما تنصح به، وما تتمنى أن يتغيّر.</p>' +
       (cur ? '<div style="background:rgba(212,175,55,.15);border-radius:10px;padding:6px 10px;margin-bottom:8px">حالة رأيك الحالي: <b>' + ST[cur.status] + "</b> (إن عدّلتَه يعود للمراجعة)</div>" : "") +
-      QS.map(function (q) { return "<div style=\"margin:8px 0\"><label style=\"font-weight:700\">" + q[1] + '</label><textarea data-q="' + q[0] + '" rows="2" maxlength="220" placeholder="' + esc(q[2]) + '" style="width:100%">' + esc(ans[q[0]] || "") + "</textarea></div>"; }).join("") +
-      '<div class="btns"><button type="button" class="btn btn-ghost" id="opGen">✨ اجمع لي رأياً من إجاباتي</button></div>' +
-      '<label style="font-weight:700;display:block;margin-top:10px" for="opBody">رأيك (يظهر على الموقع)</label><textarea id="opBody" rows="5" maxlength="800" style="width:100%" placeholder="اكتب رأيك هنا، أو اتركه يُجمع من إجاباتك أعلاه">' + esc(cur ? cur.body : "") + "</textarea>" +
+      '<label style="font-weight:700;display:block;margin-top:6px" for="opBody">اكتب رأيك بكلماتك</label>' +
+      '<textarea id="opBody" rows="6" maxlength="800" style="width:100%" placeholder="اكتب هنا رأيك الحقيقي في الأكاديمية، بجمل كاملة يفهمها من لا يعرفنا.">' + esc(cur ? cur.body : "") + "</textarea>" +
+      '<div class="muted" style="font-size:.88rem;margin:2px 0 6px">اكتب جملاً كاملة، فمن يقرأ رأيك على الموقع لا يرى أي أسئلة. كلمة مثل «جيد» وحدها لا تعني شيئاً؛ اشرح <b>ما الجيد</b> ولماذا.</div>' +
+      '<details open style="background:rgba(212,175,55,.12);border-radius:12px;padding:8px 12px;margin:8px 0"><summary style="cursor:pointer;font-weight:700">💡 أمثلة على رأي جميل</summary>' +
+      '<ul style="margin:6px 0 0;padding-inline-start:18px">' + EX.map(function (t) { return "<li style=\"margin:4px 0\">" + t + "</li>"; }).join("") + "</ul>" +
+      '<div style="margin-top:8px;font-weight:700">أو ابدأ بإحدى هذه البدايات وأكملها (اضغط عليها):</div><div id="opStarts" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
+      ST2.map(function (t, i) { return '<button type="button" class="btn btn-ghost" data-st="' + i + '" style="font-size:.85rem;padding:4px 10px">' + t + "</button>"; }).join("") + "</div></details>" +
       '<div style="margin-top:8px"><label style="font-weight:700">تقييمك</label> <span id="opStars"></span></div>' +
       '<div style="margin-top:8px"><label style="font-weight:700;display:block" for="opName">الاسم الذي يظهر مع رأيك</label><input id="opName" maxlength="40" style="width:100%" placeholder="اكتب أي اسم تحبه (يمكن أن يكون اسماً مستعاراً)" value="' + esc(cur ? cur.display_name : "") + '"></div>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="opOk" style="width:20px;min-width:20px;height:20px;padding:0;margin-top:3px"> <span>أوافق على نشر رأيي والاسم الذي كتبتُه على موقع الأكاديمية. لا أكتب أرقام هواتف ولا روابط.</span></label>' +
@@ -1685,17 +1693,13 @@
     function stars() { q("#opStars").innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-s="' + n + '" aria-label="' + n + ' من 5" style="border:0;background:none;font-size:28px;cursor:pointer;color:' + (n <= rating ? "#D4AF37" : "#999") + '">★</button>'; }).join(""); q("#opStars").querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { rating = Number(b.getAttribute("data-s")); stars(); }; }); }
     stars();
     q("#opX").onclick = function () { ov.remove(); };
-    q("#opGen").onclick = function () {
-      var parts = []; ov.querySelectorAll("[data-q]").forEach(function (t) { var v = t.value.trim(); if (v) parts.push(v.replace(/[.؟?!]*$/, "") + "."); });
-      if (!parts.length) { q("#opMsg").textContent = "اكتب إجابة واحدة على الأقل ليجمعها لك."; return; }
-      q("#opBody").value = parts.join(" ").slice(0, 800); q("#opMsg").textContent = "جُمع الرأي، عدّله كما تحب.";
-    };
+    ov.querySelectorAll("[data-st]").forEach(function (bt) { bt.onclick = function () { var t = q("#opBody"), add = ST2[Number(bt.getAttribute("data-st"))]; t.value = (t.value.trim() ? t.value.trim() + " " : "") + add + " "; t.focus(); t.setSelectionRange(t.value.length, t.value.length); }; });
     q("#opGo").onclick = async function () {
       var body = q("#opBody").value.trim(), name = q("#opName").value.trim(), m = q("#opMsg");
-      if (body.length < 10) { m.textContent = "اكتب رأياً من 10 أحرف على الأقل."; return; }
+      if (body.length < 30 || body.split(/\s+/).length < 6) { m.textContent = "اكتب رأياً بجملة كاملة على الأقل (6 كلمات فأكثر)، واشرح ما الذي أعجبك ولماذا."; return; }
       if (name.length < 2) { m.textContent = "اكتب الاسم الذي يظهر مع رأيك."; return; }
       if (!q("#opOk").checked) { m.textContent = "ضع علامة الموافقة على النشر."; return; }
-      var a = {}; ov.querySelectorAll("[data-q]").forEach(function (t) { if (t.value.trim()) a[t.getAttribute("data-q")] = t.value.trim(); });
+      var a = {};
       this.disabled = true; var r = await KZ.sb.rpc("submit_testimonial", { p_name: name, p_body: body, p_rating: rating || 0, p_answers: a });
       if (r.error) { m.textContent = /links|phone/.test(r.error.message || "") ? "لا تكتب أرقام هواتف أو روابط في الرأي." : "تعذر الإرسال، حاول لاحقاً."; this.disabled = false; return; }
       ov.remove(); KZ.toast("شكراً لك 🌟 وصل رأيك، وسيظهر بعد مراجعة المعلم."); KZ.opinionCard(true);
