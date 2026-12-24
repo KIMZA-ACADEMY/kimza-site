@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxqrzbtc">
-<link rel="stylesheet" href="app.css?v=mxqrzbtc">
+<link rel="stylesheet" href="site.css?v=my1ebvfu">
+<link rel="stylesheet" href="app.css?v=my1ebvfu">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxqrzbtc"></script>
-<script src="portal-i18n.js?v=mxqrzbtc"></script>
+<script src="app.js?v=my1ebvfu"></script>
+<script src="portal-i18n.js?v=my1ebvfu"></script>
 
 <script>
 (async function () {
@@ -178,14 +178,38 @@
   // ---------- translator tab ----------
   function vTranslator() { var v = view(); v.innerHTML = '<div class="tile" style="max-width:640px"><h2 style="margin-top:0">🔤 المترجم</h2><div id="trBox"></div></div>'; var q = KZ.translatorUI(document.getElementById("trBox")); if (q) q.focus(); }
 
+  // ---------- covers are kept in the browser (IndexedDB) and downloaded again only when they change (saves data transfer) ----------
+  var covDb = null;
+  function covStore(mode) {
+    if (!covDb) covDb = new Promise(function (ok, no) { var q = indexedDB.open("kz-covers", 1); q.onupgradeneeded = function () { q.result.createObjectStore("c"); }; q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; });
+    return covDb.then(function (db) { return db.transaction("c", mode).objectStore("c"); });
+  }
+  function covGet(id) { return covStore("readonly").then(function (st) { return new Promise(function (ok) { var q = st.get(id); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }).catch(function () { return null; }); }
+  function covPut(id, v, d) { return covStore("readwrite").then(function (st) { st.put({ v: v, d: d }, id); }).catch(function () {}); }
+  async function fillCovers(list) {
+    var need = [];
+    await Promise.all((list || []).map(async function (i) {
+      if (!i.cover_v) return;
+      var c = await covGet(i.id);
+      if (c && c.v === i.cover_v) i.cover = c.d; else need.push(i);
+    }));
+    for (var k = 0; k < need.length; k += 40) {
+      var part = need.slice(k, k + 40), by = {};
+      part.forEach(function (i) { by[i.id] = i; });
+      var got = (await sb.from("lib_items").select("id,cover").in("id", part.map(function (i) { return i.id; }))).data || [];
+      got.forEach(function (g) { if (g.cover && by[g.id]) { by[g.id].cover = g.cover; covPut(g.id, by[g.id].cover_v, g.cover); } });
+    }
+  }
+
   // ---------- 1) shared library ----------
   async function vBooks() {
     var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
     var r = await Promise.all([
-      sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,cover").in("kind", ["pdf", "audio"]).eq("status", "approved").in("visibility", ["shared", "club"]).order("created_at", { ascending: false }).range(0, 999),
+      sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,cover_v").in("kind", ["pdf", "audio"]).eq("status", "approved").in("visibility", ["shared", "club"]).order("created_at", { ascending: false }).range(0, 999),
       sb.from("lib_progress").select("item_id,page,max_page,pages,pos,updated_at").eq("user_id", uid)
     ]);
     var items = r[0].data || [], prog = {}; (r[1].data || []).forEach(function (p) { prog[p.item_id] = p; });
+    await fillCovers(items);
     // the book you opened most recently comes first (your own reading history), then the rest by date added
     var seen = function (i) { var p = prog[i.id]; return p && p.updated_at ? Date.parse(p.updated_at) || 0 : 0; };
     items = items.map(function (i, k) { return { i: i, k: k }; }).sort(function (a, b) { return (seen(b.i) - seen(a.i)) || (a.k - b.k); }).map(function (x) { return x.i; });
@@ -257,7 +281,7 @@
     var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
     var r = await Promise.all([
       sb.from("lib_progress").select("item_id,page,max_page,pages,pos,updated_at").eq("user_id", uid).order("updated_at", { ascending: false }),
-      sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,file_path,cover").eq("owner", uid).in("kind", ["pdf", "audio"]).order("created_at", { ascending: false }),
+      sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,file_path,cover_v").eq("owner", uid).in("kind", ["pdf", "audio"]).order("created_at", { ascending: false }),
       sb.from("lib_marks").select("id,item_id,page,kind,body,created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(300),
       sb.from("lib_requests").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(20)
     ]);
@@ -265,8 +289,9 @@
     var favIds = Object.keys(meta.prefs).filter(function (k) { return meta.prefs[k].fav; }).map(Number);
     var ids = Array.from(new Set(prog.map(function (p) { return p.item_id; }).concat(marks.map(function (m) { return m.item_id; })).concat(favIds)));
     var items = {}; mine.forEach(function (i) { items[i.id] = i; });
-    if (ids.length) ((await sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,cover").in("id", ids)).data || []).forEach(function (i) { items[i.id] = i; });
+    if (ids.length) ((await sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,cover_v").in("id", ids)).data || []).forEach(function (i) { items[i.id] = i; });
     var pm = {}; prog.forEach(function (p) { pm[p.item_id] = p; });
+    await fillCovers(Object.keys(items).map(function (k) { return items[k]; }));
     var h = "<h2>⭐ مفضلتي</h2>" + (favIds.filter(function (id) { return items[id]; }).length ? '<div class="lb-grid">' + favIds.filter(function (id) { return items[id]; }).map(function (id) { return bookCard(items[id], pm[id]); }).join("") + "</div>" : '<p class="muted">اضغط ☆ على غلاف أي كتاب في «المكتبة» ليظهر هنا.</p>');
     h += "<h2>📖 أكمل القراءة</h2>" + (prog.length ? '<div class="lb-grid">' + prog.filter(function (p) { return items[p.item_id]; }).map(function (p) { return bookCard(items[p.item_id], p); }).join("") + "</div>" : '<p class="muted">لم تبدأ قراءة كتاب بعد. افتح كتاباً من «المكتبة».</p>');
     h += '<h2>🔒 كتبي الخاصة</h2><p class="muted" style="margin-top:0">كتب ترفعها لنفسك فقط، لا يراها غيرك.</p>';
@@ -1301,7 +1326,7 @@
     if (!isT) return;
     var v = view(); v.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
     var r = await Promise.all([
-      sb.from("lib_items").select("*").order("created_at", { ascending: false }).range(0, 1999),
+      sb.from("lib_items").select("id,kind,title,author,section_id,description,pages,file_size,visibility,created_at,file_path,owner,status,url,link_type,cover_v").order("created_at", { ascending: false }).range(0, 1999),
       sb.from("clubs").select("*").order("created_at", { ascending: false }).range(0, 499),
       sb.from("lib_requests").select("*").order("created_at", { ascending: false }).limit(200),
       sb.from("profiles").select("id,full_name")
@@ -1309,7 +1334,7 @@
     var items = r[0].data || [], clubs = r[1].data || [], reqs = r[2].data || [], who = {}; (r[3].data || []).forEach(function (p) { who[p.id] = p.full_name; });
     var pl = items.filter(function (i) { return i.kind === "link" && i.status === "pending"; }), pc = clubs.filter(function (c) { return c.status === "pending"; }), pr = reqs.filter(function (q) { return q.status === "pending"; });
     var files = items.filter(function (i) { return i.kind !== "link"; }), used = files.reduce(function (t, i) { return t + (i.file_size || 0); }, 0);
-    var noCov = items.filter(function (i) { return i.kind === "pdf" && !i.cover && i.file_path; });
+    var noCov = items.filter(function (i) { return i.kind === "pdf" && !i.cover_v && i.file_path; });
     var h = '<div class="tile">' + uploadForm("ad", false) + "</div>" +
       '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🖼 أغلفة الكتب من صفحاتها الأولى</h3><p class="muted" style="margin-top:0">الصفحة الأولى من كل كتاب تصبح غلافه تلقائياً. الكتب التي وضعتَ لها غلافاً بنفسك لا تتغير. كتب بلا غلاف الآن: <b>' + noCov.length + '</b></p><div class="btns"><button type="button" class="btn btn-primary" id="cvAuto"' + (noCov.length ? "" : " disabled") + '>🖼 اصنع الأغلفة الآن</button><span class="muted" id="cvAutoM"></span></div></div>' +
       '<div class="tile" style="margin-top:12px"><h3 style="margin-top:0">🔗 روابط بانتظار الموافقة (' + pl.length + ")</h3>" + (pl.length ? pl.map(function (l) { return '<div class="row" data-li="' + l.id + '"><div><strong>' + esc(l.title) + '</strong> <span class="muted">' + esc((LT[l.link_type] || LT.other)[1]) + " · من " + esc(who[l.owner] || "") + '</span><div><a href="' + esc(l.url) + '" target="_blank" rel="noopener" dir="ltr">' + esc(l.url.slice(0, 80)) + "</a></div>" + (l.description ? '<div class="muted">' + esc(l.description) + "</div>" : "") + '</div><div class="btns"><button type="button" class="btn btn-primary sm" data-ok>✅ نشر</button><button type="button" class="btn btn-ghost sm" data-no>رفض</button></div></div>'; }).join("") : '<p class="muted">لا شيء.</p>') + "</div>" +
