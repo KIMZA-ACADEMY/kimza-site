@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my1d3h6g">
-<link rel="stylesheet" href="app.css?v=my1d3h6g">
+<link rel="stylesheet" href="site.css?v=my1d7fkh">
+<link rel="stylesheet" href="app.css?v=my1d7fkh">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my1d3h6g"></script>
-<script src="portal-i18n.js?v=my1d3h6g"></script>
+<script src="app.js?v=my1d7fkh"></script>
+<script src="portal-i18n.js?v=my1d7fkh"></script>
 
 <script>
 (async function () {
@@ -126,7 +126,16 @@
   var newToday = progRows.filter(function (p) { return new Date(p.first_seen) >= startToday && byId[p.card_id] && !byId[p.card_id].personal; }).length;
   var newAllowed = NEW_LIMIT === Infinity ? fresh.length : Math.max(0, NEW_LIMIT - newToday);
   pReview.sort(function (a, b) { return new Date(prog[a].due) - new Date(prog[b].due); });
-  var queue = learningDue.concat(reviewDue).concat(fresh.slice(0, newAllowed)).concat(pLearn).concat(pReview).concat(pFresh);
+  // priority: 1) cards in learning, 2) new words of the student's own level (newest lesson first), 3) older reviews of his own level,
+  // 4) then granted lessons from other levels (new, then reviews), 5) teacher extras, 6) his personal words
+  function tier(id) { var c = byId[id]; if (!c) return 3; if (c.extra) return 2; return c.level === prof.level ? 0 : 1; }
+  function byTier(arr, t) { return arr.filter(function (id) { return tier(id) === t; }); }
+  var freshAll = fresh.slice().sort(function (a, b) { var x = byId[a], y = byId[b]; return tier(a) - tier(b) || (tier(a) === 0 ? (y.lesson_num - x.lesson_num) : 0) || a - b; }).slice(0, newAllowed);
+  var queue = learningDue.slice();
+  [0, 1, 2].forEach(function (t) {
+    queue = queue.concat(freshAll.filter(function (id) { return tier(id) === t; })).concat(byTier(reviewDue, t));
+  });
+  queue = queue.concat(pLearn).concat(pReview).concat(pFresh);
   var stat = { nw: Math.min(fresh.length, newAllowed) + pFresh.length, lr: learningDue.length + pLearn.length, rv: reviewDue.length + pReview.length };
   var total = queue.length, doneCount = 0, showing = false;
 
