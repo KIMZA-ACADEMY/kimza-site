@@ -940,13 +940,14 @@
     ["copy", "cut", "paste", "contextmenu", "dragstart", "selectstart"].forEach(function (ev) { doc.addEventListener(ev, function (e) {
       var t = e.target;
       if (ev === "selectstart" && t && t.nodeType === 1 && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
-      if (ev === "cut" || ev === "paste") { e.preventDefault(); return; }
+      if (ev === "cut" || ev === "paste") { if (!(t && t.closest && t.closest("#kzNb"))) e.preventDefault(); return; }
       if (ev === "selectstart") { try { var tt = t && t.nodeType === 1 ? t : (t && t.parentNode); if (tt && tt.closest && tt.closest(".kz-lookup")) return; } catch (x) {} }
       if (ok(t)) return;
       if (ev === "copy") { try { var sel = doc.getSelection(); if (sel && sel.rangeCount && ok(sel.anchorNode) && ok(sel.focusNode)) return; } catch (x) {} }
       e.preventDefault(); }); });
     doc.addEventListener("keydown", function (e) {
       var k = (e.key || "").toLowerCase();
+      if (e.target && e.target.closest && e.target.closest("#kzNb")) return;
       if ((e.ctrlKey || e.metaKey) && ["c", "a"].indexOf(k) >= 0) { try { var sel = doc.getSelection(), n = sel && sel.anchorNode; if (k === "c" && n && ok(n)) return; if (k === "a" && doc.activeElement && ok(doc.activeElement)) return; } catch (x) {} }
       if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "u", "s", "p", "v"].indexOf(k) >= 0) e.preventDefault();
       if (e.key === "PrintScreen") e.preventDefault();

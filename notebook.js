@@ -151,22 +151,84 @@
     }
     st.i = i; st.page = normal(row); st.undo = [];
     var ta = q("#nbText"), ti = q("#nbTitle");
-    ta.value = row.body.t || ""; ta.style.color = row.body.tc || "#0B1F44";
+    applySize(row.body.fs || st.fs); ta.value = row.body.t || ""; ta.style.color = row.body.tc || "#0B1F44";
     ti.value = row.head.t || ""; ti.style.color = row.head.tc || "#0B1F44";
     q("#nbNum").textContent = (i + 1) + " / " + st.pages.length;
     var pe = q("#nbPage"); pe.classList.remove("nb-flip"); void pe.offsetWidth; pe.classList.add("nb-flip");
     fit(); q("#nbStage").scrollTop = 0; return true;
   }
-  async function addPage() {
-    var r = await sb.from("notebook_pages").insert({ notebook_id: st.nb.id }).select("id").single();
+  async function addPage(after, body, stay) {
+    var rec = { notebook_id: st.nb.id }, at = after == null ? st.pages.length : after + 1, prev = st.pages[at - 1], next = st.pages[at];
+    if (body) rec.body = body;
+    if (prev && next) rec.pos = (Number(prev.pos) + Number(next.pos)) / 2;
+    var r = await sb.from("notebook_pages").insert(rec).select("id,pos").single();
     var row;
-    if (r && r.data) row = { id: r.data.id, head: {}, body: {} };
+    if (r && r.data) row = { id: r.data.id, pos: r.data.pos, head: {}, body: body || {} };
     else if (r && r.error && /page_limit/.test(r.error.message)) { alert("وصلت إلى الحد: 150 صفحة. احذف صفحات قديمة أولاً."); return false; }
-    else if (KZ.isDemo && KZ.isDemo()) row = { id: "l" + Date.now(), head: {}, body: {}, local: true };
+    else if (KZ.isDemo && KZ.isDemo()) row = { id: "l" + Date.now() + Math.random(), head: {}, body: body || {}, local: true };
     else { note("⚠️ تعذر إنشاء صفحة"); return false; }
-    st.pages.push(row); return loadPage(st.pages.length - 1);
+    st.pages.splice(at, 0, row); return stay ? true : loadPage(at);
   }
   var busy = false;
+  function lineOf(fsz) { return Math.round(fsz * 1.7); }
+  function applySize(fsz) {
+    var ta = q("#nbText"), lh = lineOf(fsz);
+    ta.style.fontSize = fsz + "px"; ta.style.lineHeight = lh + "px";
+    q("#nbPage").style.backgroundImage = "repeating-linear-gradient(to bottom,transparent 0,transparent " + (lh - 3) + "px,#c9d7ee " + (lh - 3) + "px,#c9d7ee " + lh + "px)";
+    var sel = q("#nbFont"); if (sel) sel.value = String(fsz);
+  }
+  // how much of the text fits on one page at the current size
+  function fits(t) { var ta = q("#nbText"); ta.value = t; return ta.scrollHeight <= ta.clientHeight + 4; }
+  function split(text) {
+    var out = [];
+    while (text && !fits(text)) {
+      var lo = 1, hi = Math.min(text.length, 6000);
+      while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (fits(text.slice(0, mid))) lo = mid; else hi = mid - 1; }
+      var head = text.slice(0, lo), cut = Math.max(head.lastIndexOf("\n"), head.lastIndexOf(" "));
+      if (cut > lo / 2) lo = cut + 1;
+      out.push(text.slice(0, lo)); text = text.slice(lo);
+    }
+    out.push(text); return out;
+  }
+  async function fetchPage(row) {
+    if (row.body) return true;
+    var r = await sb.from("notebook_pages").select("id,head,body").eq("id", row.id).single();
+    if (r.error || !r.data) return false;
+    row.head = r.data.head || {}; row.body = r.data.body || {}; return true;
+  }
+  // a "continuation" page holds only overflow text, so it can be refilled when the text or size changes
+  function isMore(p) { return p.body.o && !(p.body.s || []).length && !(p.head.s || []).length && !(p.head.t || ""); }
+  async function flow(text, fsz, caret) {
+    if (busy) return; busy = true;
+    var ta = q("#nbText");
+    try {
+      ta.readOnly = true; note("جارٍ توزيع النص…");
+      var i = st.i, pg = st.page, more = [];
+      for (var j = i + 1; st.pages[j]; j++) {
+        if (!(await fetchPage(st.pages[j])) || !isMore(normal(st.pages[j]))) break;
+        more.push(st.pages[j]); text += st.pages[j].body.t || "";
+      }
+      applySize(fsz);
+      var parts = split(text), color = pg.body.tc;
+      ta.value = parts[0]; pg.body.t = parts[0]; pg.body.fs = fsz; pg._d = true;
+      await save();
+      for (var k = 1; k < parts.length; k++) {
+        var body = { t: parts[k], fs: fsz, o: 1 }; if (color) body.tc = color;
+        var old = more[k - 1];
+        if (old) { body = Object.assign({}, old.body, body); old.body = body; old._d = false; if (!old.local) await sb.from("notebook_pages").update({ body: body, updated_at: new Date().toISOString() }).eq("id", old.id); }
+        else if (!(await addPage(i + k - 1, body, true))) { alert("لم يتسع الدفتر لكل النص. آخر جزء لم يُحفظ."); break; }
+      }
+      // pages that are no longer needed after making the text smaller
+      for (var m = more.length - 1; m >= parts.length - 1; m--) {
+        if (!more[m].local) await sb.from("notebook_pages").delete().eq("id", more[m].id);
+        st.pages.splice(st.pages.indexOf(more[m]), 1);
+      }
+      var last = Math.min(i + parts.length - 1, st.pages.length - 1);
+      if (caret != null && parts.length > 1 && caret > parts[0].length) { await loadPage(last); ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }
+      else await loadPage(i);
+      note(parts.length > 1 ? "✔ النص موزّع على " + parts.length + " صفحات" : "✔ محفوظ");
+    } finally { ta.readOnly = st && st.mode === "hand"; busy = false; }
+  }
   async function flip(d) {
     if (busy) return; busy = true;
     try {
@@ -178,8 +240,8 @@
   }
   async function openBook(nb) {
     st.nb = nb;
-    var r = nb.local ? { data: [] } : await sb.from("notebook_pages").select("id").eq("notebook_id", nb.id).order("id");
-    st.pages = (r.data || []).map(function (x) { return { id: x.id }; });
+    var r = nb.local ? { data: [] } : await sb.from("notebook_pages").select("id,pos").eq("notebook_id", nb.id).order("pos").order("id");
+    st.pages = (r.data || []).map(function (x) { return { id: x.id, pos: x.pos }; });
     st.page = null;
     q("#nbBooks").value = String(nb.id);
     if (!st.pages.length) await addPage(); else await loadPage(st.pages.length - 1);
@@ -226,6 +288,7 @@
     q("#nbCv").style.touchAction = "none";
     root.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === m); });
     q("#nbPenRow").style.display = m === "pen" ? "contents" : "none";
+    q("#nbTypeRow").style.display = m === "type" ? "contents" : "none";
     var ta = q("#nbText"), ti = q("#nbTitle");
     ta.readOnly = ti.readOnly = m === "hand"; ta.style.pointerEvents = ti.style.pointerEvents = m === "type" ? "auto" : "none";
     if (m === "type") ta.focus();
@@ -238,16 +301,16 @@
   function render(pg, c) {
     c = c || document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
     x.fillStyle = "#fffdf6"; x.fillRect(0, 0, W, H);
-    x.strokeStyle = "#c9d7ee"; for (var y = HEAD + LINE; y < H; y += LINE) { x.beginPath(); x.moveTo(0, y - .5); x.lineTo(W, y - .5); x.stroke(); }
+    x.strokeStyle = "#c9d7ee"; var fsz = pg.body.fs || 34, lh = lineOf(fsz); for (var y = HEAD + lh; y < H; y += lh) { x.beginPath(); x.moveTo(0, y - .5); x.lineTo(W, y - .5); x.stroke(); }
     x.strokeStyle = "#D4AF37"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, HEAD - 2); x.lineTo(W, HEAD - 2); x.stroke();
     x.textBaseline = "middle"; x.direction = "rtl";
     x.fillStyle = pg.head.tc || "#0B1F44"; x.font = "800 48px Tajawal,sans-serif"; x.textAlign = "center"; x.fillText(pg.head.t || "", W / 2, 77, 900);
-    x.fillStyle = pg.body.tc || "#0B1F44"; x.font = "34px Tajawal,sans-serif";
+    x.fillStyle = pg.body.tc || "#0B1F44"; x.font = fsz + "px Tajawal,sans-serif";
     var row = 0;
     (pg.body.t || "").split("\n").forEach(function (line) {
       var rtl = /[\u0600-\u06FF]/.test(line); x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left";
       var words = line.split(" "), cur = "";
-      function put() { x.fillText(cur, rtl ? 950 : 50, 154 + row * LINE + LINE / 2, 900); row++; }
+      function put() { x.fillText(cur, rtl ? 950 : 50, 154 + row * lh + lh / 2, 900); row++; }
       words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (x.measureText(t).width > 900 && cur) { put(); cur = wd; } else cur = t; });
       put();
     });
@@ -333,18 +396,20 @@
   KZ.openNotebook = async function () {
     if (root || !KZ.user) return;
     styles();
-    st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "pen", undo: [], full: false };
+    st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "pen", undo: [], full: false, fs: 34 };
+    try { st.fs = +localStorage.getItem("kz-nb-fs") || 34; } catch (e) {}
     root = el('<div id="kzNb" role="dialog" aria-label="الدفتر"><div class="nb-win">' +
       '<div class="nb-bar"><select id="nbBooks" data-nosearch="1" aria-label="اختر الدفتر"></select><button type="button" id="nbRen" title="تغيير اسم الدفتر">✏️</button><button type="button" id="nbDelB" title="حذف الدفتر">🗑</button>' +
       '<span id="nbState" style="flex:1;font-size:.82rem;opacity:.8;text-align:center"></span>' +
       '<button type="button" id="nbFull" title="تكبير النافذة">⛶</button><button type="button" id="nbX" title="إغلاق">✕</button></div>' +
       '<div class="nb-bar"><button type="button" data-mode="pen">✍️ بخط اليد</button><button type="button" data-mode="type">⌨️ كتابة</button><button type="button" data-mode="hand">✋ تصفّح</button>' +
+      '<span id="nbTypeRow" style="display:none"><select id="nbFont" data-nosearch="1" aria-label="حجم الخط"><option value="26">خط صغير</option><option value="34">خط وسط</option><option value="44">خط كبير</option><option value="58">خط كبير جداً</option></select></span>' +
       '<span id="nbPenRow" style="display:contents"><button type="button" data-tool="pen" class="on" title="قلم">🖊</button><button type="button" data-tool="hl" title="تظليل">🖍</button><button type="button" data-tool="erase" title="ممحاة">🧽</button>' +
       '<select id="nbSize" data-nosearch="1" aria-label="سمك القلم"><option value="2">رفيع</option><option value="3" selected>وسط</option><option value="6">عريض</option></select><button type="button" id="nbUndo" title="تراجع">↩</button></span>' +
       COLORS.map(function (c) { return '<button type="button" class="nb-dot" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>'; }).join("") +
       '<input type="color" id="nbPick" value="#0B1F44" title="لون آخر"></div>' +
       '<div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0"><div class="nb-stage" id="nbStage"><div class="nb-hold" id="nbHold"><div class="nb-page" id="nbPage">' +
-      '<span class="nb-hint">العنوان</span><input type="text" class="nb-ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" maxlength="6000" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
+      '<span class="nb-hint">العنوان</span><input type="text" class="nb-ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
       '<div class="nb-idx" id="nbIdx" hidden></div></div>' +
       '<div class="nb-menu" id="nbMenu" hidden><button type="button" data-exp="png">🖼 هذه الصفحة صورة</button><button type="button" data-exp="pdf1">📄 هذه الصفحة PDF</button><button type="button" data-exp="all">📚 الدفتر كامل PDF</button></div>' +
       '<div class="nb-bar nb-foot"><div class="nb-line"><button type="button" id="nbPrev">→ السابقة</button><b id="nbNum" dir="ltr"></b><button type="button" id="nbNext">التالية ←</button></div>' +
@@ -371,15 +436,22 @@
     q("#nbStage").addEventListener("pointerdown", function () { q("#nbMenu").hidden = true; });
     q("#nbAdd").onclick = async function () {
       if (busy) return; busy = true;
-      try { await save(); q("#nbIdx").hidden = true; if (await addPage()) note("صفحة جديدة"); } finally { busy = false; }
+      try { await save(); q("#nbIdx").hidden = true; if (await addPage(null)) note("صفحة جديدة"); } finally { busy = false; }
     };
     q("#nbTitle").addEventListener("input", function () { st.page.head.t = this.value; dirty(); });
-    var last = "";
-    q("#nbText").addEventListener("beforeinput", function () { last = this.value; });
-    q("#nbText").addEventListener("input", function () {
-      if (this.scrollHeight > this.clientHeight + 4) { this.value = last; note("الصفحة امتلأت، اقلب لصفحة جديدة"); return; }
-      st.page.body.t = this.value; dirty();
+    q("#nbText").addEventListener("input", function (e) {
+      var v = this.value.replace(/\r/g, "");
+      if (v.length > 40000) { v = v.slice(0, 40000); alert("النص طويل جداً، لُصق أول 40 ألف حرف فقط."); this.value = v; }
+      if (this.scrollHeight > this.clientHeight + 4) { flow(v, st.page.body.fs || st.fs, /paste|drop/i.test(e.inputType || "") ? null : this.selectionStart); return; }
+      st.page.body.t = v; dirty();
     });
+    q("#nbFont").onchange = async function () {
+      st.fs = +this.value; try { localStorage.setItem("kz-nb-fs", st.fs); } catch (e) {}
+      await save();
+      var i = st.i; while (i > 0 && (await fetchPage(st.pages[i])) && isMore(normal(st.pages[i]))) i--;
+      if (i !== st.i) await loadPage(i);
+      flow(st.page.body.t || "", st.fs, null);
+    };
     q("#nbDelP").onclick = async function () {
       if (!confirm("حذف هذه الصفحة نهائياً؟")) return;
       var row = st.pages[st.i]; clearTimeout(st.tm); st.page._d = false;
