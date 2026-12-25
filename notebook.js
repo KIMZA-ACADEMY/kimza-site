@@ -49,6 +49,14 @@
       "#kzNb .nb-slot{position:relative;flex:none;background:#fffdf6;box-shadow:0 6px 24px rgba(0,0,0,.35)}#kzNb .nb-slot .nb-prev{position:absolute;inset:0;width:100%;height:100%;max-width:none}" +
       "#kzNb .nb-slot .nb-hold{position:absolute;left:0;top:0;box-shadow:none}#kzNb .nb-stage>.nb-hold{position:absolute;left:-9999px}" +
       "#kzNb .nb-stage.nb-pen .nb-slot,#kzNb .nb-stage.nb-pen .nb-slot canvas{touch-action:none}#kzNb .nb-stage{overflow-anchor:none}";
+    s.textContent += "#kzNb .nb-doc{position:absolute;left:0;top:0;width:1000px;height:1414px;transform-origin:0 0;direction:ltr;background-color:#fffdf6;background-position:0 150px;font-family:Tajawal,'Segoe UI',sans-serif}" +
+      "#kzNb .nb-doc:before{content:'';position:absolute;left:0;right:0;top:0;height:150px;background:#fffdf6;border-bottom:4px double #D4AF37}" +
+      "#kzNb .nb-doc .nb-head{position:absolute;left:50px;top:40px;width:900px;height:74px;line-height:74px;font-size:48px;font-weight:800;text-align:center;overflow:hidden;white-space:nowrap}" +
+      "#kzNb .nb-doc .nb-txt{position:absolute;left:50px;top:154px;width:900px;height:1218px;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;unicode-bidi:plaintext;text-align:start}" +
+      "#kzNb .nb-doc .nb-txt,#kzNb .nb-doc .nb-head{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}" +
+      "#kzNb .nb-doc .nb-ink{position:absolute;left:0;top:0;width:1000px;height:1414px;max-width:none;pointer-events:none}" +
+      "#kzNb .nb-stage.nb-view .nb-hold{visibility:hidden;pointer-events:none}#kzNb .nb-all .nb-txt{background:rgba(31,95,191,.16)}" +
+      "#kzNb .nb-sel{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;padding:4px;font-size:.85rem}#kzNb .nb-sel button{min-height:32px;padding:0 8px}#kzNb [hidden]{display:none!important}";
     document.head.appendChild(s);
   }
 
@@ -80,7 +88,7 @@
     var list = q("#nbList"), hold = q("#nbHold");
     var keep = st.pages.map(function (row) {
       if (!row._slot) {
-        row._slot = el("<div class='nb-slot'><canvas class='nb-prev' width='0' height='0'></canvas></div>");
+        row._slot = el("<div class='nb-slot'><div class='nb-doc'><div class='nb-head' dir='auto'></div><div class='nb-txt' dir='auto'></div><canvas class='nb-ink' width='0' height='0'></canvas></div></div>");
         row._slot._row = row;
         st.seen.observe(row._slot);
       }
@@ -98,7 +106,7 @@
     Array.prototype.forEach.call(list.children, function (box) { box.style.width = w + "px"; box.style.height = h + "px"; });
     list.style.paddingBottom = Math.max(0, q("#nbStage").clientHeight - h - 12) + "px";
     sizeHold();
-    st.pages.forEach(function (row) { if (row._near) preview(row); });
+    st.pages.forEach(preview);
   }
   function sizeHold() {
     if (!st.page) return;
@@ -108,21 +116,28 @@
     var cv = q("#nbCv"), R = Math.min(2.2, Math.max(.6, k * (window.devicePixelRatio || 1)));
     cv.width = Math.round(W * R); cv.height = Math.round(H * R); redraw();
   }
-  // a light picture of a page that is not being edited
-  var sheet = null;
+  // how a page looks when it is not being written on: real (selectable) text with the handwriting over it
   function preview(row) {
-    if (!row.body || !row._slot || row === st.page) return;
-    var cv = row._slot.querySelector(".nb-prev"), R = Math.min(1.3, pageWidth() / W * Math.min(2, window.devicePixelRatio || 1));
-    sheet = render(normal(row), sheet || document.createElement("canvas"));
-    cv.width = Math.round(W * R); cv.height = Math.round(H * R);
-    cv.getContext("2d").drawImage(sheet, 0, 0, cv.width, cv.height);
+    if (!row._slot) return;
+    var doc = row._slot.firstChild, head = doc.children[0], txt = doc.children[1], cv = doc.children[2], k = pageWidth() / W;
+    doc.style.transform = "scale(" + k + ")";
+    if (!row.body) return;
+    normal(row);
+    var fsz = row.body.fs || 34, lh = lineOf(fsz);
+    doc.style.backgroundImage = "repeating-linear-gradient(to bottom,transparent 0,transparent " + (lh - 3) + "px,#c9d7ee " + (lh - 3) + "px,#c9d7ee " + lh + "px)";
+    head.textContent = row.head.t || ""; head.style.color = row.head.tc || "#0B1F44";
+    txt.textContent = row.body.t || ""; txt.style.fontSize = fsz + "px"; txt.style.lineHeight = lh + "px"; txt.style.color = row.body.tc || "#0B1F44";
+    var ink = (row.head.s || []).concat(row.body.s || []);
+    if (!row._near || !ink.length) { cv.width = cv.height = 0; return; }
+    var R = Math.min(1.3, k * Math.min(2, window.devicePixelRatio || 1)), ctx;
+    cv.width = Math.round(W * R); cv.height = Math.round(H * R); ctx = cv.getContext("2d"); ctx.scale(R, R); paint(ctx, ink);
   }
   var wanted = [], wantTm = null;
   function onSeen(entries) {
     entries.forEach(function (en) {
       var row = en.target._row; row._near = en.isIntersecting;
       if (en.isIntersecting) { if (row.body) preview(row); else wanted.push(row); }
-      else if (row !== st.page) { var cv = en.target.querySelector(".nb-prev"); cv.width = cv.height = 0; }
+      else { var cv = en.target.querySelector(".nb-ink"); cv.width = cv.height = 0; }
     });
     clearTimeout(wantTm); wantTm = setTimeout(loadWanted, 80);
   }
@@ -133,7 +148,7 @@
     var r = await sb.from("notebook_pages").select("id,head,body").in("id", batch.map(function (p) { return p.id; }));
     if (!root) return;
     var by = {}; (r.data || []).forEach(function (x) { by[x.id] = x; });
-    batch.forEach(function (p) { if (by[p.id] && !p.body) { p.head = by[p.id].head || {}; p.body = by[p.id].body || {}; if (p._near) preview(p); } });
+    batch.forEach(function (p) { if (by[p.id] && !p.body) { p.head = by[p.id].head || {}; p.body = by[p.id].body || {}; preview(p); } });
     if (wanted.length) loadWanted();
   }
   // make page i the editable one (its data must be loaded)
@@ -242,7 +257,7 @@
     stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
     // tapping a page that is only showing opens it
     stage.addEventListener("click", function (e) {
-      var box = e.target.closest(".nb-slot"); if (!box || st.mode === "pen" || box._row === st.page || !box._row.body) return;
+      var box = e.target.closest(".nb-slot"); if (!box || st.mode !== "type" || box._row === st.page || !box._row.body) return;
       save(); show(st.pages.indexOf(box._row));
       if (st.mode === "type") q("#nbText").focus({ preventScroll: true });
     });
@@ -340,7 +355,7 @@
         if (!more[m].local) await sb.from("notebook_pages").delete().eq("id", more[m].id);
         st.pages.splice(st.pages.indexOf(more[m]), 1);
       }
-      sync(); st.pages.forEach(function (p) { if (p._near) preview(p); });
+      sync();
       var last = Math.min(i + parts.length - 1, st.pages.length - 1);
       if (caret != null && parts.length > 1 && caret > parts[0].length) { await loadPage(last); ta.focus({ preventScroll: true }); ta.selectionStart = ta.selectionEnd = ta.value.length; }
       else await loadPage(i);
@@ -401,7 +416,10 @@
     box.hidden = false;
   }
   function setMode(m) {
+    if (m !== "hand") unselect();
     st.mode = m; if (m !== "hand") st.last = m;
+    q("#nbStage").classList.toggle("nb-view", m === "hand");
+    if (st.page) preview(st.page);
     q("#nbCv").style.pointerEvents = m === "pen" ? "auto" : "none";
     q("#nbStage").classList.toggle("nb-pen", m === "pen");
     root.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === m); });
@@ -487,17 +505,100 @@
     saveFile(makePdf(jpgs), safeName() + ".pdf"); note("✔ تم تصدير الدفتر (" + jpgs.length + " صفحة)");
   }
 
+  async function loadAll() {
+    var need = st.pages.filter(function (p) { return !p.body; });
+    if (need.length) {
+      var r = await sb.from("notebook_pages").select("id,head,body").in("id", need.map(function (p) { return p.id; }));
+      if (r.error) return false;
+      var by = {}; (r.data || []).forEach(function (x) { by[x.id] = x; });
+      need.forEach(function (p) { if (by[p.id]) { p.head = by[p.id].head || {}; p.body = by[p.id].body || {}; } });
+    }
+    st.pages.forEach(preview); return true;
+  }
+  // the whole text: continuation pages are joined exactly as they were pasted
+  function allText() {
+    var out = "";
+    st.pages.forEach(function (p) { var t = p.body && p.body.t; if (!t) return; out += (out && !p.body.o ? "\n\n" : "") + t; });
+    return out;
+  }
+  function selBar(on, msg) {
+    var b = q("#nbSel"); b.hidden = !on;
+    if (msg) q("#nbSelMsg").textContent = msg;
+    q("#nbSelDel").hidden = !st.all;
+  }
+  function unselect() {
+    if (!st.all) return;
+    st.all = false; q("#nbList").classList.remove("nb-all"); window.getSelection().removeAllRanges(); selBar(false);
+  }
+  async function selectAll() {
+    if (busy || st.all) return; busy = true;
+    try {
+      note("جارٍ التحديد…"); await save();
+      if (!(await loadAll())) { note("⚠️ تعذر التحديد، تأكد من الإنترنت"); return; }
+      if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
+      setMode("hand");
+      if (!allText()) { note("لا يوجد نص مكتوب بالكيبورد لتحديده"); return; }
+      st.all = true; q("#nbList").classList.add("nb-all");
+      var texts = root.querySelectorAll("#nbList .nb-txt"), range = document.createRange(), sel = window.getSelection();
+      range.setStart(texts[0], 0); range.setEnd(texts[texts.length - 1], texts[texts.length - 1].childNodes.length);
+      sel.removeAllRanges(); sel.addRange(range);
+      var n = st.pages.filter(function (p) { return p.body && p.body.t; }).length;
+      selBar(true, "حُدّد النص كله (" + (n === 1 ? "صفحة واحدة" : n === 2 ? "صفحتان" : n <= 10 ? n + " صفحات" : n + " صفحة") + ")"); note("");
+    } finally { busy = false; }
+  }
+  async function copySel() {
+    var t = st.all ? allText() : String(window.getSelection());
+    if (!t) return;
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) {
+      var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;left:-9999px"; root.appendChild(a); a.select(); document.execCommand("copy"); a.remove();
+    }
+    note("✔ نُسخ النص");
+  }
+  async function clearText() {
+    if (!confirm("مسح النص المكتوب بالكيبورد من كل الصفحات؟ الكتابة بخط اليد والعناوين تبقى.")) return;
+    if (busy) return; busy = true;
+    try {
+      unselect();
+      for (var i = st.pages.length - 1; i >= 0; i--) {
+        var p = st.pages[i]; if (!p.body || !p.body.t) continue;
+        if (i > 0 && isMore(p)) {
+          if (!p.local) { var r = await sb.from("notebook_pages").delete().eq("id", p.id); if (r.error) { note("⚠️ تعذر المسح"); break; } }
+          p._d = false; st.pages.splice(i, 1);
+        } else { p.body.t = ""; p._d = true; }
+      }
+      st.page = null; sync(); await save(); await loadPage(0); note("✔ مُسح النص");
+    } finally { busy = false; }
+  }
+  // a selection made with the finger or mouse
+  function onSelection() {
+    if (!root || !st) return;
+    var ta = q("#nbText");
+    if (st.mode === "type" && !busy && st.pages.length > 1 && document.activeElement === ta && ta.value && ta.selectionStart === 0 && ta.selectionEnd === ta.value.length) { selectAll(); return; }
+    var sel = window.getSelection(), inside = sel && !sel.isCollapsed && q("#nbList").contains(sel.anchorNode);
+    if (st.all) return;
+    // the phone's own "select all" takes the whole screen: turn it into "all the pages"
+    if (sel && !sel.isCollapsed && sel.containsNode(q("#nbList"), false)) { selectAll(); return; }
+    selBar(!!inside, "نص محدد");
+  }
+  function onCopy(e) {
+    if (!root || !st.all || !e.clipboardData) return;
+    e.clipboardData.setData("text/plain", allText()); e.preventDefault(); e.stopPropagation(); note("✔ نُسخ النص");
+  }
+
   async function close() {
     if (!root) return;
     await save();
-    document.removeEventListener("keydown", keys, true); removeEventListener("resize", onSize); removeEventListener("pagehide", save);
+    document.removeEventListener("keydown", keys, true); document.removeEventListener("selectionchange", onSelection); document.removeEventListener("copy", onCopy, true); removeEventListener("resize", onSize); removeEventListener("pagehide", save);
     st.seen.disconnect(); clearTimeout(st.scTm); clearTimeout(wantTm); wanted = []; root.remove(); root = null; st = null;
   }
   function onSize() { clearTimeout(onSize.t); onSize.t = setTimeout(function () { if (root && document.activeElement !== q("#nbText") && document.activeElement !== q("#nbTitle")) { layout(); scrollToPage(st.i); } }, 150); }
   function keys(e) {
     if (!root) return;
     var typing = e.target === q("#nbText") || e.target === q("#nbTitle") || e.target.tagName === "SELECT";
-    if (e.key === "Escape") { e.stopImmediatePropagation(); close(); return; }
+    if (e.key === "Escape") { e.stopImmediatePropagation(); if (st.all) unselect(); else close(); return; }
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "a" || e.code === "KeyA") && e.target !== q("#nbTitle")) { e.preventDefault(); e.stopImmediatePropagation(); selectAll(); return; }
+    if ((e.ctrlKey || e.metaKey) && (e.code === "KeyC") && !typing) { e.stopImmediatePropagation(); return; }
     if (typing) { e.stopPropagation(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
     else if (e.key === "ArrowLeft" || e.key === "PageDown") { e.preventDefault(); flip(1); }
@@ -514,7 +615,7 @@
   KZ.openNotebook = async function () {
     if (root || !KZ.user) return;
     styles();
-    st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "hand", undo: [], full: false, fs: 34, lock: 0, drawing: false };
+    st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "hand", undo: [], full: false, fs: 34, lock: 0, drawing: false, all: false };
     try { st.fs = +localStorage.getItem("kz-nb-fs") || 34; } catch (e) {}
     root = el('<div id="kzNb" role="dialog" aria-label="الدفتر"><div class="nb-win">' +
       '<div class="nb-bar"><select id="nbBooks" data-nosearch="1" aria-label="اختر الدفتر"></select><button type="button" id="nbRen" title="تغيير اسم الدفتر">✏️</button><button type="button" id="nbDelB" title="حذف الدفتر">🗑</button>' +
@@ -530,8 +631,9 @@
       '<span class="nb-hint">العنوان</span><input type="text" class="nb-ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
       '<div class="nb-idx" id="nbIdx" hidden></div></div>' +
       '<div class="nb-menu" id="nbMenu" hidden><button type="button" data-exp="png">🖼 هذه الصفحة صورة</button><button type="button" data-exp="pdf1">📄 هذه الصفحة PDF</button><button type="button" data-exp="all">📚 الدفتر كامل PDF</button></div>' +
+      '<div class="nb-menu nb-sel" id="nbSel" hidden><span id="nbSelMsg"></span><button type="button" id="nbSelCopy">📋 نسخ</button><button type="button" id="nbSelDel">🗑 مسح النص</button><button type="button" id="nbSelX">✕ إلغاء</button></div>' +
       '<div class="nb-bar nb-foot"><div class="nb-line"><button type="button" id="nbPrev">→ السابقة</button><b id="nbNum" dir="ltr"></b><button type="button" id="nbNext">التالية ←</button></div>' +
-      '<div class="nb-line"><button type="button" id="nbAdd">➕ صفحة جديدة</button><button type="button" id="nbExp">📤 تصدير</button><button type="button" id="nbIndex" title="الفهرس">📑</button><button type="button" id="nbZoom" title="تقريب">🔍</button><button type="button" id="nbDelP" title="حذف الصفحة">🗑</button></div></div></div></div>');
+      '<div class="nb-line"><button type="button" id="nbAll">☑️ تحديد الكل</button><button type="button" id="nbAdd">➕ صفحة جديدة</button><button type="button" id="nbExp">📤 تصدير</button><button type="button" id="nbIndex" title="الفهرس">📑</button><button type="button" id="nbZoom" title="تقريب">🔍</button><button type="button" id="nbDelP" title="حذف الصفحة">🗑</button></div></div></div></div>');
     document.body.appendChild(root);
     var fsEl = document.fullscreenElement; if (fsEl) fsEl.appendChild(root);
     root.addEventListener("click", function (e) {
@@ -549,6 +651,12 @@
     q("#nbNext").onclick = function () { flip(1); };
     q("#nbIndex").onclick = index;
     q("#nbZoom").onclick = function () { st.zoom = st.zoom === 1 ? 1.8 : 1; this.classList.toggle("on", st.zoom !== 1); layout(); scrollToPage(st.i); };
+    q("#nbAll").onclick = selectAll;
+    q("#nbSel").addEventListener("pointerdown", function (e) { e.preventDefault(); });
+    q("#nbSelCopy").onclick = copySel;
+    q("#nbSelDel").onclick = clearText;
+    q("#nbSelX").onclick = function () { if (st.all) unselect(); else { window.getSelection().removeAllRanges(); selBar(false); } };
+    q("#nbStage").addEventListener("click", function () { unselect(); });
     q("#nbExp").onclick = function () { q("#nbMenu").hidden = !q("#nbMenu").hidden; };
     q("#nbMenu").onclick = function (e) { var b = e.target.closest("[data-exp]"); if (b) exportAs(b.getAttribute("data-exp")); };
     q("#nbStage").addEventListener("pointerdown", function () { q("#nbMenu").hidden = true; });
@@ -599,7 +707,7 @@
         if (nb) await openBook(nb); else this.value = String(st.nb.id);
       } else await openBook(st.books.filter(function (b) { return String(b.id) === v; })[0]);
     };
-    document.addEventListener("keydown", keys, true); addEventListener("resize", onSize); addEventListener("pagehide", save);
+    document.addEventListener("keydown", keys, true); document.addEventListener("selectionchange", onSelection); document.addEventListener("copy", onCopy, true); addEventListener("resize", onSize); addEventListener("pagehide", save);
     st.seen = new IntersectionObserver(onSeen, { root: q("#nbStage"), rootMargin: "900px 0px" });
     bindPen(); setMode("hand"); setColor(COLORS[0]); note("جارٍ الفتح…");
     var r = await sb.from("notebooks").select("id,title").order("id");

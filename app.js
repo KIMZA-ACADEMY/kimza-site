@@ -936,7 +936,7 @@
     // the teacher can copy and paste everywhere; students only inside the story text (.kz-copyok)
     if (KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff")) return;
     if (!doc || doc.__kzNoCopy) return; doc.__kzNoCopy = true;
-    function ok(n) { try { while (n && n.nodeType !== 1) n = n.parentNode; return !!(n && n.closest && n.closest(".kz-copyok")); } catch (e) { return false; } }
+    function ok(n) { try { while (n && n.nodeType !== 1) n = n.parentNode; return !!(n && n.closest && n.closest(".kz-copyok, #kzNb")); } catch (e) { return false; } }
     ["copy", "cut", "paste", "contextmenu", "dragstart", "selectstart"].forEach(function (ev) { doc.addEventListener(ev, function (e) {
       var t = e.target;
       if (ev === "selectstart" && t && t.nodeType === 1 && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
