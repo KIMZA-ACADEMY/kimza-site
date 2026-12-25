@@ -1,0 +1,355 @@
+/* KIMZA notebook: flip pages, write by hand (title and notes) or by keyboard. Private to each account.
+   Tables: notebooks, notebook_pages (head = title strip, body = the page). Strokes are vectors: {c,w,h,p:[x,y,...]} */
+(function () {
+  var KZ = window.KZ; if (!KZ || KZ.openNotebook && KZ.openNotebook.real) return;
+  var sb = KZ.sb, W = 1000, H = 1414, HEAD = 150, LINE = 58;
+  var COLORS = ["#0B1F44", "#111111", "#c0392b", "#1e8449", "#1f5fbf", "#8e44ad", "#d35400", "#b8860b"];
+  var root = null, st = null;
+
+  function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstChild; }
+  function q(s) { return root.querySelector(s); }
+  function note(t) { var n = q("#nbState"); if (n) n.textContent = t; }
+
+  function styles() {
+    if (document.getElementById("nbCss")) return;
+    var s = document.createElement("style"); s.id = "nbCss";
+    s.textContent = "#kzNb{position:fixed;inset:0;z-index:100000;background:rgba(5,12,30,.72);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Tajawal,sans-serif}" +
+      "#kzNb .win{width:min(920px,100vw);height:min(96vh,100%);background:var(--surface,#fff);color:var(--text,#0B1F44);border:2px solid #D4AF37;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}" +
+      "#kzNb.full .win{width:100vw;height:100%;border-radius:0}" +
+      "@media(max-width:700px){#kzNb .win{width:100vw;height:100%;border-radius:0}}" +
+      "#kzNb .bar{display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap;border-bottom:1px solid var(--line,#ddd)}" +
+      "#kzNb button,#kzNb select,#kzNb input[type=text]{font:inherit;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:inherit;border-radius:9px;min-height:36px;padding:2px 10px;cursor:pointer}" +
+      "#kzNb button.on{background:#0B1F44;color:#F8F4E9;border-color:#D4AF37}" +
+      "#kzNb .dot{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}" +
+      "#kzNb .dot.on{box-shadow:0 0 0 3px #D4AF37}" +
+      "#kzNb input[type=color]{width:34px;height:34px;border:0;background:none;padding:0}" +
+      "#kzNb .stage{flex:1;overflow:auto;padding:10px;background:#7d8597;text-align:center;touch-action:pan-x pan-y}" +
+      "#kzNb .hold{display:inline-block;position:relative;overflow:hidden;text-align:right;box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fffdf6;direction:ltr}" +
+      "#kzNb .page{position:absolute;left:0;top:0;width:1000px;height:1414px;transform-origin:0 0;background-color:#fffdf6;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 57px,#c9d7ee 57px,#c9d7ee 58px);background-position:0 150px}" +
+      "#kzNb .page:before{content:'';position:absolute;left:0;right:0;top:0;height:150px;background:#fffdf6;border-bottom:4px double #D4AF37}" +
+      "#kzNb .page textarea,#kzNb .page input.ttl{position:absolute;border:0;background:transparent;outline:0;resize:none;overflow:hidden;font-family:Tajawal,'Segoe UI',sans-serif;border-radius:0;box-shadow:none;margin:0}" +
+      "#kzNb .page textarea{left:50px;top:154px;width:900px;height:1218px;font-size:34px;line-height:58px;padding:0}" +
+      "#kzNb .page input.ttl{left:50px;top:40px;width:900px;height:74px;min-height:74px;font-size:48px;font-weight:800;text-align:center;padding:0;cursor:text}" +
+      "#kzNb .page canvas{position:absolute;left:0;top:0;width:1000px;height:1414px}" +
+      "#kzNb .hint{position:absolute;right:24px;top:8px;font-size:22px;color:#b39b55;direction:rtl}" +
+      "#kzNb .flip{animation:nbflip .28s ease-out}@keyframes nbflip{from{opacity:.2;filter:brightness(.85)}to{opacity:1;filter:none}}" +
+      "#kzNb .idx{position:absolute;inset:0;background:var(--surface,#fff);overflow:auto;padding:12px;z-index:5}" +
+      "#kzNb .idx .row{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#ccc);border-radius:12px;padding:6px 10px;margin-bottom:8px;cursor:pointer;background:var(--surface,#fff)}" +
+      "#kzNb .idx canvas{width:260px;max-width:55%;background:#fffdf6;border-radius:8px}";
+    document.head.appendChild(s);
+  }
+
+  // ---------- drawing ----------
+  function paint(ctx, list) {
+    list.forEach(function (s) {
+      var p = s.p; if (!p.length) return;
+      ctx.save(); ctx.strokeStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (s.h) { ctx.globalAlpha = .35; ctx.lineCap = "butt"; }
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+      if (p.length === 2) ctx.lineTo(p[0] + .1, p[1]);
+      for (var i = 2; i < p.length - 2; i += 2) ctx.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+      if (p.length > 2) ctx.lineTo(p[p.length - 2], p[p.length - 1]);
+      ctx.stroke(); ctx.restore();
+    });
+  }
+  function redraw() {
+    var cv = q("#nbCv"), ctx = cv.getContext("2d"), K = cv.width / W, pg = st.page;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(K, 0, 0, K, 0, 0);
+    paint(ctx, pg.head.s || []); paint(ctx, pg.body.s || []);
+  }
+  function fit() {
+    if (!root || !st.page) return;
+    var stage = q("#nbStage"), w = Math.max(240, Math.min(stage.clientWidth - 20, st.full ? 1100 : 820)) * st.zoom, k = w / W;
+    q("#nbHold").style.width = w + "px"; q("#nbHold").style.height = H * k + "px";
+    q("#nbPage").style.transform = "scale(" + k + ")";
+    var cv = q("#nbCv"), R = Math.min(2.2, Math.max(.6, k * (window.devicePixelRatio || 1)));
+    cv.width = Math.round(W * R); cv.height = Math.round(H * R); redraw();
+  }
+  function areaOf(y) { return y < HEAD ? "head" : "body"; }
+  function bindPen() {
+    var cv = q("#nbCv"), cur = null, erasing = false, sawPen = false;
+    function xy(e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W), Math.round((e.clientY - r.top) / r.height * H)]; }
+    function erase(pt) {
+      var hit = false;
+      ["head", "body"].forEach(function (a) {
+        var list = st.page[a].s || [];
+        for (var i = list.length - 1; i >= 0; i--) {
+          var p = list[i].p, r = 14 + list[i].w / 2;
+          for (var j = 0; j < p.length; j += 2) {
+            var x1 = p[j], y1 = p[j + 1], x2 = j + 2 < p.length ? p[j + 2] : x1, y2 = j + 2 < p.length ? p[j + 3] : y1;
+            var dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((pt[0] - x1) * dx + (pt[1] - y1) * dy) / L)) : 0;
+            if (Math.hypot(pt[0] - x1 - t * dx, pt[1] - y1 - t * dy) <= r) { st.undo.push({ type: "del", a: a, s: list[i], i: i }); list.splice(i, 1); hit = true; break; }
+          }
+        }
+      });
+      if (hit) { redraw(); dirty(); }
+    }
+    cv.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "pen") sawPen = true;
+      if (e.pointerType === "touch" && sawPen) return; // a resting palm does not draw once a stylus is used
+      if (cur || erasing) return;
+      e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      var pt = xy(e);
+      if (st.tool === "erase") { erasing = e.pointerId; erase(pt); return; }
+      var hl = st.tool === "hl";
+      cur = { id: e.pointerId, a: areaOf(pt[1]), s: { c: st.color, w: hl ? st.size * 6 : st.size, p: pt.slice() } };
+      if (hl) cur.s.h = 1;
+    });
+    cv.addEventListener("pointermove", function (e) {
+      if (erasing === e.pointerId) { erase(xy(e)); return; }
+      if (!cur || cur.id !== e.pointerId) return;
+      var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!list.length) list = [e];
+      list.forEach(function (ev) {
+        var pt = xy(ev), p = cur.s.p;
+        if (Math.hypot(pt[0] - p[p.length - 2], pt[1] - p[p.length - 1]) >= 3) p.push(pt[0], pt[1]);
+      });
+      redraw(); var ctx = cv.getContext("2d"); paint(ctx, [cur.s]);
+    });
+    function end(e) {
+      if (erasing === e.pointerId) { erasing = false; return; }
+      if (!cur || cur.id !== e.pointerId) return;
+      var a = cur.a; st.page[a].s = st.page[a].s || []; st.page[a].s.push(cur.s); st.undo.push({ type: "add", a: a, s: cur.s }); cur = null; redraw(); dirty();
+    }
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+    // hand mode: swipe to flip
+    var sx = null, sy = 0, stage = q("#nbStage");
+    stage.addEventListener("pointerdown", function (e) { if (st.mode === "hand" && st.zoom === 1) { sx = e.clientX; sy = e.clientY; } });
+    stage.addEventListener("pointerup", function (e) { if (sx === null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) flip(dx > 0 ? 1 : -1); });
+  }
+
+  // ---------- saving ----------
+  function dirty() { if (!st.page) return; st.page._d = true; note("…"); clearTimeout(st.tm); st.tm = setTimeout(save, 1500); }
+  async function save() {
+    clearTimeout(st.tm);
+    var pg = st.page; if (!pg || !pg._d) return true;
+    var size = JSON.stringify(pg.body).length;
+    if (size > 190000) { note("⚠️ الصفحة امتلأت، أكمل في صفحة جديدة"); return false; }
+    pg._d = false;
+    if (pg.local) { note("لا يُحفظ في الحساب التجريبي"); return true; }
+    var r = await sb.from("notebook_pages").update({ head: pg.head, body: pg.body, updated_at: new Date().toISOString() }).eq("id", pg.id);
+    if (r.error) { pg._d = true; note("⚠️ لم يُحفظ، تأكد من الإنترنت"); st.tm = setTimeout(save, 6000); return false; }
+    note("✔ محفوظ"); return true;
+  }
+
+  // ---------- pages and notebooks ----------
+  function normal(p) { p.head = p.head || {}; p.body = p.body || {}; return p; }
+  async function loadPage(i) {
+    var row = st.pages[i];
+    if (!row.body) {
+      var r = await sb.from("notebook_pages").select("id,head,body").eq("id", row.id).single();
+      if (r.error || !r.data) { note("⚠️ تعذر فتح الصفحة"); return false; }
+      row.head = r.data.head; row.body = r.data.body;
+    }
+    st.i = i; st.page = normal(row); st.undo = [];
+    var ta = q("#nbText"), ti = q("#nbTitle");
+    ta.value = row.body.t || ""; ta.style.color = row.body.tc || "#0B1F44";
+    ti.value = row.head.t || ""; ti.style.color = row.head.tc || "#0B1F44";
+    q("#nbNum").textContent = (i + 1) + " / " + st.pages.length;
+    var pe = q("#nbPage"); pe.classList.remove("flip"); void pe.offsetWidth; pe.classList.add("flip");
+    fit(); q("#nbStage").scrollTop = 0; return true;
+  }
+  async function addPage() {
+    var r = await sb.from("notebook_pages").insert({ notebook_id: st.nb.id }).select("id").single();
+    var row;
+    if (r && r.data) row = { id: r.data.id, head: {}, body: {} };
+    else if (r && r.error && /page_limit/.test(r.error.message)) { alert("وصلت إلى الحد: 150 صفحة. احذف صفحات قديمة أولاً."); return false; }
+    else if (KZ.isDemo && KZ.isDemo()) row = { id: "l" + Date.now(), head: {}, body: {}, local: true };
+    else { note("⚠️ تعذر إنشاء صفحة"); return false; }
+    st.pages.push(row); return loadPage(st.pages.length - 1);
+  }
+  var busy = false;
+  async function flip(d) {
+    if (busy) return; busy = true;
+    try {
+      await save();
+      var j = st.i + d;
+      if (j >= st.pages.length) { var p = st.page; if ((p.body.s || []).length || (p.body.t || "").trim() || (p.head.s || []).length || (p.head.t || "").trim()) await addPage(); else note("اكتب في هذه الصفحة أولاً"); }
+      else if (j >= 0) await loadPage(j);
+    } finally { busy = false; }
+  }
+  async function openBook(nb) {
+    st.nb = nb;
+    var r = nb.local ? { data: [] } : await sb.from("notebook_pages").select("id").eq("notebook_id", nb.id).order("id");
+    st.pages = (r.data || []).map(function (x) { return { id: x.id }; });
+    st.page = null;
+    q("#nbBooks").value = String(nb.id);
+    if (!st.pages.length) await addPage(); else await loadPage(st.pages.length - 1);
+  }
+  function fillBooks() {
+    var s = q("#nbBooks"); s.innerHTML = "";
+    st.books.forEach(function (b) { var o = document.createElement("option"); o.value = b.id; o.textContent = "📓 " + b.title; s.appendChild(o); });
+    var o2 = document.createElement("option"); o2.value = "new"; o2.textContent = "➕ دفتر جديد"; s.appendChild(o2);
+    if (st.nb) s.value = String(st.nb.id);
+  }
+  async function newBook(name) {
+    var r = await sb.from("notebooks").insert({ title: name }).select("id,title").single();
+    var nb;
+    if (r && r.data) nb = r.data;
+    else if (r && r.error && /notebook_limit/.test(r.error.message)) { alert("وصلت إلى الحد: 8 دفاتر."); return null; }
+    else if (KZ.isDemo && KZ.isDemo()) nb = { id: "l" + Date.now(), title: name, local: true };
+    else { alert("تعذر إنشاء الدفتر. تأكد من الإنترنت وحاول مرة أخرى."); return null; }
+    st.books.push(nb); st.nb = nb; fillBooks(); return nb;
+  }
+  async function index() {
+    var box = q("#nbIdx");
+    if (!box.hidden) { box.hidden = true; return; }
+    await save();
+    var need = st.pages.filter(function (p) { return !p.head; });
+    if (need.length) {
+      var r = await sb.from("notebook_pages").select("id,head").in("id", need.map(function (p) { return p.id; }));
+      var by = {}; (r.data || []).forEach(function (x) { by[x.id] = x.head; });
+      need.forEach(function (p) { p.thumb = by[p.id] || {}; });
+    }
+    box.innerHTML = "<h3 style='margin:0 0 10px'>📑 الفهرس</h3>";
+    st.pages.forEach(function (p, i) {
+      var h = p.head || p.thumb || {};
+      var row = el("<div class='row'><b></b><canvas width='500' height='75'></canvas><span></span></div>");
+      row.querySelector("b").textContent = i + 1; row.querySelector("span").textContent = h.t || "";
+      var c = row.querySelector("canvas").getContext("2d"); c.scale(.5, .5); paint(c, h.s || []);
+      row.onclick = async function () { box.hidden = true; await loadPage(i); };
+      box.appendChild(row);
+    });
+    box.hidden = false;
+  }
+  function setMode(m) {
+    st.mode = m; if (m !== "hand") st.last = m;
+    q("#nbCv").style.pointerEvents = m === "pen" ? "auto" : "none";
+    q("#nbCv").style.touchAction = "none";
+    root.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === m); });
+    q("#nbPenRow").style.display = m === "pen" ? "contents" : "none";
+    var ta = q("#nbText"), ti = q("#nbTitle");
+    ta.readOnly = ti.readOnly = m === "hand"; ta.style.pointerEvents = ti.style.pointerEvents = m === "type" ? "auto" : "none";
+    if (m === "type") ta.focus();
+  }
+  function setColor(c) {
+    st.color = c;
+    root.querySelectorAll(".dot").forEach(function (d) { d.classList.toggle("on", d.getAttribute("data-c") === c); });
+    if (st.mode === "type" && st.page) { st.page.body.tc = c; st.page.head.tc = c; q("#nbText").style.color = c; q("#nbTitle").style.color = c; dirty(); }
+  }
+  function download() {
+    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"), pg = st.page;
+    x.fillStyle = "#fffdf6"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#c9d7ee"; for (var y = HEAD + LINE; y < H; y += LINE) { x.beginPath(); x.moveTo(0, y - .5); x.lineTo(W, y - .5); x.stroke(); }
+    x.strokeStyle = "#D4AF37"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, HEAD - 2); x.lineTo(W, HEAD - 2); x.stroke();
+    x.textBaseline = "middle"; x.direction = "rtl";
+    x.fillStyle = pg.head.tc || "#0B1F44"; x.font = "800 48px Tajawal,sans-serif"; x.textAlign = "center"; x.fillText(pg.head.t || "", W / 2, 77, 900);
+    x.fillStyle = pg.body.tc || "#0B1F44"; x.font = "34px Tajawal,sans-serif";
+    var row = 0;
+    (pg.body.t || "").split("\n").forEach(function (line) {
+      var rtl = /[\u0600-\u06FF]/.test(line); x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left";
+      var words = line.split(" "), cur = "";
+      function put() { x.fillText(cur, rtl ? 950 : 50, 154 + row * LINE + LINE / 2, 900); row++; }
+      words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (x.measureText(t).width > 900 && cur) { put(); cur = wd; } else cur = t; });
+      put();
+    });
+    paint(x, pg.head.s || []); paint(x, pg.body.s || []);
+    var a = document.createElement("a"); a.download = "صفحة-" + (st.i + 1) + ".png"; a.href = c.toDataURL("image/png"); a.click();
+  }
+
+  async function close() {
+    if (!root) return;
+    await save();
+    document.removeEventListener("keydown", keys, true); removeEventListener("resize", onSize); removeEventListener("pagehide", save);
+    root.remove(); root = null; st = null;
+  }
+  function onSize() { clearTimeout(onSize.t); onSize.t = setTimeout(function () { if (root && document.activeElement !== q("#nbText") && document.activeElement !== q("#nbTitle")) fit(); }, 150); }
+  function keys(e) {
+    if (!root) return;
+    var typing = e.target === q("#nbText") || e.target === q("#nbTitle") || e.target.tagName === "SELECT";
+    if (e.key === "Escape") { e.stopImmediatePropagation(); close(); return; }
+    if (typing) { e.stopPropagation(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); flip(1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); flip(-1); }
+    e.stopImmediatePropagation();
+  }
+  function undo() {
+    var u = st.undo.pop(); if (!u) return;
+    var list = st.page[u.a].s = st.page[u.a].s || [];
+    if (u.type === "add") { var i = list.indexOf(u.s); if (i >= 0) list.splice(i, 1); } else list.splice(u.i, 0, u.s);
+    redraw(); dirty();
+  }
+
+  KZ.openNotebook = async function () {
+    if (root || !KZ.user) return;
+    styles();
+    st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "pen", undo: [], full: false };
+    root = el('<div id="kzNb" role="dialog" aria-label="الدفتر"><div class="win">' +
+      '<div class="bar"><select id="nbBooks" data-nosearch="1" aria-label="اختر الدفتر"></select><button type="button" id="nbRen" title="تغيير اسم الدفتر">✏️</button><button type="button" id="nbDelB" title="حذف الدفتر">🗑</button>' +
+      '<span id="nbState" style="flex:1;font-size:.82rem;opacity:.8;text-align:center"></span>' +
+      '<button type="button" id="nbFull" title="تكبير النافذة">⛶</button><button type="button" id="nbX" title="إغلاق">✕</button></div>' +
+      '<div class="bar"><button type="button" data-mode="pen">✍️ بخط اليد</button><button type="button" data-mode="type">⌨️ كتابة</button><button type="button" data-mode="hand">✋ تصفّح</button>' +
+      '<span id="nbPenRow" style="display:contents"><button type="button" data-tool="pen" class="on" title="قلم">🖊</button><button type="button" data-tool="hl" title="تظليل">🖍</button><button type="button" data-tool="erase" title="ممحاة">🧽</button>' +
+      '<select id="nbSize" data-nosearch="1" aria-label="سمك القلم"><option value="2">رفيع</option><option value="3" selected>وسط</option><option value="6">عريض</option></select><button type="button" id="nbUndo" title="تراجع">↩</button></span>' +
+      COLORS.map(function (c) { return '<button type="button" class="dot" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>'; }).join("") +
+      '<input type="color" id="nbPick" value="#0B1F44" title="لون آخر"></div>' +
+      '<div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0"><div class="stage" id="nbStage"><div class="hold" id="nbHold"><div class="page" id="nbPage">' +
+      '<span class="hint">العنوان</span><input type="text" class="ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" maxlength="6000" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
+      '<div class="idx" id="nbIdx" hidden></div></div>' +
+      '<div class="bar" style="justify-content:center;border-top:1px solid var(--line,#ddd);border-bottom:0"><button type="button" id="nbPrev">→ السابقة</button><b id="nbNum" style="min-width:64px;text-align:center" dir="ltr"></b><button type="button" id="nbNext">التالية ←</button>' +
+      '<button type="button" id="nbIndex" title="الفهرس">📑</button><button type="button" id="nbZoom" title="تقريب">🔍</button><button type="button" id="nbSave" title="حفظ الصفحة كصورة">💾</button><button type="button" id="nbDelP" title="حذف الصفحة">🗑 الصفحة</button></div></div></div>');
+    document.body.appendChild(root);
+    var fsEl = document.fullscreenElement; if (fsEl) fsEl.appendChild(root);
+    root.addEventListener("click", function (e) {
+      var m = e.target.closest("[data-mode]"), t = e.target.closest("[data-tool]"), c = e.target.closest(".dot");
+      if (m) setMode(m.getAttribute("data-mode"));
+      if (t) { st.tool = t.getAttribute("data-tool"); root.querySelectorAll("[data-tool]").forEach(function (b) { b.classList.toggle("on", b === t); }); }
+      if (c) setColor(c.getAttribute("data-c"));
+    });
+    q("#nbPick").onchange = function () { setColor(this.value); };
+    q("#nbSize").onchange = function () { st.size = +this.value; };
+    q("#nbUndo").onclick = undo;
+    q("#nbX").onclick = close;
+    q("#nbFull").onclick = function () { st.full = !st.full; root.classList.toggle("full", st.full); fit(); };
+    q("#nbPrev").onclick = function () { flip(-1); };
+    q("#nbNext").onclick = function () { flip(1); };
+    q("#nbIndex").onclick = index;
+    q("#nbZoom").onclick = function () { st.zoom = st.zoom === 1 ? 1.8 : 1; this.classList.toggle("on", st.zoom !== 1); fit(); };
+    q("#nbSave").onclick = download;
+    q("#nbTitle").addEventListener("input", function () { st.page.head.t = this.value; dirty(); });
+    var last = "";
+    q("#nbText").addEventListener("beforeinput", function () { last = this.value; });
+    q("#nbText").addEventListener("input", function () {
+      if (this.scrollHeight > this.clientHeight + 4) { this.value = last; note("الصفحة امتلأت، اقلب لصفحة جديدة"); return; }
+      st.page.body.t = this.value; dirty();
+    });
+    q("#nbDelP").onclick = async function () {
+      if (!confirm("حذف هذه الصفحة نهائياً؟")) return;
+      var row = st.pages[st.i]; clearTimeout(st.tm); st.page._d = false;
+      if (!row.local) { var r = await sb.from("notebook_pages").delete().eq("id", row.id); if (r.error) { note("⚠️ تعذر الحذف"); return; } }
+      st.pages.splice(st.i, 1); st.page = null;
+      if (!st.pages.length) await addPage(); else await loadPage(Math.min(st.i, st.pages.length - 1));
+    };
+    q("#nbRen").onclick = async function () {
+      var n = prompt("اسم الدفتر:", st.nb.title); if (!n || !n.trim()) return;
+      st.nb.title = n.trim().slice(0, 60);
+      if (!st.nb.local) await sb.from("notebooks").update({ title: st.nb.title }).eq("id", st.nb.id);
+      fillBooks();
+    };
+    q("#nbDelB").onclick = async function () {
+      if (!confirm("حذف الدفتر «" + st.nb.title + "» بكل صفحاته نهائياً؟")) return;
+      clearTimeout(st.tm); if (st.page) st.page._d = false;
+      if (!st.nb.local) { var r = await sb.from("notebooks").delete().eq("id", st.nb.id); if (r.error) { note("⚠️ تعذر الحذف"); return; } }
+      st.books = st.books.filter(function (b) { return b !== st.nb; }); st.nb = null; st.page = null;
+      if (!st.books.length) await newBook("دفتري");
+      fillBooks(); if (st.books.length) await openBook(st.books[0]);
+    };
+    q("#nbBooks").onchange = async function () {
+      var v = this.value; await save();
+      if (v === "new") {
+        var n = prompt("اسم الدفتر الجديد:", "دفتر القواعد");
+        var nb = n && n.trim() ? await newBook(n.trim().slice(0, 60)) : null;
+        if (nb) await openBook(nb); else this.value = String(st.nb.id);
+      } else await openBook(st.books.filter(function (b) { return String(b.id) === v; })[0]);
+    };
+    document.addEventListener("keydown", keys, true); addEventListener("resize", onSize); addEventListener("pagehide", save);
+    bindPen(); setMode("pen"); setColor(COLORS[0]); note("جارٍ الفتح…");
+    var r = await sb.from("notebooks").select("id,title").order("id");
+    if (!root) return;
+    if (r.error) { note("⚠️ تعذر فتح الدفتر. تأكد من الإنترنت."); return; }
+    st.books = r.data || [];
+    if (!st.books.length && !(await newBook("دفتري"))) return;
+    fillBooks(); await openBook(st.books[0]); note("");
+  };
+  KZ.openNotebook.real = true;
+})();

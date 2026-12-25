@@ -342,7 +342,7 @@
   };
   // ----- fullscreen: move fixed FABs into the fullscreen element so they remain visible -----
   (function () {
-    var FAB_IDS = ["kzBell", "kzrFab", "kzbFab", "kzTodo", "kzPen", "kzTick", "kzHand", "kzTimFab"];
+    var FAB_IDS = ["kzBell", "kzrFab", "kzbFab", "kzTodo", "kzPen", "kzTick", "kzHand", "kzTimFab", "kzNbFab"];
     document.addEventListener("fullscreenchange", function () {
       var fs = document.fullscreenElement;
       FAB_IDS.forEach(function (id) {
@@ -3123,7 +3123,8 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     { id: "timer", ic: "⏱", name: "المؤقت", sel: ["#kzTimFab"] },
     { id: "translator", ic: "🔤", name: "المترجم", sel: ["#kzTrFab", "#kzTrP"] },
     { id: "addword", ic: "➕", name: "إضافة كلمة", sel: ["#kzAwFab"] },
-    { id: "speedread", ic: "⚡", name: "القراءة السريعة", sel: ["#kzSrFab", "#kzSrP"] }
+    { id: "speedread", ic: "⚡", name: "القراءة السريعة", sel: ["#kzSrFab", "#kzSrP"] },
+    { id: "notebook", ic: "📓", name: "الدفتر", sel: ["#kzNbFab"] }
   ];
   var isTeacher = function () { return KZ.profile && KZ.profile.role === "teacher"; };
   function KEY() { return "kz-tools-off-" + (KZ.user ? KZ.user.id : "x"); }
@@ -4021,4 +4022,26 @@ KZ.mfaTile = async function (host) {
   }
   try { new MutationObserver(function () { fill(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   fill();
+})();
+
+// ----- notebook: floating button (the code is downloaded only when first opened) -----
+(function () {
+  var KZ = window.KZ; if (!KZ || !KZ.sb) return;
+  if (/(login|reset|verify|check)\.html/.test(location.pathname)) return;
+  var loader = function () {
+    var s0 = document.querySelector('script[src*="app.js"]'), src = s0 ? s0.getAttribute("src").replace("app.js", "notebook.js") : "notebook.js";
+    KZ.loadScript(src).then(function () { if (KZ.openNotebook.real) KZ.openNotebook(); }).catch(function () { var t = document.querySelector('script[data-src="' + src + '"]'); if (t) t.remove(); KZ.toast && KZ.toast("تعذر فتح الدفتر، تأكد من الإنترنت"); });
+  };
+  KZ.openNotebook = loader;
+  setInterval(function () {
+    try {
+      if (!KZ.user || !KZ.profile || !document.body || document.getElementById("kzNbFab")) return;
+      if (KZ.profile.role === "student" && KZ.profile.status === "stopped") return;
+      var b = document.createElement("button"); b.id = "kzNbFab"; b.type = "button"; b.title = "دفتري (اسحب الزر لتحريكه)"; b.setAttribute("aria-label", b.title); b.textContent = "📓";
+      b.style.cssText = "position:fixed;z-index:900;width:44px;height:44px;font-size:20px;line-height:1;border:2px solid #D4AF37;background:#0B1F44;color:#F8F4E9;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0";
+      b.addEventListener("click", function () { KZ.openNotebook(); });
+      document.body.appendChild(b);
+      KZ.dragFab(b, "kz-fab-nb", 8, function () { return Math.round(innerHeight * 0.42) - 52; });
+    } catch (e) {}
+  }, 1200);
 })();
