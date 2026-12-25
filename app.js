@@ -3517,7 +3517,7 @@ document.addEventListener("pointerdown", function (e) {
     function pct() { return words.length ? Math.round(Math.min(words.length, pos + c.chunk) / words.length * 100) : 0; }
     function save() { if (curText && words.length) stSet(curText, pos); }
 
-    var zen = false, zenPrevFull = false, hintT = null;
+    var zen = false, zenMadeFull = false, hintT = null;
     function hint(t) {
       var st = p.querySelector("#srStage"); if (!st) return;
       var h = st.querySelector("#srHint"); if (!h) { h = document.createElement("div"); h.id = "srHint"; h.dir = "rtl"; h.style.cssText = "position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:.95rem;opacity:.6;pointer-events:none"; st.appendChild(h); }
@@ -3525,7 +3525,7 @@ document.addEventListener("pointerdown", function (e) {
     }
     function zenOff() { zen = false; p.classList.remove("kzsr-zen"); var h = p.querySelector("#srHint"); if (h) h.remove(); }
     function setZen(v) {
-      if (v === zen) return;
+      if (v === zen && (v || !zenMadeFull)) return;
       if (v) {
         if (!document.getElementById("kzSrZenCss")) {
           var css = document.createElement("style"); css.id = "kzSrZenCss";
@@ -3534,12 +3534,12 @@ document.addEventListener("pointerdown", function (e) {
             "#kzSrP.kzsr-zen #srBody{padding:0!important;zoom:1!important}#kzSrP.kzsr-zen #srStage{border-radius:0!important;min-height:0!important;height:100%!important;touch-action:manipulation;-webkit-touch-callout:none}";
           document.head.appendChild(css);
         }
-        zenPrevFull = full; zen = true; if (!full) setFull(true); p.classList.add("kzsr-zen");
-        hint("للرجوع: اضغط مطولاً على الشاشة");
-      } else { zenOff(); if (!zenPrevFull && full) setFull(false); else syncFs(); }
+        zen = true; if (!full) { setFull(true); zenMadeFull = true; } p.classList.add("kzsr-zen");
+        hint("اضغط على الشاشة للإيقاف وإظهار الأزرار");
+      } else { zenOff(); if (zenMadeFull && full) setFull(false); else syncFs(); zenMadeFull = false; }
     }
     function setFull(v) {
-      if (!v && zen) zenOff();
+      if (!v) { zenMadeFull = false; if (zen) zenOff(); }
       if (v === full && !(v && !document.fullscreenElement)) { /* same state */ }
       full = v;
       try { if (v && !document.fullscreenElement) { var rf = p.requestFullscreen || p.webkitRequestFullscreen; if (rf) { var pr = rf.call(p); if (pr && pr.catch) pr.catch(function () {}); } } else if (!v && document.fullscreenElement === p) { document.exitFullscreen(); } } catch (e) {}
@@ -3559,7 +3559,7 @@ document.addEventListener("pointerdown", function (e) {
       else if (p._hid) { p._hid.forEach(function (x) { x[0].style.visibility = x[1]; }); p._hid = null; }
     }
     p._sync = syncFs;
-    document.addEventListener("fullscreenchange", function () { if (!document.body.contains(p)) return; if (full && !document.fullscreenElement) { full = false; zenOff(); normalStyle(); var b = p.querySelector("#srFs"); if (b) b.textContent = "⛶"; syncFs(); } });
+    document.addEventListener("fullscreenchange", function () { if (!document.body.contains(p)) return; if (full && !document.fullscreenElement) { full = false; zenMadeFull = false; zenOff(); normalStyle(); var b = p.querySelector("#srFs"); if (b) b.textContent = "⛶"; syncFs(); } });
     function chrome() {
       p.innerHTML = '<div id="srHd" style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0B1F44;color:#F8F4E9;cursor:move;touch-action:none"><strong style="flex:1">⚡ القراءة السريعة</strong>' +
         '<button type="button" id="srMn" class="btn btn-ghost sm" style="color:#F8F4E9;border-color:#D4AF37" title="تصغير إلى كرة (يبقى تقدّمك)">➖</button>' +
@@ -3580,7 +3580,7 @@ document.addEventListener("pointerdown", function (e) {
       var b = fab(); if (!b) return; var o = b.querySelector("#kzSrBd"); if (o) o.remove();
       if (on) { var s = document.createElement("span"); s.id = "kzSrBd"; s.textContent = words.length ? pct() + "%" : "•"; s.style.cssText = "position:absolute;bottom:-6px;right:-6px;background:#D4AF37;color:#0B1F44;border-radius:99px;font:700 10px/1 Tajawal,sans-serif;padding:3px 5px;border:1px solid #0B1F44"; b.appendChild(s); b.title = "القراءة السريعة - اضغط للرجوع لنصك"; }
     }
-    function minimize() { var was = playing; if (zen) setZen(false); stop(); save(); var pb = p.querySelector("#srPl"); if (pb && mode === "read" && was) pb.textContent = "▶ استمرار"; p.style.display = "none"; badge(true); }
+    function minimize() { var was = playing; setZen(false); stop(); save(); var pb = p.querySelector("#srPl"); if (pb && mode === "read" && was) pb.textContent = "▶ استمرار"; p.style.display = "none"; badge(true); }
     p._load = function (t) { if (full) setFull(false); setup(String(t).slice(0, 200000)); };
     p._restore = function () { p.style.display = "flex"; badge(false); if (mode === "read") { try { show(); } catch (e) {} } };
     miniFn = minimize;
@@ -3633,7 +3633,7 @@ document.addEventListener("pointerdown", function (e) {
     }
 
     function setup(text) {
-      if (zen) setZen(false); mode = "setup"; stop(); badge(false);
+      setZen(false); mode = "setup"; stop(); badge(false);
       var sv = stGet(), sel = ""; try { sel = String(window.getSelection() || "").trim(); } catch (e) {}
       var initial = text != null && text !== "" ? text : (sel.length > 20 ? sel : (sv && sv.t) || "");
       var can = sv && sv.t && sv.pos > 0 && sv.pos < sv.t.split(/\s+/).filter(Boolean).length - 1;
@@ -3656,7 +3656,7 @@ document.addEventListener("pointerdown", function (e) {
           '<details style="margin-top:6px"><summary style="cursor:pointer">⚙ خيارات إضافية</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:6px"><label>أين تنتهي الجملة؟<select id="srShP"><option value="sent">عند النقطة والاستفهام والتعجب</option><option value="any">عند أي علامة ترقيم (حتى الفاصلة)</option></select></label><label>طريقة نطق الصوت<select id="srShM"><option value="word">كلمة كلمة (ما تسمعه هو ما تراه)</option><option value="sent">الجملة كاملة (أسلس صوتاً)</option></select></label><label>سرعة الكلمات بدون صوت<select id="srShG"><option value="0.5">أسرع بكثير من الصوت</option><option value="0.75">أسرع قليلاً من الصوت</option><option value="1">نفس سرعة الصوت</option><option value="1.3">أبطأ قليلاً من الصوت</option><option value="1.7">أبطأ بكثير من الصوت</option></select></label></div></details></div>' +
         '<label style="display:block;margin:6px 0"><input type="checkbox" id="srTrw"' + (c.trw ? " checked" : "") + '> 🌐 اعرض ترجمة صغيرة تحت كل كلمة</label>' +
         '<label style="display:block;margin:6px 0">🌐 عند إيقاف القراءة اعرض تلقائياً: <select id="srAtr"><option value="off">لا شيء (أنا أطلب الترجمة)</option><option value="word">ترجمة الكلمة التي وقفتُ عندها</option><option value="sent">ترجمة الجملة كاملة</option></select></label>' +
-        '<label style="display:block;margin:6px 0;font-weight:800"><input type="checkbox" id="srZn"' + (c.zen ? " checked" : "") + '> 🖼 ملء الشاشة عند القراءة (بدون أي أزرار، والرجوع بضغطة مطولة)</label>' +
+        '<label style="display:block;margin:6px 0;font-weight:800"><input type="checkbox" id="srZn"' + (c.zen ? " checked" : "") + '> 🖼 ملء الشاشة عند القراءة (تختفي الأزرار أثناء القراءة وتظهر عند الإيقاف)</label>' +
         '<div class="btns"><button type="button" class="btn btn-primary" id="srGo">▶ ابدأ القراءة السريعة</button></div><p class="muted" style="margin:8px 0 0;font-size:.88rem">أثناء القراءة: المسافة أو اللمس = إيقاف/استمرار · ← رجوع · → تقدّم · ↑ ↓ حجم الخط · [ ] السرعة · F ملء الشاشة · M تصغير · Esc إيقاف. عند التوقف اضغط أي كلمة لشرحها.</p>';
       q("#srShd").onchange = function () { c.shadow = this.checked; cfgSet(c); }; ["srShA:shA", "srShS:shS", "srShB:shB"].forEach(function (x) { var p2 = x.split(":"); q("#" + p2[0]).oninput = function () { c[p2[1]] = Math.max(0, Math.min(9, +this.value || 0)); cfgSet(c); }; }); q("#srShP").value = c.shSplit; q("#srShP").onchange = function () { c.shSplit = this.value; cfgSet(c); }; q("#srShM").value = c.shMode; q("#srShM").onchange = function () { c.shMode = this.value; cfgSet(c); }; q("#srShG").value = String(c.shGap); q("#srShG").onchange = function () { c.shGap = +this.value; cfgSet(c); }; q("#srAtr").value = c.atr; q("#srAtr").onchange = function () { c.atr = this.value; cfgSet(c); };
       q("#srShR").oninput = function () { c.shR = Math.max(1, Math.min(9, +this.value || 1)); cfgSet(c); sum(); }; q("#srShL").onchange = function () { c.shLoop = this.checked; cfgSet(c); sum(); }; q("#srTrw").onchange = function () { c.trw = this.checked; cfgSet(c); };
@@ -3726,7 +3726,7 @@ document.addEventListener("pointerdown", function (e) {
       }
       function shadowTick() {
         if (!playing) return; if (!segs.length) buildSegs(); var k = segOf(pos), P = shPlan();
-        if (shStep >= P.length) { shStep = 0; shCyc++; if (shCyc >= c.shR) { shCyc = 0; k++; if (k >= segs.length) { if (c.shLoop) { k = 0; } else { stop(); if (zen) setZen(false); pos = segs[segs.length - 1][0]; q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى التدريب على النص كله.</span>'; save(); show(); return; } } pos = segs[k][0]; save(); } }
+        if (shStep >= P.length) { shStep = 0; shCyc++; if (shCyc >= c.shR) { shCyc = 0; k++; if (k >= segs.length) { if (c.shLoop) { k = 0; } else { stop(); setZen(false); pos = segs[segs.length - 1][0]; q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى التدريب على النص كله.</span>'; save(); show(); return; } } pos = segs[k][0]; save(); } }
         var sg = segs[k], a = sg[0], n = sg[1] - sg[0]; pos = a; shV = c.mute ? 0 : P[shStep]; var tok = ++shTok, fired = false, fb, shown = -1, key = a;
         var fin = function () { if (fired || tok !== shTok || !playing) return; fired = true; clearTimeout(fb); shStep++; timer = setTimeout(shadowTick, 350); };
         var showAt = function (i) { if (tok !== shTok || !playing || i === shown) return; shown = i; pos = a + i; show(); };
@@ -3774,9 +3774,9 @@ document.addEventListener("pointerdown", function (e) {
       function autoTr() { if (c.atr === "word" && !isAr && curWord() && !c.shadow) showWord(curWord()); else if (c.atr === "sent" || (c.atr === "word" && (isAr || c.shadow))) showSent(curSent()); }
       function applyHid() { box().querySelectorAll("[data-b]").forEach(function (b) { b.style.display = c.hid.indexOf(b.getAttribute("data-b")) >= 0 ? "none" : ""; }); }
       function shMove(dir) { var was = playing; if (was) stop(); if (!segs.length) buildSegs(); var k = Math.max(0, Math.min(segs.length - 1, segOf(pos) + dir)); pos = segs[k][0]; shStep = 0; show(); if (was) { playing = true; timer = setTimeout(shadowTick, 250); } else explain(); }
-      function tick() { if (!playing) return; if (c.shadow) { shadowTick(); return; } show(); var cur = chunkAt(pos); sayNow(cur); var d = delay(cur); rampN++; ticks++; pos += c.chunk; if (ticks % 12 === 0) save(); if (pos >= words.length) { playing = false; if (zen) setZen(false); syncFs(); pos = Math.max(0, words.length - c.chunk); q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى النص. اضغط «أعد» أو عدّل النص.</span>'; save(); return; } if (c.sstop && /[.!?؟…]["')\]]*$/.test(cur)) { playing = false; q("#srPl").textContent = "▶ استمرار"; explain(); autoTr(); return; } timer = setTimeout(tick, d); }
+      function tick() { if (!playing) return; if (c.shadow) { shadowTick(); return; } show(); var cur = chunkAt(pos); sayNow(cur); var d = delay(cur); rampN++; ticks++; pos += c.chunk; if (ticks % 12 === 0) save(); if (pos >= words.length) { playing = false; setZen(false); syncFs(); pos = Math.max(0, words.length - c.chunk); q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى النص. اضغط «أعد» أو عدّل النص.</span>'; save(); return; } if (c.sstop && /[.!?؟…]["')\]]*$/.test(cur)) { playing = false; q("#srPl").textContent = "▶ استمرار"; explain(); autoTr(); return; } timer = setTimeout(tick, d); }
       function play() { if (pos >= words.length - c.chunk && !playing && q("#srPl").textContent.indexOf("↻") >= 0) pos = 0; playing = true; if (c.zen) setZen(true); syncFs(); rampN = 0; q("#srInfo").innerHTML = ""; q("#srPl").textContent = "⏸ إيقاف"; if (timer) clearTimeout(timer); tick(); }
-      function pause() { stop(); q("#srPl").textContent = "▶ استمرار"; save(); explain(); autoTr(); }
+      function pause() { stop(); if (zen) { zenOff(); syncFs(); } q("#srPl").textContent = "▶ استمرار"; save(); explain(); autoTr(); }
       function toggle() { if (playing) pause(); else play(); }
       function seek(n) { if (c.shadow) { if (!segs.length) buildSegs(); var cur = segOf(pos), tg = n > pos ? Math.min(segs.length - 1, Math.max(segOf(n), cur + 1)) : segOf(n), was = playing; if (was) stop(); pos = segs[tg][0]; shStep = 0; show(); if (was) { playing = true; timer = setTimeout(shadowTick, 250); } else explain(); return; } pos = Math.max(0, Math.min(words.length - 1, n)); show(); if (!playing) explain(); }
       function back(k) { if (c.shadow) { shMove(-1); return; } var was = playing; if (was) { stop(); } pos = Math.max(0, pos - (c.chunk) - k); show(); if (was) { playing = true; rampN = 0; if (timer) clearTimeout(timer); timer = setTimeout(tick, 250); } else explain(); }
@@ -3816,11 +3816,11 @@ document.addEventListener("pointerdown", function (e) {
       applyHid();
       q("#srPl").onclick = toggle;
       function paintZen() { var b = q("#srZen"); b.textContent = c.zen ? "✅ ملء الشاشة عند القراءة: مفعّل" : "⬜ ملء الشاشة عند القراءة: غير مفعّل"; b.className = "btn sm " + (c.zen ? "btn-primary" : "btn-ghost"); b.setAttribute("aria-pressed", c.zen ? "true" : "false"); } paintZen();
-      q("#srZen").onclick = function () { c.zen = !c.zen; cfgSet(c); paintZen(); if (c.zen && playing) setZen(true); };
+      q("#srZen").onclick = function () { c.zen = !c.zen; cfgSet(c); paintZen(); if (c.zen && playing) setZen(true); if (!c.zen) setZen(false); };
       (function () {
         var st = q("#srStage"), t = null, x = 0, y = 0;
         function off() { clearTimeout(t); t = null; }
-        st.addEventListener("pointerdown", function (e) { st._held = false; if (!zen) return; x = e.clientX; y = e.clientY; off(); t = setTimeout(function () { st._held = true; if (playing) pause(); setZen(false); }, 600); });
+        st.addEventListener("pointerdown", function (e) { st._held = false; if (!zen) return; x = e.clientX; y = e.clientY; off(); t = setTimeout(function () { st._held = true; if (playing) pause(); }, 600); });
         st.addEventListener("pointermove", function (e) { if (t && Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 14) off(); });
         ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { st.addEventListener(n, off); });
         st.addEventListener("contextmenu", function (e) { if (zen || st._held) e.preventDefault(); });
