@@ -3488,7 +3488,7 @@ document.addEventListener("pointerdown", function (e) {
   var THEMES = { auto: { n: "مثل الموقع" }, light: { bg: "#ffffff", fg: "#111111", n: "أبيض" }, sepia: { bg: "#f4ecd8", fg: "#3b2f1e", n: "ورقي" }, dark: { bg: "#0b1020", fg: "#f5f5f5", n: "داكن" }, navy: { bg: "#0B1F44", fg: "#F8F4E9", n: "كحلي وذهبي" }, black: { bg: "#000000", fg: "#ffffff", n: "أسود" } };
   var FONTS = { serif: ["Georgia,Tajawal,serif", "خط بسيط بذيل (Serif)"], sans: ["Tajawal,Arial,sans-serif", "خط واضح (Sans)"], mono: ["Consolas,Menlo,monospace", "خط ثابت العرض"] };
   var HLS = [["orp", "الحرف المركزي"], ["vowels", "الحروف المتحركة a e i o u"], ["alt", "حرف بعد حرف"], ["first", "أول حرف"], ["ends", "أول حرف وآخر حرف"], ["word", "الكلمة كلها"], ["none", "بدون تلوين"]];
-  function cfgGet() { var c = {}; try { c = JSON.parse(localStorage.getItem("kz-sr") || "{}"); } catch (e) {} return { edge: c.edge != null ? c.edge : 22, arf: c.arf || "auto", mute: !!c.mute, si: c.si != null ? c.si : 8, chunk: c.chunk || 1, back: c.back || 3, fs: c.fs || 64, ctx: c.ctx !== false, pause: c.pause !== false, hl: c.hl || "orp", hlc: c.hlc || "#d32f2f", hlbg: !!c.hlbg, theme: c.theme || "auto", ff: c.ff || "serif", guide: c.guide !== false, ramp: c.ramp !== false, outside: c.outside !== false, say: !!c.say, shadow: !!c.shadow, shR: c.shR || 1, shLoop: !!c.shLoop, shMode: c.shMode || "word", trw: !!c.trw, shA: c.shA != null ? c.shA : 2, shS: c.shS != null ? c.shS : 1, shB: c.shB != null ? c.shB : 1, shSplit: c.shSplit || "sent", shGap: c.shGap || 1, atr: c.atr || "word", hid: Array.isArray(c.hid) ? c.hid : [], sstop: !!c.sstop, lang: c.lang || "auto" }; }
+  function cfgGet() { var c = {}; try { c = JSON.parse(localStorage.getItem("kz-sr") || "{}"); } catch (e) {} return { edge: c.edge != null ? c.edge : 22, arf: c.arf || "auto", mute: !!c.mute, si: c.si != null ? c.si : 8, chunk: c.chunk || 1, back: c.back || 3, fs: c.fs || 64, ctx: c.ctx !== false, pause: c.pause !== false, hl: c.hl || "orp", hlc: c.hlc || "#d32f2f", hlbg: !!c.hlbg, theme: c.theme || "auto", ff: c.ff || "serif", guide: c.guide !== false, ramp: c.ramp !== false, outside: c.outside !== false, say: !!c.say, shadow: !!c.shadow, shR: c.shR || 1, shLoop: !!c.shLoop, shMode: c.shMode || "word", trw: !!c.trw, shA: c.shA != null ? c.shA : 2, shS: c.shS != null ? c.shS : 1, shB: c.shB != null ? c.shB : 1, shSplit: c.shSplit || "sent", shGap: c.shGap || 1, atr: c.atr || "word", hid: Array.isArray(c.hid) ? c.hid : [], sstop: !!c.sstop, zen: !!c.zen, lang: c.lang || "auto" }; }
   function cfgSet(c) { try { localStorage.setItem("kz-sr", JSON.stringify(c)); } catch (e) {} }
   function stGet() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
   function stSet(t, pos) { try { if (t) localStorage.setItem(SK, JSON.stringify({ t: t.slice(0, 200000), pos: pos, ts: Date.now() })); } catch (e) {} }
@@ -3517,7 +3517,29 @@ document.addEventListener("pointerdown", function (e) {
     function pct() { return words.length ? Math.round(Math.min(words.length, pos + c.chunk) / words.length * 100) : 0; }
     function save() { if (curText && words.length) stSet(curText, pos); }
 
+    var zen = false, zenPrevFull = false, hintT = null;
+    function hint(t) {
+      var st = p.querySelector("#srStage"); if (!st) return;
+      var h = st.querySelector("#srHint"); if (!h) { h = document.createElement("div"); h.id = "srHint"; h.dir = "rtl"; h.style.cssText = "position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:.95rem;opacity:.6;pointer-events:none"; st.appendChild(h); }
+      h.textContent = t; clearTimeout(hintT); hintT = setTimeout(function () { h.remove(); }, 2200);
+    }
+    function zenOff() { zen = false; p.classList.remove("kzsr-zen"); var h = p.querySelector("#srHint"); if (h) h.remove(); }
+    function setZen(v) {
+      if (v === zen) return;
+      if (v) {
+        if (!document.getElementById("kzSrZenCss")) {
+          var css = document.createElement("style"); css.id = "kzSrZenCss";
+          css.textContent = "#kzSrP.kzsr-zen{left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;resize:none!important;zoom:1!important}" +
+            "#kzSrP.kzsr-zen>*:not(#srBody),#kzSrP.kzsr-zen #srBody>*:not(#srStage),#kzSrP.kzsr-zen #srCtxA,#kzSrP.kzsr-zen #srCtxB{display:none!important}" +
+            "#kzSrP.kzsr-zen #srBody{padding:0!important;zoom:1!important}#kzSrP.kzsr-zen #srStage{border-radius:0!important;min-height:0!important;height:100%!important;touch-action:manipulation;-webkit-touch-callout:none}";
+          document.head.appendChild(css);
+        }
+        zenPrevFull = full; zen = true; if (!full) setFull(true); p.classList.add("kzsr-zen");
+        hint("للرجوع: اضغط مطولاً على الشاشة");
+      } else { zenOff(); if (!zenPrevFull && full) setFull(false); else syncFs(); }
+    }
     function setFull(v) {
+      if (!v && zen) zenOff();
       if (v === full && !(v && !document.fullscreenElement)) { /* same state */ }
       full = v;
       try { if (v && !document.fullscreenElement) { var rf = p.requestFullscreen || p.webkitRequestFullscreen; if (rf) { var pr = rf.call(p); if (pr && pr.catch) pr.catch(function () {}); } } else if (!v && document.fullscreenElement === p) { document.exitFullscreen(); } } catch (e) {}
@@ -3537,7 +3559,7 @@ document.addEventListener("pointerdown", function (e) {
       else if (p._hid) { p._hid.forEach(function (x) { x[0].style.visibility = x[1]; }); p._hid = null; }
     }
     p._sync = syncFs;
-    document.addEventListener("fullscreenchange", function () { if (!document.body.contains(p)) return; if (full && !document.fullscreenElement) { full = false; normalStyle(); var b = p.querySelector("#srFs"); if (b) b.textContent = "⛶"; syncFs(); } });
+    document.addEventListener("fullscreenchange", function () { if (!document.body.contains(p)) return; if (full && !document.fullscreenElement) { full = false; zenOff(); normalStyle(); var b = p.querySelector("#srFs"); if (b) b.textContent = "⛶"; syncFs(); } });
     function chrome() {
       p.innerHTML = '<div id="srHd" style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0B1F44;color:#F8F4E9;cursor:move;touch-action:none"><strong style="flex:1">⚡ القراءة السريعة</strong>' +
         '<button type="button" id="srMn" class="btn btn-ghost sm" style="color:#F8F4E9;border-color:#D4AF37" title="تصغير إلى كرة (يبقى تقدّمك)">➖</button>' +
@@ -3558,7 +3580,7 @@ document.addEventListener("pointerdown", function (e) {
       var b = fab(); if (!b) return; var o = b.querySelector("#kzSrBd"); if (o) o.remove();
       if (on) { var s = document.createElement("span"); s.id = "kzSrBd"; s.textContent = words.length ? pct() + "%" : "•"; s.style.cssText = "position:absolute;bottom:-6px;right:-6px;background:#D4AF37;color:#0B1F44;border-radius:99px;font:700 10px/1 Tajawal,sans-serif;padding:3px 5px;border:1px solid #0B1F44"; b.appendChild(s); b.title = "القراءة السريعة - اضغط للرجوع لنصك"; }
     }
-    function minimize() { var was = playing; stop(); save(); var pb = p.querySelector("#srPl"); if (pb && mode === "read" && was) pb.textContent = "▶ استمرار"; p.style.display = "none"; badge(true); }
+    function minimize() { var was = playing; if (zen) setZen(false); stop(); save(); var pb = p.querySelector("#srPl"); if (pb && mode === "read" && was) pb.textContent = "▶ استمرار"; p.style.display = "none"; badge(true); }
     p._load = function (t) { if (full) setFull(false); setup(String(t).slice(0, 200000)); };
     p._restore = function () { p.style.display = "flex"; badge(false); if (mode === "read") { try { show(); } catch (e) {} } };
     miniFn = minimize;
@@ -3611,7 +3633,7 @@ document.addEventListener("pointerdown", function (e) {
     }
 
     function setup(text) {
-      mode = "setup"; stop(); badge(false);
+      if (zen) setZen(false); mode = "setup"; stop(); badge(false);
       var sv = stGet(), sel = ""; try { sel = String(window.getSelection() || "").trim(); } catch (e) {}
       var initial = text != null && text !== "" ? text : (sel.length > 20 ? sel : (sv && sv.t) || "");
       var can = sv && sv.t && sv.pos > 0 && sv.pos < sv.t.split(/\s+/).filter(Boolean).length - 1;
@@ -3634,6 +3656,7 @@ document.addEventListener("pointerdown", function (e) {
           '<details style="margin-top:6px"><summary style="cursor:pointer">⚙ خيارات إضافية</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:6px"><label>أين تنتهي الجملة؟<select id="srShP"><option value="sent">عند النقطة والاستفهام والتعجب</option><option value="any">عند أي علامة ترقيم (حتى الفاصلة)</option></select></label><label>طريقة نطق الصوت<select id="srShM"><option value="word">كلمة كلمة (ما تسمعه هو ما تراه)</option><option value="sent">الجملة كاملة (أسلس صوتاً)</option></select></label><label>سرعة الكلمات بدون صوت<select id="srShG"><option value="0.5">أسرع بكثير من الصوت</option><option value="0.75">أسرع قليلاً من الصوت</option><option value="1">نفس سرعة الصوت</option><option value="1.3">أبطأ قليلاً من الصوت</option><option value="1.7">أبطأ بكثير من الصوت</option></select></label></div></details></div>' +
         '<label style="display:block;margin:6px 0"><input type="checkbox" id="srTrw"' + (c.trw ? " checked" : "") + '> 🌐 اعرض ترجمة صغيرة تحت كل كلمة</label>' +
         '<label style="display:block;margin:6px 0">🌐 عند إيقاف القراءة اعرض تلقائياً: <select id="srAtr"><option value="off">لا شيء (أنا أطلب الترجمة)</option><option value="word">ترجمة الكلمة التي وقفتُ عندها</option><option value="sent">ترجمة الجملة كاملة</option></select></label>' +
+        '<label style="display:block;margin:6px 0;font-weight:800"><input type="checkbox" id="srZn"' + (c.zen ? " checked" : "") + '> 🖼 ابدأ بشاشة النص فقط (بدون أي أزرار، والخروج بضغطة مطولة)</label>' +
         '<div class="btns"><button type="button" class="btn btn-primary" id="srGo">▶ ابدأ القراءة السريعة</button></div><p class="muted" style="margin:8px 0 0;font-size:.88rem">أثناء القراءة: المسافة أو اللمس = إيقاف/استمرار · ← رجوع · → تقدّم · ↑ ↓ حجم الخط · [ ] السرعة · F ملء الشاشة · M تصغير · Esc إيقاف. عند التوقف اضغط أي كلمة لشرحها.</p>';
       q("#srShd").onchange = function () { c.shadow = this.checked; cfgSet(c); }; ["srShA:shA", "srShS:shS", "srShB:shB"].forEach(function (x) { var p2 = x.split(":"); q("#" + p2[0]).oninput = function () { c[p2[1]] = Math.max(0, Math.min(9, +this.value || 0)); cfgSet(c); }; }); q("#srShP").value = c.shSplit; q("#srShP").onchange = function () { c.shSplit = this.value; cfgSet(c); }; q("#srShM").value = c.shMode; q("#srShM").onchange = function () { c.shMode = this.value; cfgSet(c); }; q("#srShG").value = String(c.shGap); q("#srShG").onchange = function () { c.shGap = +this.value; cfgSet(c); }; q("#srAtr").value = c.atr; q("#srAtr").onchange = function () { c.atr = this.value; cfgSet(c); };
       q("#srShR").oninput = function () { c.shR = Math.max(1, Math.min(9, +this.value || 1)); cfgSet(c); sum(); }; q("#srShL").onchange = function () { c.shLoop = this.checked; cfgSet(c); sum(); }; q("#srTrw").onchange = function () { c.trw = this.checked; cfgSet(c); };
@@ -3645,10 +3668,10 @@ document.addEventListener("pointerdown", function (e) {
       q("#srCh").onchange = function () { c.chunk = +this.value; cfgSet(c); }; q("#srBk").onchange = function () { c.back = +this.value; cfgSet(c); };
       q("#srPa").onchange = function () { c.pause = this.checked; cfgSet(c); }; q("#srCx").onchange = function () { c.ctx = this.checked; cfgSet(c); };
       q("#srRp").onchange = function () { c.ramp = this.checked; cfgSet(c); }; q("#srSs").onchange = function () { c.sstop = this.checked; cfgSet(c); }; q("#srOu").onchange = function () { c.outside = this.checked; cfgSet(c); };
-      bindLook(box());
+      bindLook(box()); q("#srZn").onchange = function () { c.zen = this.checked; cfgSet(c); };
       q("#srClr").onclick = function () { q("#srTx").value = ""; q("#srTx").focus(); };
       q("#srPaste").onclick = async function () { try { var t = await navigator.clipboard.readText(); if (t) q("#srTx").value = t; else KZ.toast("الحافظة فارغة.", true); } catch (e) { KZ.toast("المتصفح منع القراءة من الحافظة. الصق بـ Ctrl+V داخل المربع.", true); } };
-      function begin(from) { var t = q("#srTx").value.trim(); words = t.split(/\s+/).filter(Boolean); if (words.length < 2) { KZ.toast("الصق نصاً أطول أولاً.", true); return; } curText = t; segs = []; shStep = 0; shCyc = 0; isAr = c.lang === "ar" ? true : c.lang === "en" ? false : detectAr(t); pos = Math.max(0, Math.min(words.length - 1, from || 0)); read(); }
+      function begin(from) { var t = q("#srTx").value.trim(); words = t.split(/\s+/).filter(Boolean); if (words.length < 2) { KZ.toast("الصق نصاً أطول أولاً.", true); return; } curText = t; segs = []; shStep = 0; shCyc = 0; isAr = c.lang === "ar" ? true : c.lang === "en" ? false : detectAr(t); pos = Math.max(0, Math.min(words.length - 1, from || 0)); read(); if (c.zen) setZen(true); }
       q("#srGo").onclick = function () { begin(0); };
       if (can) q("#srCont").onclick = function () { q("#srTx").value = sv.t; begin(sv.pos); };
     }
@@ -3668,6 +3691,7 @@ document.addEventListener("pointerdown", function (e) {
         '<div id="srBar" style="height:10px;border-radius:99px;background:var(--line,#ddd);margin:10px 0 4px;cursor:pointer;flex:none"><i id="srBi" style="display:block;height:100%;border-radius:99px;background:#D4AF37;width:0"></i></div>' +
         '<div id="srMeta" class="muted" style="font-size:.85rem;text-align:center;margin-bottom:6px;flex:none"></div>' +
         '<div id="srCtl" style="flex:none;display:grid;gap:6px;border-top:1px solid var(--line,#ddd);padding-top:8px">' +
+        '<button type="button" class="btn btn-primary sm" id="srZen" style="justify-self:center">🖼 شاشة النص فقط</button>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center"><button type="button" class="btn btn-ghost sm" id="srSent" title="ارجع لبداية الجملة">↶ جملة</button><button type="button" class="btn btn-ghost sm" id="srBack">⏪ رجوع <span id="srBn"></span></button><button type="button" class="btn btn-primary" id="srPl">⏸ إيقاف</button><button type="button" class="btn btn-ghost sm" id="srFw">تقدّم ⏩</button></div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center"><button type="button" class="btn btn-ghost sm" id="srSl">🐢 أبطأ</button><b id="srWv2"></b><button type="button" class="btn btn-ghost sm" id="srFa">🐇 أسرع</button> <span style="opacity:.4">|</span> <button type="button" class="btn btn-ghost sm" id="srFm" title="تصغير الخط">A−</button><b id="srFvv"></b><button type="button" class="btn btn-ghost sm" id="srFp" title="تكبير الخط">A+</button> <span style="opacity:.4">|</span> <button type="button" class="btn btn-ghost sm" id="srLk">🎨 المظهر</button><button type="button" class="btn btn-ghost sm" id="srEd">✏️ النص</button></div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center"><button type="button" class="btn btn-ghost sm" id="srSnd"></button><button type="button" class="btn btn-ghost sm" id="srTrW">🌐 ترجم الكلمة</button><button type="button" class="btn btn-ghost sm" id="srTrS">🌐 ترجم الجملة</button><button type="button" class="btn btn-ghost sm" id="srAdW">➕ كلمة</button><button type="button" class="btn btn-ghost sm" id="srAdS">➕ جملة</button><button type="button" class="btn btn-ghost sm" id="srShT"></button><button type="button" class="btn btn-ghost sm" id="srTrL"></button><button type="button" class="btn btn-ghost sm" id="srBt" title="اختر الأزرار التي تظهر لك">⚙ الأزرار</button></div>' +
@@ -3702,7 +3726,7 @@ document.addEventListener("pointerdown", function (e) {
       }
       function shadowTick() {
         if (!playing) return; if (!segs.length) buildSegs(); var k = segOf(pos), P = shPlan();
-        if (shStep >= P.length) { shStep = 0; shCyc++; if (shCyc >= c.shR) { shCyc = 0; k++; if (k >= segs.length) { if (c.shLoop) { k = 0; } else { stop(); pos = segs[segs.length - 1][0]; q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى التدريب على النص كله.</span>'; save(); show(); return; } } pos = segs[k][0]; save(); } }
+        if (shStep >= P.length) { shStep = 0; shCyc++; if (shCyc >= c.shR) { shCyc = 0; k++; if (k >= segs.length) { if (c.shLoop) { k = 0; } else { stop(); if (zen) setZen(false); pos = segs[segs.length - 1][0]; q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى التدريب على النص كله.</span>'; save(); show(); return; } } pos = segs[k][0]; save(); } }
         var sg = segs[k], a = sg[0], n = sg[1] - sg[0]; pos = a; shV = c.mute ? 0 : P[shStep]; var tok = ++shTok, fired = false, fb, shown = -1, key = a;
         var fin = function () { if (fired || tok !== shTok || !playing) return; fired = true; clearTimeout(fb); shStep++; timer = setTimeout(shadowTick, 350); };
         var showAt = function (i) { if (tok !== shTok || !playing || i === shown) return; shown = i; pos = a + i; show(); };
@@ -3750,7 +3774,7 @@ document.addEventListener("pointerdown", function (e) {
       function autoTr() { if (c.atr === "word" && !isAr && curWord() && !c.shadow) showWord(curWord()); else if (c.atr === "sent" || (c.atr === "word" && (isAr || c.shadow))) showSent(curSent()); }
       function applyHid() { box().querySelectorAll("[data-b]").forEach(function (b) { b.style.display = c.hid.indexOf(b.getAttribute("data-b")) >= 0 ? "none" : ""; }); }
       function shMove(dir) { var was = playing; if (was) stop(); if (!segs.length) buildSegs(); var k = Math.max(0, Math.min(segs.length - 1, segOf(pos) + dir)); pos = segs[k][0]; shStep = 0; show(); if (was) { playing = true; timer = setTimeout(shadowTick, 250); } else explain(); }
-      function tick() { if (!playing) return; if (c.shadow) { shadowTick(); return; } show(); var cur = chunkAt(pos); sayNow(cur); var d = delay(cur); rampN++; ticks++; pos += c.chunk; if (ticks % 12 === 0) save(); if (pos >= words.length) { playing = false; syncFs(); pos = Math.max(0, words.length - c.chunk); q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى النص. اضغط «أعد» أو عدّل النص.</span>'; save(); return; } if (c.sstop && /[.!?؟…]["')\]]*$/.test(cur)) { playing = false; q("#srPl").textContent = "▶ استمرار"; explain(); autoTr(); return; } timer = setTimeout(tick, d); }
+      function tick() { if (!playing) return; if (c.shadow) { shadowTick(); return; } show(); var cur = chunkAt(pos); sayNow(cur); var d = delay(cur); rampN++; ticks++; pos += c.chunk; if (ticks % 12 === 0) save(); if (pos >= words.length) { playing = false; if (zen) setZen(false); syncFs(); pos = Math.max(0, words.length - c.chunk); q("#srPl").textContent = "↻ أعد من البداية"; q("#srInfo").innerHTML = '<span class="muted">🎉 انتهى النص. اضغط «أعد» أو عدّل النص.</span>'; save(); return; } if (c.sstop && /[.!?؟…]["')\]]*$/.test(cur)) { playing = false; q("#srPl").textContent = "▶ استمرار"; explain(); autoTr(); return; } timer = setTimeout(tick, d); }
       function play() { if (pos >= words.length - c.chunk && !playing && q("#srPl").textContent.indexOf("↻") >= 0) pos = 0; playing = true; syncFs(); rampN = 0; q("#srInfo").innerHTML = ""; q("#srPl").textContent = "⏸ إيقاف"; if (timer) clearTimeout(timer); tick(); }
       function pause() { stop(); q("#srPl").textContent = "▶ استمرار"; save(); explain(); autoTr(); }
       function toggle() { if (playing) pause(); else play(); }
@@ -3780,7 +3804,7 @@ document.addEventListener("pointerdown", function (e) {
       function paintSnd() { q("#srSnd").textContent = soundOn() ? "🔊 الصوت: يعمل" : "🔇 الصوت: مكتوم"; } paintSnd();
       q("#srSnd").onclick = function (e) { e.stopPropagation(); if (c.shadow) c.mute = !c.mute; else { c.say = !c.say; if (!c.say) { try { speechSynthesis.cancel(); } catch (x) {} } } cfgSet(c); paintSnd(); };
       q("#srSnd").setAttribute("data-b", "snd");
-      (function () { var rows = q("#srCtl").children, labs = [["▶ التشغيل والتنقل", 0], ["⚙ السرعة والخط", 1], ["🔊 الصوت والترجمة والكلمات", 2]]; for (var z = labs.length - 1; z >= 0; z--) if (rows[labs[z][1]]) rows[labs[z][1]].insertAdjacentHTML("beforebegin", '<div style="font-weight:800;font-size:.85rem;opacity:.7;margin-top:4px;text-align:center">' + labs[z][0] + "</div>"); })();
+      (function () { var rows = q("#srCtl").querySelectorAll(":scope > div"), labs = [["▶ التشغيل والتنقل", 0], ["⚙ السرعة والخط", 1], ["🔊 الصوت والترجمة والكلمات", 2]]; for (var z = labs.length - 1; z >= 0; z--) if (rows[labs[z][1]]) rows[labs[z][1]].insertAdjacentHTML("beforebegin", '<div style="font-weight:800;font-size:.85rem;opacity:.7;margin-top:4px;text-align:center">' + labs[z][0] + "</div>"); })();
       q("#srTrL").onclick = function () { c.trw = !c.trw; cfgSet(c); paintTrl(); show(); };
       function paintSht() { q("#srShT").textContent = c.shadow ? "🎧 شادوينج: يعمل" : "🎧 شادوينج: متوقف"; } paintSht();
       q("#srTrW").onclick = function () { ensurePaused(); if (curWord()) showWord(curWord()); else showSent(curSent()); };
@@ -3791,12 +3815,22 @@ document.addEventListener("pointerdown", function (e) {
       q("#srBt").onclick = function () { var b = q("#srBtSet"); if (b.style.display !== "none") { b.style.display = "none"; return; } b.style.display = "block"; b.innerHTML = '<div class="tile" style="margin:6px 0;padding:8px"><b style="font-size:.9rem">اختر الأزرار التي تظهر لك:</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin-top:6px">' + BTNS.map(function (x) { return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="' + x[0] + '"' + (c.hid.indexOf(x[0]) < 0 ? " checked" : "") + "> " + x[1] + "</label>"; }).join("") + "</div></div>"; b.querySelectorAll("[data-k]").forEach(function (cb) { cb.onchange = function () { var k = cb.getAttribute("data-k"), i = c.hid.indexOf(k); if (cb.checked && i >= 0) c.hid.splice(i, 1); if (!cb.checked && i < 0) c.hid.push(k); cfgSet(c); applyHid(); }; }); };
       applyHid();
       q("#srPl").onclick = toggle;
+      q("#srZen").onclick = function () { setZen(true); if (!playing) play(); };
+      (function () {
+        var st = q("#srStage"), t = null, x = 0, y = 0;
+        function off() { clearTimeout(t); t = null; }
+        st.addEventListener("pointerdown", function (e) { st._held = false; if (!zen) return; x = e.clientX; y = e.clientY; off(); t = setTimeout(function () { st._held = true; if (playing) pause(); setZen(false); }, 600); });
+        st.addEventListener("pointermove", function (e) { if (t && Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 14) off(); });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { st.addEventListener(n, off); });
+        st.addEventListener("contextmenu", function (e) { if (zen || st._held) e.preventDefault(); });
+      })();
       q("#srStage").onclick = function (e) {
+        if (this._held) { this._held = false; return; }
         var r = this.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, ed = (c.edge || 0) / 100;
         if (ed > 0 && !e.target.closest("button,a,input,select")) {
           // the side where the text starts = slower, the side where it ends = faster (Arabic: right slows; English: left slows)
           var startSide = isAr ? fx > 1 - ed : fx < ed, endSide = isAr ? fx < ed : fx > 1 - ed;
-          if (startSide || endSide) { var before = c.si; if (startSide) { if (c.si > 0) c.si--; } else if (c.si < SPEEDS.length - 1) c.si++; cfgSet(c); show(); KZ.toast((startSide ? "🐢 " : "🐇 ") + wpm() + " ك/د" + (before === c.si ? " (الحد)" : ""), false); return; }
+          if (startSide || endSide) { var before = c.si; if (startSide) { if (c.si > 0) c.si--; } else if (c.si < SPEEDS.length - 1) c.si++; cfgSet(c); show(); var msg = (startSide ? "🐢 " : "🐇 ") + wpm() + " ك/د" + (before === c.si ? " (الحد)" : ""); if (zen) hint(msg); else KZ.toast(msg, false); return; }
         }
         toggle();
       };
@@ -3812,7 +3846,7 @@ document.addEventListener("pointerdown", function (e) {
     function key(e) {
       if (!document.body.contains(p) || p.style.display === "none") return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName)) { if (e.key === "Escape") { e.stopPropagation(); } return; }
-      if (e.key === "Escape") { if (full) { setFull(false); } else if (mode === "read" && playing) { var b = p.querySelector("#srPl"); if (b) b.click(); } else minimize(); e.stopPropagation(); return; }
+      if (e.key === "Escape") { if (zen) { setZen(false); } else if (full) { setFull(false); } else if (mode === "read" && playing) { var b = p.querySelector("#srPl"); if (b) b.click(); } else minimize(); e.stopPropagation(); return; }
       if (e.key === "f" || e.key === "F") { setFull(!full); e.preventDefault(); return; }
       if (e.key === "m" || e.key === "M") { minimize(); e.preventDefault(); return; }
       if (mode !== "read" || !p._ctl) return;
