@@ -14,28 +14,33 @@
     if (document.getElementById("nbCss")) return;
     var s = document.createElement("style"); s.id = "nbCss";
     s.textContent = "#kzNb{position:fixed;inset:0;z-index:100000;background:rgba(5,12,30,.72);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Tajawal,sans-serif}" +
-      "#kzNb .win{width:min(920px,100vw);height:min(96vh,100%);background:var(--surface,#fff);color:var(--text,#0B1F44);border:2px solid #D4AF37;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}" +
-      "#kzNb.full .win{width:100vw;height:100%;border-radius:0}" +
-      "@media(max-width:700px){#kzNb .win{width:100vw;height:100%;border-radius:0}}" +
-      "#kzNb .bar{display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap;border-bottom:1px solid var(--line,#ddd)}" +
+      "#kzNb .nb-win{width:min(920px,100vw);height:96%;background:var(--surface,#fff);color:var(--text,#0B1F44);border:2px solid #D4AF37;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}" +
+      "#kzNb.nb-full .nb-win{width:100vw;height:100%;border-radius:0}" +
+      "@media(max-width:700px),(max-height:700px){#kzNb .nb-win{width:100vw;height:100%;border-radius:0}}" +
+      "#kzNb .nb-bar{flex:none;height:auto;margin:0;background:transparent;border-radius:0;overflow:visible;display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap;border-bottom:1px solid var(--line,#ddd)}" +
       "#kzNb button,#kzNb select,#kzNb input[type=text]{font:inherit;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:inherit;border-radius:9px;min-height:36px;padding:2px 10px;cursor:pointer}" +
       "#kzNb button.on{background:#0B1F44;color:#F8F4E9;border-color:#D4AF37}" +
-      "#kzNb .dot{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}" +
-      "#kzNb .dot.on{box-shadow:0 0 0 3px #D4AF37}" +
+      "#kzNb .nb-dot{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}" +
+      "#kzNb .nb-dot.on{box-shadow:0 0 0 3px #D4AF37}" +
       "#kzNb input[type=color]{width:34px;height:34px;border:0;background:none;padding:0}" +
-      "#kzNb .stage{flex:1;overflow:auto;padding:10px;background:#7d8597;text-align:center;touch-action:pan-x pan-y}" +
-      "#kzNb .hold{display:inline-block;position:relative;overflow:hidden;text-align:right;box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fffdf6;direction:ltr}" +
-      "#kzNb .page{position:absolute;left:0;top:0;width:1000px;height:1414px;transform-origin:0 0;background-color:#fffdf6;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 57px,#c9d7ee 57px,#c9d7ee 58px);background-position:0 150px}" +
-      "#kzNb .page:before{content:'';position:absolute;left:0;right:0;top:0;height:150px;background:#fffdf6;border-bottom:4px double #D4AF37}" +
-      "#kzNb .page textarea,#kzNb .page input.ttl{position:absolute;border:0;background:transparent;outline:0;resize:none;overflow:hidden;font-family:Tajawal,'Segoe UI',sans-serif;border-radius:0;box-shadow:none;margin:0}" +
-      "#kzNb .page textarea{left:50px;top:154px;width:900px;height:1218px;font-size:34px;line-height:58px;padding:0}" +
-      "#kzNb .page input.ttl{left:50px;top:40px;width:900px;height:74px;min-height:74px;font-size:48px;font-weight:800;text-align:center;padding:0;cursor:text}" +
-      "#kzNb .page canvas{position:absolute;left:0;top:0;width:1000px;height:1414px}" +
-      "#kzNb .hint{position:absolute;right:24px;top:8px;font-size:22px;color:#b39b55;direction:rtl}" +
-      "#kzNb .flip{animation:nbflip .28s ease-out}@keyframes nbflip{from{opacity:.2;filter:brightness(.85)}to{opacity:1;filter:none}}" +
-      "#kzNb .idx{position:absolute;inset:0;background:var(--surface,#fff);overflow:auto;padding:12px;z-index:5}" +
-      "#kzNb .idx .row{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#ccc);border-radius:12px;padding:6px 10px;margin-bottom:8px;cursor:pointer;background:var(--surface,#fff)}" +
-      "#kzNb .idx canvas{width:260px;max-width:55%;background:#fffdf6;border-radius:8px}";
+      "#kzNb .nb-stage{flex:1;overflow:auto;padding:10px;background:#7d8597;text-align:center;touch-action:pan-x pan-y}" +
+      "#kzNb .nb-hold{display:inline-block;position:relative;overflow:hidden;text-align:right;box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fffdf6;direction:ltr}" +
+      "#kzNb .nb-page{position:absolute;left:0;top:0;width:1000px;height:1414px;transform-origin:0 0;background-color:#fffdf6;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 57px,#c9d7ee 57px,#c9d7ee 58px);background-position:0 150px}" +
+      "#kzNb .nb-page:before{content:'';position:absolute;left:0;right:0;top:0;height:150px;background:#fffdf6;border-bottom:4px double #D4AF37}" +
+      "#kzNb .nb-page textarea,#kzNb .nb-page input.nb-ttl{position:absolute;border:0;background:transparent;outline:0;resize:none;overflow:hidden;font-family:Tajawal,'Segoe UI',sans-serif;border-radius:0;box-shadow:none;margin:0}" +
+      "#kzNb .nb-page textarea{left:50px;top:154px;width:900px;height:1218px;font-size:34px;line-height:58px;padding:0}" +
+      "#kzNb .nb-page input.nb-ttl{left:50px;top:40px;width:900px;height:74px;min-height:74px;font-size:48px;font-weight:800;text-align:center;padding:0;cursor:text}" +
+      "#kzNb .nb-page canvas{position:absolute;left:0;top:0;width:1000px;height:1414px}" +
+      "#kzNb .nb-hint{position:absolute;right:24px;top:8px;font-size:22px;color:#b39b55;direction:rtl}" +
+      "#kzNb .nb-flip{animation:nbflip .28s ease-out}@keyframes nbflip{from{opacity:.2;filter:brightness(.85)}to{opacity:1;filter:none}}" +
+      "#kzNb .nb-idx{position:absolute;inset:0;background:var(--surface,#fff);overflow:auto;padding:12px;z-index:5}" +
+      "#kzNb .nb-idx .nb-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#ccc);border-radius:12px;padding:6px 10px;margin-bottom:8px;cursor:pointer;background:var(--surface,#fff)}" +
+      "#kzNb .nb-idx canvas{width:260px;max-width:55%;background:#fffdf6;border-radius:8px}";
+    s.textContent += "#kzNb{max-height:none!important;height:auto!important}#kzNb .nb-win{zoom:1!important;max-height:100%!important}" +
+      "#kzNb .nb-bar select{width:auto!important;flex:none}#kzNb .nb-bar button{width:auto;flex:none;margin:0;white-space:nowrap}#kzNb .nb-bar b,#kzNb .nb-bar input{flex:none}" +
+      "#kzNb button.nb-dot{width:26px;min-width:0;height:26px;min-height:26px!important}#kzNb .nb-page{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,#c9d7ee 55px,#c9d7ee 58px)}" +
+      "@media(max-height:520px){#kzNb .nb-bar{flex-wrap:nowrap;overflow-x:auto}}" +
+      "@media(max-width:700px),(max-height:520px){#kzNb .nb-bar{padding:4px 5px;gap:4px}#kzNb .nb-bar input[type=color]{width:28px!important;height:28px!important;min-height:28px!important;margin:0;flex:none}#kzNb .nb-bar button,#kzNb .nb-bar select{min-height:34px;padding:1px 8px;font-size:.85rem}#kzNb .nb-bar button.nb-dot{min-height:28px;padding:0}#kzNb .nb-bar:last-child{justify-content:safe center}#kzNb .nb-stage{padding:4px}}";
     document.head.appendChild(s);
   }
 
@@ -59,7 +64,7 @@
   }
   function fit() {
     if (!root || !st.page) return;
-    var stage = q("#nbStage"), w = Math.max(240, Math.min(stage.clientWidth - 20, st.full ? 1100 : 820)) * st.zoom, k = w / W;
+    var stage = q("#nbStage"), w = Math.max(240, Math.min(stage.clientWidth - (stage.clientWidth < 700 ? 8 : 20), st.full ? 1100 : 820)) * st.zoom, k = w / W;
     q("#nbHold").style.width = w + "px"; q("#nbHold").style.height = H * k + "px";
     q("#nbPage").style.transform = "scale(" + k + ")";
     var cv = q("#nbCv"), R = Math.min(2.2, Math.max(.6, k * (window.devicePixelRatio || 1)));
@@ -145,7 +150,7 @@
     ta.value = row.body.t || ""; ta.style.color = row.body.tc || "#0B1F44";
     ti.value = row.head.t || ""; ti.style.color = row.head.tc || "#0B1F44";
     q("#nbNum").textContent = (i + 1) + " / " + st.pages.length;
-    var pe = q("#nbPage"); pe.classList.remove("flip"); void pe.offsetWidth; pe.classList.add("flip");
+    var pe = q("#nbPage"); pe.classList.remove("nb-flip"); void pe.offsetWidth; pe.classList.add("nb-flip");
     fit(); q("#nbStage").scrollTop = 0; return true;
   }
   async function addPage() {
@@ -203,7 +208,7 @@
     box.innerHTML = "<h3 style='margin:0 0 10px'>📑 الفهرس</h3>";
     st.pages.forEach(function (p, i) {
       var h = p.head || p.thumb || {};
-      var row = el("<div class='row'><b></b><canvas width='500' height='75'></canvas><span></span></div>");
+      var row = el("<div class='nb-row'><b></b><canvas width='500' height='75'></canvas><span></span></div>");
       row.querySelector("b").textContent = i + 1; row.querySelector("span").textContent = h.t || "";
       var c = row.querySelector("canvas").getContext("2d"); c.scale(.5, .5); paint(c, h.s || []);
       row.onclick = async function () { box.hidden = true; await loadPage(i); };
@@ -223,7 +228,7 @@
   }
   function setColor(c) {
     st.color = c;
-    root.querySelectorAll(".dot").forEach(function (d) { d.classList.toggle("on", d.getAttribute("data-c") === c); });
+    root.querySelectorAll(".nb-dot").forEach(function (d) { d.classList.toggle("on", d.getAttribute("data-c") === c); });
     if (st.mode === "type" && st.page) { st.page.body.tc = c; st.page.head.tc = c; q("#nbText").style.color = c; q("#nbTitle").style.color = c; dirty(); }
   }
   function download() {
@@ -274,20 +279,20 @@
     if (root || !KZ.user) return;
     styles();
     st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "pen", undo: [], full: false };
-    root = el('<div id="kzNb" role="dialog" aria-label="الدفتر"><div class="win">' +
-      '<div class="bar"><select id="nbBooks" data-nosearch="1" aria-label="اختر الدفتر"></select><button type="button" id="nbRen" title="تغيير اسم الدفتر">✏️</button><button type="button" id="nbDelB" title="حذف الدفتر">🗑</button>' +
+    root = el('<div id="kzNb" role="dialog" aria-label="الدفتر"><div class="nb-win">' +
+      '<div class="nb-bar"><select id="nbBooks" data-nosearch="1" aria-label="اختر الدفتر"></select><button type="button" id="nbRen" title="تغيير اسم الدفتر">✏️</button><button type="button" id="nbDelB" title="حذف الدفتر">🗑</button>' +
       '<span id="nbState" style="flex:1;font-size:.82rem;opacity:.8;text-align:center"></span>' +
       '<button type="button" id="nbFull" title="تكبير النافذة">⛶</button><button type="button" id="nbX" title="إغلاق">✕</button></div>' +
-      '<div class="bar"><button type="button" data-mode="pen">✍️ بخط اليد</button><button type="button" data-mode="type">⌨️ كتابة</button><button type="button" data-mode="hand">✋ تصفّح</button>' +
+      '<div class="nb-bar"><button type="button" data-mode="pen">✍️ بخط اليد</button><button type="button" data-mode="type">⌨️ كتابة</button><button type="button" data-mode="hand">✋ تصفّح</button>' +
       '<span id="nbPenRow" style="display:contents"><button type="button" data-tool="pen" class="on" title="قلم">🖊</button><button type="button" data-tool="hl" title="تظليل">🖍</button><button type="button" data-tool="erase" title="ممحاة">🧽</button>' +
       '<select id="nbSize" data-nosearch="1" aria-label="سمك القلم"><option value="2">رفيع</option><option value="3" selected>وسط</option><option value="6">عريض</option></select><button type="button" id="nbUndo" title="تراجع">↩</button></span>' +
-      COLORS.map(function (c) { return '<button type="button" class="dot" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>'; }).join("") +
+      COLORS.map(function (c) { return '<button type="button" class="nb-dot" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>'; }).join("") +
       '<input type="color" id="nbPick" value="#0B1F44" title="لون آخر"></div>' +
-      '<div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0"><div class="stage" id="nbStage"><div class="hold" id="nbHold"><div class="page" id="nbPage">' +
-      '<span class="hint">العنوان</span><input type="text" class="ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" maxlength="6000" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
-      '<div class="idx" id="nbIdx" hidden></div></div>' +
-      '<div class="bar" style="justify-content:center;border-top:1px solid var(--line,#ddd);border-bottom:0"><button type="button" id="nbPrev">→ السابقة</button><b id="nbNum" style="min-width:64px;text-align:center" dir="ltr"></b><button type="button" id="nbNext">التالية ←</button>' +
-      '<button type="button" id="nbIndex" title="الفهرس">📑</button><button type="button" id="nbZoom" title="تقريب">🔍</button><button type="button" id="nbSave" title="حفظ الصفحة كصورة">💾</button><button type="button" id="nbDelP" title="حذف الصفحة">🗑 الصفحة</button></div></div></div>');
+      '<div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0"><div class="nb-stage" id="nbStage"><div class="nb-hold" id="nbHold"><div class="nb-page" id="nbPage">' +
+      '<span class="nb-hint">العنوان</span><input type="text" class="nb-ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" maxlength="6000" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
+      '<div class="nb-idx" id="nbIdx" hidden></div></div>' +
+      '<div class="nb-bar" style="justify-content:center;border-top:1px solid var(--line,#ddd);border-bottom:0"><button type="button" id="nbPrev">→ السابقة</button><b id="nbNum" style="min-width:64px;text-align:center" dir="ltr"></b><button type="button" id="nbNext">التالية ←</button>' +
+      '<button type="button" id="nbIndex" title="الفهرس">📑</button><button type="button" id="nbZoom" title="تقريب">🔍</button><button type="button" id="nbSave" title="حفظ الصفحة كصورة">💾</button><button type="button" id="nbDelP" title="حذف الصفحة">🗑</button></div></div></div>');
     document.body.appendChild(root);
     var fsEl = document.fullscreenElement; if (fsEl) fsEl.appendChild(root);
     root.addEventListener("click", function (e) {
@@ -300,7 +305,7 @@
     q("#nbSize").onchange = function () { st.size = +this.value; };
     q("#nbUndo").onclick = undo;
     q("#nbX").onclick = close;
-    q("#nbFull").onclick = function () { st.full = !st.full; root.classList.toggle("full", st.full); fit(); };
+    q("#nbFull").onclick = function () { st.full = !st.full; root.classList.toggle("nb-full", st.full); fit(); };
     q("#nbPrev").onclick = function () { flip(-1); };
     q("#nbNext").onclick = function () { flip(1); };
     q("#nbIndex").onclick = index;
