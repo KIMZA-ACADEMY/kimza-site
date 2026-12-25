@@ -41,6 +41,10 @@
       "#kzNb button.nb-dot{width:26px;min-width:0;height:26px;min-height:26px!important}#kzNb .nb-page{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,#c9d7ee 55px,#c9d7ee 58px)}" +
       "@media(max-height:520px){#kzNb .nb-bar{flex-wrap:nowrap;overflow-x:auto}}" +
       "@media(max-width:700px),(max-height:520px){#kzNb .nb-bar{padding:4px 5px;gap:4px}#kzNb .nb-bar input[type=color]{width:28px!important;height:28px!important;min-height:28px!important;margin:0;flex:none}#kzNb .nb-bar button,#kzNb .nb-bar select{min-height:34px;padding:1px 8px;font-size:.85rem}#kzNb .nb-bar button.nb-dot{min-height:28px;padding:0}#kzNb .nb-bar:last-child{justify-content:safe center}#kzNb .nb-stage{padding:4px}}";
+    s.textContent += "#kzNb .nb-foot{display:flex!important;flex-direction:column!important;align-items:center;gap:5px;border-top:1px solid var(--line,#ddd);border-bottom:0;overflow:visible!important}" +
+      "#kzNb .nb-line{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}#kzNb #nbNum{min-width:64px;text-align:center}" +
+      "@media(max-height:520px){#kzNb .nb-foot{flex-direction:row!important;justify-content:center}}" +
+      "#kzNb .nb-menu{display:flex;flex-direction:column;gap:6px;padding:8px;border-top:1px solid var(--line,#ddd)}#kzNb .nb-menu[hidden],#kzNb .nb-idx[hidden]{display:none}";
     document.head.appendChild(s);
   }
 
@@ -231,8 +235,8 @@
     root.querySelectorAll(".nb-dot").forEach(function (d) { d.classList.toggle("on", d.getAttribute("data-c") === c); });
     if (st.mode === "type" && st.page) { st.page.body.tc = c; st.page.head.tc = c; q("#nbText").style.color = c; q("#nbTitle").style.color = c; dirty(); }
   }
-  function download() {
-    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"), pg = st.page;
+  function render(pg, c) {
+    c = c || document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
     x.fillStyle = "#fffdf6"; x.fillRect(0, 0, W, H);
     x.strokeStyle = "#c9d7ee"; for (var y = HEAD + LINE; y < H; y += LINE) { x.beginPath(); x.moveTo(0, y - .5); x.lineTo(W, y - .5); x.stroke(); }
     x.strokeStyle = "#D4AF37"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, HEAD - 2); x.lineTo(W, HEAD - 2); x.stroke();
@@ -248,7 +252,58 @@
       put();
     });
     paint(x, pg.head.s || []); paint(x, pg.body.s || []);
-    var a = document.createElement("a"); a.download = "صفحة-" + (st.i + 1) + ".png"; a.href = c.toDataURL("image/png"); a.click();
+    return c;
+  }
+
+  function saveFile(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  function bytes(dataUrl) { var b = atob(dataUrl.split(",")[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  // a small PDF writer: one A4 page per JPEG picture
+  function makePdf(jpgs) {
+    var parts = [], len = 0, off = [], n = jpgs.length;
+    function add(x) { if (typeof x === "string") x = new TextEncoder().encode(x); parts.push(x); len += x.length; }
+    function obj(id, head, data) { off[id] = len; add(id + " 0 obj\n" + head); if (data) { add("stream\n"); add(data); add("\nendstream"); } add("\nendobj\n"); }
+    add("%PDF-1.4\n");
+    var kids = []; for (var i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Count " + n + " /Kids [" + kids.join(" ") + "] >>");
+    jpgs.forEach(function (j, i) {
+      var p = 3 + i * 3, draw = "q 595 0 0 842 0 0 cm /I Do Q";
+      obj(p, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I " + (p + 2) + " 0 R >> >> /Contents " + (p + 1) + " 0 R >>");
+      obj(p + 1, "<< /Length " + draw.length + " >>\n", draw);
+      obj(p + 2, "<< /Type /XObject /Subtype /Image /Width " + W + " /Height " + H + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + j.length + " >>\n", j);
+    });
+    var xref = len, total = 3 + n * 3;
+    add("xref\n0 " + total + "\n0000000000 65535 f \n");
+    for (var k = 1; k < total; k++) add(("000000000" + off[k]).slice(-10) + " 00000 n \n");
+    add("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF");
+    return new Blob(parts, { type: "application/pdf" });
+  }
+  function safeName() { return String(st.nb.title || "دفتري").replace(/[\\/:*?"<>|]/g, " ").trim() || "دفتري"; }
+  async function exportAs(kind) {
+    q("#nbMenu").hidden = true;
+    try { await document.fonts.load("34px Tajawal"); } catch (e) {}
+    if (kind === "png") { render(st.page).toBlob(function (b) { saveFile(b, safeName() + " - صفحة " + (st.i + 1) + ".png"); }, "image/png"); return; }
+    if (kind === "pdf1") { saveFile(makePdf([bytes(render(st.page).toDataURL("image/jpeg", .9))]), safeName() + " - صفحة " + (st.i + 1) + ".pdf"); return; }
+    note("جارٍ تجهيز الدفتر…");
+    await save();
+    var need = st.pages.filter(function (p) { return !p.body; });
+    if (need.length) {
+      var r = await sb.from("notebook_pages").select("id,head,body").in("id", need.map(function (p) { return p.id; }));
+      if (r.error) { note("⚠️ تعذر التصدير، تأكد من الإنترنت"); return; }
+      var by = {}; (r.data || []).forEach(function (x) { by[x.id] = x; });
+      need.forEach(function (p) { if (by[p.id]) { p.head = by[p.id].head; p.body = by[p.id].body; } });
+    }
+    var cv = document.createElement("canvas"), jpgs = [];
+    for (var i = 0; i < st.pages.length; i++) {
+      if (!st.pages[i].body) continue;
+      note("جارٍ تجهيز الصفحة " + (i + 1) + " من " + st.pages.length);
+      jpgs.push(bytes(render(normal(st.pages[i]), cv).toDataURL("image/jpeg", .85)));
+      await new Promise(function (ok) { setTimeout(ok, 0); });
+    }
+    saveFile(makePdf(jpgs), safeName() + ".pdf"); note("✔ تم تصدير الدفتر (" + jpgs.length + " صفحة)");
   }
 
   async function close() {
@@ -291,12 +346,13 @@
       '<div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0"><div class="nb-stage" id="nbStage"><div class="nb-hold" id="nbHold"><div class="nb-page" id="nbPage">' +
       '<span class="nb-hint">العنوان</span><input type="text" class="nb-ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" maxlength="6000" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
       '<div class="nb-idx" id="nbIdx" hidden></div></div>' +
-      '<div class="nb-bar" style="justify-content:center;border-top:1px solid var(--line,#ddd);border-bottom:0"><button type="button" id="nbPrev">→ السابقة</button><b id="nbNum" style="min-width:64px;text-align:center" dir="ltr"></b><button type="button" id="nbNext">التالية ←</button>' +
-      '<button type="button" id="nbIndex" title="الفهرس">📑</button><button type="button" id="nbZoom" title="تقريب">🔍</button><button type="button" id="nbSave" title="حفظ الصفحة كصورة">💾</button><button type="button" id="nbDelP" title="حذف الصفحة">🗑</button></div></div></div>');
+      '<div class="nb-menu" id="nbMenu" hidden><button type="button" data-exp="png">🖼 هذه الصفحة صورة</button><button type="button" data-exp="pdf1">📄 هذه الصفحة PDF</button><button type="button" data-exp="all">📚 الدفتر كامل PDF</button></div>' +
+      '<div class="nb-bar nb-foot"><div class="nb-line"><button type="button" id="nbPrev">→ السابقة</button><b id="nbNum" dir="ltr"></b><button type="button" id="nbNext">التالية ←</button></div>' +
+      '<div class="nb-line"><button type="button" id="nbAdd">➕ صفحة جديدة</button><button type="button" id="nbExp">📤 تصدير</button><button type="button" id="nbIndex" title="الفهرس">📑</button><button type="button" id="nbZoom" title="تقريب">🔍</button><button type="button" id="nbDelP" title="حذف الصفحة">🗑</button></div></div></div></div>');
     document.body.appendChild(root);
     var fsEl = document.fullscreenElement; if (fsEl) fsEl.appendChild(root);
     root.addEventListener("click", function (e) {
-      var m = e.target.closest("[data-mode]"), t = e.target.closest("[data-tool]"), c = e.target.closest(".dot");
+      var m = e.target.closest("[data-mode]"), t = e.target.closest("[data-tool]"), c = e.target.closest(".nb-dot");
       if (m) setMode(m.getAttribute("data-mode"));
       if (t) { st.tool = t.getAttribute("data-tool"); root.querySelectorAll("[data-tool]").forEach(function (b) { b.classList.toggle("on", b === t); }); }
       if (c) setColor(c.getAttribute("data-c"));
@@ -310,7 +366,13 @@
     q("#nbNext").onclick = function () { flip(1); };
     q("#nbIndex").onclick = index;
     q("#nbZoom").onclick = function () { st.zoom = st.zoom === 1 ? 1.8 : 1; this.classList.toggle("on", st.zoom !== 1); fit(); };
-    q("#nbSave").onclick = download;
+    q("#nbExp").onclick = function () { q("#nbMenu").hidden = !q("#nbMenu").hidden; };
+    q("#nbMenu").onclick = function (e) { var b = e.target.closest("[data-exp]"); if (b) exportAs(b.getAttribute("data-exp")); };
+    q("#nbStage").addEventListener("pointerdown", function () { q("#nbMenu").hidden = true; });
+    q("#nbAdd").onclick = async function () {
+      if (busy) return; busy = true;
+      try { await save(); q("#nbIdx").hidden = true; if (await addPage()) note("صفحة جديدة"); } finally { busy = false; }
+    };
     q("#nbTitle").addEventListener("input", function () { st.page.head.t = this.value; dirty(); });
     var last = "";
     q("#nbText").addEventListener("beforeinput", function () { last = this.value; });
