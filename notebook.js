@@ -45,6 +45,10 @@
       "#kzNb .nb-line{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}#kzNb #nbNum{min-width:64px;text-align:center}" +
       "@media(max-height:520px){#kzNb .nb-foot{flex-direction:row!important;justify-content:center}}" +
       "#kzNb .nb-menu{display:flex;flex-direction:column;gap:6px;padding:8px;border-top:1px solid var(--line,#ddd)}#kzNb .nb-menu[hidden],#kzNb .nb-idx[hidden]{display:none}";
+    s.textContent += "#kzNb #nbList{display:flex;flex-direction:column;align-items:center;gap:12px;width:max-content;min-width:100%}" +
+      "#kzNb .nb-slot{position:relative;flex:none;background:#fffdf6;box-shadow:0 6px 24px rgba(0,0,0,.35)}#kzNb .nb-slot .nb-prev{position:absolute;inset:0;width:100%;height:100%;max-width:none}" +
+      "#kzNb .nb-slot .nb-hold{position:absolute;left:0;top:0;box-shadow:none}#kzNb .nb-stage>.nb-hold{position:absolute;left:-9999px}" +
+      "#kzNb .nb-stage.nb-pen .nb-slot,#kzNb .nb-stage.nb-pen .nb-slot canvas{touch-action:none}#kzNb .nb-stage{overflow-anchor:none}";
     document.head.appendChild(s);
   }
 
@@ -66,18 +70,119 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(K, 0, 0, K, 0, 0);
     paint(ctx, pg.head.s || []); paint(ctx, pg.body.s || []);
   }
-  function fit() {
-    if (!root || !st.page) return;
-    var stage = q("#nbStage"), w = Math.max(240, Math.min(stage.clientWidth - (stage.clientWidth < 700 ? 8 : 20), st.full ? 1100 : 820)) * st.zoom, k = w / W;
+  // ---------- the column of pages ----------
+  function pageWidth() {
+    var stage = q("#nbStage");
+    return Math.max(240, Math.min(stage.clientWidth - (stage.clientWidth < 700 ? 8 : 20), st.full ? 1100 : 820)) * st.zoom;
+  }
+  // make the list of page boxes match st.pages (boxes are reused, so the open page is not disturbed)
+  function sync() {
+    var list = q("#nbList"), hold = q("#nbHold");
+    var keep = st.pages.map(function (row) {
+      if (!row._slot) {
+        row._slot = el("<div class='nb-slot'><canvas class='nb-prev' width='0' height='0'></canvas></div>");
+        row._slot._row = row;
+        st.seen.observe(row._slot);
+      }
+      return row._slot;
+    });
+    Array.prototype.slice.call(list.children).forEach(function (box) {
+      if (keep.indexOf(box) < 0) { if (hold.parentNode === box) list.parentNode.appendChild(hold); st.seen.unobserve(box); list.removeChild(box); }
+    });
+    keep.forEach(function (box, i) { if (list.children[i] !== box) list.insertBefore(box, list.children[i] || null); });
+    layout();
+  }
+  function layout() {
+    if (!root || !st) return;
+    var w = pageWidth(), h = H * w / W, list = q("#nbList");
+    Array.prototype.forEach.call(list.children, function (box) { box.style.width = w + "px"; box.style.height = h + "px"; });
+    list.style.paddingBottom = Math.max(0, q("#nbStage").clientHeight - h - 12) + "px";
+    sizeHold();
+    st.pages.forEach(function (row) { if (row._near) preview(row); });
+  }
+  function sizeHold() {
+    if (!st.page) return;
+    var w = pageWidth(), k = w / W;
     q("#nbHold").style.width = w + "px"; q("#nbHold").style.height = H * k + "px";
     q("#nbPage").style.transform = "scale(" + k + ")";
     var cv = q("#nbCv"), R = Math.min(2.2, Math.max(.6, k * (window.devicePixelRatio || 1)));
     cv.width = Math.round(W * R); cv.height = Math.round(H * R); redraw();
   }
+  // a light picture of a page that is not being edited
+  var sheet = null;
+  function preview(row) {
+    if (!row.body || !row._slot || row === st.page) return;
+    var cv = row._slot.querySelector(".nb-prev"), R = Math.min(1.3, pageWidth() / W * Math.min(2, window.devicePixelRatio || 1));
+    sheet = render(normal(row), sheet || document.createElement("canvas"));
+    cv.width = Math.round(W * R); cv.height = Math.round(H * R);
+    cv.getContext("2d").drawImage(sheet, 0, 0, cv.width, cv.height);
+  }
+  var wanted = [], wantTm = null;
+  function onSeen(entries) {
+    entries.forEach(function (en) {
+      var row = en.target._row; row._near = en.isIntersecting;
+      if (en.isIntersecting) { if (row.body) preview(row); else wanted.push(row); }
+      else if (row !== st.page) { var cv = en.target.querySelector(".nb-prev"); cv.width = cv.height = 0; }
+    });
+    clearTimeout(wantTm); wantTm = setTimeout(loadWanted, 80);
+  }
+  async function loadWanted() {
+    if (!root) return;
+    var batch = wanted.splice(0, 12).filter(function (p) { return !p.body; });
+    if (!batch.length) { if (wanted.length) loadWanted(); return; }
+    var r = await sb.from("notebook_pages").select("id,head,body").in("id", batch.map(function (p) { return p.id; }));
+    if (!root) return;
+    var by = {}; (r.data || []).forEach(function (x) { by[x.id] = x; });
+    batch.forEach(function (p) { if (by[p.id] && !p.body) { p.head = by[p.id].head || {}; p.body = by[p.id].body || {}; if (p._near) preview(p); } });
+    if (wanted.length) loadWanted();
+  }
+  // make page i the editable one (its data must be loaded)
+  function show(i) {
+    var row = st.pages[i], old = st.page;
+    if (!row || !row.body) return false;
+    var hold = q("#nbHold");
+    st.i = i; q("#nbNum").textContent = (i + 1) + " / " + st.pages.length;
+    if (row === old && hold.parentNode === row._slot) return true;
+    var ta = q("#nbText"), ti = q("#nbTitle");
+    if (document.activeElement === ta || document.activeElement === ti) document.activeElement.blur();
+    st.page = normal(row); st.undo = row._undo || (row._undo = []);
+    applySize(row.body.fs || st.fs); ta.value = row.body.t || ""; ta.style.color = row.body.tc || "#0B1F44";
+    ti.value = row.head.t || ""; ti.style.color = row.head.tc || "#0B1F44";
+    row._slot.appendChild(hold); sizeHold();
+    if (old && old !== row && st.pages.indexOf(old) >= 0) preview(old);
+    return true;
+  }
+  function scrollToPage(i, smooth) {
+    var box = st.pages[i] && st.pages[i]._slot; if (!box) return;
+    var stage = q("#nbStage");
+    st.lock = Date.now() + (smooth ? 700 : 250);
+    stage.scrollTo({ top: stage.scrollTop + box.getBoundingClientRect().top - stage.getBoundingClientRect().top - 4, behavior: smooth ? "smooth" : "auto" });
+  }
+  // after scrolling, the page that fills most of the screen becomes the open one
+  function onScroll() {
+    clearTimeout(st.scTm);
+    st.scTm = setTimeout(async function () {
+      if (!root || busy || st.drawing) return;
+      if (Date.now() < st.lock) { onScroll(); return; }
+      var view = q("#nbStage").getBoundingClientRect(), best = -1, most = 0, mine = 0;
+      st.pages.forEach(function (row, i) {
+        var r = row._slot.getBoundingClientRect(), v = Math.min(r.bottom, view.bottom) - Math.max(r.top, view.top);
+        if (i === st.i) mine = v;
+        if (v > most) { most = v; best = i; }
+      });
+      if (best < 0 || best === st.i || most <= mine + 2) return;
+      if (st.mode === "type" && document.activeElement === q("#nbText") && mine > 60) return;
+      var row = st.pages[best];
+      if (!(await fetchPage(row)) || !root || st.pages[best] !== row) return;
+      save(); show(best);
+    }, 140);
+  }
   function areaOf(y) { return y < HEAD ? "head" : "body"; }
   function bindPen() {
-    var cv = q("#nbCv"), cur = null, erasing = false, sawPen = false;
-    function xy(e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W), Math.round((e.clientY - r.top) / r.height * H)]; }
+    var stage = q("#nbStage"), cur = null, erasing = false, sawPen = false, fingers = {}, panning = false, panY = 0;
+    function cvs() { return q("#nbCv"); }
+    function xy(e) { var r = cvs().getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W), Math.round((e.clientY - r.top) / r.height * H)]; }
+    function middle() { var k = Object.keys(fingers), t = 0; k.forEach(function (i) { t += fingers[i]; }); return t / k.length; }
     function erase(pt) {
       var hit = false;
       ["head", "body"].forEach(function (a) {
@@ -93,18 +198,31 @@
       });
       if (hit) { redraw(); dirty(); }
     }
-    cv.addEventListener("pointerdown", function (e) {
+    stage.addEventListener("pointerdown", function (e) {
+      if (st.mode !== "pen") return;
+      var box = e.target.closest(".nb-slot"); if (!box) return;
       if (e.pointerType === "pen") sawPen = true;
-      if (e.pointerType === "touch" && sawPen) return; // a resting palm does not draw once a stylus is used
+      if (e.pointerType === "touch") {
+        fingers[e.pointerId] = e.clientY;
+        // two fingers scroll; after a stylus was used, one finger scrolls too
+        if (sawPen || Object.keys(fingers).length > 1) { e.preventDefault(); cur = null; erasing = false; panning = true; panY = middle(); redraw(); return; }
+      }
       if (cur || erasing) return;
-      e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      var row = box._row; if (!row.body) return;
+      if (row !== st.page) { save(); show(st.pages.indexOf(row)); }
+      e.preventDefault(); try { cvs().setPointerCapture(e.pointerId); } catch (x) {}
+      st.drawing = true;
       var pt = xy(e);
       if (st.tool === "erase") { erasing = e.pointerId; erase(pt); return; }
       var hl = st.tool === "hl";
       cur = { id: e.pointerId, a: areaOf(pt[1]), s: { c: st.color, w: hl ? st.size * 6 : st.size, p: pt.slice() } };
       if (hl) cur.s.h = 1;
     });
-    cv.addEventListener("pointermove", function (e) {
+    stage.addEventListener("pointermove", function (e) {
+      if (panning) {
+        if (fingers[e.pointerId] == null) return;
+        fingers[e.pointerId] = e.clientY; var y = middle(); stage.scrollTop -= y - panY; panY = y; return;
+      }
       if (erasing === e.pointerId) { erase(xy(e)); return; }
       if (!cur || cur.id !== e.pointerId) return;
       var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!list.length) list = [e];
@@ -112,50 +230,49 @@
         var pt = xy(ev), p = cur.s.p;
         if (Math.hypot(pt[0] - p[p.length - 2], pt[1] - p[p.length - 1]) >= 3) p.push(pt[0], pt[1]);
       });
-      redraw(); var ctx = cv.getContext("2d"); paint(ctx, [cur.s]);
+      redraw(); paint(cvs().getContext("2d"), [cur.s]);
     });
     function end(e) {
-      if (erasing === e.pointerId) { erasing = false; return; }
+      delete fingers[e.pointerId];
+      if (panning) { if (!Object.keys(fingers).length) { panning = false; st.drawing = false; onScroll(); } return; }
+      if (erasing === e.pointerId) { erasing = false; st.drawing = false; return; }
       if (!cur || cur.id !== e.pointerId) return;
-      var a = cur.a; st.page[a].s = st.page[a].s || []; st.page[a].s.push(cur.s); st.undo.push({ type: "add", a: a, s: cur.s }); cur = null; redraw(); dirty();
+      var a = cur.a; st.page[a].s = st.page[a].s || []; st.page[a].s.push(cur.s); st.undo.push({ type: "add", a: a, s: cur.s }); cur = null; st.drawing = false; redraw(); dirty();
     }
-    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-    // hand mode: swipe to flip
-    var sx = null, sy = 0, stage = q("#nbStage");
-    stage.addEventListener("pointerdown", function (e) { if (st.mode === "hand" && st.zoom === 1) { sx = e.clientX; sy = e.clientY; } });
-    stage.addEventListener("pointerup", function (e) { if (sx === null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) flip(dx > 0 ? 1 : -1); });
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+    // tapping a page that is only showing opens it
+    stage.addEventListener("click", function (e) {
+      var box = e.target.closest(".nb-slot"); if (!box || st.mode === "pen" || box._row === st.page || !box._row.body) return;
+      save(); show(st.pages.indexOf(box._row));
+      if (st.mode === "type") q("#nbText").focus({ preventScroll: true });
+    });
+    stage.addEventListener("scroll", onScroll);
   }
 
   // ---------- saving ----------
   function dirty() { if (!st.page) return; st.page._d = true; note("…"); clearTimeout(st.tm); st.tm = setTimeout(save, 1500); }
   async function save() {
+    if (!st) return true;
     clearTimeout(st.tm);
-    var pg = st.page; if (!pg || !pg._d) return true;
-    var size = JSON.stringify(pg.body).length;
-    if (size > 190000) { note("⚠️ الصفحة امتلأت، أكمل في صفحة جديدة"); return false; }
-    pg._d = false;
-    if (pg.local) { note("لا يُحفظ في الحساب التجريبي"); return true; }
-    var r = await sb.from("notebook_pages").update({ head: pg.head, body: pg.body, updated_at: new Date().toISOString() }).eq("id", pg.id);
-    if (r.error) { pg._d = true; note("⚠️ لم يُحفظ، تأكد من الإنترنت"); st.tm = setTimeout(save, 6000); return false; }
-    note("✔ محفوظ"); return true;
+    var todo = st.pages.filter(function (p) { return p._d; }), ok = true;
+    for (var i = 0; i < todo.length; i++) {
+      var pg = todo[i];
+      if (JSON.stringify(pg.body).length > 190000) { note("⚠️ الصفحة امتلأت، أكمل في صفحة جديدة"); ok = false; continue; }
+      pg._d = false;
+      if (pg.local) { note("لا يُحفظ في الحساب التجريبي"); continue; }
+      var r = await sb.from("notebook_pages").update({ head: pg.head, body: pg.body, updated_at: new Date().toISOString() }).eq("id", pg.id);
+      if (r.error) { pg._d = true; ok = false; note("⚠️ لم يُحفظ، تأكد من الإنترنت"); if (st) st.tm = setTimeout(save, 6000); }
+      else note("✔ محفوظ");
+    }
+    return ok;
   }
 
   // ---------- pages and notebooks ----------
   function normal(p) { p.head = p.head || {}; p.body = p.body || {}; return p; }
   async function loadPage(i) {
     var row = st.pages[i];
-    if (!row.body) {
-      var r = await sb.from("notebook_pages").select("id,head,body").eq("id", row.id).single();
-      if (r.error || !r.data) { note("⚠️ تعذر فتح الصفحة"); return false; }
-      row.head = r.data.head; row.body = r.data.body;
-    }
-    st.i = i; st.page = normal(row); st.undo = [];
-    var ta = q("#nbText"), ti = q("#nbTitle");
-    applySize(row.body.fs || st.fs); ta.value = row.body.t || ""; ta.style.color = row.body.tc || "#0B1F44";
-    ti.value = row.head.t || ""; ti.style.color = row.head.tc || "#0B1F44";
-    q("#nbNum").textContent = (i + 1) + " / " + st.pages.length;
-    var pe = q("#nbPage"); pe.classList.remove("nb-flip"); void pe.offsetWidth; pe.classList.add("nb-flip");
-    fit(); q("#nbStage").scrollTop = 0; return true;
+    if (!row || !(await fetchPage(row))) { note("⚠️ تعذر فتح الصفحة"); return false; }
+    sync(); show(i); scrollToPage(i); return true;
   }
   async function addPage(after, body, stay) {
     var rec = { notebook_id: st.nb.id }, at = after == null ? st.pages.length : after + 1, prev = st.pages[at - 1], next = st.pages[at];
@@ -167,7 +284,7 @@
     else if (r && r.error && /page_limit/.test(r.error.message)) { alert("وصلت إلى الحد: 150 صفحة. احذف صفحات قديمة أولاً."); return false; }
     else if (KZ.isDemo && KZ.isDemo()) row = { id: "l" + Date.now() + Math.random(), head: {}, body: body || {}, local: true };
     else { note("⚠️ تعذر إنشاء صفحة"); return false; }
-    st.pages.splice(at, 0, row); return stay ? true : loadPage(at);
+    st.pages.splice(at, 0, row); if (stay) { sync(); return true; } return loadPage(at);
   }
   var busy = false;
   function lineOf(fsz) { return Math.round(fsz * 1.7); }
@@ -223,8 +340,9 @@
         if (!more[m].local) await sb.from("notebook_pages").delete().eq("id", more[m].id);
         st.pages.splice(st.pages.indexOf(more[m]), 1);
       }
+      sync(); st.pages.forEach(function (p) { if (p._near) preview(p); });
       var last = Math.min(i + parts.length - 1, st.pages.length - 1);
-      if (caret != null && parts.length > 1 && caret > parts[0].length) { await loadPage(last); ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }
+      if (caret != null && parts.length > 1 && caret > parts[0].length) { await loadPage(last); ta.focus({ preventScroll: true }); ta.selectionStart = ta.selectionEnd = ta.value.length; }
       else await loadPage(i);
       note(parts.length > 1 ? "✔ النص موزّع على " + parts.length + " صفحات" : "✔ محفوظ");
     } finally { ta.readOnly = st && st.mode === "hand"; busy = false; }
@@ -235,14 +353,14 @@
       await save();
       var j = st.i + d;
       if (j >= st.pages.length) { var p = st.page; if ((p.body.s || []).length || (p.body.t || "").trim() || (p.head.s || []).length || (p.head.t || "").trim()) await addPage(); else note("اكتب في هذه الصفحة أولاً"); }
-      else if (j >= 0) await loadPage(j);
+      else if (j >= 0 && (await fetchPage(st.pages[j]))) { show(j); scrollToPage(j, true); }
     } finally { busy = false; }
   }
   async function openBook(nb) {
     st.nb = nb;
     var r = nb.local ? { data: [] } : await sb.from("notebook_pages").select("id,pos").eq("notebook_id", nb.id).order("pos").order("id");
     st.pages = (r.data || []).map(function (x) { return { id: x.id, pos: x.pos }; });
-    st.page = null;
+    st.page = null; wanted = []; sync();
     q("#nbBooks").value = String(nb.id);
     if (!st.pages.length) await addPage(); else await loadPage(st.pages.length - 1);
   }
@@ -285,13 +403,13 @@
   function setMode(m) {
     st.mode = m; if (m !== "hand") st.last = m;
     q("#nbCv").style.pointerEvents = m === "pen" ? "auto" : "none";
-    q("#nbCv").style.touchAction = "none";
+    q("#nbStage").classList.toggle("nb-pen", m === "pen");
     root.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === m); });
     q("#nbPenRow").style.display = m === "pen" ? "contents" : "none";
     q("#nbTypeRow").style.display = m === "type" ? "contents" : "none";
     var ta = q("#nbText"), ti = q("#nbTitle");
     ta.readOnly = ti.readOnly = m === "hand"; ta.style.pointerEvents = ti.style.pointerEvents = m === "type" ? "auto" : "none";
-    if (m === "type") ta.focus();
+    if (m === "type") ta.focus({ preventScroll: true });
   }
   function setColor(c) {
     st.color = c;
@@ -308,7 +426,7 @@
     x.fillStyle = pg.body.tc || "#0B1F44"; x.font = fsz + "px Tajawal,sans-serif";
     var row = 0;
     (pg.body.t || "").split("\n").forEach(function (line) {
-      var rtl = /[\u0600-\u06FF]/.test(line); x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left";
+      var first = line.match(/[A-Za-z\u0600-\u06FF]/), rtl = !!first && /[\u0600-\u06FF]/.test(first[0]); x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left";
       var words = line.split(" "), cur = "";
       function put() { x.fillText(cur, rtl ? 950 : 50, 154 + row * lh + lh / 2, 900); row++; }
       words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (x.measureText(t).width > 900 && cur) { put(); cur = wd; } else cur = t; });
@@ -373,17 +491,17 @@
     if (!root) return;
     await save();
     document.removeEventListener("keydown", keys, true); removeEventListener("resize", onSize); removeEventListener("pagehide", save);
-    root.remove(); root = null; st = null;
+    st.seen.disconnect(); clearTimeout(st.scTm); clearTimeout(wantTm); wanted = []; root.remove(); root = null; st = null;
   }
-  function onSize() { clearTimeout(onSize.t); onSize.t = setTimeout(function () { if (root && document.activeElement !== q("#nbText") && document.activeElement !== q("#nbTitle")) fit(); }, 150); }
+  function onSize() { clearTimeout(onSize.t); onSize.t = setTimeout(function () { if (root && document.activeElement !== q("#nbText") && document.activeElement !== q("#nbTitle")) { layout(); scrollToPage(st.i); } }, 150); }
   function keys(e) {
     if (!root) return;
     var typing = e.target === q("#nbText") || e.target === q("#nbTitle") || e.target.tagName === "SELECT";
     if (e.key === "Escape") { e.stopImmediatePropagation(); close(); return; }
     if (typing) { e.stopPropagation(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); flip(1); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); flip(-1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageDown") { e.preventDefault(); flip(1); }
+    else if (e.key === "ArrowRight" || e.key === "PageUp") { e.preventDefault(); flip(-1); }
     e.stopImmediatePropagation();
   }
   function undo() {
@@ -396,7 +514,7 @@
   KZ.openNotebook = async function () {
     if (root || !KZ.user) return;
     styles();
-    st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "pen", undo: [], full: false, fs: 34 };
+    st = { books: [], pages: [], page: null, nb: null, i: 0, tool: "pen", color: COLORS[0], size: 3, zoom: 1, mode: "hand", undo: [], full: false, fs: 34, lock: 0, drawing: false };
     try { st.fs = +localStorage.getItem("kz-nb-fs") || 34; } catch (e) {}
     root = el('<div id="kzNb" role="dialog" aria-label="الدفتر"><div class="nb-win">' +
       '<div class="nb-bar"><select id="nbBooks" data-nosearch="1" aria-label="اختر الدفتر"></select><button type="button" id="nbRen" title="تغيير اسم الدفتر">✏️</button><button type="button" id="nbDelB" title="حذف الدفتر">🗑</button>' +
@@ -408,7 +526,7 @@
       '<select id="nbSize" data-nosearch="1" aria-label="سمك القلم"><option value="2">رفيع</option><option value="3" selected>وسط</option><option value="6">عريض</option></select><button type="button" id="nbUndo" title="تراجع">↩</button></span>' +
       COLORS.map(function (c) { return '<button type="button" class="nb-dot" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>'; }).join("") +
       '<input type="color" id="nbPick" value="#0B1F44" title="لون آخر"></div>' +
-      '<div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0"><div class="nb-stage" id="nbStage"><div class="nb-hold" id="nbHold"><div class="nb-page" id="nbPage">' +
+      '<div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0"><div class="nb-stage" id="nbStage"><div id="nbList"></div><div class="nb-hold" id="nbHold"><div class="nb-page" id="nbPage">' +
       '<span class="nb-hint">العنوان</span><input type="text" class="nb-ttl kz-copyok" id="nbTitle" maxlength="60" dir="auto"><textarea id="nbText" class="kz-copyok" dir="auto" spellcheck="false"></textarea><canvas id="nbCv"></canvas></div></div></div>' +
       '<div class="nb-idx" id="nbIdx" hidden></div></div>' +
       '<div class="nb-menu" id="nbMenu" hidden><button type="button" data-exp="png">🖼 هذه الصفحة صورة</button><button type="button" data-exp="pdf1">📄 هذه الصفحة PDF</button><button type="button" data-exp="all">📚 الدفتر كامل PDF</button></div>' +
@@ -426,11 +544,11 @@
     q("#nbSize").onchange = function () { st.size = +this.value; };
     q("#nbUndo").onclick = undo;
     q("#nbX").onclick = close;
-    q("#nbFull").onclick = function () { st.full = !st.full; root.classList.toggle("nb-full", st.full); fit(); };
+    q("#nbFull").onclick = function () { st.full = !st.full; root.classList.toggle("nb-full", st.full); layout(); scrollToPage(st.i); };
     q("#nbPrev").onclick = function () { flip(-1); };
     q("#nbNext").onclick = function () { flip(1); };
     q("#nbIndex").onclick = index;
-    q("#nbZoom").onclick = function () { st.zoom = st.zoom === 1 ? 1.8 : 1; this.classList.toggle("on", st.zoom !== 1); fit(); };
+    q("#nbZoom").onclick = function () { st.zoom = st.zoom === 1 ? 1.8 : 1; this.classList.toggle("on", st.zoom !== 1); layout(); scrollToPage(st.i); };
     q("#nbExp").onclick = function () { q("#nbMenu").hidden = !q("#nbMenu").hidden; };
     q("#nbMenu").onclick = function (e) { var b = e.target.closest("[data-exp]"); if (b) exportAs(b.getAttribute("data-exp")); };
     q("#nbStage").addEventListener("pointerdown", function () { q("#nbMenu").hidden = true; });
@@ -456,7 +574,7 @@
       if (!confirm("حذف هذه الصفحة نهائياً؟")) return;
       var row = st.pages[st.i]; clearTimeout(st.tm); st.page._d = false;
       if (!row.local) { var r = await sb.from("notebook_pages").delete().eq("id", row.id); if (r.error) { note("⚠️ تعذر الحذف"); return; } }
-      st.pages.splice(st.i, 1); st.page = null;
+      st.pages.splice(st.i, 1); st.page = null; sync();
       if (!st.pages.length) await addPage(); else await loadPage(Math.min(st.i, st.pages.length - 1));
     };
     q("#nbRen").onclick = async function () {
@@ -482,13 +600,14 @@
       } else await openBook(st.books.filter(function (b) { return String(b.id) === v; })[0]);
     };
     document.addEventListener("keydown", keys, true); addEventListener("resize", onSize); addEventListener("pagehide", save);
-    bindPen(); setMode("pen"); setColor(COLORS[0]); note("جارٍ الفتح…");
+    st.seen = new IntersectionObserver(onSeen, { root: q("#nbStage"), rootMargin: "900px 0px" });
+    bindPen(); setMode("hand"); setColor(COLORS[0]); note("جارٍ الفتح…");
     var r = await sb.from("notebooks").select("id,title").order("id");
     if (!root) return;
     if (r.error) { note("⚠️ تعذر فتح الدفتر. تأكد من الإنترنت."); return; }
     st.books = r.data || [];
     if (!st.books.length && !(await newBook("دفتري"))) return;
-    fillBooks(); await openBook(st.books[0]); note("");
+    fillBooks(); await openBook(st.books[0]); note("للكتابة اختر ✍️ أو ⌨️");
   };
   KZ.openNotebook.real = true;
 })();
