@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my4hx23w">
-<link rel="stylesheet" href="app.css?v=my4hx23w">
+<link rel="stylesheet" href="site.css?v=my4t66hy">
+<link rel="stylesheet" href="app.css?v=my4t66hy">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my4hx23w"></script>
-<script src="portal-i18n.js?v=my4hx23w"></script>
+<script src="app.js?v=my4t66hy"></script>
+<script src="portal-i18n.js?v=my4t66hy"></script>
 
 <script>
 (async function () {
@@ -223,7 +223,7 @@
       var cv = null; try { cv = JSON.parse(content.conv); } catch (e) {}
       if (!cv) { pane.innerHTML = '<div class="tile"><p class="muted">لا توجد محادثة لهذا الدرس.</p></div>'; return; }
       var hlw = (cv.hl || []).concat(cv.words || []);
-      function cvMark(tx) { var o = esc(tx); (cv.hl || []).forEach(function (p) { o = o.replace(new RegExp("(" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), '<mark class="cv-id">$1</mark>'); }); (cv.words || []).forEach(function (p) { o = o.replace(new RegExp("\\b(" + p + ")\\b", "ig"), '<b class="cv-w">$1</b>'); }); return o; }
+      function cvMark(tx) { var q = function (p) { return esc(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, byLen = function (a, b) { return b.length - a.length; }; var h = (cv.hl || []).slice().sort(byLen).map(q), w = (cv.words || []).slice().sort(byLen).map(q); if (!h.length && !w.length) return esc(tx); var rx = new RegExp("(" + (h.join("|") || "(?!)") + ")|\\b(" + (w.join("|") || "(?!)") + ")\\b", "ig"); return esc(tx).replace(rx, function (m, a, b) { return a ? '<mark class="cv-id">' + a + "</mark>" : '<b class="cv-w">' + b + "</b>"; }); }
       var IBC = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/lesson-images/" + id + "-conv-1.";
       var who = {}; (cv.chars || []).forEach(function (n, i) { who[n] = i; });
       pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.45rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:1.2rem;color:var(--muted)}.cv-t{cursor:pointer}.cv-b.on .cv-t{outline:3px solid var(--gold)}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
@@ -283,7 +283,7 @@
       /*convaudio*/ (function () {
         var PB = window.KIMZA_SUPABASE.url + "/storage/v1/object/public/card-media/", box = document.createElement("div"); box.style.cssText = "margin:8px 0";
         var head = pane.querySelector("#cvAll").parentNode; head.parentNode.insertBefore(box, head);
-        function nm(n) { return (cv.v === 2 ? "conv2-" : "conv-") + id + (n > 1 ? "-" + n : "") + ".mp3"; }
+        function nm(n) { return (cv.v > 1 ? "conv" + cv.v + "-" : "conv-") + id + (n > 1 ? "-" + n : "") + ".mp3"; }
         async function scan() { var have = []; for (var n = 1; n <= 5; n++) { try { var r = await fetch(PB + nm(n), { method: "HEAD", cache: "no-store" }); if (r.ok) have.push(n); } catch (e) {} } render(have); }
         function render(have) { box.innerHTML = have.map(function (n, k) { return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span class="muted">🎧 تسجيل ' + (k + 1) + ':</span><audio controls preload="none" style="max-width:100%" src="' + PB + nm(n) + "?v=" + Date.now() % 100000 + '"></audio><button class="btn btn-ghost sm" type="button" data-dl="' + n + '">⬇ تحميل</button>' + (IS_T ? '<button class="btn btn-ghost sm" type="button" data-rm="' + n + '">🗑 حذف</button>' : "") + "</div>"; }).join("") + '<div id="cvMk"></div>';
           box.querySelectorAll("[data-dl]").forEach(function (b) { b.addEventListener("click", async function () { try { var bl = await (await fetch(PB + nm(+b.getAttribute("data-dl")))).blob(), a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nm(+b.getAttribute("data-dl")); document.body.appendChild(a); a.click(); a.remove(); } catch (e) { KZ.toast("تعذر التحميل", true); } }); });
