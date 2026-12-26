@@ -737,9 +737,19 @@
     } catch (e) {}
     return set;
   };
-  // cards of lessons opened only for this student (grant, words not open for everybody) stay out of his review unless he opted in
-  // owner decision: words of every lesson opened for a student (grants) always appear in his review; nothing is hidden
-  KZ.hiddenGrantCards = async function () { return {}; };
+  // Owner decision: lessons of the student's own level(s) go into his review by themselves; a lesson from ANOTHER
+  // level that was opened for him stays out until he adds it (grant_opt). Returns {"A1|104": 1} for the hidden ones.
+  KZ.hiddenGrantCards = async function () {
+    var h = {};
+    try {
+      var p = KZ.profile; if (!p || p.role !== "student") return h;
+      var mine = KZ.levelsOf(p), ids = Object.keys(await KZ.grants()).filter(function (id) { return mine.indexOf(id.split("-L")[0]) < 0; });
+      if (!ids.length) return h;
+      var on = {}; ((await KZ.sb.from("grant_opt").select("lesson_id,on_").eq("user_id", p.id)).data || []).forEach(function (o) { if (o.on_) on[o.lesson_id] = 1; });
+      ids.forEach(function (id) { var x = id.split("-L"); if (!on[id]) h[x[0] + "|" + Number(x[1])] = 1; });
+    } catch (e) {}
+    return h;
+  };
   KZ.applyGrant = function (l, set) {
     if (l && set && set[l.id] === 2) { if (!l.open_words) l._grantWords = true; l.is_open = true; l.open_words = true; }
     else if (l && set && set[l.id]) { if (!l.open_homework) l._grant = true; if (!l.open_words) l._grantWords = true; l.is_open = true; l.open_words = l.open_story = l.open_audio = l.open_exercises = l.open_homework = true; }

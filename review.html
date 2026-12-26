@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my1emnqm">
-<link rel="stylesheet" href="app.css?v=my1emnqm">
+<link rel="stylesheet" href="site.css?v=my4hx23w">
+<link rel="stylesheet" href="app.css?v=my4hx23w">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my1emnqm"></script>
-<script src="portal-i18n.js?v=my1emnqm"></script>
+<script src="app.js?v=my4hx23w"></script>
+<script src="portal-i18n.js?v=my4hx23w"></script>
 
 <script>
 (async function () {
@@ -49,7 +49,10 @@
     try { ((await sb.from("idiom_opt").select("lesson_id,on_").eq("user_id", prof.id)).data || []).forEach(function (o) { if (o.on_) optOn[o.lesson_id] = 1; });
       cards = cards.filter(function (c) { if (!c.kind || c.kind === "word") return true; var id = lidOf(c); return optOn[id] || !((OPT_GR && GRK[id]) || OPT_ALL); }); } catch (e) {}
   }
-  if (!IS_TEACHER) { var gHide = await KZ.hiddenGrantCards(); cards = cards.filter(function (c) { return !gHide[c.level + "|" + c.lesson_num]; }); }
+  var gHide = {};
+  if (!IS_TEACHER) { gHide = await KZ.hiddenGrantCards(); cards = cards.filter(function (c) { return !gHide[c.level + "|" + c.lesson_num]; }); }
+  // lessons opened for him from another level: he adds or removes each one himself
+  var OUT = IS_TEACHER ? [] : Object.keys(GRm || {}).filter(function (id) { return KZ.levelsOf(prof).indexOf(id.split("-L")[0]) < 0; });
   var progRows = (await sb.from("card_progress").select("*")).data || [];
   var prog = {}; progRows.forEach(function (p) { prog[p.card_id] = p; });
   var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });
@@ -63,7 +66,7 @@
     var relFresh = cards.filter(function (c) { return !prog[c.id]; }).length;
     var relNewToday = progRows.filter(function (p) { return new Date(p.first_seen) >= startToday && byId[p.card_id]; }).length;
     var ex = IS_TEACHER ? { data: [] } : await sb.rpc("extra_cards", { p_levels: CLV, p_allow_new: false });
-    (ex.data || []).forEach(function (c) { if (!byId[c.id]) { c.extra = true; cards.push(c); byId[c.id] = c; } });
+    (ex.data || []).forEach(function (c) { if (!byId[c.id] && !gHide[c.level + "|" + c.lesson_num]) { c.extra = true; cards.push(c); byId[c.id] = c; } });
   } catch (e) {}
   // the student's own words (and words the teacher added for him): reviewed after the lesson cards
   try {
@@ -183,13 +186,15 @@
   function toolsHtml() {
     if (IS_TEACHER || prof.status !== "active") return "";
     var h = '<div class="tile" style="margin-top:14px"><h3 style="margin:0 0 8px">➕ زد على مراجعتك</h3><div class="btns" style="flex-wrap:wrap;gap:10px;align-items:center">';
-    if (OPT_GR || OPT_ALL) h += '<button class="btn btn-ghost" id="stBtn" type="button">🗣️ كلام الشارع لدروسي</button>';
+    if (OUT.length) h += '<button class="btn btn-ghost" id="outBtn" type="button">📚 دروس من خارج مستواك</button>';
+    if (OPT_GR || OPT_ALL) h +='<button class="btn btn-ghost" id="stBtn" type="button">🗣️ كلام الشارع لدروسي</button>';
     if (KZ.on("extra_words") !== false) h += '<span style="display:inline-flex;gap:6px;align-items:center"><label for="exN" class="muted">كلمات إضافية اليوم:</label><input id="exN" type="number" min="1" max="50" value="5" style="width:80px"><button class="btn btn-primary" id="exBtn" type="button">أضِف</button></span>';
     return h + '</div><div id="toolMsg" class="muted" style="margin-top:6px"></div></div>';
   }
   function bindTools() {
     var sb1 = document.getElementById("stBtn"), eb = document.getElementById("exBtn"), msg = document.getElementById("toolMsg");
     if (sb1) sb1.onclick = streetDialog;
+    var ob = document.getElementById("outBtn"); if (ob) ob.onclick = outDialog;
     if (eb) eb.onclick = async function () {
       var n = Math.max(1, Math.min(50, Number(document.getElementById("exN").value) || 5)); eb.disabled = true; if (msg) msg.textContent = "جارٍ الإضافة…";
       var lvs = KZ.levelsOf(prof), lv = prof.level;
@@ -197,6 +202,22 @@
       if (res.error) { eb.disabled = false; if (msg) msg.textContent = "تعذرت الإضافة."; return; }
       if (!res.data) { eb.disabled = false; if (msg) msg.textContent = "لا توجد كلمات إضافية متبقية في مستواك."; return; }
       KZ.toast("أُضيفت " + res.data + " كلمة إلى مراجعتك ✔"); setTimeout(function () { location.reload(); }, 700);
+    };
+  }
+  async function outDialog() {
+    var ls = (await sb.from("lessons").select("id,level,num,title").in("id", OUT)).data || [];
+    ls.sort(function (a, b) { return a.level < b.level ? -1 : a.level > b.level ? 1 : a.num - b.num; });
+    var ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px";
+    ov.innerHTML = '<div style="max-width:520px;width:100%;max-height:88vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;padding:18px" role="dialog"><h3 style="margin:0 0 6px">📚 دروس من خارج مستواك</h3><p class="muted" style="margin:0 0 10px">أشّر على الدرس لتضيف كلماته إلى مراجعتك، وأزل الإشارة لتشيلها. تقدّمك المحفوظ لا يُحذف.</p>' +
+      ls.map(function (l) { return '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-o="' + esc(l.id) + '"' + (gHide[l.level + "|" + l.num] ? "" : " checked") + ' style="width:20px;height:20px"> <span>' + esc(l.level) + " — الدرس " + (l.num >= 100 ? l.num - 100 : l.num) + (l.title ? " — " + esc(l.title) : "") + "</span></label>"; }).join("") +
+      '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" id="ouSave" type="button">حفظ</button><button class="btn btn-ghost" id="ouAll" type="button">تحديد الكل</button><button class="btn btn-ghost" id="ouX" type="button">إغلاق</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector("#ouX").onclick = function () { ov.remove(); };
+    ov.querySelector("#ouAll").onclick = function () { ov.querySelectorAll("[data-o]").forEach(function (c) { c.checked = true; }); };
+    ov.querySelector("#ouSave").onclick = async function () {
+      var rows = []; ov.querySelectorAll("[data-o]").forEach(function (c) { rows.push({ user_id: prof.id, lesson_id: c.getAttribute("data-o"), on_: c.checked }); });
+      var e = (await sb.from("grant_opt").upsert(rows)).error; if (e) { KZ.toast("تعذر الحفظ.", true); return; }
+      KZ.toast("حُفظ ✔"); setTimeout(function () { location.reload(); }, 600);
     };
   }
   async function streetDialog() {

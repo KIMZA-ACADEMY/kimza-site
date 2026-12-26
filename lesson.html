@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my4b1iua">
-<link rel="stylesheet" href="app.css?v=my4b1iua">
+<link rel="stylesheet" href="site.css?v=my4hx23w">
+<link rel="stylesheet" href="app.css?v=my4hx23w">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my4b1iua"></script>
-<script src="portal-i18n.js?v=my4b1iua"></script>
+<script src="app.js?v=my4hx23w"></script>
+<script src="portal-i18n.js?v=my4hx23w"></script>
 
 <script>
 (async function () {
@@ -178,7 +178,7 @@
         try { var io = await sb.from("idiom_opt").select("on_").eq("user_id", prof.id).eq("lesson_id", id).maybeSingle(); idOn = !!(io.data && io.data.on_); } catch (e) {}
         ankiB += '<div class="tile" style="margin-bottom:12px"><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="idOpt" style="width:auto;min-height:0"' + (idOn ? " checked" : "") + '> 🎭 أضف تعابير هذا الدرس (كلام الشارع) إلى مراجعتي</label><p class="muted" style="margin:4px 0 0">اختيارية: تظهر دائماً في القصة والمحادثة، لكنها لا تدخل مراجعتك إلا إذا أضفتها. ' + (IS_T ? "(معاينة المعلم)" : "") + "</p></div>";
       }
-      if (L._grantWords && !PV) {
+      if (!PV && KZ.levelsOf(prof).indexOf(L.level) < 0) {
         var gOn = false; try { var go = await sb.from("grant_opt").select("on_").eq("user_id", prof.id).eq("lesson_id", id).maybeSingle(); gOn = !!(go.data && go.data.on_); } catch (e) {}
         ankiB += '<div class="tile" style="margin-bottom:12px"><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="gwOpt" style="width:auto;min-height:0"' + (gOn ? " checked" : "") + '> 📚 أضف كلمات هذا الدرس إلى مراجعتي</label><p class="muted" style="margin:4px 0 0">هذا درس إضافي فتحه لك المعلم. كلماته لا تدخل مراجعتك اليومية إلا إذا أضفتها أنت.</p></div>';
       }
