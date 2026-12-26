@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my4np9sr">
-<link rel="stylesheet" href="app.css?v=my4np9sr">
+<link rel="stylesheet" href="site.css?v=my4uf40r">
+<link rel="stylesheet" href="app.css?v=my4uf40r">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my4np9sr"></script>
-<script src="portal-i18n.js?v=my4np9sr"></script>
-<script src="speaklab-data.js?v=my4np9sr"></script><script src="speaklab-duo-data.js?v=my4np9sr"></script><script src="speaklab-duo.js?v=my4np9sr"></script>
+<script src="app.js?v=my4uf40r"></script>
+<script src="portal-i18n.js?v=my4uf40r"></script>
+<script src="speaklab-data.js?v=my4uf40r"></script>
 <script>
 // Speaking Lab (مختبر المحادثة): the teacher runs a live session per level; allowed students watch and get their own cards.
 (async function () {
@@ -79,7 +79,7 @@
       "body.sl-full .sl-scene h2{font-size:clamp(1.6rem,4.6vw,3.4rem)}",
       ".sl-en{direction:ltr;unicode-bidi:isolate}",
       // the teacher sees the stage and all his buttons on one screen, without scrolling
-      ".sl-grid .sl-stage{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:340px}.sl-keys{position:sticky;bottom:0;z-index:30;background:var(--bg,#fff);padding:6px 0}.sl-keys .sl-btns{margin:0;grid-template-columns:repeat(6,1fr)}.sl-keys .sl-btns button{padding:5px 2px;font-size:.8rem}.sl-keys .sl-btns button b{display:inline;font-size:1.05rem;margin-inline-end:4px}",
+      ".sl-grid .sl-stage{height:calc(100vh - 310px);height:calc(100dvh - 310px);min-height:340px}.sl-keys{position:sticky;bottom:0;z-index:30;background:var(--bg,#fff);padding:6px 0}.sl-keys .sl-btns{margin:0;grid-template-columns:repeat(6,1fr)}.sl-keys .sl-btns button{padding:5px 2px;font-size:.8rem}.sl-keys .sl-btns button b{display:inline;font-size:1.05rem;margin-inline-end:4px}",
       "@media(max-width:600px){.sl-keys .sl-btns{grid-template-columns:repeat(4,1fr)}.sl-grid .sl-stage{height:calc(100dvh - 330px)}}",
       ".sl-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr;max-width:900px}",
       ".sl-tile{background:#fff;color:#0B1F44;border-radius:12px;padding:6px 14px;font-weight:800;font-size:clamp(.95rem,1.8vw,1.35rem);animation:slDrop .5s both}",
@@ -98,6 +98,11 @@
       ".sl-chip.in{border-color:#2e7d32;background:#2e7d3222}.sl-chip.off{opacity:.5}",
       ".sl-dlg{position:fixed;inset:0;background:#000a;z-index:100020;display:flex;align-items:center;justify-content:center;padding:14px}",
       ".sl-dlg>div{background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:18px}",
+      ".sl-duo{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:6px 10px;direction:ltr;position:relative;z-index:6}",
+      ".sl-duo span.p{border:2px solid #ffffff40;border-radius:30px;padding:4px 16px;font-weight:800;opacity:.6}.sl-duo span.p.on{background:#D4AF37;border-color:#D4AF37;color:#0B1F44;opacity:1;font-size:1.25rem}",
+      ".sl-duo .t{font-weight:900;font-size:2rem;min-width:4.5ch;text-align:center}.sl-duo .t.low{color:#ff8a80}.sl-duo .m{width:100%;text-align:center;font-weight:900;color:#ffd54f;font-size:1.3rem;direction:rtl}",
+      "body.sl-full .sl-duo .t{font-size:3.4rem}body.sl-full .sl-duo span.p.on{font-size:2rem}body.sl-full .sl-duo span.p{font-size:1.4rem}",
+      ".sl-two{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;padding:8px;border:2px solid #D4AF37;border-radius:14px}.sl-two select{max-width:150px;min-height:0;padding:5px}",
       "@keyframes slSlam{from{transform:scale(.2) rotate(-6deg);opacity:0}}@keyframes slDrop{from{transform:translateY(-30px);opacity:0}}"
     ].join("");
     document.head.appendChild(s);
@@ -111,12 +116,23 @@
 
   // ---------- stage renderer (shared by teacher, share window and students) ----------
   function Stage(host) {
-    host.innerHTML = '<div class="sl-stage"><div class="sl-steps"></div><div class="sl-top"><span class="sl-clock sl-en"></span><span class="sl-who sl-en" hidden></span></div><div class="sl-scene"></div><div class="sl-pop" hidden></div></div>';
-    var root = host.firstChild, steps = root.querySelector(".sl-steps"), clock = root.querySelector(".sl-clock"), who = root.querySelector(".sl-who"), scene = root.querySelector(".sl-scene"), pop = root.querySelector(".sl-pop");
+    host.innerHTML = '<div class="sl-stage"><div class="sl-steps"></div><div class="sl-top"><span class="sl-clock sl-en"></span><span class="sl-who sl-en" hidden></span></div><div class="sl-duo" hidden></div><div class="sl-scene"></div><div class="sl-pop" hidden></div></div>';
+    var root = host.firstChild, steps = root.querySelector(".sl-steps"), clock = root.querySelector(".sl-clock"), who = root.querySelector(".sl-who"), scene = root.querySelector(".sl-scene"), pop = root.querySelector(".sl-pop"), duoEl = root.querySelector(".sl-duo");
     var sig = "", popSeq = null, partySeq = null, popT = null, stageKey = null, stageStart = 0, S = null, L = null;
+    function duoDraw() {
+      var d = S && S.duo, on = !!(d && d.ids);
+      duoEl.hidden = !on; duoEl.style.display = on ? "flex" : "none"; pop.style.top = on ? "76px" : "0";
+      if (!on) { duoEl.innerHTML = ""; return; }
+      var now = Date.now(), left = d.ends ? Math.max(0, Math.ceil((d.ends - now) / 1000)) : (d.left || d.secs);
+      if (d.msgUntil > now) left = d.secs;
+      var p = function (i) { return '<span class="p' + (d.i === i ? " on" : "") + '">' + (d.i === i ? "🎙 " : "") + esc((S.names || {})[d.ids[i]] || "") + "</span>"; };
+      var h = p(0) + '<span class="t' + (d.ends && left <= 10 ? " low" : "") + '">' + Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2) + "</span>" + p(1) + (d.msgUntil > now ? '<div class="m">⏱ انتهى الوقت! دورك الآن يا ' + esc((S.names || {})[d.ids[d.i]] || "") + "</div>" : "");
+      if (duoEl.innerHTML !== h) duoEl.innerHTML = h;
+    }
     var tick = setInterval(function () {
       if (!root.isConnected) { clearInterval(tick); return; }
       if (!S) { clock.textContent = ""; return; }
+      duoDraw();
       var left = Math.max(0, STAGES[S.stage].min * 60 - Math.floor((Date.now() - stageStart) / 1000));
       clock.textContent = Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2);
     }, 500);
@@ -153,7 +169,7 @@
         var sk = S.level + S.topic + S.stage + "|" + S.stageAt;
         if (sk !== stageKey) { stageKey = sk; stageStart = Date.now() - Math.max(0, S.elapsed || 0) * 1000; }
         steps.innerHTML = STAGES.map(function (s, i) { return '<i class="' + (i === S.stage ? "on" : "") + '">' + s.n + "</i>"; }).join("");
-        who.hidden = !S.speaker; who.textContent = S.speaker ? "🎙 " + nm(S.speaker) : "";
+        duoDraw(); who.hidden = !S.speaker || !!(S.duo && S.duo.ids); who.textContent = S.speaker ? "🎙 " + nm(S.speaker) : "";
         var n = JSON.stringify([sk, S.used, S.pair, S.warm, S.errors, S.reveal, S.turns && S.stage === 6]);
         if (n !== sig) { sig = n; scene.innerHTML = body(); }
         var P = S.pop;
@@ -246,7 +262,7 @@
   }
   function howTo() {
     dialog('<h2>❓ كيف يشتغل مختبر المحادثة</h2><h3>قبل الحصة</h3><ol><li>اختر المستوى والموضوع.</li><li>من «👥 من يدخل المختبر» حدّد الطلاب المسموح لهم (اختياري: بدونه تشارك شاشتك فقط).</li><li>اضغط «▶ ابدأ الحصة».</li></ol>' +
-      '<h3>أثناء الحصة</h3><ol><li>اضغط «🖥 شاشة الزوم»: تفتح نافذة كبيرة. في Zoom اختر Share Screen وشارك تلك النافذة فقط. أزرارك تبقى في نافذتك ولا يراها أحد.</li><li>اتبع سطر «ماذا أفعل الآن»: يتغيّر مع كل مرحلة.</li><li>«مين يتكلم» يختار الأقل كلاماً أولاً. بعدها ارمِ التحديات.</li><li>لما يستخدم الطالب التحدي اضغط «✔ قالها»: يحتفلون وتنحفظ له.</li><li>سمعت خطأ؟ اكتبه في «عيادة الأخطاء» بدون ما تقاطع.</li></ol>' +
+      '<h3>أثناء الحصة</h3><ol><li>اضغط «🖥 شاشة الزوم»: تفتح نافذة كبيرة. في Zoom اختر Share Screen وشارك تلك النافذة فقط. أزرارك تبقى في نافذتك ولا يراها أحد.</li><li>اتبع سطر «ماذا أفعل الآن»: يتغيّر مع كل مرحلة.</li><li>محادثة بين اثنين: اختر الاسمين من القائمتين أو «🎲 عشوائي»، حدّد الوقت واضغط «▶ ابدأ الدور». عند انتهاء الوقت ينتقل الدور للثاني تلقائياً، و«➕» يزيد الوقت، والتحديات تنزل على صاحب الدور.</li><li>«مين يتكلم» يختار الأقل كلاماً أولاً. بعدها ارمِ التحديات.</li><li>لما يستخدم الطالب التحدي اضغط «✔ قالها»: يحتفلون وتنحفظ له.</li><li>سمعت خطأ؟ اكتبه في «عيادة الأخطاء» بدون ما تقاطع.</li></ol>' +
       "<h3>الأزرار</h3><ul><li>💣 كلمة / 🗣️ تعبير: من الموضوع أو من كلمات وتعابير الموقع حسب اختيارك.</li><li>❓ اسأل: الطالب يسأل زميله.</li><li>🧠 دليل: سبب أو مثال.</li><li>⚡ مفاجأة: يتغيّر الموقف.</li><li>🆘 نجدة: بداية جملة للمتعثر.</li><li>📣 من عندي: تكتب أي تحدٍّ.</li></ul>" +
       "<h3>بعد الحصة</h3><p>في آخر مرحلة يظهر ما استخدموه وأخطاؤهم بدون أسماء. ثم «⏹ إنهاء» يحفظ ملخص الحصة.</p>");
   }
@@ -343,10 +359,53 @@
     S.pop = null; S.party = Date.now(); commit();
   }
   function goStage(i) {
-    S.stage = Math.max(0, Math.min(STAGES.length - 1, i)); S.stageEpoch = Date.now(); S.stageAt = S.stageEpoch; S.pop = null; S.pair = null; S.sceneTwisted = 0; commit();
+    S.stage = Math.max(0, Math.min(STAGES.length - 1, i)); S.stageEpoch = Date.now(); S.stageAt = S.stageEpoch; S.pop = null; S.pair = null; S.sceneTwisted = 0; if (S.duo) { S.duo.ends = null; S.duo.left = 0; S.duo.msgUntil = 0; } commit();
+  }
+
+  var duoTimer = null;
+  function duoSpeaker() { var d = S.duo; S.speaker = d.ids[d.i]; }
+  function duoCount() { var d = S.duo; if (!d.counted[d.i]) { d.counted[d.i] = 1; turn(d.ids[d.i]); } }
+  function duoSet(a, b) {
+    if (!a || !b || a === b) { S.duo = null; return; }
+    S.duo = { ids: [a, b], i: 0, secs: Number(document.getElementById("slSecs").value) || 60, ends: null, left: 0, msgUntil: 0, counted: [0, 0] };
+    S.pop = null; duoSpeaker();
+  }
+  function duoSwap(run) {
+    var d = S.duo; d.i = 1 - d.i; d.left = 0; d.msgUntil = 0; d.ends = run ? Date.now() + d.secs * 1000 : null; d.counted[d.i] = 0; S.pop = null; duoSpeaker(); if (run) duoCount();
+  }
+  // time is up: hand the floor to the partner after a 3 second notice
+  function duoTick() {
+    var d = S && S.duo; if (!d || !d.ends || Date.now() < d.ends) return;
+    duoSwap(true); d.msgUntil = Date.now() + 3000; d.ends += 3000; beep([784, 523, 784]); commit();
+  }
+  function duoClick(a) {
+    var d = S.duo;
+    if (a === "rand") {
+      var x = pickOne(d ? d.ids : []) || pickOne([]), y = x && (pickOne(d ? d.ids.concat(x) : [x]) || pickOne([x]));
+      if (!y) { KZ.toast("يلزم طالبان على الأقل في الحاضرين.", true); return; }
+      duoSet(x, y); beep([523, 659, 784]);
+    } else if (a === "off") { S.duo = null; S.speaker = null; S.pop = null; }
+    else if (!d) { KZ.toast("اختر طالبين أولاً (من القائمتين أو 🎲 عشوائي).", true); return; }
+    else if (a === "go") {
+      if (d.ends) { d.left = Math.max(1, Math.ceil((d.ends - Date.now()) / 1000)); d.ends = null; d.msgUntil = 0; }
+      else { d.ends = Date.now() + (d.left || d.secs) * 1000; d.left = 0; duoCount(); beep([523, 784]); }
+    } else if (a === "more") { if (d.ends) d.ends += 15000; else d.left = (d.left || d.secs) + 15; }
+    else if (a === "swap") duoSwap(!!d.ends);
+    commit();
+  }
+  function duoControls() {
+    var d = S.duo, ids = S.roster;
+    ["slP1", "slP2"].forEach(function (id, i) {
+      var el = document.getElementById(id), v = d ? d.ids[i] : el.value;
+      el.innerHTML = '<option value="">' + (i ? "الثاني…" : "الأول…") + "</option>" + ids.map(function (u) { return '<option value="' + u + '">' + esc(S.names[u]) + "</option>"; }).join("");
+      el.value = ids.indexOf(v) >= 0 ? v : "";
+    });
+    if (d) document.getElementById("slSecs").value = String(d.secs);
+    document.getElementById("slDGo").textContent = d && d.ends ? "⏸ أوقف مؤقتاً" : d && d.left ? "▶ أكمل" : "▶ ابدأ الدور";
   }
 
   function side() {
+    duoControls();
     var g = GUIDE[STAGES[S.stage].k];
     document.getElementById("slGuide").innerHTML = "<b>👉 ماذا أفعل الآن</b><p style='margin:6px 0'>" + g[0] + "</p><p class='muted' style='margin:0'>قل لهم:</p><p class='sl-en' style='margin:2px 0;font-weight:700'>" + esc(g[1]) + "</p>" + "<p class='muted' style='margin:6px 0 0'>هدف المستوى: " + esc(D.levels[level].goal) + "</p>";
     var ids = Object.keys(S.names);
@@ -359,7 +418,7 @@
 
   function liveView() {
     app.innerHTML = '<div class="sl-bar"><h1 style="margin:0;flex:1;font-size:1.4rem">🎙 ' + level + " · " + esc(topicOf(S.topic).ar) + '</h1><button type="button" class="btn btn-primary" id="slShare">🖥 شاشة الزوم</button><button type="button" class="btn btn-ghost" id="slHow">❓ كيف تشتغل</button><button type="button" class="btn btn-ghost" id="slAcc">👥 من يدخل</button><button type="button" class="btn btn-ghost" id="slEnd">⏹ إنهاء</button></div>' +
-      '<div class="sl-grid"><div><div id="slS"></div><div class="sl-keys"><div class="sl-btns" id="slB">' +
+      '<div class="sl-grid"><div><div id="slS"></div><div class="sl-keys"><div class="sl-two" id="slTwo"><b>👥 اثنين:</b><select id="slP1" data-nosearch></select><select id="slP2" data-nosearch></select><button type="button" class="btn btn-ghost sm" data-d="rand">🎲 عشوائي</button><label>⏱ <select id="slSecs" data-nosearch>' + [30, 45, 60, 90, 120, 180].map(function (n) { return '<option value="' + n + '">' + n + " ثانية</option>"; }).join("") + '</select></label><button type="button" class="btn btn-primary sm" data-d="go" id="slDGo">▶ ابدأ الدور</button><button type="button" class="btn btn-ghost sm" data-d="more">➕ 15 ثانية</button><button type="button" class="btn btn-ghost sm" data-d="swap">⇄ دور الثاني</button><button type="button" class="btn btn-ghost sm" data-d="off">✖ إلغاء</button></div><div class="sl-btns" id="slB">' +
       '<button type="button" data-a="pick"><b>🎲</b>مين يتكلم</button>' +
       ["word", "expr", "ask", "proof", "twist", "help", "custom"].map(function (k) { return '<button type="button" data-a="' + k + '" style="background:' + TYPES[k].c + '"><b>' + TYPES[k].i + "</b>" + TYPES[k].b + "</button>"; }).join("") +
       '<button type="button" data-a="said" style="background:#2e7d32"><b>✔</b>قالها</button><button type="button" data-a="clear"><b>✖</b>أخفِ</button><button type="button" data-a="prev"><b>⏮</b>السابقة</button><button type="button" data-a="next" style="background:#D4AF37;color:#0B1F44"><b>⏭</b>التالية</button></div></div>' +
@@ -370,11 +429,19 @@
     stage = Stage(document.getElementById("slS"));
     try { chan = sb.channel("kz-lab-" + level); chan.subscribe(); } catch (e) {}
     var $ = function (i) { return document.getElementById(i); };
+    $("slSecs").value = "60";
+    $("slTwo").addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (b) duoClick(b.getAttribute("data-d")); });
+    $("slTwo").addEventListener("change", function (e) {
+      if (e.target.id === "slSecs") { if (S.duo) { S.duo.secs = Number(e.target.value); S.duo.left = 0; if (S.duo.ends) S.duo.ends = Date.now() + S.duo.secs * 1000; commit(); } return; }
+      var a = $("slP1").value, b = $("slP2").value;
+      if (a && b && a !== b) { duoSet(a, b); commit(); } else if (a && a === b) KZ.toast("اختر طالبين مختلفين.", true);
+    });
+    clearInterval(duoTimer); duoTimer = setInterval(duoTick, 500);
     $("slShare").onclick = function () { window.open("speaklab.html#stage=" + level, "kzLabStage", "width=1100,height=700"); };
     $("slHow").onclick = howTo; $("slAcc").onclick = accessDialog; $("slEnd").onclick = endSession;
     $("slB").addEventListener("click", function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a");
-      if (a === "pick") { var id = pickOne(S.speaker ? [S.speaker] : []) || pickOne([]); if (!id) { KZ.toast("أضف طلاباً إلى الحاضرين أولاً.", true); return; } S.speaker = id; turn(id); S.pop = null; beep([523, 659, 784]); commit(); }
+      if (a === "pick") { var id = pickOne(S.speaker ? [S.speaker] : []) || pickOne([]); if (!id) { KZ.toast("أضف طلاباً إلى الحاضرين أولاً.", true); return; } S.duo = null; S.speaker = id; turn(id); S.pop = null; beep([523, 659, 784]); commit(); }
       else if (a === "said") said(); else if (a === "clear") { S.pop = null; commit(); }
       else if (a === "next") goStage(S.stage + 1); else if (a === "prev") goStage(S.stage - 1);
       else if (a === "custom") { var t = prompt("اكتب التحدي (بالإنجليزي):"); if (t && t.trim()) launch("custom", t.trim()); }
@@ -383,12 +450,12 @@
     $("slExtra").addEventListener("click", function (e) {
       var x = e.target.getAttribute("data-x"); if (!x) return;
       if (x === "warm") { S.warm = (S.warm || 0) + 1; commit(); }
-      else if (x === "pair") { var a = pickOne([]), b = a && pickOne([a]); if (!b) { KZ.toast("يلزم طالبان على الأقل.", true); return; } turn(a); turn(b); S.pair = [a, b]; S.speaker = null; commit(); }
+      else if (x === "pair") { var a = pickOne([]), b = a && pickOne([a]); if (!b) { KZ.toast("يلزم طالبان على الأقل.", true); return; } S.pair = [a, b]; duoSet(a, b); commit(); }
       else if (x === "tw") launch("twist");
       else if (x === "clinic") { S.errors = S.myErrors.slice(); commit(); }
       else if (x === "reveal") { S.reveal = true; commit(); }
     });
-    $("slRoster").addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (!b) return; var id = b.getAttribute("data-r"), i = S.roster.indexOf(id); if (i >= 0) { S.roster.splice(i, 1); if (S.speaker === id) S.speaker = null; } else S.roster.push(id); commit(); });
+    $("slRoster").addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (!b) return; var id = b.getAttribute("data-r"), i = S.roster.indexOf(id); if (i >= 0) { S.roster.splice(i, 1); if (S.speaker === id) S.speaker = null; if (S.duo && S.duo.ids.indexOf(id) >= 0) { S.duo = null; S.speaker = null; } } else S.roster.push(id); commit(); });
     $("slAdd").onclick = function () { var v = $("slName").value.trim(); if (!v) return; var id = "g" + Date.now().toString(36); S.names[id] = v; S.roster.push(id); $("slName").value = ""; commit(); };
     $("slErrAdd").onclick = function () { var v = $("slErr").value.trim(); if (!v) return; S.myErrors.push(v); $("slErr").value = ""; commit(); };
     $("slName").onkeydown = function (e) { if (e.key === "Enter") $("slAdd").click(); };
@@ -407,7 +474,7 @@
     var b = await sb.from("lab_state").update({ live: false, updated_at: new Date().toISOString() }).eq("level", level);
     if (a.error || b.error) { KZ.toast("تعذر الإنهاء: " + (a.error || b.error).message, true); return; }
     try { chan && chan.send({ type: "broadcast", event: "ping", payload: {} }); } catch (e) {}
-    S = null; setup();
+    S = null; clearInterval(duoTimer); setup();
   }
 
   async function setup() {
@@ -416,10 +483,8 @@
     try { localStorage.setItem("kz-lab-level", level); } catch (e) {}
     await Promise.all([loadStudents(), loadPool()]);
     var r = await sb.from("lab_state").select("state,live").eq("level", level).maybeSingle();
-    if (duo) return; // switched to the two-person mode while loading
     if (r.data && r.data.live && r.data.state && r.data.state.topic) { S = r.data.state; S.myErrors = S.myErrors || []; S.pop = null; seen = {}; liveView(); return; }
     var log = (await sb.from("lab_sessions").select("id,topic,data,created_at").eq("level", level).order("created_at", { ascending: false }).limit(5)).data || [];
-    if (duo) return; // switched to the two-person mode while loading
     app.innerHTML = '<div class="sl-bar"><h1 style="margin:0;flex:1">🎙 مختبر المحادثة</h1><button type="button" class="btn btn-ghost" id="slHow">❓ كيف تشتغل</button><button type="button" class="btn btn-ghost" id="slAcc">👥 من يدخل المختبر</button></div>' +
       '<div class="tile"><p><b>١. اختر المستوى</b></p><div class="sl-bar">' + LV.map(function (l) { return '<button type="button" class="sl-lv' + (l === level ? " on" : "") + '" data-l="' + l + '">' + l + "</button>"; }).join("") + '</div><p class="muted">هدف ' + level + ": " + esc(D.levels[level].goal) + "</p><p><b>٢. اختر الموضوع</b></p>" +
       D.topics.map(function (t, i) { return '<label style="display:flex;gap:10px;align-items:center;border:2px solid var(--line,#ccc);border-radius:14px;padding:10px;margin:6px 0;cursor:pointer"><input type="radio" name="slT" value="' + t.id + '"' + (i ? "" : " checked") + '><span style="font-size:1.6rem">' + t.icon + '</span><span><b>' + esc(t.ar) + '</b><br><span class="muted sl-en">' + esc(t.l[level].q) + "</span></span></label>"; }).join("") +
@@ -435,23 +500,12 @@
       if (students.length) { var at = await sb.from("attendance").select("user_id,status").eq("session_date", day).in("user_id", students.map(function (p) { return p.id; })); here = (at.data || []).filter(function (x) { return x.status === "present" || x.status === "late"; }).map(function (x) { return x.user_id; }); }
       seen = {};
       var now = Date.now();
-      S = { level: level, topic: topic, stage: 0, stageEpoch: now, stageAt: now, speaker: null, names: names, roster: here.length ? here : students.map(function (p) { return p.id; }), turns: {}, used: [], myErrors: [], errors: null, missions: null, pop: null, pair: null, party: 0, warm: 0 };
+      S = { level: level, topic: topic, stage: 0, stageEpoch: now, stageAt: now, speaker: null, names: names, roster: here.length ? here : students.map(function (p) { return p.id; }), turns: {}, used: [], myErrors: [], duo: null, errors: null, missions: null, pop: null, pair: null, party: 0, warm: 0 };
       liveView(); push();
       try { if (!localStorage.getItem("kz-lab-seen")) { localStorage.setItem("kz-lab-seen", "1"); howTo(); } } catch (e) {}
     };
   }
-  // two ways to use the lab: the simple two-person conversation (default) or the full 60-minute session
-  var duo = null, tabs = document.createElement("div"); tabs.className = "sl-bar " + app.className; tabs.style.cssText = "padding-top:12px;padding-bottom:0;margin-bottom:0;min-height:0";
-  app.parentNode.insertBefore(tabs, app);
-  function mode(m) {
-    try { localStorage.setItem("kz-lab-mode", m); } catch (e) {}
-    tabs.innerHTML = [["duo", "👥 محادثة بين اثنين (سهلة)"], ["full", "🎓 حصة كاملة (60 دقيقة)"]].map(function (t) { return '<button type="button" class="sl-lv' + (t[0] === m ? " on" : "") + '" data-m="' + t[0] + '">' + t[1] + "</button>"; }).join("");
-    tabs.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { mode(b.getAttribute("data-m")); }; });
-    if (duo) { duo.stop(); duo = null; }
-    S = null; if (m === "duo") { try { if (chan) sb.removeChannel(chan); } catch (e) {} chan = null; duo = window.KZ_DUO(app); } else setup();
-  }
-  var m0 = "duo"; try { m0 = localStorage.getItem("kz-lab-mode") || "duo"; } catch (e) {}
-  mode(window.KZ_DUO ? m0 : "full");
+  setup();
 })();
 
 </script>
