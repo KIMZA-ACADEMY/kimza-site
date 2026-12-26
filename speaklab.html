@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my4nlk7r">
-<link rel="stylesheet" href="app.css?v=my4nlk7r">
+<link rel="stylesheet" href="site.css?v=my4np9sr">
+<link rel="stylesheet" href="app.css?v=my4np9sr">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my4nlk7r"></script>
-<script src="portal-i18n.js?v=my4nlk7r"></script>
-<script src="speaklab-data.js?v=my4nlk7r"></script><script src="speaklab-duo-data.js?v=my4nlk7r"></script><script src="speaklab-duo.js?v=my4nlk7r"></script>
+<script src="app.js?v=my4np9sr"></script>
+<script src="portal-i18n.js?v=my4np9sr"></script>
+<script src="speaklab-data.js?v=my4np9sr"></script><script src="speaklab-duo-data.js?v=my4np9sr"></script><script src="speaklab-duo.js?v=my4np9sr"></script>
 <script>
 // Speaking Lab (مختبر المحادثة): the teacher runs a live session per level; allowed students watch and get their own cards.
 (async function () {
@@ -416,8 +416,10 @@
     try { localStorage.setItem("kz-lab-level", level); } catch (e) {}
     await Promise.all([loadStudents(), loadPool()]);
     var r = await sb.from("lab_state").select("state,live").eq("level", level).maybeSingle();
+    if (duo) return; // switched to the two-person mode while loading
     if (r.data && r.data.live && r.data.state && r.data.state.topic) { S = r.data.state; S.myErrors = S.myErrors || []; S.pop = null; seen = {}; liveView(); return; }
     var log = (await sb.from("lab_sessions").select("id,topic,data,created_at").eq("level", level).order("created_at", { ascending: false }).limit(5)).data || [];
+    if (duo) return; // switched to the two-person mode while loading
     app.innerHTML = '<div class="sl-bar"><h1 style="margin:0;flex:1">🎙 مختبر المحادثة</h1><button type="button" class="btn btn-ghost" id="slHow">❓ كيف تشتغل</button><button type="button" class="btn btn-ghost" id="slAcc">👥 من يدخل المختبر</button></div>' +
       '<div class="tile"><p><b>١. اختر المستوى</b></p><div class="sl-bar">' + LV.map(function (l) { return '<button type="button" class="sl-lv' + (l === level ? " on" : "") + '" data-l="' + l + '">' + l + "</button>"; }).join("") + '</div><p class="muted">هدف ' + level + ": " + esc(D.levels[level].goal) + "</p><p><b>٢. اختر الموضوع</b></p>" +
       D.topics.map(function (t, i) { return '<label style="display:flex;gap:10px;align-items:center;border:2px solid var(--line,#ccc);border-radius:14px;padding:10px;margin:6px 0;cursor:pointer"><input type="radio" name="slT" value="' + t.id + '"' + (i ? "" : " checked") + '><span style="font-size:1.6rem">' + t.icon + '</span><span><b>' + esc(t.ar) + '</b><br><span class="muted sl-en">' + esc(t.l[level].q) + "</span></span></label>"; }).join("") +
