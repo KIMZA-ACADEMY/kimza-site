@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my4lojjy">
-<link rel="stylesheet" href="app.css?v=my4lojjy">
+<link rel="stylesheet" href="site.css?v=my4nlk7r">
+<link rel="stylesheet" href="app.css?v=my4nlk7r">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my4lojjy"></script>
-<script src="portal-i18n.js?v=my4lojjy"></script>
-<script src="speaklab-data.js?v=my4lojjy"></script>
+<script src="app.js?v=my4nlk7r"></script>
+<script src="portal-i18n.js?v=my4nlk7r"></script>
+<script src="speaklab-data.js?v=my4nlk7r"></script><script src="speaklab-duo-data.js?v=my4nlk7r"></script><script src="speaklab-duo.js?v=my4nlk7r"></script>
 <script>
 // Speaking Lab (مختبر المحادثة): the teacher runs a live session per level; allowed students watch and get their own cards.
 (async function () {
@@ -438,7 +438,18 @@
       try { if (!localStorage.getItem("kz-lab-seen")) { localStorage.setItem("kz-lab-seen", "1"); howTo(); } } catch (e) {}
     };
   }
-  setup();
+  // two ways to use the lab: the simple two-person conversation (default) or the full 60-minute session
+  var duo = null, tabs = document.createElement("div"); tabs.className = "sl-bar " + app.className; tabs.style.cssText = "padding-top:12px;padding-bottom:0;margin-bottom:0;min-height:0";
+  app.parentNode.insertBefore(tabs, app);
+  function mode(m) {
+    try { localStorage.setItem("kz-lab-mode", m); } catch (e) {}
+    tabs.innerHTML = [["duo", "👥 محادثة بين اثنين (سهلة)"], ["full", "🎓 حصة كاملة (60 دقيقة)"]].map(function (t) { return '<button type="button" class="sl-lv' + (t[0] === m ? " on" : "") + '" data-m="' + t[0] + '">' + t[1] + "</button>"; }).join("");
+    tabs.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { mode(b.getAttribute("data-m")); }; });
+    if (duo) { duo.stop(); duo = null; }
+    S = null; if (m === "duo") { try { if (chan) sb.removeChannel(chan); } catch (e) {} chan = null; duo = window.KZ_DUO(app); } else setup();
+  }
+  var m0 = "duo"; try { m0 = localStorage.getItem("kz-lab-mode") || "duo"; } catch (e) {}
+  mode(window.KZ_DUO ? m0 : "full");
 })();
 
 </script>
