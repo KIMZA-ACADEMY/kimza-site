@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مختبر المحادثة · KIMZA Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
+<script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
+<link rel="stylesheet" href="site.css?v=my4lojjy">
+<link rel="stylesheet" href="app.css?v=my4lojjy">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1F44">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>(function(){var shown=false;function show(){if(shown||window.KZ)return;shown=true;var d=document.createElement("div");d.id="kzGuard";d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0B1F44;color:#fff;padding:12px 16px;text-align:center;font:15px/1.6 Tahoma,Arial,sans-serif";d.innerHTML='الصفحة لا تكتمل التحميل؟ قد يكون الاتصال ضعيفاً أو متصفحك قديماً. <a href="check.html" style="color:#D4AF37;font-weight:bold">اضغط هنا لاختبار الاتصال</a>';(document.body||document.documentElement).appendChild(d)}function hide(){var e=document.getElementById("kzGuard");if(e&&e.parentNode)e.parentNode.removeChild(e)}addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT")setTimeout(show,300)},true);setTimeout(function(){show();var i=setInterval(function(){if(window.KZ){hide();clearInterval(i)}},1000)},9000)})()</script>
+
+</head>
+<body class="app">
+<header class="app-nav" id="appHeader"></header>
+<main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
+<script src="supabase-lib.js"></script>
+<script src="config.js"></script>
+<script src="app.js?v=my4lojjy"></script>
+<script src="portal-i18n.js?v=my4lojjy"></script>
+<script src="speaklab-data.js?v=my4lojjy"></script>
+<script>
+// Speaking Lab (مختبر المحادثة): the teacher runs a live session per level; allowed students watch and get their own cards.
+(async function () {
+  var prof = await KZ.requireAuth("any");
+  if (!prof) return;
+  KZ.shell("speaklab");
+  var sb = KZ.sb, esc = KZ.esc, app = document.getElementById("app"), D = window.KZ_LAB;
+  var IS_T = prof.role === "teacher";
+  var LV = ["A1", "A2", "B1", "B2", "C1"];
+  var STAGES = [
+    { k: "q", n: "السؤال الكبير", min: 3 }, { k: "arsenal", n: "الترسانة", min: 7 }, { k: "life", n: "من حياتك", min: 8 },
+    { k: "scene", n: "المشهد", min: 12 }, { k: "storm", n: "العاصفة", min: 12 }, { k: "final", n: "الختام", min: 12 }, { k: "omg", n: "Oh my God ✨", min: 6 }
+  ];
+  var GUIDE = {
+    q: ["اقرأ السؤال، وكل طالب يجاوب 20 ثانية بدون تحضير. لا تصحّح أي شيء الآن: هذا «قبل» اللي بنقارنه آخر الحصة.", "You have twenty seconds. No preparation. Just speak!"],
+    arsenal: ["اقرأ الأسلحة وخلّهم يرددونها. ثم قل موقفاً سريعاً ويرد الطالب بتعبير منها خلال 3 ثوانٍ.", "These are your weapons for today. Every time you use one, it turns green."],
+    life: ["اضغط «مين يتكلم»، اسأله سؤالاً من الشاشة، وبعدها لازم زميل يسأله سؤال متابعة (زر ❓ اسأل).", "Listen carefully. Your partner will need a question from you."],
+    scene: ["اضغط «اختر اثنين» ليأخذ كل واحد دوراً. أعطهم 30 ثانية تفكير. في منتصف المشهد اضغط «المنعطف».", "Stay in character. Don't stop, even when the situation changes."],
+    storm: ["متكلم واحد. ارمِ التحديات بالتدريج: كلمة، ثم تعبير، ثم سؤال، ثم دليل، ثم مفاجأة. اترك 30 ثانية على الأقل بين كل تحديين.", "Keep talking. Whatever appears, use it."],
+    final: ["مهمة جماعية. تدخّلك قليل: فقط ارمِ تحدياً على الساكت، وسجّل الأخطاء بصمت.", "Everyone must speak, and use at least two weapons."],
+    omg: ["اعرض ما قالوه، ثم أعد سؤال البداية بنفس الـ 20 ثانية. بعدها صحّحوا الأخطاء معاً بدون أسماء.", "Same question as the beginning. Listen to yourselves now!"]
+  };
+  var TYPES = {
+    word: { c: "#1565c0", i: "💣", t: "WORD BOMB", a: "أدخل الكلمة في كلامك بدون ما توقف", secs: 20, b: "كلمة" },
+    expr: { c: "#6a1b9a", i: "🗣️", t: "SAY THIS", a: "استخدم التعبير في جملتك القادمة", secs: 25, b: "تعبير" },
+    ask: { c: "#00796b", i: "❓", t: "ASK NOW", a: "اسأل زميلك الآن", secs: 20, b: "اسأل" },
+    proof: { c: "#e65100", i: "🧠", t: "PROVE IT", a: "لا يكفي رأي: ادعمه", secs: 30, b: "دليل" },
+    twist: { c: "#c62828", i: "⚡", t: "PLOT TWIST", a: "تغيّر الموقف! رد عليه الآن", secs: 30, b: "مفاجأة" },
+    help: { c: "#455a64", i: "🆘", t: "START LIKE THIS", a: "خذ البداية وكمّل", secs: 20, b: "نجدة" },
+    custom: { c: "#7a1530", i: "📣", t: "CHALLENGE", a: "تحدٍّ من المعلم", secs: 30, b: "من عندي" }
+  };
+  var MISSIONS = ["Make someone say “I disagree”.", "Ask three questions today.", "Use one expression twice, naturally.", "Make your partner tell a story.", "Change your opinion once, and say why.", "Get someone to say “That's a good point”.", "Use the word “because” in every answer.", "Invite a quiet student to speak."];
+
+  (function css() {
+    var s = document.createElement("style");
+    s.textContent = [
+      ".sl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}",
+      ".sl-lv{border:2px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:12px;padding:6px 14px;font:700 1rem inherit;cursor:pointer}",
+      ".sl-lv.on{background:#0B1F44;border-color:#D4AF37;color:#D4AF37}",
+      ".sl-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}",
+      "@media(max-width:900px){.sl-grid{grid-template-columns:minmax(0,1fr)}}",
+      ".sl-stage{position:relative;background:radial-gradient(circle at 50% 0,#173672,#0B1F44 65%);color:#F8F4E9;border-radius:18px;min-height:440px;overflow:hidden;display:flex;flex-direction:column;border:2px solid #D4AF37}",
+      "body.sl-full{overflow:hidden}body.sl-full .sl-stage{position:fixed;inset:0;border-radius:0;z-index:100010;border:0}",
+      ".sl-steps{display:flex;gap:4px;padding:8px}.sl-steps i{flex:1;font-style:normal;text-align:center;font-size:.72rem;border-radius:6px;background:#ffffff14;padding:3px 2px;white-space:nowrap;overflow:hidden}.sl-steps i.on{background:#D4AF37;color:#0B1F44;font-weight:800;flex:2}",
+      ".sl-top{display:flex;justify-content:space-between;align-items:center;padding:0 12px;min-height:34px;font-weight:800}",
+      ".sl-who{background:#D4AF37;color:#0B1F44;border-radius:30px;padding:3px 14px}",
+      ".sl-scene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:12px;padding:14px;text-align:center;overflow:auto;min-height:0}",
+      ".sl-scene h2{color:#F8F4E9;font-size:clamp(1.3rem,3.2vw,2.4rem);line-height:1.35;margin:0;max-width:900px}",
+      "body.sl-full .sl-scene h2{font-size:clamp(1.6rem,4.6vw,3.4rem)}",
+      ".sl-en{direction:ltr;unicode-bidi:isolate}",
+      // the teacher sees the stage and all his buttons on one screen, without scrolling
+      ".sl-grid .sl-stage{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:340px}.sl-keys{position:sticky;bottom:0;z-index:30;background:var(--bg,#fff);padding:6px 0}.sl-keys .sl-btns{margin:0;grid-template-columns:repeat(6,1fr)}.sl-keys .sl-btns button{padding:5px 2px;font-size:.8rem}.sl-keys .sl-btns button b{display:inline;font-size:1.05rem;margin-inline-end:4px}",
+      "@media(max-width:600px){.sl-keys .sl-btns{grid-template-columns:repeat(4,1fr)}.sl-grid .sl-stage{height:calc(100dvh - 330px)}}",
+      ".sl-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr;max-width:900px}",
+      ".sl-tile{background:#fff;color:#0B1F44;border-radius:12px;padding:6px 14px;font-weight:800;font-size:clamp(.95rem,1.8vw,1.35rem);animation:slDrop .5s both}",
+      ".sl-tile.g{background:#D4AF37}.sl-tile.used{background:#1f9d55;color:#fff}",
+      ".sl-cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}",
+      ".sl-card{flex:1;min-width:220px;max-width:380px;background:#fff;color:#0B1F44;border-radius:16px;padding:14px;animation:slDrop .5s both;direction:ltr;font-weight:700}",
+      ".sl-pop{position:absolute;inset:0;background:#040b1ccc;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}",
+      ".sl-box{width:min(720px,100%);border-radius:24px;padding:20px;text-align:center;border:4px solid #fff;color:#fff;box-shadow:0 0 60px #000;animation:slSlam .45s cubic-bezier(.2,1.6,.4,1) both}",
+      ".sl-box .ic{font-size:clamp(2.6rem,8vw,4.5rem);line-height:1.1}.sl-box .m{font-size:clamp(1.6rem,5vw,3.4rem);font-weight:800;direction:ltr;line-height:1.3;margin:6px 0}",
+      ".sl-time{height:10px;background:#0004;border-radius:9px;margin-top:12px;overflow:hidden}.sl-time span{display:block;height:100%;background:#fff;transform-origin:right}",
+      ".sl-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:10px}",
+      ".sl-btns button{border:0;border-radius:14px;padding:9px 4px;font:800 .9rem inherit;color:#fff;background:#22407c;cursor:pointer;line-height:1.35}",
+      ".sl-btns button b{display:block;font-size:1.5rem}.sl-btns button:active{transform:scale(.95)}",
+      ".sl-side .tile{margin-bottom:10px;padding:12px}",
+      ".sl-chip{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--line,#ccc);border-radius:20px;padding:3px 10px;margin:3px;cursor:pointer;background:transparent;color:inherit;font:inherit}",
+      ".sl-chip.in{border-color:#2e7d32;background:#2e7d3222}.sl-chip.off{opacity:.5}",
+      ".sl-dlg{position:fixed;inset:0;background:#000a;z-index:100020;display:flex;align-items:center;justify-content:center;padding:14px}",
+      ".sl-dlg>div{background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:18px}",
+      "@keyframes slSlam{from{transform:scale(.2) rotate(-6deg);opacity:0}}@keyframes slDrop{from{transform:translateY(-30px);opacity:0}}"
+    ].join("");
+    document.head.appendChild(s);
+  })();
+
+  // ---------- sound ----------
+  var ac;
+  function beep(list) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); list.forEach(function (f, i) { var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.09; o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.22); }); } catch (e) {} }
+
+  function topicOf(id) { return D.topics.filter(function (t) { return t.id === id; })[0] || D.topics[0]; }
+
+  // ---------- stage renderer (shared by teacher, share window and students) ----------
+  function Stage(host) {
+    host.innerHTML = '<div class="sl-stage"><div class="sl-steps"></div><div class="sl-top"><span class="sl-clock sl-en"></span><span class="sl-who sl-en" hidden></span></div><div class="sl-scene"></div><div class="sl-pop" hidden></div></div>';
+    var root = host.firstChild, steps = root.querySelector(".sl-steps"), clock = root.querySelector(".sl-clock"), who = root.querySelector(".sl-who"), scene = root.querySelector(".sl-scene"), pop = root.querySelector(".sl-pop");
+    var sig = "", popSeq = null, partySeq = null, popT = null, stageKey = null, stageStart = 0, S = null, L = null;
+    var tick = setInterval(function () {
+      if (!root.isConnected) { clearInterval(tick); return; }
+      if (!S) { clock.textContent = ""; return; }
+      var left = Math.max(0, STAGES[S.stage].min * 60 - Math.floor((Date.now() - stageStart) / 1000));
+      clock.textContent = Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2);
+    }, 500);
+    function nm(id) { return (S.names || {})[id] || ""; }
+    function body() {
+      var k = STAGES[S.stage].k, h = "";
+      if (k === "q") h = '<div>كل واحد 20 ثانية بدون تحضير</div><h2 class="sl-en">' + esc(L.q) + '</h2><div style="font-size:3.6rem">' + topicOf(S.topic).icon + "❓</div>";
+      else if (k === "arsenal") h = "<div>أسلحتكم لليوم: كل سلاح تستخدمه يتحول للأخضر</div>" + tiles(L.words, "") + tiles(L.expr, "g") + '<div style="opacity:.8">للموافقة والاعتراض</div>' + tiles(D.levels[S.level].react, "") + '<div class="sl-en" style="opacity:.85">' + L.frames.map(esc).join(" &nbsp;·&nbsp; ") + "</div>";
+      else if (k === "life") h = '<h2 class="sl-en">' + esc(L.warm[(S.warm || 0) % L.warm.length]) + '</h2><div>ثم زميلك يسألك سؤال متابعة</div>';
+      else if (k === "scene") {
+        var p = S.pair || [];
+        h = '<div style="font-size:1.15rem">' + esc(L.scene.ar) + '</div><div class="sl-cards">' + [L.scene.a, L.scene.b].map(function (c, i) { return '<div class="sl-card" style="animation-delay:' + i * 0.2 + 's">' + (p[i] ? '<div class="sl-who" style="display:inline-block;margin-bottom:6px">🎙 ' + esc(nm(p[i])) + "</div><br>" : "") + esc(c) + "</div>"; }).join("") + "</div>";
+      }
+      else if (k === "storm") h = '<h2 class="sl-en">' + esc(L.storm) + '</h2><div style="font-size:3.6rem">🌪️</div><div>متكلم واحد… والتحديات تنزل عليه</div>';
+      else if (k === "final") h = "<h2>🏆 " + esc(L.final.ar) + '</h2><h2 class="sl-en">' + esc(L.final.en) + "</h2><div>استخدم سلاحين على الأقل</div>";
+      else {
+        var used = S.used || [];
+        h = "<h2>✨ شوفوا إيش طلّعتوا اليوم</h2>" + (used.length ? tiles(used, "used") + "<h2>" + used.length + " أسلحة قلتوها في حصة وحدة 🔥</h2>" : "<div>…</div>");
+        var ids = Object.keys(S.turns || {});
+        if (ids.length) h += "<div>" + ids.map(function (id) { return "🎙 " + esc(nm(id)) + " × " + S.turns[id]; }).join(" &nbsp; ") + "</div>";
+        if (S.errors && S.errors.length) h += '<div class="sl-card" style="max-width:640px;direction:rtl;flex:none">🩺 عيادة الأخطاء: كيف نصلحها؟' + S.errors.map(function (e) { return '<div class="sl-en">✏️ ' + esc(e) + "</div>"; }).join("") + "</div>";
+        if (S.reveal && S.missions) h += "<div>🤫 المهام السرية: " + Object.keys(S.missions).map(function (id) { return "<div>" + esc(nm(id)) + ': <span class="sl-en">' + esc(S.missions[id]) + "</span></div>"; }).join("") + "</div>";
+        h += '<div>والآن… نفس السؤال الأول</div><h2 class="sl-en">' + esc(L.q) + "</h2>";
+      }
+      return h;
+    }
+    function tiles(list, cls) { return '<div class="sl-tiles">' + list.map(function (w, i) { var u = (S.used || []).indexOf(w) >= 0 ? " used" : ""; return '<span class="sl-tile ' + cls + u + '" style="animation-delay:' + i * 0.06 + 's">' + esc(w) + "</span>"; }).join("") + "</div>"; }
+    function hidePop() { pop.hidden = true; pop.style.display = "none"; pop.innerHTML = ""; clearTimeout(popT); }
+    hidePop();
+    return {
+      root: root,
+      draw: function (state) {
+        S = state; L = topicOf(S.topic).l[S.level];
+        var sk = S.level + S.topic + S.stage + "|" + S.stageAt;
+        if (sk !== stageKey) { stageKey = sk; stageStart = Date.now() - Math.max(0, S.elapsed || 0) * 1000; }
+        steps.innerHTML = STAGES.map(function (s, i) { return '<i class="' + (i === S.stage ? "on" : "") + '">' + s.n + "</i>"; }).join("");
+        who.hidden = !S.speaker; who.textContent = S.speaker ? "🎙 " + nm(S.speaker) : "";
+        var n = JSON.stringify([sk, S.used, S.pair, S.warm, S.errors, S.reveal, S.turns && S.stage === 6]);
+        if (n !== sig) { sig = n; scene.innerHTML = body(); }
+        var P = S.pop;
+        if (!P) { hidePop(); popSeq = null; }
+        else if (P.seq !== popSeq) {
+          popSeq = P.seq;
+          var c = TYPES[P.type], left = P.secs;
+          pop.hidden = false; pop.style.display = "flex";
+          pop.innerHTML = '<div class="sl-box" style="background:' + c.c + '"><div class="ic">' + c.i + '</div><div class="sl-en" style="font-weight:800;letter-spacing:2px">' + esc((S.speaker ? nm(S.speaker) + " · " : "") + c.t) + '</div><div class="m">' + esc(P.text) + "</div>" + (P.sub ? '<div style="font-size:1.25rem">' + esc(P.sub) + "</div>" : "") + "<div>" + c.a + '</div><div class="sl-time"><span></span></div></div>';
+          var bar = pop.querySelector(".sl-time span"); if (bar.animate) bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: left * 1000, fill: "forwards" });
+          beep(P.type === "twist" ? [200, 150, 200, 150] : [523, 784, 1047]);
+          clearTimeout(popT); popT = setTimeout(hidePop, left * 1000);
+        }
+        if (partySeq !== null && S.party && S.party !== partySeq) { beep([659, 880, 1175]); try { KZ.confetti(); } catch (e) {} }
+        partySeq = S.party || 0;
+      }
+    };
+  }
+
+  // ---------- reading the live state (share window and students) ----------
+  function watch(level, onState) {
+    var last = "", stop = false, ch = null, timer;
+    async function get() {
+      if (stop) return;
+      var r = await sb.from("lab_state").select("state,live,updated_at").eq("level", level).maybeSingle();
+      if (stop || r.error) return;
+      var row = r.data && r.data.live ? r.data : null, key = row ? row.updated_at : "off";
+      if (key === last) return; last = key;
+      var st = row ? row.state : null;
+      if (st && st.stageEpoch) st.elapsed = Math.round((Date.now() - st.stageEpoch) / 1000);
+      onState(st);
+    }
+    try { ch = sb.channel("kz-lab-" + level); ch.on("broadcast", { event: "ping" }, get); ch.subscribe(); } catch (e) {}
+    // the shared Zoom window keeps polling even when another window covers it
+    timer = setInterval(function () { if (!document.hidden || hm) get(); }, 3000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) get(); });
+    get();
+    return function () { stop = true; clearInterval(timer); try { if (ch) sb.removeChannel(ch); } catch (e) {} };
+  }
+
+  // ---------- shared screen window (for Zoom) ----------
+  var hm = /^#stage=(A1|A2|B1|B2|C1)$/.exec(location.hash);
+  if (hm) {
+    document.body.classList.add("sl-full");
+    var hide = document.createElement("style"); hide.textContent = "body.sl-full>[id^=kz]:not(#kzConfetti),body.sl-full #appHeader{display:none!important}"; document.head.appendChild(hide);
+    app.innerHTML = '<div id="slS"></div>';
+    var st0 = Stage(document.getElementById("slS"));
+    var wait = document.createElement("div"); wait.style.cssText = "position:fixed;inset:0;z-index:100011;display:flex;align-items:center;justify-content:center;background:#0B1F44;color:#F8F4E9;font-size:1.4rem;text-align:center;padding:20px"; wait.textContent = "بانتظار بدء الحصة…"; document.body.appendChild(wait);
+    watch(hm[1], function (s) { wait.style.display = s ? "none" : "flex"; if (s) st0.draw(s); });
+    return;
+  }
+
+  // ====================================================== students ======================================================
+  if (!IS_T) {
+    app.innerHTML = '<h1>🎙 مختبر المحادثة</h1><div id="slPick" class="sl-bar"></div><div id="slS"></div><div id="slMine"></div>';
+    var cur = null, stopW = null, stg = null, help = 0;
+    var pickEl = document.getElementById("slPick"), mine = document.getElementById("slMine"), sEl = document.getElementById("slS");
+    function open(lv) {
+      cur = lv; if (stopW) stopW(); stg = Stage(sEl);
+      stopW = watch(lv, function (s) {
+        if (!s) { cur = null; sEl.innerHTML = ""; mine.innerHTML = ""; lobby(); return; }
+        stg.draw(s);
+        var m = s.missions && s.missions[prof.id], lvl = D.levels[s.level];
+        var h = '<div class="tile" style="margin-top:10px">' + (s.speaker === prof.id ? '<p style="font-size:1.2rem;font-weight:800">🎙 دورك الآن! تكلّم</p>' : "") + (m ? '<p>🤫 مهمتك السرية: <b class="sl-en">' + esc(m) + "</b></p>" : "") + '<p class="muted">للموافقة والاعتراض:</p><p class="sl-en">' + lvl.react.map(esc).join(" · ") + '</p><button type="button" class="btn btn-primary" id="slSos">🆘 ساعدني أبدأ</button> <b id="slHelp" class="sl-en"></b></div>';
+        if (mine.getAttribute("data-h") !== h) { mine.setAttribute("data-h", h); mine.innerHTML = h; document.getElementById("slSos").onclick = function () { document.getElementById("slHelp").textContent = lvl.help[help++ % lvl.help.length]; }; }
+      });
+    }
+    async function lobby() {
+      if (cur) return;
+      var r = await sb.from("lab_state").select("level").eq("live", true);
+      var live = (r.data || []).map(function (x) { return x.level; });
+      if (!live.length) { pickEl.innerHTML = '<div class="tile" style="width:100%;text-align:center;padding:30px">⏳ لا توجد حصة محادثة الآن. ستظهر هنا تلقائياً عندما يبدأها المعلم.</div>'; return; }
+      var lv = live.indexOf(prof.level) >= 0 ? prof.level : live[0];
+      pickEl.innerHTML = live.length > 1 ? live.map(function (l) { return '<button type="button" class="sl-lv" data-l="' + l + '">' + l + "</button>"; }).join("") : "";
+      pickEl.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-l")); }; });
+      open(lv);
+    }
+    lobby(); setInterval(function () { if (!cur && !document.hidden) lobby(); }, 5000);
+    return;
+  }
+
+  // ====================================================== teacher ======================================================
+  var level = "B1", S = null, stage = null, chan = null, chain = Promise.resolve(), students = [], pool = {}, seen = {};
+  try { level = localStorage.getItem("kz-lab-level") || "B1"; } catch (e) {}
+
+  function dialog(html) {
+    var d = document.createElement("div"); d.className = "sl-dlg"; d.innerHTML = '<div role="dialog">' + html + '<p style="text-align:center;margin-top:12px"><button type="button" class="btn btn-ghost" data-x>إغلاق</button></p></div>';
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.hasAttribute("data-x")) d.remove(); });
+    document.body.appendChild(d); return d;
+  }
+  function howTo() {
+    dialog('<h2>❓ كيف يشتغل مختبر المحادثة</h2><h3>قبل الحصة</h3><ol><li>اختر المستوى والموضوع.</li><li>من «👥 من يدخل المختبر» حدّد الطلاب المسموح لهم (اختياري: بدونه تشارك شاشتك فقط).</li><li>اضغط «▶ ابدأ الحصة».</li></ol>' +
+      '<h3>أثناء الحصة</h3><ol><li>اضغط «🖥 شاشة الزوم»: تفتح نافذة كبيرة. في Zoom اختر Share Screen وشارك تلك النافذة فقط. أزرارك تبقى في نافذتك ولا يراها أحد.</li><li>اتبع سطر «ماذا أفعل الآن»: يتغيّر مع كل مرحلة.</li><li>«مين يتكلم» يختار الأقل كلاماً أولاً. بعدها ارمِ التحديات.</li><li>لما يستخدم الطالب التحدي اضغط «✔ قالها»: يحتفلون وتنحفظ له.</li><li>سمعت خطأ؟ اكتبه في «عيادة الأخطاء» بدون ما تقاطع.</li></ol>' +
+      "<h3>الأزرار</h3><ul><li>💣 كلمة / 🗣️ تعبير: من الموضوع أو من كلمات وتعابير الموقع حسب اختيارك.</li><li>❓ اسأل: الطالب يسأل زميله.</li><li>🧠 دليل: سبب أو مثال.</li><li>⚡ مفاجأة: يتغيّر الموقف.</li><li>🆘 نجدة: بداية جملة للمتعثر.</li><li>📣 من عندي: تكتب أي تحدٍّ.</li></ul>" +
+      "<h3>بعد الحصة</h3><p>في آخر مرحلة يظهر ما استخدموه وأخطاؤهم بدون أسماء. ثم «⏹ إنهاء» يحفظ ملخص الحصة.</p>");
+  }
+
+  async function accessDialog() {
+    var d = dialog('<h2>👥 من يدخل المختبر</h2><p class="muted">المعلم يدخل دائماً. الطالب المحدّد فقط يرى الصفحة في قائمته. (باقة «السبيكينج» تفتحها لكل طلابها.)</p><div id="acBody">جارٍ التحميل…</div>');
+    var box = d.querySelector("#acBody");
+    var r = await sb.from("profiles").select("id,full_name,level,package_id").eq("role", "student").eq("status", "active").order("full_name").limit(2000);
+    var ov = {}, pk = {};
+    ((await sb.from("feature_overrides").select("user_id,enabled").eq("key", "p_speaklab")).data || []).forEach(function (x) { ov[x.user_id] = x.enabled; });
+    ((await sb.from("package_features").select("package_id,enabled").eq("key", "p_speaklab")).data || []).forEach(function (x) { pk[x.package_id] = x.enabled; });
+    var glob = ((await sb.from("site_features").select("enabled").eq("key", "p_speaklab").maybeSingle()).data || {}).enabled;
+    var list = r.data || [], q = "", lf = "";
+    function base(p) { return pk[p.package_id] !== undefined ? pk[p.package_id] : !!glob; }
+    function has(p) { return ov[p.id] !== undefined ? ov[p.id] : base(p); }
+    async function setMany(ps, on) {
+      if (!ps.length) return;
+      var x = await sb.from("feature_overrides").upsert(ps.map(function (p) { return { user_id: p.id, key: "p_speaklab", enabled: on }; }), { onConflict: "user_id,key" });
+      if (x.error) { KZ.toast("تعذر الحفظ: " + x.error.message, true); return; }
+      ps.forEach(function (p) { ov[p.id] = on; }); draw();
+    }
+    function shown() { return list.filter(function (p) { return (!lf || p.level === lf) && (!q || (p.full_name || "").toLowerCase().indexOf(q) >= 0); }); }
+    function draw() {
+      var rows = d.querySelector("#acRows"); if (!rows) return;
+      d.querySelector("#acN").textContent = "المسموح لهم: " + list.filter(has).length + " من " + list.length;
+      rows.innerHTML = shown().map(function (p) { return '<label style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line,#ddd)"><input type="checkbox" data-u="' + p.id + '"' + (has(p) ? " checked" : "") + "> <span style='flex:1'>" + esc(p.full_name) + "</span><span class='muted'>" + esc(p.level || "") + "</span></label>"; }).join("") || '<p class="muted">لا نتائج.</p>';
+    }
+    box.innerHTML = '<div class="sl-bar"><input id="acQ" type="search" placeholder="🔎 ابحث بالاسم" style="flex:1" data-nosearch><select id="acL" data-nosearch><option value="">كل المستويات</option>' + LV.map(function (l) { return "<option>" + l + "</option>"; }).join("") + '</select></div><div class="sl-bar"><b id="acN"></b><button type="button" class="btn btn-ghost sm" id="acAll">✅ اسمح للظاهرين</button><button type="button" class="btn btn-ghost sm" id="acNone">🚫 امنع الظاهرين</button></div><div id="acRows" style="max-height:44vh;overflow:auto" data-kzl-skip></div>';
+    d.querySelector("#acQ").oninput = function (e) { q = e.target.value.trim().toLowerCase(); draw(); };
+    d.querySelector("#acL").onchange = function (e) { lf = e.target.value; draw(); };
+    d.querySelector("#acAll").onclick = function () { setMany(shown(), true); };
+    d.querySelector("#acNone").onclick = function () { setMany(shown(), false); };
+    d.querySelector("#acRows").addEventListener("change", function (e) { var id = e.target.getAttribute("data-u"); if (id) setMany(list.filter(function (p) { return p.id === id; }), e.target.checked); });
+    draw();
+  }
+
+  async function loadStudents() {
+    var r = await sb.from("profiles").select("id,full_name,level,completed_levels").eq("role", "student").eq("status", "active").order("full_name").limit(2000);
+    students = (r.data || []).filter(function (p) { return p.level === level || (p.completed_levels || []).indexOf(level) >= 0; });
+  }
+  // words and street expressions already on the site: words of this level, expressions of this level and below
+  async function loadPool() {
+    var below = LV.slice(0, LV.indexOf(level) + 1);
+    var a = await sb.from("flashcards").select("english,arabic").in("level", below).in("kind", ["slang", "idiom", "expr"]).limit(1000);
+    var b = await sb.from("flashcards").select("english,arabic").eq("level", level).eq("kind", "word").limit(1000);
+    pool = { expr: a.data || [], word: b.data || [] };
+  }
+
+  function push() {
+    var snap = JSON.parse(JSON.stringify(S)), lv = level;
+    chain = chain.then(async function () {
+      var r = await sb.from("lab_state").upsert({ level: lv, state: snap, live: true, updated_at: new Date().toISOString() }, { onConflict: "level" });
+      if (r.error) { KZ.toast("تعذر الإرسال للطلاب: " + r.error.message, true); return; }
+      try { chan && chan.send({ type: "broadcast", event: "ping", payload: {} }); } catch (e) {}
+    }).catch(function () {});
+  }
+  function commit() { S.elapsed = Math.round((Date.now() - S.stageEpoch) / 1000); stage.draw(S); side(); push(); }
+
+  function present() { return S.roster.slice(); }
+  function pickOne(exclude) {
+    var ids = present().filter(function (id) { return exclude.indexOf(id) < 0; });
+    if (!ids.length) return null;
+    var min = Math.min.apply(null, ids.map(function (id) { return S.turns[id] || 0; }));
+    var c = ids.filter(function (id) { return (S.turns[id] || 0) === min; });
+    return c[Math.floor(Math.random() * c.length)];
+  }
+  function turn(id) { S.turns[id] = (S.turns[id] || 0) + 1; }
+  function nextFrom(key, list) {
+    seen[key] = seen[key] || {};
+    var left = list.filter(function (x, i) { return !seen[key][i]; });
+    if (!left.length) { seen[key] = {}; left = list; }
+    var x = left[Math.floor(Math.random() * left.length)];
+    seen[key][list.indexOf(x)] = 1;
+    return x;
+  }
+  function launch(type, text) {
+    var L = topicOf(S.topic).l[level], G = D.levels[level], sub = "", t = text;
+    var src = (document.getElementById("slSrc") || {}).value || "both", ar = (document.getElementById("slAr") || {}).checked;
+    if (type === "word" || type === "expr") {
+      var topic = (type === "word" ? L.words : L.expr).map(function (w) { return { english: w, arabic: "" }; }), site = pool[type] || [];
+      var list = src === "topic" || !site.length ? topic : src === "site" ? site : (Math.random() < 0.5 ? topic : site);
+      var it = nextFrom(type + (list === site ? "s" : "t"), list);
+      t = it.english; if (ar && it.arabic) sub = it.arabic;
+    } else if (type === "twist") t = (S.stage === 3 && !S.sceneTwisted) ? (S.sceneTwisted = 1, L.scene.tw) : nextFrom("twist", L.twist);
+    else if (type !== "custom") t = nextFrom(type, G[type]);
+    S.pop = { seq: Date.now(), type: type, text: t, sub: sub, secs: TYPES[type].secs };
+    commit();
+    var seq = S.pop.seq;
+    setTimeout(function () { if (S && S.pop && S.pop.seq === seq) { S.pop = null; commit(); } }, TYPES[type].secs * 1000 + 300);
+  }
+  function said() {
+    if (!S.pop) { KZ.toast("لا يوجد تحدٍّ على الشاشة الآن.", true); return; }
+    if (S.pop.type === "word" || S.pop.type === "expr") { if (S.used.indexOf(S.pop.text) < 0) S.used.push(S.pop.text); }
+    S.pop = null; S.party = Date.now(); commit();
+  }
+  function goStage(i) {
+    S.stage = Math.max(0, Math.min(STAGES.length - 1, i)); S.stageEpoch = Date.now(); S.stageAt = S.stageEpoch; S.pop = null; S.pair = null; S.sceneTwisted = 0; commit();
+  }
+
+  function side() {
+    var g = GUIDE[STAGES[S.stage].k];
+    document.getElementById("slGuide").innerHTML = "<b>👉 ماذا أفعل الآن</b><p style='margin:6px 0'>" + g[0] + "</p><p class='muted' style='margin:0'>قل لهم:</p><p class='sl-en' style='margin:2px 0;font-weight:700'>" + esc(g[1]) + "</p>" + "<p class='muted' style='margin:6px 0 0'>هدف المستوى: " + esc(D.levels[level].goal) + "</p>";
+    var ids = Object.keys(S.names);
+    document.getElementById("slRoster").innerHTML = ids.length ? ids.map(function (id) { var on = S.roster.indexOf(id) >= 0; return '<button type="button" class="sl-chip ' + (on ? "in" : "off") + '" data-r="' + id + '">' + (S.speaker === id ? "🎙 " : "") + esc(S.names[id]) + (S.turns[id] ? " · " + S.turns[id] : "") + "</button>"; }).join("") : '<span class="muted">لا يوجد طلاب في هذا المستوى. أضف الأسماء بالأسفل.</span>';
+    document.getElementById("slErrs").innerHTML = S.myErrors.map(function (e, i) { return '<div class="sl-en">✏️ ' + esc(e) + ' <button type="button" class="sl-chip" data-de="' + i + '">✕</button></div>'; }).join("");
+    document.getElementById("slMis").innerHTML = S.missions ? Object.keys(S.missions).map(function (id) { return "<div>" + esc(S.names[id]) + ': <span class="sl-en">' + esc(S.missions[id]) + "</span></div>"; }).join("") : "";
+    var k = STAGES[S.stage].k, extra = document.getElementById("slExtra");
+    extra.innerHTML = k === "life" ? '<button type="button" class="btn btn-ghost" data-x="warm">🔁 سؤال آخر</button>' : k === "scene" ? '<button type="button" class="btn btn-primary" data-x="pair">👥 اختر اثنين</button> <button type="button" class="btn btn-ghost" data-x="tw">⚡ المنعطف</button>' : k === "omg" ? '<button type="button" class="btn btn-primary" data-x="clinic">🩺 اعرض الأخطاء</button> <button type="button" class="btn btn-ghost" data-x="reveal">🤫 اكشف المهام السرية</button>' : "";
+  }
+
+  function liveView() {
+    app.innerHTML = '<div class="sl-bar"><h1 style="margin:0;flex:1;font-size:1.4rem">🎙 ' + level + " · " + esc(topicOf(S.topic).ar) + '</h1><button type="button" class="btn btn-primary" id="slShare">🖥 شاشة الزوم</button><button type="button" class="btn btn-ghost" id="slHow">❓ كيف تشتغل</button><button type="button" class="btn btn-ghost" id="slAcc">👥 من يدخل</button><button type="button" class="btn btn-ghost" id="slEnd">⏹ إنهاء</button></div>' +
+      '<div class="sl-grid"><div><div id="slS"></div><div class="sl-keys"><div class="sl-btns" id="slB">' +
+      '<button type="button" data-a="pick"><b>🎲</b>مين يتكلم</button>' +
+      ["word", "expr", "ask", "proof", "twist", "help", "custom"].map(function (k) { return '<button type="button" data-a="' + k + '" style="background:' + TYPES[k].c + '"><b>' + TYPES[k].i + "</b>" + TYPES[k].b + "</button>"; }).join("") +
+      '<button type="button" data-a="said" style="background:#2e7d32"><b>✔</b>قالها</button><button type="button" data-a="clear"><b>✖</b>أخفِ</button><button type="button" data-a="prev"><b>⏮</b>السابقة</button><button type="button" data-a="next" style="background:#D4AF37;color:#0B1F44"><b>⏭</b>التالية</button></div></div>' +
+      '<div class="sl-bar" style="margin-top:10px"><span id="slExtra"></span><label>مصدر الكلمات <select id="slSrc" data-nosearch><option value="both">الموضوع + الموقع</option><option value="topic">الموضوع فقط</option><option value="site">الموقع فقط</option></select></label><label><input type="checkbox" id="slAr"' + (level === "A1" || level === "A2" ? " checked" : "") + "> أظهر المعنى بالعربي</label></div></div>" +
+      '<div class="sl-side"><div class="tile" id="slGuide"></div><div class="tile"><b>الحاضرون</b> <span class="muted">(اضغط الاسم لإخراجه أو إرجاعه)</span><div id="slRoster" data-kzl-skip></div><div class="sl-bar" style="margin-top:6px"><input id="slName" placeholder="أضف اسماً" style="flex:1"><button type="button" class="btn btn-ghost sm" id="slAdd">➕</button></div></div>' +
+      '<div class="tile"><b>🩺 عيادة الأخطاء</b><div class="sl-bar" style="margin-top:6px"><input id="slErr" class="sl-en" placeholder="He go to work…" style="flex:1"><button type="button" class="btn btn-ghost sm" id="slErrAdd">➕</button></div><div id="slErrs" data-kzl-skip></div></div>' +
+      '<div class="tile"><button type="button" class="btn btn-ghost sm" id="slMisB">🤫 وزّع مهام سرية</button><div id="slMis" style="font-size:.9rem" data-kzl-skip></div></div></div></div>';
+    stage = Stage(document.getElementById("slS"));
+    try { chan = sb.channel("kz-lab-" + level); chan.subscribe(); } catch (e) {}
+    var $ = function (i) { return document.getElementById(i); };
+    $("slShare").onclick = function () { window.open("speaklab.html#stage=" + level, "kzLabStage", "width=1100,height=700"); };
+    $("slHow").onclick = howTo; $("slAcc").onclick = accessDialog; $("slEnd").onclick = endSession;
+    $("slB").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a");
+      if (a === "pick") { var id = pickOne(S.speaker ? [S.speaker] : []) || pickOne([]); if (!id) { KZ.toast("أضف طلاباً إلى الحاضرين أولاً.", true); return; } S.speaker = id; turn(id); S.pop = null; beep([523, 659, 784]); commit(); }
+      else if (a === "said") said(); else if (a === "clear") { S.pop = null; commit(); }
+      else if (a === "next") goStage(S.stage + 1); else if (a === "prev") goStage(S.stage - 1);
+      else if (a === "custom") { var t = prompt("اكتب التحدي (بالإنجليزي):"); if (t && t.trim()) launch("custom", t.trim()); }
+      else launch(a);
+    });
+    $("slExtra").addEventListener("click", function (e) {
+      var x = e.target.getAttribute("data-x"); if (!x) return;
+      if (x === "warm") { S.warm = (S.warm || 0) + 1; commit(); }
+      else if (x === "pair") { var a = pickOne([]), b = a && pickOne([a]); if (!b) { KZ.toast("يلزم طالبان على الأقل.", true); return; } turn(a); turn(b); S.pair = [a, b]; S.speaker = null; commit(); }
+      else if (x === "tw") launch("twist");
+      else if (x === "clinic") { S.errors = S.myErrors.slice(); commit(); }
+      else if (x === "reveal") { S.reveal = true; commit(); }
+    });
+    $("slRoster").addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (!b) return; var id = b.getAttribute("data-r"), i = S.roster.indexOf(id); if (i >= 0) { S.roster.splice(i, 1); if (S.speaker === id) S.speaker = null; } else S.roster.push(id); commit(); });
+    $("slAdd").onclick = function () { var v = $("slName").value.trim(); if (!v) return; var id = "g" + Date.now().toString(36); S.names[id] = v; S.roster.push(id); $("slName").value = ""; commit(); };
+    $("slErrAdd").onclick = function () { var v = $("slErr").value.trim(); if (!v) return; S.myErrors.push(v); $("slErr").value = ""; commit(); };
+    $("slName").onkeydown = function (e) { if (e.key === "Enter") $("slAdd").click(); };
+    $("slErr").onkeydown = function (e) { if (e.key === "Enter") $("slErrAdd").click(); };
+    $("slErrs").addEventListener("click", function (e) { var i = e.target.getAttribute("data-de"); if (i !== null) { S.myErrors.splice(Number(i), 1); if (S.errors) S.errors = S.myErrors.slice(); commit(); } });
+    $("slMisB").onclick = function () { S.missions = {}; var m = MISSIONS.slice().sort(function () { return Math.random() - 0.5; }); S.roster.forEach(function (id, i) { S.missions[id] = m[i % m.length]; }); commit(); KZ.toast("وُزّعت المهام. كل طالب يرى مهمته فقط على شاشته."); };
+    stage.draw(S); side();
+    var bar = app.firstChild; if (bar && bar.scrollIntoView) bar.scrollIntoView();
+  }
+
+  async function endSession() {
+    if (!confirm("إنهاء الحصة؟ يُحفظ ملخصها وتختفي من شاشات الطلاب.")) return;
+    await chain;
+    var names = {}; Object.keys(S.turns).forEach(function (id) { names[id] = S.names[id]; });
+    var a = await sb.from("lab_sessions").insert({ level: level, topic: S.topic, data: { turns: S.turns, names: names, used: S.used, errors: S.myErrors } });
+    var b = await sb.from("lab_state").update({ live: false, updated_at: new Date().toISOString() }).eq("level", level);
+    if (a.error || b.error) { KZ.toast("تعذر الإنهاء: " + (a.error || b.error).message, true); return; }
+    try { chan && chan.send({ type: "broadcast", event: "ping", payload: {} }); } catch (e) {}
+    S = null; setup();
+  }
+
+  async function setup() {
+    try { if (chan) sb.removeChannel(chan); } catch (e) {} chan = null;
+    app.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    try { localStorage.setItem("kz-lab-level", level); } catch (e) {}
+    await Promise.all([loadStudents(), loadPool()]);
+    var r = await sb.from("lab_state").select("state,live").eq("level", level).maybeSingle();
+    if (r.data && r.data.live && r.data.state && r.data.state.topic) { S = r.data.state; S.myErrors = S.myErrors || []; S.pop = null; seen = {}; liveView(); return; }
+    var log = (await sb.from("lab_sessions").select("id,topic,data,created_at").eq("level", level).order("created_at", { ascending: false }).limit(5)).data || [];
+    app.innerHTML = '<div class="sl-bar"><h1 style="margin:0;flex:1">🎙 مختبر المحادثة</h1><button type="button" class="btn btn-ghost" id="slHow">❓ كيف تشتغل</button><button type="button" class="btn btn-ghost" id="slAcc">👥 من يدخل المختبر</button></div>' +
+      '<div class="tile"><p><b>١. اختر المستوى</b></p><div class="sl-bar">' + LV.map(function (l) { return '<button type="button" class="sl-lv' + (l === level ? " on" : "") + '" data-l="' + l + '">' + l + "</button>"; }).join("") + '</div><p class="muted">هدف ' + level + ": " + esc(D.levels[level].goal) + "</p><p><b>٢. اختر الموضوع</b></p>" +
+      D.topics.map(function (t, i) { return '<label style="display:flex;gap:10px;align-items:center;border:2px solid var(--line,#ccc);border-radius:14px;padding:10px;margin:6px 0;cursor:pointer"><input type="radio" name="slT" value="' + t.id + '"' + (i ? "" : " checked") + '><span style="font-size:1.6rem">' + t.icon + '</span><span><b>' + esc(t.ar) + '</b><br><span class="muted sl-en">' + esc(t.l[level].q) + "</span></span></label>"; }).join("") +
+      '<p><b>٣.</b> <button type="button" class="btn btn-primary" id="slGo">▶ ابدأ الحصة (60 دقيقة)</button> <span class="muted">طلاب ' + level + ": " + students.length + " · تعابير الموقع: " + pool.expr.length + " · كلمات الموقع: " + pool.word.length + "</span></p></div>" +
+      (log.length ? '<div class="tile" style="margin-top:12px"><b>آخر الحصص في ' + level + "</b>" + log.map(function (x) { var u = (x.data.used || []).length, n = Object.keys(x.data.turns || {}).length; return "<div>" + KZ.fmtDate(x.created_at) + " · " + esc(topicOf(x.topic).ar) + " · تكلم " + n + " · أسلحة " + u + ((x.data.errors || []).length ? ' · <span class="sl-en">✏️ ' + x.data.errors.map(esc).join(" | ") + "</span>" : "") + "</div>"; }).join("") + "</div>" : "");
+    document.getElementById("slHow").onclick = howTo; document.getElementById("slAcc").onclick = accessDialog;
+    app.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { level = b.getAttribute("data-l"); setup(); }; });
+    document.getElementById("slGo").onclick = async function () {
+      var topic = app.querySelector("input[name=slT]:checked").value, names = {};
+      students.forEach(function (p) { var parts = (p.full_name || "").trim().split(/\s+/); names[p.id] = /^\d+$/.test(parts[0]) ? p.full_name : parts.slice(0, 2).join(" "); });
+      var d = new Date(), day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      var here = [];
+      if (students.length) { var at = await sb.from("attendance").select("user_id,status").eq("session_date", day).in("user_id", students.map(function (p) { return p.id; })); here = (at.data || []).filter(function (x) { return x.status === "present" || x.status === "late"; }).map(function (x) { return x.user_id; }); }
+      seen = {};
+      var now = Date.now();
+      S = { level: level, topic: topic, stage: 0, stageEpoch: now, stageAt: now, speaker: null, names: names, roster: here.length ? here : students.map(function (p) { return p.id; }), turns: {}, used: [], myErrors: [], errors: null, missions: null, pop: null, pair: null, party: 0, warm: 0 };
+      liveView(); push();
+      try { if (!localStorage.getItem("kz-lab-seen")) { localStorage.setItem("kz-lab-seen", "1"); howTo(); } } catch (e) {}
+    };
+  }
+  setup();
+})();
+
+</script>
+</body>
+</html>

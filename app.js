@@ -76,7 +76,7 @@
         try { var fo2 = await sb.from("feature_overrides").select("key,enabled").eq("user_id", prof.id); (fo2.data || []).forEach(function (f) { KZ.features[f.key] = f.enabled; if (f.enabled) delete KZ.pkgOff[f.key]; }); } catch (e) {} }
       // a student still waiting for acceptance: everything is closed except messages, payment and the Quran page
       if (prof.role === "student" && prof.status === "pending") {
-        var PEND_KEYS = ["review", "flashcards", "attendance", "speaking", "certificates", "lessons", "tests", "friends", "p_tasks", "skills", "p_skills", "exam_prep", "p_exams", "p_schedule", "p_live", "p_account", "p_community", "p_library", "p_brain"];
+        var PEND_KEYS = ["review", "flashcards", "attendance", "speaking", "certificates", "lessons", "tests", "friends", "p_tasks", "skills", "p_skills", "exam_prep", "p_exams", "p_schedule", "p_live", "p_account", "p_community", "p_library", "p_brain", "p_speaklab"];
         PEND_KEYS.forEach(function (k) { KZ.features[k] = false; });
         ["p_messages", "p_payments", "p_quran"].forEach(function (k) { KZ.features[k] = true; });
         KZ.pendingOnly = true;
@@ -85,7 +85,7 @@
     } catch (e) {}
     if (prof.role === "student") {
       var page = (location.pathname.split("/").pop() || "").replace(".html", "");
-      var PAGE_FEATURE = { review: "review", flashcards: "flashcards", attendance: "attendance", speaking: "speaking", certificates: "certificates", lesson: "lessons", test: "tests", friends: "friends", tasks: "p_tasks", messages: "p_messages", skills: "p_skills", examprep: "exam_prep", exams: "p_exams", schedule: "p_schedule", live: "p_live", payments: "p_payments", account: "p_account", community: "p_community", quran: "p_quran", library: "p_library", brain: "p_brain", board: "p_board" };
+      var PAGE_FEATURE = { review: "review", flashcards: "flashcards", attendance: "attendance", speaking: "speaking", certificates: "certificates", lesson: "lessons", test: "tests", friends: "friends", tasks: "p_tasks", messages: "p_messages", skills: "p_skills", examprep: "exam_prep", exams: "p_exams", schedule: "p_schedule", live: "p_live", payments: "p_payments", account: "p_account", community: "p_community", quran: "p_quran", library: "p_library", brain: "p_brain", board: "p_board", speaklab: "p_speaklab" };
       if ((prof.username === "demo" || KZ._as) && KZ.demoSetup) await KZ.demoSetup();
       var key = !KZ.on("portal") ? "portal" : PAGE_FEATURE[page];
       if (key && KZ.demoBlur && KZ.demoBlur(key)) KZ.demoBlurOn();
@@ -106,8 +106,10 @@
     var isT = prof && (prof.role === "teacher" || prof.role === "staff");
     var FOFF = { "review.html": "review", "flashcards.html": "flashcards", "attendance.html": "attendance", "speaking.html": "speaking", "certificates.html": "certificates", "tasks.html": "p_tasks", "messages.html": "p_messages", "skills.html": "p_skills", "examprep.html": "exam_prep", "exams.html": "p_exams", "friends.html": "friends", "schedule.html": "p_schedule", "live.html": "p_live", "payments.html": "p_payments", "account.html": "p_account", "community.html": "p_community", "quran.html": "p_quran", "library.html": "p_library", "brain.html": "p_brain", "board.html": "p_board" };
     var links = prof && prof.role === "staff" ? [["admin.html", "لوحة المعلم", "admin"]] : isT
-      ? [["admin.html", "لوحة المعلم", "admin"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["account.html", "🔐 الأمان والأسماء", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"], ["board.html", "🏛 مجلس الإدارة", "board"], ["review.html", "🧑‍🏫 كلماتي (مراجعة المعلم)", "review"]]
-      :[["dashboard.html", "الرئيسية", "home"], ["review.html", "المراجعة", "review"], ["flashcards.html", "البطاقات", "cards"], ["attendance.html", "الحضور", "att"], ["tasks.html", "مهامي", "tasks"], ["messages.html", "رسائلي", "messages"], ["skills.html", "الكتابة والمحادثة", "skills"], ["examprep.html", "IELTS / TOEFL", "examprep"], ["exams.html", "الامتحانات", "exams"], ["friends.html", "أصدقائي", "friends"], ["speaking.html", "المحادثة", "speak"], ["certificates.html", "الشهادات", "cert"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["payments.html", "الدفع", "payments"], ["account.html", "حسابي", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"], ["board.html", "🏛 مجلس الإدارة", "board"]].filter(function (l) { return KZ.pendingOnly || !FOFF[l[0]] || KZ.on(FOFF[l[0]]); });
+      ? [["admin.html", "لوحة المعلم", "admin"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["speaklab.html", "🎙 مختبر المحادثة", "speaklab"], ["account.html", "🔐 الأمان والأسماء", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"], ["board.html", "🏛 مجلس الإدارة", "board"], ["review.html", "🧑‍🏫 كلماتي (مراجعة المعلم)", "review"]]
+      :[["dashboard.html", "الرئيسية", "home"], ["review.html", "المراجعة", "review"], ["flashcards.html", "البطاقات", "cards"], ["attendance.html", "الحضور", "att"], ["tasks.html", "مهامي", "tasks"], ["messages.html", "رسائلي", "messages"], ["skills.html", "الكتابة والمحادثة", "skills"], ["examprep.html", "IELTS / TOEFL", "examprep"], ["exams.html", "الامتحانات", "exams"], ["friends.html", "أصدقائي", "friends"], ["speaking.html", "المحادثة", "speak"], ["certificates.html", "الشهادات", "cert"], ["schedule.html", "مواعيد الحصص", "schedule"], ["live.html", "الحصص المباشرة", "live"], ["speaklab.html", "🎙 مختبر المحادثة", "speaklab"], ["payments.html", "الدفع", "payments"], ["account.html", "حسابي", "account"], ["community.html", "المجتمع", "community"], ["quran.html", "📖 القرآن والأذكار", "quran"], ["library.html", "📚 المكتبة والنوادي", "library"], ["brain.html", "🧠 ألعاب الذهن", "brain"], ["board.html", "🏛 مجلس الإدارة", "board"]].filter(function (l) { return KZ.pendingOnly || !FOFF[l[0]] || KZ.on(FOFF[l[0]]); });
+    // the Speaking Lab link exists only for the teacher and the students he allowed
+    if (!isT) links = links.filter(function (l) { return l[0] !== "speaklab.html" || (KZ.features && KZ.features.p_speaklab === true); });
     var h = '<div class="wrap"><a href="' + (isT ? "admin.html" : "dashboard.html") + '"><img src="kimza-logo-gold.png" alt="KIMZA Academy"></a>' + '' +
       '<nav class="links" aria-label="Main">' + links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' aria-current="page"' : "") + ">" + l[1] + ((KZ.pendingOnly || (KZ.pkgOff && KZ.pkgOff[FOFF[l[0]]])) && FOFF[l[0]] && !KZ.on(FOFF[l[0]]) ? " 🔒" : "") + "</a>"; }).join("") +
       '<button class="btn btn-ghost sm" id="lookBtn" type="button" title="مظهري" aria-label="مظهري" style="color:var(--cream)">🎨</button>' + '<span class="who">' + esc(prof ? prof.full_name : "") + '</span><button class="btn btn-ghost sm" id="logoutBtn" type="button" style="color:var(--cream)">خروج</button></nav></div>';
@@ -3010,7 +3012,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
    nothing is written to the database, and the device limit does not apply. */
 (function () {
   var KZ = window.KZ; if (!KZ) return;
-  var HIDE = ["w_opinion", "w_proposals", "w_notes", "homework_sync"];
+  var HIDE = ["w_opinion", "w_proposals", "w_notes", "homework_sync", "p_speaklab"];
   var BLUR = ["p_library"];
   var LOCK = ["p_skills", "p_exams", "p_community", "p_live", "p_tasks", "p_brain", "exam_prep", "friends", "p_messages", "p_payments", "p_account", "attendance", "speaking", "p_schedule"];
   KZ.isDemo = function () {
