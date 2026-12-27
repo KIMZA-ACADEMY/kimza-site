@@ -223,7 +223,7 @@
 /* big shortcut to the placement test on every public page */
 (function () {
   var p = location.pathname.split("/").pop() || "index.html";
-  if (/^(placement|register|login|reset|verify|page)/.test(p) || document.body.classList.contains("app")) return;
+  if (/^(placement|teach|register|login|reset|verify|page)/.test(p) || document.body.classList.contains("app")) return;
   function mk() {
     if (document.getElementById("ptShortcut")) return;
     var ar = (window.KIMZA_LANG ? window.KIMZA_LANG() : "ar") !== "en";

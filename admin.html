@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my4miznt">
-<link rel="stylesheet" href="app.css?v=my4miznt">
+<link rel="stylesheet" href="site.css?v=my6gaudq">
+<link rel="stylesheet" href="app.css?v=my6gaudq">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my4miznt"></script>
-<script src="portal-i18n.js?v=my4miznt"></script>
-<script src="i18n.js?v=my4miznt"></script>
+<script src="app.js?v=my6gaudq"></script>
+<script src="portal-i18n.js?v=my6gaudq"></script>
+<script src="i18n.js?v=my6gaudq"></script><script src="teach-fields.js?v=my6gaudq"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -81,11 +81,13 @@
     ["👥", "الطلاب", ["online", "classfollow", "presence", "activity", "perf", "grades", "students", "applications", "packages", "batches", "groups", "attendance", "follow"]],
     ["📚", "الدروس والاختبارات", ["lessons", "tests", "results", "lsearch", "cardextra", "slang", "cardlayout", "skillcourse", "skillexams", "skillgrade", "examprep"]],
     ["💬", "التواصل والمهام", ["notices", "dtasks", "autoexcl", "daily", "brain", "bookings", "interest", "events", "surveys", "opinions", "feedback", "followup", "upgrades", "disputes", "leaderboard", "messages", "news", "tasks", "speaking", "ideas", "fluency", "friends"]],
+    ["🧑‍🏫", "التوظيف", ["recruit", "recruitq", "recruitset"]],
     ["🎓", "الشهادات والمدفوعات", ["certs", "payments", "refunds"]],
     ["🎨", "الموقع والتصميم", ["placetext", "designer", "texts", "courses", "themes", "features"]],
     ["⚙️", "الإعدادات", ["settings", "devices", "staff", "audit"]]
   ];
   var TNAME = {}; TABS.forEach(function (t) { TNAME[t[0]] = t[1]; });
+  TNAME.recruit = "📥 المتقدمون"; TNAME.recruitq = "❓ أسئلة الاختبار"; TNAME.recruitset = "⚙️ إعدادات التوظيف";
   if (!TNAME.examprep) TNAME.examprep = "IELTS / TOEFL";
   TNAME.refunds = "↩️ الحجز والاسترداد"; TNAME.autoexcl = "🚫 الاستثناء التلقائي"; TNAME.grades = "🎓 الدرجات النهائية"; TNAME.dtasks = "✅ مهام الطلاب اليومية"; TNAME.notices = "📌 تنبيهات بزر إجراء"; TNAME.placetext = "🎯 رسالة نتيجة الاختبار"; TNAME.activity = "😴 النشاط والإيقاف التلقائي"; TNAME.brain = "🧠 ألعاب الذهن"; TNAME.skillcourse = "✍️🎤 دورتا الكتابة والمحادثة"; TNAME.skillexams = "امتحانات المهارات"; TNAME.skillgrade = "تصحيح التمارين";
   if (!TNAME.online) TNAME.online = "🟢 المتصلون الآن";
@@ -3586,6 +3588,339 @@
     $("brOn").onclick = async function () { var r2 = await sb.from("site_features").update({ enabled: !(on && on.enabled) }).eq("key", "p_brain"); KZ.toast(r2.error ? "تعذر التغيير" : "تم ✅", !!r2.error); VIEWS.brain(); };
     view.querySelectorAll("[data-bt]").forEach(function (i) { i.onchange = async function () { var u = i.getAttribute("data-bt"), v = i.value.trim(); var r2 = v === "" ? await sb.from("brain_targets").delete().eq("user_id", u) : await sb.from("brain_targets").upsert({ user_id: u, minutes: Math.max(0, Math.min(120, +v)) }); KZ.toast(r2.error ? "تعذر الحفظ" : "حُفظ ✅", !!r2.error); }; });
   };
+
+  // ================= teacher recruitment (owner only) =================
+  (function () {
+    var ST2 = { new: "طلب جديد", assess_pending: "بانتظار التقييم", assess_done: "أكمل التقييم", passed: "ناجح", failed: "لم ينجح", review: "يحتاج مراجعة", shortlisted: "قائمة مختصرة", interview: "يحتاج مقابلة", ready: "جاهز للجدولة", rejected: "مرفوض", hired: "تم توظيفه" };
+    var OUT = { passed: "ناجح", failed: "لم ينجح", review: "مراجعة يدوية" };
+    var SECN = { grammar: "القواعد", vocab: "المفردات", reading: "القراءة", written: "الكتابي", error: "تصحيح الأخطاء", transform: "تحويل الجمل", fill: "إكمال الفراغ" };
+    var SPK = ["الطلاقة", "النطق", "القواعد", "المفردات", "الترابط", "صلة الإجابة"];
+    var WRT = ["اللغة الإنجليزية", "طريقة التدريس", "الوضوح", "المهنية", "تصحيح الخطأ", "إشراك الطالب", "إدارة الصف"];
+    var T = window.KZ_TEACH || { sections: [], consent: [] };
+    var FIELDS = {}; T.sections.forEach(function (s) { s.fields.forEach(function (f) { FIELDS[f.k] = f; }); });
+    var F = { q: "", status: "", country: "", city: "", years: "", qual: "", min: "", level: "", pay: "", cur: "", at: "", tech: "" };
+    var picked = [];
+
+    function val(a, k) {
+      var f = FIELDS[k], v = (a.data || {})[k];
+      if (v == null || v === "" || (Array.isArray(v) && !v.length)) return "—";
+      if (!f || !f.opts) return String(v);
+      return [].concat(v).map(function (x) { var o = f.opts.filter(function (o) { return o[0] === x; })[0]; return o ? o[1] : x; }).join("، ");
+    }
+    function hm(m) { m = m % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+    function tech(a) {
+      var d = a.data || {}, bad = [];
+      if (!d.device) return { k: "", t: "—", bad: [] };
+      if (d.device === "neither") bad.push("لا يملك لابتوب لمس ولا تابلت");
+      if (d.internet === "some" || d.internet === "bad") bad.push("إنترنت غير مستقر");
+      if (d.headset === "no") bad.push("بلا سماعة");
+      if (d.quiet === "no") bad.push("لا مكان هادئ");
+      if (d.background === "cannot") bad.push("خلفية غير مناسبة");
+      if (d.meet_tools === "no") bad.push("لا يعرف Zoom/Meet");
+      return bad.length ? { k: "partial", t: "ينقصه شيء", bad: bad } : { k: "ready", t: "جاهز تقنياً", bad: [] };
+    }
+    function score(a, grp, k) { var s = a.att && a.att.score; return s && s[grp] && s[grp][k] ? s[grp][k].p : null; }
+    function avg(g) { if (!g || !g.scores) return null; var v = g.scores.filter(function (x) { return x != null; }); return v.length ? Math.round(v.reduce(function (s, x) { return s + x; }, 0) / (v.length * 5) * 100) : null; }
+    function pct(v) { return v == null ? "—" : v + "%"; }
+    function pay(a) { return a.expected_pay != null ? Number(a.expected_pay) + " " + (a.expected_currency || "") : "—"; }
+    function wa(a) { return "https://api.whatsapp.com/send?phone=" + a.phone; }
+    async function load() {
+      var r = await sb.from("ta_apps").select("*").order("created_at", { ascending: false }).limit(1000);
+      if (r.error) throw r.error;
+      var apps = r.data || [], by = {};
+      apps.forEach(function (a) { by[a.id] = a; });
+      ((await sb.from("ta_attempts").select("app_id,submitted_at,score,outcome,events,started_at").limit(1000)).data || []).forEach(function (t) { if (by[t.app_id]) by[t.app_id].att = t; });
+      return apps;
+    }
+    function bad(r, what) { KZ.toast(r.error ? "تعذر " + what + ": " + r.error.message : "تم ✔", !!r.error); return !r.error; }
+
+    // ---------- list, filters, comparison ----------
+    VIEWS.recruit = async function () {
+      var apps = await load();
+      var open = ((await sb.from("site_features").select("enabled").eq("key", "teacher_apply").maybeSingle()).data || {}).enabled;
+      function uniq(k) { var o = {}; apps.forEach(function (a) { var v = (a.data || {})[k]; if (v) o[String(v).trim()] = 1; }); return Object.keys(o).sort(); }
+      function sel(id, first, list) { return '<select id="' + id + '" data-nosearch><option value="">' + first + "</option>" + list.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (F[id.slice(3)] === x[0] ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>"; }
+      var same = function (x) { return [x, x]; }, opts2 = function (k) { return (FIELDS[k] ? FIELDS[k].opts : []).map(function (o) { return [o[0], o[1]]; }); };
+      var times = []; for (var m = 420; m <= 1350; m += 30) times.push([String(m), "يناسبه " + hm(m) + "–" + hm(m + 90)]);
+      view.innerHTML = '<h2>📥 المتقدمون للتدريس (' + apps.length + ')</h2>' +
+        (open ? "" : '<div class="warnbox">استقبال الطلبات مغلق الآن. افتحه من تبويب «إعدادات التوظيف».</div>') +
+        '<div class="tile"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">' +
+        '<input id="rf_q" placeholder="اسم / رقم / بريد" value="' + esc(F.q) + '">' +
+        sel("rf_status", "كل الحالات", Object.keys(ST2).map(function (k) { return [k, ST2[k]]; })) +
+        sel("rf_country", "كل الدول", opts2("country")) + sel("rf_city", "كل المدن", uniq("city").map(same)) +
+        sel("rf_years", "كل الخبرات", opts2("years")) + sel("rf_qual", "كل المؤهلات", opts2("qualification")) +
+        '<input id="rf_min" type="number" min="0" max="100" placeholder="أقل درجة %" value="' + esc(F.min) + '">' +
+        sel("rf_level", "أداء CEFR", ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return [l, "60% فأكثر في " + l]; })) +
+        '<input id="rf_pay" type="number" placeholder="أقصى أجر للحصة" value="' + esc(F.pay) + '">' +
+        sel("rf_cur", "كل العملات", opts2("pay_currency")) + sel("rf_at", "كل الأوقات", times) +
+        sel("rf_tech", "الجاهزية التقنية", [["ready", "جاهز تقنياً"], ["partial", "ينقصه شيء"]]) +
+        '</div><div class="btns" style="margin-top:8px"><button type="button" class="btn btn-ghost sm" id="rfX">مسح الفلاتر</button><button type="button" class="btn btn-primary sm" id="rfCmp">⚖️ قارن المحددين</button><button type="button" class="btn btn-ghost sm" id="rfCsv">⬇️ CSV</button></div></div>' +
+        '<div id="rfList" data-kzl-skip></div>';
+      function match(a) {
+        var d = a.data || {}, q = F.q.trim().toLowerCase();
+        if (q && (a.full_name + " " + a.phone + " " + a.email).toLowerCase().indexOf(q) < 0) return false;
+        if (F.status && a.status !== F.status) return false;
+        if (F.country && d.country !== F.country) return false;
+        if (F.city && String(d.city || "").trim() !== F.city) return false;
+        if (F.years && d.years !== F.years) return false;
+        if (F.qual && d.qualification !== F.qual) return false;
+        if (F.min && !(score(a, "overall", "overall") >= Number(F.min))) return false;
+        if (F.level && !(score(a, "level", F.level) >= 60)) return false;
+        if (F.pay && !(a.expected_pay != null && Number(a.expected_pay) <= Number(F.pay))) return false;
+        if (F.cur && a.expected_currency !== F.cur) return false;
+        if (F.at && (a.windows || []).indexOf(Number(F.at)) < 0) return false;
+        if (F.tech && tech(a).k !== F.tech) return false;
+        return true;
+      }
+      var vis = [];
+      function draw() {
+        vis = apps.filter(match);
+        $("rfList").innerHTML = vis.length ? vis.map(function (a) {
+          var o = score(a, "overall", "overall");
+          return '<div class="tile" style="margin-top:10px"><div class="row" style="border:0;padding:0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:auto;min-height:0" data-pick="' + a.id + '"' + (picked.indexOf(a.id) >= 0 ? " checked" : "") + '><strong dir="auto">' + esc(a.full_name) + '</strong></label><span class="badge gold">' + ST2[a.status] + "</span></div>" +
+            '<div class="muted">' + esc(val(a, "country")) + " · " + esc(val(a, "city")) + " · خبرة: " + esc(val(a, "years")) + " · " + esc(val(a, "qualification")) + " · أجر الحصة: " + esc(pay(a)) + "</div>" +
+            "<div>الاختبار: <b>" + pct(o) + "</b>" + (a.att && a.att.outcome ? " (" + OUT[a.att.outcome] + ")" : "") + " · المحادثة: <b>" + pct(avg(a.speaking_grades)) + "</b> · المواقف: <b>" + pct(avg(a.writing_grades)) + "</b> · " + tech(a).t + "</div>" +
+            '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" data-open="' + a.id + '">📄 الملف الكامل</button><a class="btn btn-ghost sm" target="_blank" rel="noopener" href="' + wa(a) + '">💬 واتساب</a></div></div>';
+        }).join("") : '<div class="tile" style="margin-top:10px"><p class="muted" style="margin:0">لا يوجد متقدمون' + (apps.length ? " بهذه الفلاتر" : " بعد") + ".</p></div>";
+        $("rfList").querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { detail(b.getAttribute("data-open")); }; });
+        $("rfList").querySelectorAll("[data-pick]").forEach(function (c) { c.onchange = function () { var id = c.getAttribute("data-pick"), i = picked.indexOf(id); if (c.checked && i < 0) picked.push(id); if (!c.checked && i >= 0) picked.splice(i, 1); }; });
+      }
+      Object.keys(F).forEach(function (k) { var el = $("rf_" + k); if (el) el.addEventListener(el.tagName === "INPUT" ? "input" : "change", function () { F[k] = el.value; draw(); }); });
+      $("rfX").onclick = function () { Object.keys(F).forEach(function (k) { F[k] = ""; }); picked = []; VIEWS.recruit(); };
+      $("rfCmp").onclick = function () {
+        var list = apps.filter(function (a) { return picked.indexOf(a.id) >= 0; });
+        if (list.length < 2 || list.length > 4) { KZ.toast("حدّد من 2 إلى 4 متقدمين للمقارنة.", true); return; }
+        compare(list);
+      };
+      $("rfCsv").onclick = function () {
+        var rows = [["الاسم", "الهاتف", "البريد", "الدولة", "المدينة", "الخبرة", "المؤهل", "أجر الحصة", "الاختبار %", "المحادثة %", "المواقف %", "الحالة"]].concat(vis.map(function (a) {
+          return [a.full_name, a.phone, a.email, val(a, "country"), val(a, "city"), val(a, "years"), val(a, "qualification"), pay(a), score(a, "overall", "overall"), avg(a.speaking_grades), avg(a.writing_grades), ST2[a.status]]; }));
+        // a leading quote stops a spreadsheet from running text typed by an applicant as a formula
+        var csv = rows.map(function (r) { return r.map(function (c) { var s = String(c == null ? "" : c); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+        var u = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })), l = document.createElement("a"); l.href = u; l.download = "applicants.csv"; l.click(); URL.revokeObjectURL(u);
+      };
+      draw();
+    };
+    function compare(list) {
+      var rows = [["الحالة", function (a) { return ST2[a.status]; }], ["الدولة / المدينة", function (a) { return val(a, "country") + " / " + val(a, "city"); }]]
+        .concat(["years", "taught_at", "qualification", "certs", "levels", "working_now", "conflicts", "mixed", "face", "cover", "internet", "device", "commit", "per_lesson", "month_end"].map(function (k) { return [FIELDS[k] ? FIELDS[k].ar : k, function (a) { return val(a, k); }]; }))
+        .concat([["أجر الحصة المتوقع", pay], ["الفترات المتاحة (90 دقيقة)", function (a) { return (a.windows || []).length; }], ["الجاهزية", function (a) { return tech(a).t; }], ["الاختبار", function (a) { return pct(score(a, "overall", "overall")); }]])
+        .concat(["grammar", "vocab", "reading", "written"].map(function (k) { return [SECN[k], function (a) { return pct(score(a, "section", k)); }]; }))
+        .concat(["A1", "A2", "B1", "B2", "C1"].map(function (l) { return ["مستوى " + l, function (a) { return pct(score(a, "level", l)); }]; }))
+        .concat([["المحادثة", function (a) { return pct(avg(a.speaking_grades)); }], ["المواقف", function (a) { return pct(avg(a.writing_grades)); }]]);
+      view.innerHTML = '<div class="btns"><button type="button" class="btn btn-ghost sm" id="rcB">→ رجوع للقائمة</button></div><div class="tile" style="overflow:auto;margin-top:10px" data-kzl-skip><table class="t"><tr><th></th>' + list.map(function (a) { return '<th dir="auto">' + esc(a.full_name) + "</th>"; }).join("") + "</tr>" +
+        rows.map(function (r) { return "<tr><th>" + esc(r[0]) + "</th>" + list.map(function (a) { return "<td>" + esc(r[1](a)) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>";
+      $("rcB").onclick = function () { VIEWS.recruit(); };
+    }
+
+    // ---------- one applicant ----------
+    function gradeBox(id, names, saved, title) {
+      var sc = (saved && saved.scores) || [];
+      return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">' + names.map(function (n, i) {
+        return "<label>" + n + '<select data-g="' + id + '" data-nosearch><option value="">—</option>' + [0, 1, 2, 3, 4, 5].map(function (v) { return '<option value="' + v + '"' + (sc[i] === v ? " selected" : "") + ">" + v + " / 5</option>"; }).join("") + "</select></label>"; }).join("") +
+        '</div><textarea data-gn="' + id + '" rows="2" placeholder="ملاحظاتك على ' + title + '">' + esc((saved && saved.note) || "") + '</textarea><div class="btns"><button type="button" class="btn btn-primary sm" data-gs="' + id + '">💾 احفظ تقييم ' + title + "</button></div>";
+    }
+    async function signed(paths) {
+      var out = {}; if (!paths.length) return out;
+      var r = await sb.storage.from("teacher-applications").createSignedUrls(paths, 3600);
+      (r.data || []).forEach(function (x) { if (x.signedUrl) out[x.path] = x.signedUrl; });
+      return out;
+    }
+    async function detail(id) {
+      view.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+      var a = (await sb.from("ta_apps").select("*").eq("id", id).maybeSingle()).data;
+      if (!a) { VIEWS.recruit(); return; }
+      var res = await Promise.all([sb.from("ta_attempts").select("*").eq("app_id", id).maybeSingle(), sb.from("ta_files").select("*").eq("app_id", id).order("id"),
+        sb.from("ta_speaking").select("*").eq("app_id", id).order("n"), sb.from("ta_agreements").select("*").eq("app_id", id).order("starts_on", { ascending: false }),
+        sb.from("ta_settings").select("*").eq("id", 1).maybeSingle()]);
+      var att = res[0].data, files = res[1].data || [], spk = res[2].data || [], agr = res[3].data || [], set = res[4].data || {};
+      a.att = att;
+      var urls = await signed(files.map(function (f) { return f.path; }).concat(spk.filter(function (s) { return s.audio_path; }).map(function (s) { return s.audio_path; })));
+      var h = '<div class="btns" data-np><button type="button" class="btn btn-ghost sm" id="rdB">→ رجوع للقائمة</button><button type="button" class="btn btn-ghost sm" id="rdP">🖨 تقرير المرشح (طباعة / PDF)</button></div><div id="rdRep">' +
+        '<div class="tile" style="margin-top:10px"><h2 style="margin-top:0" dir="auto">' + esc(a.full_name) + '</h2><p dir="ltr" style="text-align:right">+' + esc(a.phone) + " · " + esc(a.email) + '</p><p class="muted">قدّم في ' + KZ.fmtDate(a.created_at, true) + (a.completed_at ? " · أكمل التقييم " + KZ.fmtDate(a.completed_at, true) : "") + "</p>" +
+        '<div data-np><label>الحالة <select id="rdSt" data-nosearch>' + Object.keys(ST2).map(function (k) { return '<option value="' + k + '"' + (a.status === k ? " selected" : "") + ">" + ST2[k] + "</option>"; }).join("") + '</select></label><textarea id="rdN" rows="3" placeholder="ملاحظاتك الخاصة (لا يراها المتقدم)">' + esc(a.notes || "") + '</textarea><div class="btns"><button type="button" class="btn btn-primary sm" id="rdS">💾 احفظ الحالة والملاحظات</button><a class="btn btn-ghost sm" target="_blank" rel="noopener" href="' + wa(a) + '">💬 واتساب</a></div></div>' +
+        '<p data-pr style="display:none">الحالة: ' + ST2[a.status] + "</p></div>";
+      T.sections.forEach(function (s) {
+        var rows = s.fields.filter(function (f) { return f.type !== "avail" && f.type !== "files"; });
+        if (s.id === "G") return;
+        h += '<div class="tile" style="margin-top:10px" data-kzl-skip><h3>' + s.ar + '</h3><table class="t">' + rows.map(function (f) { return "<tr><th>" + esc(f.ar) + '</th><td dir="auto">' + esc(val(a, f.k)) + "</td></tr>"; }).join("") + "</table>" +
+          (s.id === "E" ? "<p><b>الفترات المتاحة (الأحد–الأربعاء، بتوقيت مكة):</b><br>" + ((a.windows || []).length ? a.windows.map(function (m) { return '<span class="badge" dir="ltr">' + hm(m) + "–" + hm(m + 90) + "</span> "; }).join("") : "—") + "</p>" : "") + "</div>";
+      });
+      var t = tech(a);
+      h += '<div class="tile" style="margin-top:10px"><h3>الجاهزية التقنية: ' + t.t + "</h3>" + (t.bad.length ? "<p>" + esc(t.bad.join("، ")) + "</p>" : "") + "</div>";
+      h += '<div class="tile" style="margin-top:10px"><h3>المستندات</h3>' + (files.length ? files.map(function (f) { return '<div class="row"><span dir="auto">' + ({ cv: "السيرة الذاتية", academic: "شهادة أكاديمية", teaching: "شهادة تدريس", other: "ملف آخر" })[f.kind] + ": " + esc(f.name) + '</span>' + (urls[f.path] ? '<a class="btn btn-ghost sm" data-np target="_blank" rel="noopener noreferrer" href="' + urls[f.path] + '">فتح</a>' : "") + "</div>"; }).join("") : '<p class="muted">لا توجد ملفات.</p>') + "</div>";
+      h += '<div class="tile" style="margin-top:10px"><h3>التعهدات</h3><p>' + (a.consent_at ? "✅ وافق على الثمانية في " + KZ.fmtDate(a.consent_at, true) + ' · نسخة السياسة <span dir="ltr">' + esc(a.consent_version) + "</span>" : "لم يوافق بعد.") + "</p></div>";
+      // test report
+      h += '<div class="tile" style="margin-top:10px" data-kzl-skip><h3>اختبار الإنجليزية (40 سؤالاً)</h3>';
+      if (att && att.score) {
+        var sc = att.score, bars = function (grp, keys, names) { return keys.filter(function (k) { return sc[grp] && sc[grp][k]; }).map(function (k) { var x = sc[grp][k]; return "<tr><th>" + (names[k] || k) + '</th><td dir="ltr">' + x.c + " / " + x.n + "</td><td><b>" + x.p + "%</b></td></tr>"; }).join(""); };
+        var topics = Object.keys(sc.topic || {}), strong = topics.filter(function (k) { return sc.topic[k].p >= 80; }), weak = topics.filter(function (k) { return sc.topic[k].p < 50; });
+        h += "<p>الإجمالي: <b>" + pct(sc.overall.overall.p) + "</b> · النتيجة: <b>" + OUT[att.outcome] + "</b> · المدة " + Math.round((new Date(att.submitted_at) - new Date(att.started_at)) / 60000) + ' دقيقة · مغادرة الصفحة أو محاولة لصق: <b>' + att.events + "</b></p>" +
+          '<table class="t">' + bars("section", ["grammar", "vocab", "reading", "written"], SECN) + bars("level", ["A1", "A2", "B1", "B2", "C1"], {}) + "</table>" +
+          '<p dir="rtl">💪 نقاط القوة: <bdi dir="ltr">' + esc(strong.join(", ") || "—") + '</bdi></p><p>🔧 نقاط الضعف: <bdi dir="ltr">' + esc(weak.join(", ") || "—") + '</bdi></p><div class="btns" data-np><button type="button" class="btn btn-ghost sm" id="rdAns">عرض إجاباته سؤالاً سؤالاً</button></div><div id="rdAnsBox" data-np></div>';
+      } else h += '<p class="muted">' + (att ? "الاختبار جارٍ الآن." : "لم يبدأ الاختبار.") + "</p>";
+      h += "</div>";
+      // speaking
+      h += '<div class="tile" style="margin-top:10px"><h3>المحادثة</h3>' + (spk.length ? spk.map(function (s) {
+        return '<div style="margin:10px 0"><p dir="ltr" style="text-align:left"><b>' + s.n + ". " + esc(s.prompt) + "</b></p>" + (s.audio_path && urls[s.audio_path] ? '<audio controls preload="none" style="width:100%" src="' + urls[s.audio_path] + '"></audio> <a data-np href="' + urls[s.audio_path] + '" target="_blank" rel="noopener noreferrer">تنزيل الأصل</a>' : '<p class="muted">' + (s.missed ? "فاته هذا السؤال (خرج أو تعذر الرفع)." : "لم يُسجَّل بعد.") + "</p>") + "</div>";
+      }).join("") + '<div data-np>' + gradeBox("s", SPK, a.speaking_grades, "المحادثة") + "</div><p>الدرجة: <b>" + pct(avg(a.speaking_grades)) + "</b></p>" : '<p class="muted">لم يبدأ.</p>') + "</div>";
+      // writing
+      var wp = set.writing || [], wd = a.write_draft || [];
+      h += '<div class="tile" style="margin-top:10px"><h3>المواقف الصفية</h3>' + (a.write_at ? wp.map(function (p, i) { return '<div dir="ltr" style="text-align:left;margin:10px 0"><p><b>' + (i + 1) + ". " + esc(p) + '</b></p><p style="white-space:pre-wrap">' + esc(wd[i] || "—") + "</p></div>"; }).join("") +
+        (a.write_late ? '<p class="warnbox">سُلّمت بعد انتهاء الوقت (آخر مسودة محفوظة قبل الانتهاء).</p>' : "") + '<p class="muted">مغادرة الصفحة أو محاولة لصق: ' + (((a.write_log || {}).events) || 0) + '</p><div data-np>' + gradeBox("w", WRT, a.writing_grades, "المواقف") + "</div><p>الدرجة: <b>" + pct(avg(a.writing_grades)) + "</b></p>" : '<p class="muted">لم يسلّم بعد.</p>') + "</div>";
+      h += (a.notes ? '<div class="tile" data-pr style="display:none;margin-top:10px"><h3>ملاحظات</h3><p style="white-space:pre-wrap">' + esc(a.notes) + "</p></div>" : "") + "</div>";
+      // agreement
+      var last = agr[0], today = new Date().toISOString().slice(0, 10);
+      var nextStart = last && last.ends_on >= today && last.status === "signed" ? addDays(last.ends_on, 1) : today;
+      h += '<div class="tile" style="margin-top:10px" data-kzl-skip><h3>📝 العقد الشهري</h3><p class="warnbox">نص العقد مسودة تحتاج مراجعة قانونية حسب البلد قبل الاعتماد عليه.</p>' +
+        (agr.length ? '<table class="t"><tr><th>المدة</th><th>أجر الحصة</th><th>الحالة</th><th></th></tr>' + agr.map(function (g) { return '<tr><td dir="ltr">' + g.starts_on + " → " + g.ends_on + '</td><td dir="ltr">' + Number(g.pay_per_lesson) + " " + esc(g.currency) + "</td><td>" + ({ sent: "بانتظار توقيعه", signed: "موقّع " + KZ.fmtDate(g.signed_at), ended: "منتهي: " + esc(g.end_reason || ""), cancelled: "ملغى" })[g.status] + '</td><td><button type="button" class="btn btn-ghost sm" data-av="' + g.id + '">النص</button> ' + (g.status === "sent" ? '<button type="button" class="btn btn-ghost sm" data-ac="' + g.id + '">إلغاء</button>' : g.status === "signed" ? '<button type="button" class="btn btn-ghost sm" data-ae="' + g.id + '">إنهاء</button>' : "") + "</td></tr>"; }).join("") + "</table><div id=\"agTxt\"></div>" : '<p class="muted">لا يوجد عقد بعد.</p>') +
+        '<h4>' + (last ? "تجديد (عقد شهر جديد)" : "إنشاء عقد") + '</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><label>يبدأ<input type="date" id="agS" value="' + nextStart + '"></label><label>ينتهي<input type="date" id="agE" value="' + addDays(addMonth(nextStart), -1) + '"></label><label>أجر الحصة<input type="number" step="any" min="0" id="agP" value="' + esc(last ? last.pay_per_lesson : a.expected_pay || "") + '"></label><label>العملة<input id="agC" dir="ltr" value="' + esc(last ? last.currency : a.expected_currency || "SAR") + '"></label></div><label>الجدول المؤكد<textarea id="agH" rows="3" placeholder="مثال: الأحد–الأربعاء 8:00–9:30 مساءً (A2)">' + esc(last ? last.schedule : "") + '</textarea></label><div class="btns"><button type="button" class="btn btn-primary sm" id="agGo">أنشئ العقد وأرسله للتوقيع</button></div><p class="muted">يوقّعه من رابطه الخاص. إن ضاع رابطه أنشئ له رابطاً جديداً من الأسفل وأرسله له.</p></div>';
+      h += '<div class="tile" style="margin-top:10px"><h3>أدوات</h3><div class="btns"><button type="button" class="btn btn-ghost sm" id="rdLink">🔑 رابط جديد للمتقدم</button>' +
+        [["form", "تعديل الطلب"], ["test", "الاختبار"], ["speaking", "المحادثة"], ["writing", "المواقف"]].map(function (x) { return '<button type="button" class="btn btn-ghost sm" data-rs="' + x[0] + '">🔁 أعد فتح ' + x[1] + "</button>"; }).join("") +
+        '<button type="button" class="btn btn-ghost sm" id="rdDel">🗑 حذف الطلب وملفاته</button></div><div id="rdLinkBox"></div><p class="muted">بعد الموافقة على التوظيف أنشئ حساب المعلم المساعد من: الإعدادات ← «المعلمون والصلاحيات».</p></div>';
+      view.innerHTML = h;
+      $("rdB").onclick = function () { VIEWS.recruit(); };
+      $("rdP").onclick = function () {
+        var w = window.open("", "_blank"); if (!w) { KZ.toast("اسمح بالنوافذ المنبثقة.", true); return; }
+        var c = $("rdRep").cloneNode(true);
+        c.querySelectorAll("[data-np],audio,textarea,select,button").forEach(function (n) { n.remove(); });
+        c.querySelectorAll("[data-pr]").forEach(function (n) { n.style.display = ""; });
+        w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>KIMZA candidate report</title><style>body{font-family:Tajawal,Tahoma,sans-serif;margin:28px;color:#0B1F44;line-height:1.7}h2,h3{margin:14px 0 6px;border-bottom:2px solid #D4AF37}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:4px 8px;text-align:start;vertical-align:top}</style></head><body><h1>KIMZA Academy — تقرير مرشح (سري)</h1>' + c.innerHTML + "</body></html>");
+        w.document.close(); setTimeout(function () { w.focus(); w.print(); }, 400);
+      };
+      $("rdS").onclick = async function () {
+        var st = $("rdSt").value, up = { status: st, notes: $("rdN").value.trim() || null, updated_at: new Date().toISOString() };
+        if (st !== a.status) up.history = (a.history || []).concat([{ at: new Date().toISOString(), from: a.status, to: st }]);
+        if (bad(await sb.from("ta_apps").update(up).eq("id", id), "الحفظ")) detail(id);
+      };
+      view.querySelectorAll("[data-gs]").forEach(function (b) { b.onclick = async function () {
+        var g = b.getAttribute("data-gs"), scores = Array.prototype.map.call(view.querySelectorAll('[data-g="' + g + '"]'), function (s) { return s.value === "" ? null : Number(s.value); });
+        var o = {}; o[g === "s" ? "speaking_grades" : "writing_grades"] = { scores: scores, note: view.querySelector('[data-gn="' + g + '"]').value.trim(), at: new Date().toISOString() };
+        if (bad(await sb.from("ta_apps").update(o).eq("id", id), "حفظ التقييم")) detail(id);
+      }; });
+      var ab = $("rdAns"); if (ab) ab.onclick = async function () {
+        var ids = att.items.map(function (i) { return i.q; });
+        var qs = {}; ((await sb.from("ta_questions").select("*").in("id", ids)).data || []).forEach(function (q) { qs[q.id] = q; });
+        $("rdAnsBox").innerHTML = att.answers.map(function (x, n) { var q = qs[x.q]; if (!q) return ""; var mine = q.options ? (x.v == null ? "—" : q.options[Number(x.v)]) : x.v || "—"; return '<div dir="ltr" style="text-align:left;border-bottom:1px solid var(--line);padding:6px 0">' + (x.ok ? "✅" : "❌") + " <b>" + (n + 1) + ".</b> " + esc(q.prompt) + "<br>Answer: " + esc(mine) + (x.ok ? "" : "<br><span class=\"muted\">Key: " + esc(q.options ? q.options[q.correct] : (q.accepted || []).join(" / ")) + "</span>") + (x.changes && x.changes.length > 1 ? ' <span class="muted">(changed ' + (x.changes.length - 1) + "×)</span>" : "") + "</div>"; }).join("") + (att.answers.length < att.items.length ? '<p class="muted">' + (att.items.length - att.answers.length) + " سؤالاً لم يصل إليها (انتهى الوقت).</p>" : "");
+      };
+      view.querySelectorAll("[data-av]").forEach(function (b) { b.onclick = function () { var g = agr.filter(function (x) { return String(x.id) === b.getAttribute("data-av"); })[0]; $("agTxt").innerHTML = '<p><b>الجدول:</b> ' + esc(g.schedule) + '</p><p style="white-space:pre-wrap">' + esc(g.terms_ar) + "</p>" + (g.signed_at ? "<p>✍️ " + esc(g.signed_name) + " · " + KZ.fmtDate(g.signed_at, true) + "</p>" : ""); }; });
+      view.querySelectorAll("[data-ac]").forEach(function (b) { b.onclick = async function () { if (!confirm("إلغاء هذا العقد غير الموقّع؟")) return; if (bad(await sb.from("ta_agreements").update({ status: "cancelled" }).eq("id", b.getAttribute("data-ac")), "الإلغاء")) detail(id); }; });
+      view.querySelectorAll("[data-ae]").forEach(function (b) { b.onclick = async function () { var why = prompt("سبب إنهاء العقد (يُحفظ في السجل):"); if (why == null) return; if (bad(await sb.from("ta_agreements").update({ status: "ended", ended_at: new Date().toISOString(), end_reason: why }).eq("id", b.getAttribute("data-ae")), "الإنهاء")) detail(id); }; });
+      $("agGo").onclick = async function () {
+        var row = { app_id: id, starts_on: $("agS").value, ends_on: $("agE").value, pay_per_lesson: Number($("agP").value), currency: $("agC").value.trim(), schedule: $("agH").value.trim(), terms_ar: set.agreement_ar, terms_en: set.agreement_en };
+        if (!row.starts_on || !row.ends_on || row.ends_on <= row.starts_on || !(row.pay_per_lesson > 0) || !row.currency || !row.schedule) { KZ.toast("أكمل التاريخين والأجر والعملة والجدول.", true); return; }
+        if (!confirm("إنشاء عقد من " + row.starts_on + " إلى " + row.ends_on + " بأجر " + row.pay_per_lesson + " " + row.currency + " للحصة؟")) return;
+        var r = await sb.from("ta_agreements").insert(row);
+        if (r.error && /ta_agr_open|duplicate/.test(r.error.message)) { KZ.toast("يوجد عقد بنفس تاريخ البداية.", true); return; }
+        if (bad(r, "الإنشاء")) detail(id);
+      };
+      $("rdLink").onclick = async function () {
+        if (!confirm("سيتوقف رابطه القديم ويُنشأ رابط جديد. متابعة؟")) return;
+        var r = await sb.rpc("ta_new_link", { p_app: id }); if (!bad(r, "إنشاء الرابط")) return;
+        var link = new URL("teach.html", location.href).href + "#t=" + r.data;
+        $("rdLinkBox").innerHTML = '<input readonly dir="ltr" value="' + esc(link) + '"><div class="btns"><button type="button" class="btn btn-primary sm" id="rdCp">انسخ</button><a class="btn btn-ghost sm" target="_blank" rel="noopener" href="' + wa(a) + "&text=" + encodeURIComponent("السلام عليكم، هذا رابطك الخاص في أكاديمية كمزا (لا ترسله لأحد):\n" + link) + '">أرسله واتساب</a></div>';
+        $("rdCp").onclick = function () { copy(link); };
+      };
+      view.querySelectorAll("[data-rs]").forEach(function (b) { b.onclick = async function () {
+        var step = b.getAttribute("data-rs");
+        if (!confirm(step === "form" ? "السماح له بتعديل طلبه وإرساله من جديد؟" : "سيُمسح ما سلّمه في هذه المرحلة ليعيدها. متابعة؟")) return;
+        if (step === "speaking") { var p = spk.map(function (s) { return s.audio_path; }).filter(Boolean); if (p.length) await KZ.removeObjects("teacher-applications", p); }
+        if (bad(await sb.rpc("ta_reset", { p_app: id, p_step: step }), "إعادة الفتح")) detail(id);
+      }; });
+      $("rdDel").onclick = async function () {
+        if (prompt("حذف نهائي للطلب وملفاته وتسجيلاته وعقوده، ولا يمكن التراجع. اكتب كلمة: حذف") !== "حذف") return;
+        var p = files.map(function (f) { return f.path; }).concat(spk.map(function (s) { return s.audio_path; }).filter(Boolean));
+        if (p.length) await KZ.removeObjects("teacher-applications", p);
+        if (bad(await sb.from("ta_apps").delete().eq("id", id), "الحذف")) VIEWS.recruit();
+      };
+    }
+    function addDays(d, n) { var x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+    function addMonth(d) { var x = new Date(d + "T12:00:00Z"), day = x.getUTCDate(); x.setUTCMonth(x.getUTCMonth() + 1); if (x.getUTCDate() !== day) x.setUTCDate(0); return x.toISOString().slice(0, 10); }
+
+    // ---------- question bank ----------
+    var QF = { section: "", level: "", status: "" };
+    var QS = { grammar: "القواعد", vocab: "المفردات", reading: "القراءة", error: "تصحيح الأخطاء", transform: "تحويل وتركيب", fill: "إكمال (كتابة)" };
+    var QST = { draft: "مسودة", published: "منشور", retired: "موقوف" };
+    VIEWS.recruitq = async function () {
+      var all = (await sb.from("ta_questions").select("*").order("section").order("level").order("id").limit(1000)).data || [];
+      var drafts = all.filter(function (q) { return q.status === "draft"; }).length;
+      var pub = all.filter(function (q) { return q.status === "published"; }).length;
+      function sel(id, first, o) { return '<select id="' + id + '" data-nosearch><option value="">' + first + "</option>" + Object.keys(o).map(function (k) { return '<option value="' + k + '"' + (QF[id.slice(3)] === k ? " selected" : "") + ">" + o[k] + "</option>"; }).join("") + "</select>"; }
+      view.innerHTML = '<h2>❓ أسئلة اختبار المعلمين</h2><p class="muted">كل متقدم يأخذ 40 سؤالاً عشوائياً من <b>المنشور فقط</b> (14 قواعد، 10 مفردات، 8 قراءة، 3 تصحيح، 2 تحويل، 3 إكمال). المنشور: ' + pub + "، المسودة: " + drafts + '. راجع ثم انشر.</p><div class="tile"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">' +
+        sel("qf_section", "كل الأقسام", QS) + sel("qf_level", "كل المستويات", { A1: "A1", A2: "A2", B1: "B1", B2: "B2", C1: "C1" }) + sel("qf_status", "كل الحالات", QST) +
+        '</div><div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" id="qAdd">➕ سؤال جديد</button><button type="button" class="btn btn-ghost sm" id="qPub">✅ انشر المسودات المعروضة</button></div></div><div id="qEd"></div><div id="qList"></div>';
+      var vis = [];
+      function draw() {
+        vis = all.filter(function (q) { return (!QF.section || q.section === QF.section) && (!QF.level || q.level === QF.level) && (!QF.status || q.status === QF.status); });
+        $("qList").innerHTML = vis.map(function (q) {
+          return '<div class="tile" style="margin-top:8px"><div class="row" style="border:0;padding:0"><span><span class="badge">' + q.level + "</span> " + QS[q.section] + ' · <bdi dir="ltr">' + esc(q.topic || "") + '</bdi></span><span class="badge ' + (q.status === "published" ? "ok" : q.status === "retired" ? "bad" : "gold") + '">' + QST[q.status] + "</span></div>" +
+            '<div dir="ltr" style="text-align:left">' + (q.passage ? '<p class="muted">' + esc(q.passage) + "</p>" : "") + '<p style="white-space:pre-line"><b>' + esc(q.prompt) + "</b></p>" +
+            (q.options ? "<ul>" + q.options.map(function (o, i) { return "<li>" + (i === q.correct ? "<b>✔ " + esc(o) + "</b>" : esc(o)) + "</li>"; }).join("") + "</ul>" : "<p>✔ " + esc((q.accepted || []).join(" / ")) + "</p>") + "</div>" +
+            '<div class="btns"><button type="button" class="btn btn-ghost sm" data-qe="' + q.id + '">✏️ عدّل</button>' + (q.status !== "published" ? '<button type="button" class="btn btn-primary sm" data-qs="' + q.id + '" data-v="published">انشر</button>' : '<button type="button" class="btn btn-ghost sm" data-qs="' + q.id + '" data-v="retired">أوقف</button>') + "</div></div>";
+        }).join("") || '<p class="muted">لا توجد أسئلة بهذا الفلتر.</p>';
+        $("qList").querySelectorAll("[data-qe]").forEach(function (b) { b.onclick = function () { edit(all.filter(function (q) { return String(q.id) === b.getAttribute("data-qe"); })[0]); }; });
+        $("qList").querySelectorAll("[data-qs]").forEach(function (b) { b.onclick = async function () { var v = b.getAttribute("data-v"); if (bad(await sb.from("ta_questions").update({ status: v }).eq("id", b.getAttribute("data-qs")), "الحفظ")) { all.forEach(function (q) { if (String(q.id) === b.getAttribute("data-qs")) q.status = v; }); draw(); } }; });
+      }
+      function edit(q) {
+        q = q || { section: "grammar", level: "B1", topic: "", prompt: "", options: ["", "", "", ""], correct: 0, accepted: null, status: "draft", passage_key: "", passage: "" };
+        var typed = !q.options;
+        $("qEd").innerHTML = '<div class="tile form" style="margin-top:10px;max-width:none"><h3>' + (q.id ? "تعديل السؤال" : "سؤال جديد") + '</h3><label>القسم<select id="qeS" data-nosearch>' + Object.keys(QS).map(function (k) { return '<option value="' + k + '"' + (q.section === k ? " selected" : "") + ">" + QS[k] + "</option>"; }).join("") + '</select></label><label>المستوى<select id="qeL" data-nosearch>' + ["A1", "A2", "B1", "B2", "C1"].map(function (l) { return "<option" + (q.level === l ? " selected" : "") + ">" + l + "</option>"; }).join("") + '</select></label><label>الموضوع (بالإنجليزية)<input id="qeT" dir="ltr" value="' + esc(q.topic || "") + '"></label>' +
+          '<label>رمز قطعة القراءة (نفسه لكل أسئلة القطعة، 4 أسئلة على الأقل)<input id="qeK" dir="ltr" value="' + esc(q.passage_key || "") + '"></label><label>نص القطعة<textarea id="qeP" dir="ltr" rows="3">' + esc(q.passage || "") + '</textarea></label><label>السؤال<textarea id="qeQ" dir="ltr" rows="3">' + esc(q.prompt) + "</textarea></label>" +
+          '<label class="chk"><input type="checkbox" id="qeTy"' + (typed ? " checked" : "") + '> إجابة يكتبها المتقدم (بدل الاختيار)</label><div id="qeO"><label>الخيارات: كل خيار في سطر، و<b>الصحيح أولاً</b><textarea id="qeOp" dir="ltr" rows="4">' + esc(q.options ? [q.options[q.correct]].concat(q.options.filter(function (o, i) { return i !== q.correct; })).join("\n") : "") + '</textarea></label></div><div id="qeA"><label>الإجابات المقبولة: كل واحدة في سطر<textarea id="qeAc" dir="ltr" rows="3">' + esc((q.accepted || []).join("\n")) + '</textarea></label></div><div class="btns"><button type="button" class="btn btn-primary sm" id="qeGo">💾 احفظ</button><button type="button" class="btn btn-ghost sm" id="qeX">إلغاء</button></div></div>';
+        function tg() { $("qeO").style.display = $("qeTy").checked ? "none" : ""; $("qeA").style.display = $("qeTy").checked ? "" : "none"; }
+        $("qeTy").onchange = tg; tg();
+        $("qeX").onclick = function () { $("qEd").innerHTML = ""; };
+        $("qeGo").onclick = async function () {
+          var lines = function (id) { return $(id).value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); };
+          var ty = $("qeTy").checked, o = ty ? null : lines("qeOp"), ac = ty ? lines("qeAc") : null;
+          var row = { section: $("qeS").value, level: $("qeL").value, topic: $("qeT").value.trim() || null, passage_key: $("qeK").value.trim() || null, passage: $("qeP").value.trim() || null, prompt: $("qeQ").value.trim(), options: o, correct: ty ? null : 0, accepted: ac, updated_at: new Date().toISOString() };
+          if (!row.prompt || (!ty && (o.length < 2 || o.length > 6)) || (ty && !ac.length)) { KZ.toast("اكتب السؤال والخيارات (2 إلى 6) أو الإجابات المقبولة.", true); return; }
+          if (row.section === "reading" && (ty || !row.passage_key || !row.passage)) { KZ.toast("سؤال القراءة: اختيار من متعدد مع رمز ونص القطعة.", true); return; }
+          var r = q.id ? await sb.from("ta_questions").update(row).eq("id", q.id) : await sb.from("ta_questions").insert(row);
+          if (bad(r, "الحفظ")) VIEWS.recruitq();
+        };
+        $("qEd").scrollIntoView({ behavior: "smooth" });
+      }
+      Object.keys(QF).forEach(function (k) { $("qf_" + k).onchange = function () { QF[k] = $("qf_" + k).value; draw(); }; });
+      $("qAdd").onclick = function () { edit(null); };
+      $("qPub").onclick = async function () {
+        var ids = vis.filter(function (q) { return q.status === "draft"; }).map(function (q) { return q.id; });
+        if (!ids.length) { KZ.toast("لا توجد مسودات معروضة."); return; }
+        if (!confirm("نشر " + ids.length + " سؤالاً. هل راجعتها؟")) return;
+        if (bad(await sb.from("ta_questions").update({ status: "published" }).in("id", ids), "النشر")) VIEWS.recruitq();
+      };
+      draw();
+    };
+
+    // ---------- settings ----------
+    VIEWS.recruitset = async function () {
+      var s = (await sb.from("ta_settings").select("*").eq("id", 1).maybeSingle()).data;
+      var open = ((await sb.from("site_features").select("enabled").eq("key", "teacher_apply").maybeSingle()).data || {}).enabled;
+      var pub = (await sb.from("ta_questions").select("id", { count: "exact", head: true }).eq("status", "published")).count || 0;
+      var link = new URL("teach.html", location.href).href;
+      var num = function (k, label) { return "<label>" + label + '<input type="number" min="0" max="180" data-n="' + k + '" value="' + s[k] + '"></label>'; };
+      var area = function (id, label, v, dir, rows) { return "<label>" + label + '<textarea id="' + id + '" dir="' + dir + '" rows="' + rows + '" style="width:100%">' + esc(v) + "</textarea></label>"; };
+      view.innerHTML = '<h2>⚙️ إعدادات التوظيف</h2><div class="tile"><h3>استقبال الطلبات: ' + (open ? "🟢 مفتوح" : "🔴 مغلق") + '</h3><p>رابط التقديم: <span dir="ltr">' + esc(link) + '</span></p><p class="muted">عند الفتح يظهر رابط «انضم إلينا كمعلم» أسفل الموقع وتحت اختبار المستوى. الأسئلة المنشورة: ' + pub + '.</p><div class="btns"><button type="button" class="btn btn-primary sm" id="tsOpen">' + (open ? "أغلق الاستقبال" : "افتح الاستقبال") + '</button><button type="button" class="btn btn-ghost sm" id="tsCopy">انسخ الرابط</button></div></div>' +
+        '<div class="tile" style="margin-top:10px"><h3>النجاح في اختبار الإنجليزية (%)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">' +
+        num("pass_mark", "درجة النجاح الإجمالية") + num("min_grammar", "أقل قواعد") + num("min_vocab", "أقل مفردات") + num("min_reading", "أقل قراءة") + num("min_written", "أقل كتابي") + num("review_band", "هامش «مراجعة يدوية»") + num("test_minutes", "مدة الاختبار (دقيقة)") + num("write_minutes", "مدة المواقف (دقيقة)") +
+        '</div><p class="muted">مراجعة يدوية = أقل من النجاح بمقدار الهامش أو أقل، وقسم واحد على الأكثر تحت الحد. التغيير يطبّق على الاختبارات القادمة.</p></div>' +
+        '<div class="tile" style="margin-top:10px">' + area("tsSp", "أسئلة المحادثة (كل سؤال في سطر، 3 أو 4)", (s.speaking || []).join("\n"), "ltr", 5) + area("tsWr", "المواقف الصفية (كل موقف في سطر)", (s.writing || []).join("\n"), "ltr", 5) + "</div>" +
+        '<div class="tile" style="margin-top:10px"><p class="warnbox">نص العقد يحتاج مراجعة قانونية. تعديله يطبَّق على العقود الجديدة فقط.</p>' + area("tsAa", "نص العقد بالعربية", s.agreement_ar, "rtl", 14) + area("tsAe", "نص العقد بالإنجليزية", s.agreement_en, "ltr", 10) + '</div><div class="btns"><button type="button" class="btn btn-primary" id="tsSave">💾 احفظ الإعدادات</button></div>';
+      $("tsOpen").onclick = async function () {
+        if (!open && pub < 40) { KZ.toast("انشر أسئلة الاختبار أولاً (من تبويب الأسئلة).", true); return; }
+        if (!confirm(open ? "إغلاق استقبال الطلبات؟" : "فتح استقبال الطلبات للجميع على الموقع العام؟")) return;
+        if (bad(await sb.from("site_features").update({ enabled: !open }).eq("key", "teacher_apply"), "الحفظ")) VIEWS.recruitset();
+      };
+      $("tsCopy").onclick = function () { copy(link); };
+      $("tsSave").onclick = async function () {
+        var o = {}; view.querySelectorAll("[data-n]").forEach(function (i) { o[i.getAttribute("data-n")] = Math.max(0, Math.round(Number(i.value) || 0)); });
+        var lines = function (id) { return $(id).value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); };
+        o.speaking = lines("tsSp"); o.writing = lines("tsWr"); o.agreement_ar = $("tsAa").value; o.agreement_en = $("tsAe").value;
+        if (o.speaking.length < 1 || o.speaking.length > 6 || !o.writing.length || !o.test_minutes || !o.write_minutes || o.pass_mark > 100) { KZ.toast("تحقق من القيم: الأسئلة والمدد ودرجة النجاح.", true); return; }
+        if (bad(await sb.from("ta_settings").update(o).eq("id", 1), "الحفظ")) VIEWS.recruitset();
+      };
+    };
+  })();
 
   if (!IS_OWNER) {
     var rb = document.createElement("div"); rb.className = "infobox"; rb.style.margin = "0 0 12px";
