@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=my60qqgn">
+<link rel="stylesheet" href="site.css?v=my6h7v7l">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -59,13 +59,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=my60qqgn"></script>
+<script src="i18n.js?v=my6h7v7l"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=my60qqgn"></script>
-<script src="site.js?v=my60qqgn"></script>
+<script src="site-config.js?v=my6h7v7l"></script>
+<script src="site.js?v=my6h7v7l"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="teach-fields.js?v=my60qqgn"></script>
+<script src="teach-fields.js?v=my6h7v7l"></script>
 <script>
 /* KIMZA teacher application: form, consent, English test, speaking, written situations, monthly agreement.
    The applicant has no account: a long secret token (private link) identifies the application. All scoring is on the server. */
@@ -287,7 +287,7 @@
   function testIntro() {
     var running = me.test === "running";
     show(stepsBar(2) + card("<h2>" + L("اختبار اللغة الإنجليزية", "English test") + "</h2><ul class=\"plist\"><li>" +
-      L("40 سؤالاً من A1 إلى C1، ومدته " + info.test_minutes + " دقيقة، والعدّاد يعمل في الخادم ولا يتوقف.", "40 questions, A1 to C1, " + info.test_minutes + " minutes. The clock runs on our server and cannot be paused.") + "</li><li>" +
+      L("40 سؤالاً متقدماً (B2–C1 وما فوق) منها تحليل نصوص، ومدته " + info.test_minutes + " دقيقة، والعدّاد يعمل في الخادم ولا يتوقف.", "40 advanced questions, including text analysis, " + info.test_minutes + " minutes. The clock runs on our server and cannot be paused.") + "</li><li>" +
       L("سؤال واحد في كل مرة، ولا يمكنك الرجوع.", "One question at a time. You cannot go back.") + "</li><li>" +
       L("اعمل بنفسك: لا ترجمة ولا قاموس ولا ذكاء اصطناعي. اللصق والإملاء الصوتي مغلقان، ونسجّل مغادرة الصفحة.", "Work alone: no translation, dictionary or AI. Paste and dictation are blocked, and leaving the page is recorded.") + "</li></ul>" +
       '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taGo">' + (running ? L("أكمل الاختبار", "Continue the test") : L("ابدأ الاختبار الآن", "Start the test now")) + "</button></div>") + linkBox());
