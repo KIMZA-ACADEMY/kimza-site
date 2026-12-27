@@ -2306,6 +2306,7 @@
     ["📚 المكتبة والنوادي", "library.html", "مكتبه كتاب كتب نادي قراءه library books", "a", "library.html"],
     ["🎯 IELTS / TOEFL", "examprep.html", "ايلتس توفل ielts toefl", "s", "examprep.html"],
     ["🧑‍🏫 لوحة المعلم", "admin.html#students", "لوحه المعلم الادمن admin", "t"],
+    ["🔁 مراجعة الدروس السابقة (في الحصة)", "#do=recap", "مراجعه الدروس السابقه كلمات بطاقات اسئله شفهيه review recap", "t"],
     ["📝 طلبات تغيير الأسماء", "account.html", "طلبات الاسماء تغيير اسم الطلاب name requests", "t"]
   ];
   var T = [["perf", "📈 أداء الطلاب", "اداء"], ["students", "👥 الطلاب", "طالب اضافه طالب حسابات ارشفه قبول جدد"], ["applications", "📥 الطلبات", "طلبات انضمام"], ["groups", "👥 مجموعات الطلاب", "مجموعه"], ["attendance", "📅 الحضور", "حضور غياب"], ["follow", "🔎 متابعة الطلاب", "متابعه"],
@@ -3111,6 +3112,7 @@ KZ.lessonSwitcher = async function (currentId, prof) {
     tour: function () { KZ.startTour && KZ.startTour(); },
     routines: function () { KZ.openRoutines && KZ.openRoutines(); },
     search: function () { KZ.openSearch && KZ.openSearch(); },
+    recap: function () { KZ.openRecap && KZ.openRecap(); },
     todo: function () { click("kzTodo"); }, recorder: function () { click("kzrFab"); }, timer: function () { click("kzTimFab"); }, pen: function () { click("kzPen"); }
   };
   function run() {
@@ -4093,4 +4095,25 @@ KZ.mfaTile = async function (host) {
       KZ.dragFab(b, "kz-fab-nb", 8, function () { return Math.round(innerHeight * 0.42) - 52; });
     } catch (e) {}
   }, 1200);
+})();
+
+// ----- teacher: review the words of earlier lessons in class (the code is downloaded only when first opened) -----
+(function () {
+  var KZ = window.KZ; if (!KZ) return;
+  KZ.openRecap = function (opts) {
+    if (!KZ.profile || KZ.profile.role !== "teacher") return;
+    var s0 = document.querySelector('script[src*="app.js"]'), src = s0 ? s0.getAttribute("src").replace("app.js", "recap.js") : "recap.js";
+    KZ.loadScript(src).then(function () { KZ.recap(opts); }).catch(function () { var t = document.querySelector('script[data-src="' + src + '"]'); if (t) t.remove(); KZ.toast("تعذر فتح المراجعة، تأكد من الاتصال.", true); });
+  };
+  function addBtn() {
+    if (document.getElementById("kzRcBtn")) return true;
+    if (!KZ.profile || KZ.profile.role !== "teacher") return false;
+    var after = document.getElementById("kzFsBtn") || document.getElementById("tourBtn") || document.getElementById("lookBtn");
+    if (!after) return false;
+    var b = document.createElement("button"); b.id = "kzRcBtn"; b.type = "button"; b.className = "btn btn-ghost sm"; b.style.color = "var(--cream)";
+    b.textContent = "🔁 مراجعة"; b.title = "مراجعة كلمات الدروس السابقة مع الطلاب";
+    b.onclick = function () { KZ.openRecap(); };
+    after.insertAdjacentElement("afterend", b); return true;
+  }
+  var tries = 0, iv = setInterval(function () { if (addBtn() || ++tries > 60) clearInterval(iv); }, 500);
 })();
