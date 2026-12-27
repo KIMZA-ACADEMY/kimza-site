@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my6gaudq">
-<link rel="stylesheet" href="app.css?v=my6gaudq">
+<link rel="stylesheet" href="site.css?v=my6i2wro">
+<link rel="stylesheet" href="app.css?v=my6i2wro">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my6gaudq"></script>
-<script src="portal-i18n.js?v=my6gaudq"></script>
-<script src="i18n.js?v=my6gaudq"></script><script src="teach-fields.js?v=my6gaudq"></script>
+<script src="app.js?v=my6i2wro"></script>
+<script src="portal-i18n.js?v=my6i2wro"></script>
+<script src="i18n.js?v=my6i2wro"></script><script src="teach-fields.js?v=my6i2wro"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -3902,7 +3902,7 @@
       var area = function (id, label, v, dir, rows) { return "<label>" + label + '<textarea id="' + id + '" dir="' + dir + '" rows="' + rows + '" style="width:100%">' + esc(v) + "</textarea></label>"; };
       view.innerHTML = '<h2>⚙️ إعدادات التوظيف</h2><div class="tile"><h3>استقبال الطلبات: ' + (open ? "🟢 مفتوح" : "🔴 مغلق") + '</h3><p>رابط التقديم: <span dir="ltr">' + esc(link) + '</span></p><p class="muted">عند الفتح يظهر رابط «انضم إلينا كمعلم» أسفل الموقع وتحت اختبار المستوى. الأسئلة المنشورة: ' + pub + '.</p><div class="btns"><button type="button" class="btn btn-primary sm" id="tsOpen">' + (open ? "أغلق الاستقبال" : "افتح الاستقبال") + '</button><button type="button" class="btn btn-ghost sm" id="tsCopy">انسخ الرابط</button></div></div>' +
         '<div class="tile" style="margin-top:10px"><h3>النجاح في اختبار الإنجليزية (%)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">' +
-        num("pass_mark", "درجة النجاح الإجمالية") + num("min_grammar", "أقل قواعد") + num("min_vocab", "أقل مفردات") + num("min_reading", "أقل قراءة") + num("min_written", "أقل كتابي") + num("review_band", "هامش «مراجعة يدوية»") + num("test_minutes", "مدة الاختبار (دقيقة)") + num("write_minutes", "مدة المواقف (دقيقة)") +
+        num("pass_mark", "درجة النجاح الإجمالية") + num("min_grammar", "أقل قواعد") + num("min_vocab", "أقل مفردات") + num("min_reading", "أقل قراءة") + num("min_written", "أقل كتابي") + num("review_band", "هامش «مراجعة يدوية»") + num("test_minutes", "مدة الاختبار (دقيقة)") + num("write_minutes", "مدة المواقف (دقيقة)") + num("q_seconds", "ثواني سؤال الاختيار") + num("typed_seconds", "ثواني السؤال الكتابي") + num("read_seconds", "ثواني قراءة النص (تُضاف)") + num("speak_read", "محادثة: ثواني القراءة") + num("speak_talk", "محادثة: ثواني الكلام") +
         '</div><p class="muted">مراجعة يدوية = أقل من النجاح بمقدار الهامش أو أقل، وقسم واحد على الأكثر تحت الحد. التغيير يطبّق على الاختبارات القادمة.</p></div>' +
         '<div class="tile" style="margin-top:10px">' + area("tsSp", "أسئلة المحادثة (كل سؤال في سطر، 3 أو 4)", (s.speaking || []).join("\n"), "ltr", 5) + area("tsWr", "المواقف الصفية (كل موقف في سطر)", (s.writing || []).join("\n"), "ltr", 5) + "</div>" +
         '<div class="tile" style="margin-top:10px"><p class="warnbox">نص العقد يحتاج مراجعة قانونية. تعديله يطبَّق على العقود الجديدة فقط.</p>' + area("tsAa", "نص العقد بالعربية", s.agreement_ar, "rtl", 14) + area("tsAe", "نص العقد بالإنجليزية", s.agreement_en, "ltr", 10) + '</div><div class="btns"><button type="button" class="btn btn-primary" id="tsSave">💾 احفظ الإعدادات</button></div>';
@@ -3916,7 +3916,7 @@
         var o = {}; view.querySelectorAll("[data-n]").forEach(function (i) { o[i.getAttribute("data-n")] = Math.max(0, Math.round(Number(i.value) || 0)); });
         var lines = function (id) { return $(id).value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); };
         o.speaking = lines("tsSp"); o.writing = lines("tsWr"); o.agreement_ar = $("tsAa").value; o.agreement_en = $("tsAe").value;
-        if (o.speaking.length < 1 || o.speaking.length > 6 || !o.writing.length || !o.test_minutes || !o.write_minutes || o.pass_mark > 100) { KZ.toast("تحقق من القيم: الأسئلة والمدد ودرجة النجاح.", true); return; }
+        if (o.speaking.length < 1 || o.speaking.length > 6 || !o.writing.length || !o.test_minutes || !o.write_minutes || o.pass_mark > 100 || o.q_seconds < 5 || o.typed_seconds < 5 || o.speak_read < 1 || o.speak_talk < 5 || o.speak_talk > 120) { KZ.toast("تحقق من القيم: الأسئلة والمدد ودرجة النجاح.", true); return; }
         if (bad(await sb.from("ta_settings").update(o).eq("id", 1), "الحفظ")) VIEWS.recruitset();
       };
     };

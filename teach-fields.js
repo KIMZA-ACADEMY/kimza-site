@@ -3,8 +3,8 @@
   // ---------- form definition ----------
   var YN = [["yes", "نعم", "Yes"], ["no", "لا", "No"]];
   var LV = ["A1", "A2", "B1", "B2", "C1"].map(function (x) { return [x, x, x]; });
-  var CUR = [["SAR", "ريال سعودي", "SAR"], ["YER", "ريال يمني", "YER"], ["USD", "دولار أمريكي", "USD"], ["EGP", "جنيه مصري", "EGP"], ["AED", "درهم إماراتي", "AED"], ["JOD", "دينار أردني", "JOD"], ["OTHER", "أخرى", "Other"]];
-  var COUNTRIES = [["Yemen", "اليمن"], ["Saudi Arabia", "السعودية"], ["Egypt", "مصر"], ["Jordan", "الأردن"], ["Sudan", "السودان"], ["Syria", "سوريا"], ["Iraq", "العراق"], ["Oman", "عُمان"], ["UAE", "الإمارات"], ["Qatar", "قطر"], ["Kuwait", "الكويت"], ["Bahrain", "البحرين"], ["Lebanon", "لبنان"], ["Palestine", "فلسطين"], ["Libya", "ليبيا"], ["Tunisia", "تونس"], ["Algeria", "الجزائر"], ["Morocco", "المغرب"], ["Mauritania", "موريتانيا"], ["Malaysia", "ماليزيا"], ["Turkey", "تركيا"], ["Other", "دولة أخرى"]].map(function (c) { return [c[0], c[1], c[0]]; });
+  var CUR = [["SAR", "ريال سعودي", "SAR"], ["YER", "ريال يمني (بصرف عدن)", "YER (Aden rate)"], ["USD", "دولار أمريكي", "USD"], ["EGP", "جنيه مصري", "EGP"], ["AED", "درهم إماراتي", "AED"], ["JOD", "دينار أردني", "JOD"], ["OTHER", "أخرى", "Other"]];
+  var COUNTRIES = [["Saudi Arabia", "السعودية"], ["UAE", "الإمارات"], ["Qatar", "قطر"], ["Kuwait", "الكويت"], ["Oman", "عُمان"], ["Bahrain", "البحرين"], ["Yemen", "اليمن"], ["Egypt", "مصر"], ["Jordan", "الأردن"], ["Sudan", "السودان"], ["Syria", "سوريا"], ["Iraq", "العراق"], ["Lebanon", "لبنان"], ["Palestine", "فلسطين"], ["Libya", "ليبيا"], ["Tunisia", "تونس"], ["Algeria", "الجزائر"], ["Morocco", "المغرب"], ["Mauritania", "موريتانيا"], ["Malaysia", "ماليزيا"], ["Turkey", "تركيا"], ["Other", "دولة أخرى"]].map(function (c) { return [c[0], c[1], c[0]]; });
   function f(k, type, ar, en, opts, optional) { return { k: k, type: type, ar: ar, en: en, opts: opts, optional: optional }; }
   var SECTIONS = [
     { id: "A", ar: "البيانات الشخصية", en: "Personal details", fields: [
@@ -45,7 +45,7 @@
       f("expected_pay", "number", "الأجر الذي تتوقعه عن الحصة الواحدة (90 دقيقة). لا يوجد راتب ثابت.", "Pay you expect for ONE 90-minute lesson. There is no fixed salary."),
       f("pay_currency", "select", "العملة", "Currency", CUR),
       f("month_end", "radio", "هل تقبل الدفع نهاية كل شهر؟", "Do you accept payment at the end of the month?", [["yes", "نعم", "Yes"], ["no", "لا", "No"], ["discuss", "نناقشه", "Let us discuss"]])] },
-    { id: "G", ar: "المستندات", en: "Documents", fields: [f("cv", "files", "السيرة الذاتية (إجباري) والشهادات", "CV (required) and certificates")] }
+    { id: "G", ar: "المستندات", en: "Documents", fields: [f("cv", "files", "السيرة الذاتية والشهادات (ليست إجبارية، ويُفضّل إرفاقها إن وُجدت)", "CV and certificates (not required, but please attach them if you have any)", null, true)] }
   ];
   var CONSENT = [
     ["confidential", "بيانات الطلاب سرية، وأحافظ عليها.", "Student data is confidential and I will protect it."],
