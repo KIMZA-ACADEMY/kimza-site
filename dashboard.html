@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my1f2zqz">
-<link rel="stylesheet" href="app.css?v=my1f2zqz">
+<link rel="stylesheet" href="site.css?v=my6cp6og">
+<link rel="stylesheet" href="app.css?v=my6cp6og">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my1f2zqz"></script>
-<script src="portal-i18n.js?v=my1f2zqz"></script>
+<script src="app.js?v=my6cp6og"></script>
+<script src="portal-i18n.js?v=my6cp6og"></script>
 
 <script>
 (async function () {
@@ -41,7 +41,7 @@
   var LV = KZ.levelsOf(prof), GR = await KZ.grants();
   var res = await Promise.all([
     sb.from("lessons").select("id,level,num,title,is_open,open_words,open_story,open_audio,open_exercises,open_homework").order("level").order("num"),
-    sb.from("tests").select("id,level,kind,minutes,is_open").eq("level", prof.level),
+    sb.from("tests").select("id,level,kind,minutes,is_open,review_open").eq("level", prof.level),
     sb.from("test_attempts").select("test_id,score,total,submitted_at"),
     sb.from("homework_submissions").select("lesson_id,first_score,total"),
     sb.from("announcements").select("title,body,created_at,level").order("created_at", { ascending: false }).limit(5),
@@ -303,6 +303,10 @@
   (KZ.on("homework") && KZ.on("lessons") ? lessons.filter(function (l) { return l.open_homework && !hwMap[l.id]; }) : []).forEach(function (l) {
     todo.push('<div class="row"><div><strong>واجب ' + esc(l.level) + ' — الدرس ' + l.num + '</strong><div class="muted">لم يُسلَّم بعد</div></div><a class="btn btn-primary sm" href="lesson.html?id=' + esc(l.id) + '">افتح</a></div>');
   });
+  // answers review opened by the teacher: the way back to it after submitting
+  (KZ.on("tests") ? myTests.filter(function (t) { return t.review_open && atMap[t.id] && atMap[t.id].submitted_at; }) : []).forEach(function (t) {
+    todo.push('<div class="row"><div><strong>📋 مراجعة ' + esc(KINDS[t.kind]) + '</strong><div class="muted">' + esc(t.id) + ' · نتيجتك ' + atMap[t.id].score + ' / ' + atMap[t.id].total + ' · شاهد أخطاءك وشرحها</div></div><a class="btn btn-primary sm" href="test.html?id=' + esc(t.id) + '">راجع إجاباتي</a></div>');
+  });
   (KZ.on("tests") ? myTests.filter(function (t) { return t.is_open && !atMap[t.id]; }) : []).forEach(function (t) {
     todo.push('<div class="row"><div><strong>' + esc(KINDS[t.kind]) + '</strong><div class="muted">مفتوح الآن · ' + t.minutes + ' دقيقة</div></div><a class="btn btn-primary sm" href="test.html?id=' + esc(t.id) + '">ابدأ</a></div>');
   });
@@ -401,7 +405,7 @@
       if (!list.length) html += '<p class="muted">لا يوجد اختبار متاح الآن.</p>';
       list.forEach(function (t) {
         var a = atMap[t.id], state, action = "";
-        if (a && a.submitted_at) state = '<span class="badge ok">النتيجة ' + a.score + " / " + a.total + "</span>";
+        if (a && a.submitted_at) { state = '<span class="badge ok">النتيجة ' + a.score + " / " + a.total + "</span>"; action = '<a class="btn ' + (t.review_open ? "btn-primary" : "btn-ghost") + ' sm" href="test.html?id=' + esc(t.id) + '">' + (t.review_open ? "📋 مراجعة إجاباتي" : "عرض النتيجة") + "</a>"; }
         else if (a) { state = '<span class="badge gold">قيد التنفيذ</span>'; action = '<a class="btn btn-primary sm" href="test.html?id=' + esc(t.id) + '">تابع</a>'; }
         else { state = '<span class="badge ok">متاح</span>'; action = '<a class="btn btn-primary sm" href="test.html?id=' + esc(t.id) + '">ابدأ</a>'; }
         html += '<div class="row"><div><strong>' + esc(KINDS[t.kind]) + '</strong> <span class="muted en">' + esc(t.id) + '</span><div class="muted">' + t.minutes + ' دقيقة</div></div><div>' + state + " " + action + "</div></div>";
