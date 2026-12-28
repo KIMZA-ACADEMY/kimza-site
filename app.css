@@ -213,7 +213,9 @@ html[lang="ar"] body,html[lang="ar"] input,html[lang="ar"] button,html[lang="ar"
 body.app{background-color:var(--bg);background-image:radial-gradient(900px 420px at 92% -8%,rgba(212,175,55,.14),transparent 70%),radial-gradient(800px 420px at -6% 4%,rgba(23,53,110,.12),transparent 70%);background-attachment:fixed}
 body.app{font-size:18px!important}
 /* text size: scale EVERYTHING inside the portal (every text, whatever unit it uses), not only the body text */
-body.app #app,body.app #appHeader,#kzDemoBar,#kzTodoP,#kzBellP,#kzrP,#kzPenP,#kzLkP{zoom:var(--kz-fs,1)}
+body.app #app,body.app #appHeader,#kzDemoBar{zoom:var(--kz-fs,1)}
+/* floating panels are placed from the button position: zoom their content, never the box, or they land away from the button */
+#kzTodoP>*,#kzBellP>*,#kzrP>*,#kzPenP>*,#kzLkP>*{zoom:var(--kz-fs,1)}
 .app-nav{background:linear-gradient(180deg,var(--navy),var(--deep,#07162F));box-shadow:0 10px 30px rgba(7,22,47,.3)}
 .app-nav .links a{border-radius:999px;transition:background .2s,color .2s,transform .2s}
 .app-nav .links a:hover{transform:translateY(-1px)}

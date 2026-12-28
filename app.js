@@ -3222,6 +3222,9 @@ KZ.lessonSwitcher = async function (currentId, prof) {
       p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🔤 المترجم</strong><button type="button" class="btn btn-ghost sm" data-x aria-label="إغلاق">✕</button></div><div data-b></div>';
       document.body.appendChild(p);
       var q = KZ.translatorUI(p.querySelector("[data-b]")); q.focus();
+      (function () { var fb = document.getElementById("kzTrFab"); if (!fb) return; var r = fb.getBoundingClientRect(), pw = p.offsetWidth, x = r.left > innerWidth / 2 ? r.left - pw - 8 : r.right + 8;
+        p.style.left = Math.max(8, Math.min(innerWidth - pw - 8, x)) + "px"; p.style.right = "auto"; p.style.bottom = "auto";
+        p.style.top = Math.max(8, Math.min(innerHeight - Math.max(p.offsetHeight, 320) - 8, r.top - 20)) + "px"; p.style.maxHeight = "calc(100vh - " + p.style.top + " - 8px)"; })();
       p.querySelector("[data-x]").onclick = function () { p.remove(); };
     });
   };
