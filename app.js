@@ -934,18 +934,18 @@
     // the teacher can copy and paste everywhere; students only inside the story text (.kz-copyok)
     if (KZ.profile && (KZ.profile.role === "teacher" || KZ.profile.role === "staff")) return;
     if (!doc || doc.__kzNoCopy) return; doc.__kzNoCopy = true;
-    function ok(n) { try { while (n && n.nodeType !== 1) n = n.parentNode; return !!(n && n.closest && n.closest(".kz-copyok, #kzNb")); } catch (e) { return false; } }
+    function ok(n) { try { while (n && n.nodeType !== 1) n = n.parentNode; return !!(n && n.closest && n.closest(".kz-copyok, #kzNb, #kzSrP")); } catch (e) { return false; } }
     ["copy", "cut", "paste", "contextmenu", "dragstart", "selectstart"].forEach(function (ev) { doc.addEventListener(ev, function (e) {
       var t = e.target;
       if (ev === "selectstart" && t && t.nodeType === 1 && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
-      if (ev === "cut" || ev === "paste") { if (!(t && t.closest && t.closest("#kzNb"))) e.preventDefault(); return; }
+      if (ev === "cut" || ev === "paste") { if (!(t && t.closest && t.closest("#kzNb, #kzSrP"))) e.preventDefault(); return; }
       if (ev === "selectstart") { try { var tt = t && t.nodeType === 1 ? t : (t && t.parentNode); if (tt && tt.closest && tt.closest(".kz-lookup")) return; } catch (x) {} }
       if (ok(t)) return;
       if (ev === "copy") { try { var sel = doc.getSelection(); if (sel && sel.rangeCount && ok(sel.anchorNode) && ok(sel.focusNode)) return; } catch (x) {} }
       e.preventDefault(); }); });
     doc.addEventListener("keydown", function (e) {
       var k = (e.key || "").toLowerCase();
-      if (e.target && e.target.closest && e.target.closest("#kzNb")) return;
+      if (e.target && e.target.closest && e.target.closest("#kzNb, #kzSrP")) return;
       if ((e.ctrlKey || e.metaKey) && ["c", "a"].indexOf(k) >= 0) { try { var sel = doc.getSelection(), n = sel && sel.anchorNode; if (k === "c" && n && ok(n)) return; if (k === "a" && doc.activeElement && ok(doc.activeElement)) return; } catch (x) {} }
       if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "u", "s", "p", "v"].indexOf(k) >= 0) e.preventDefault();
       if (e.key === "PrintScreen") e.preventDefault();
@@ -2685,6 +2685,11 @@
   }
   document.addEventListener("fullscreenchange", follow); document.addEventListener("webkitfullscreenchange", follow);
 
+  // a box made "full screen" with position:fixed stays trapped inside any parent that has a transform, an animation or a zoom
+  KZ.fsUp = function (el, on) {
+    document.querySelectorAll(".kz-fsup").forEach(function (x) { x.classList.remove("kz-fsup"); });
+    if (on && el) for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) p.classList.add("kz-fsup");
+  };
   function wantOn() { try { return localStorage.getItem(FS_KEY) === "1"; } catch (e) { return false; } }
   function setWant(v) { try { if (v) localStorage.setItem(FS_KEY, "1"); else localStorage.removeItem(FS_KEY); } catch (e) {} }
   function enter() {
@@ -2700,7 +2705,14 @@
     var once = function () { document.removeEventListener("pointerup", once, true); document.removeEventListener("keydown", once, true); if (wantOn()) enter(); };
     document.addEventListener("pointerup", once, true); document.addEventListener("keydown", once, true);
   }
-  function paint() { var b = document.getElementById("kzFsBtn"); if (b) { var on = wantOn(); b.textContent = on ? "🗗" : "⛶"; b.title = on ? "الخروج من ملء الشاشة" : "ملء الشاشة (يخفي أزرار الهاتف والساعة والبطارية)"; b.setAttribute("aria-label", b.title); } }
+  // in app full screen the top bar (menu + lesson picker) shrinks to a thin strip; «القائمة» opens it again
+  function menuBtn() {
+    var nav = document.querySelector("#appHeader nav.links"); if (!nav || document.getElementById("kzMenuBtn")) return;
+    var m = document.createElement("button"); m.id = "kzMenuBtn"; m.type = "button"; m.className = "btn btn-ghost sm"; m.style.color = "var(--cream)"; m.textContent = "☰ القائمة";
+    m.onclick = function () { var open = document.documentElement.classList.toggle("kz-menu-open"); m.textContent = open ? "▴ إخفاء القائمة" : "☰ القائمة"; };
+    nav.insertBefore(m, nav.firstChild);
+  }
+  function paint() { document.documentElement.classList.toggle("kz-appfs", wantOn()); if (wantOn()) menuBtn(); var b = document.getElementById("kzFsBtn"); if (b) { var on = wantOn(); b.textContent = on ? "🗗" : "⛶"; b.title = on ? "الخروج من ملء الشاشة" : "ملء الشاشة (يخفي أزرار الهاتف والساعة والبطارية)"; b.setAttribute("aria-label", b.title); } }
   function addBtn() {
     var d = document.documentElement; if (!(d.requestFullscreen || d.webkitRequestFullscreen)) return true;
     var nav = document.querySelector("#appHeader nav.links"); if (!nav) return false;

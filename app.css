@@ -488,3 +488,16 @@ details.wkd>summary small{opacity:.7;font-weight:600}
 body.kz-pvfull>[id^="kz"]{z-index:100001!important}
 body.kz-pvfull>#kzPenCv{z-index:100000!important}
 body.kz-pvfull>.kz-modal,body.kz-pvfull>.look-ov{z-index:100002!important}
+
+/* ===== full screen ===== */
+.kz-fsup{transform:none!important;filter:none!important;animation:none!important;contain:none!important;will-change:auto!important;perspective:none!important;zoom:1!important;z-index:auto!important}
+#app.kz-fsup [data-kz-fsmoved],.kz-fsup [data-kz-fsmoved]{zoom:1!important}
+body.kz-bigview #appHeader,body.kz-bigview #kzLessonSwitch{display:none!important}
+#kzMenuBtn{display:none}
+html.kz-appfs #kzMenuBtn{display:inline-flex}
+html.kz-appfs:not(.kz-menu-open) #appHeader nav.links>*:not(#kzMenuBtn):not(#kzFsBtn){display:none!important}
+html.kz-appfs:not(.kz-menu-open) #appHeader .wrap{min-height:0;padding-block:2px;flex-wrap:nowrap}
+html.kz-appfs:not(.kz-menu-open) #appHeader img{height:24px}
+html.kz-appfs:not(.kz-menu-open) #kzLessonSwitch{display:none!important}
+.fbw:fullscreen #pvS,.fbw.fakefs #pvS{height:calc(100vh - 140px)!important}
+body.kz-bigview #kzInstall,html.kz-appfs #kzInstall{display:none!important}

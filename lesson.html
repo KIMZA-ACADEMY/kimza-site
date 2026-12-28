@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my63bba9">
-<link rel="stylesheet" href="app.css?v=my63bba9">
+<link rel="stylesheet" href="site.css?v=my79h213">
+<link rel="stylesheet" href="app.css?v=my79h213">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my63bba9"></script>
-<script src="portal-i18n.js?v=my63bba9"></script>
+<script src="app.js?v=my79h213"></script>
+<script src="portal-i18n.js?v=my79h213"></script>
 
 <script>
 (async function () {
@@ -140,11 +140,27 @@
     return '<div class="tile"><h3>🔒 ' + name + ' مغلق</h3><p class="muted">سيفتحه المعلم في الوقت المناسب.</p></div>';
   }
 
+  // copies plain text; the fallback textarea is marked kz-copyok so the students' copy blocker lets it through
+  function copyForReading(text) {
+    function done() { KZ.toast("نُسخ النص ✔ افتح ⚡ القراءة السريعة والصقه"); }
+    function old() { var a = document.createElement("textarea"); a.className = "kz-copyok"; a.value = text; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); if (ok) done(); else KZ.toast("تعذر النسخ من هذا المتصفح.", true); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
+  }
+  // inside the framed page: one flat surface in full screen, no card inside a card
+  var FLAT = "html.kz-fsin main{max-width:1200px!important}html.kz-fsin .card,html.kz-fsin .bar{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}html.kz-fsin footer{display:none!important}";
+  function flatFrame(w, on) {
+    try {
+      var d = w.querySelector("iframe").contentDocument;
+      if (!d.getElementById("kzFlat")) { var st = d.createElement("style"); st.id = "kzFlat"; st.textContent = FLAT; d.head.appendChild(st); }
+      d.documentElement.classList.toggle("kz-fsin", on);
+    } catch (e) {}
+  }
+  function bigView(w, on) { document.body.classList.toggle("kz-bigview", on); KZ.fsUp(w, on); flatFrame(w, on); }
   function wireFs() {
     document.querySelectorAll("[data-fs]").forEach(function (b) {
       b.addEventListener("click", function () {
         var w = document.getElementById(b.getAttribute("data-fs")), on = !w.classList.contains("fs");
-        w.classList.toggle("fs", on); document.body.classList.toggle("fs-open", on);
+        w.classList.toggle("fs", on); document.body.classList.toggle("fs-open", on); bigView(w, on);
         b.textContent = on ? "✕ إغلاق" : "⛶ ملء الشاشة";
         // the page inside the frame has its own background; the full-screen wrapper must use exactly that colour, or the frame looks like a tinted sheet on a different ground
         try { var ifr = w.querySelector("iframe"), bgc = ifr && ifr.contentDocument && ifr.contentDocument.body ? ifr.contentDocument.defaultView.getComputedStyle(ifr.contentDocument.body).backgroundColor : ""; w.style.background = on && bgc && !/rgba\(0, 0, 0, 0\)|transparent/.test(bgc) ? bgc : ""; } catch (e) {}
@@ -152,7 +168,7 @@
       });
     });
     document.addEventListener("fullscreenchange", function () {
-      if (!document.fullscreenElement) { document.querySelectorAll(".fswrap.fs").forEach(function (w) { w.classList.remove("fs"); var bb = w.querySelector("[data-fs]"); if (bb) bb.textContent = "⛶ ملء الشاشة"; }); document.body.classList.remove("fs-open"); }
+      if (!document.fullscreenElement) { document.querySelectorAll(".fswrap.fs").forEach(function (w) { w.classList.remove("fs"); bigView(w, false); var bb = w.querySelector("[data-fs]"); if (bb) bb.textContent = "⛶ ملء الشاشة"; }); document.body.classList.remove("fs-open"); }
     });
   }
   var mediaStop = function () {};
@@ -230,10 +246,11 @@
       pane.innerHTML = '<style>.cv-b{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.cv-b.r{flex-direction:row-reverse}.cv-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}.cv-b.r .cv-av{background:var(--gold);color:var(--navy)}.cv-t{max-width:78%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.cv-b.r .cv-t{background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.cv-en{font-size:1.45rem;line-height:1.7}.cv-ar{margin-top:4px;font-size:1.2rem;color:var(--muted)}.cv-t{cursor:pointer}.cv-b.on .cv-t{outline:3px solid var(--gold)}.cv-nm{font-size:.74rem;font-weight:800;letter-spacing:.04em;opacity:.7}.cv-id{background:#F6E7A6;color:#0B1F44;border-radius:4px;padding:0 3px}.cv-w{color:var(--link,#8a1f3d)}.cv-hide .cv-en.me{filter:blur(7px);cursor:pointer}.cv-play{background:none;border:0;cursor:pointer;font-size:1.1rem;margin-inline-start:6px}</style>' +
         '<div class="tile"><h3 style="margin:0 0 4px">💬 المحادثة</h3><p class="muted" style="margin:0 0 8px">حوار قصير بقاعدة اليوم وكلمات اليوم. اقرأه بصوت عالٍ مع زميلك، ثم غيّرا الأدوار. الترجمة تظهر بزر «أظهر الترجمة» لثوانٍ ثم تختفي، فتعوّد عينك على الإنجليزية. المظلّل بالأصفر تعبير اصطلاحي.</p>' +
         '<div style="text-align:center"><img id="cvImg" alt="" style="max-width:100%;max-height:300px;border-radius:14px;display:none"></div>' +
-        '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <label class="muted" style="display:inline-flex;gap:6px;align-items:center">السرعة <select id="cvSpd" data-nosearch style="min-height:0;padding:4px"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label> <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cvLoop"> 🔁 كرّر الحوار</label> <button class="btn btn-ghost sm" id="cvTr" type="button">👁 أظهر الترجمة</button>' + (IS_T ? ' <label class="muted" style="display:inline-flex;gap:6px;align-items:center">⏱ تختفي بعد <input id="cvSecs" type="number" min="3" max="120" style="width:64px;min-height:0;padding:4px"> ثانية</label>' : "") + ' ' +
+        '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="cvAll" type="button">▶ استمع للحوار كاملاً</button> <button class="btn btn-ghost sm" id="cvCopy" type="button">📋 نسخ النص للقراءة السريعة</button> <label class="muted" style="display:inline-flex;gap:6px;align-items:center">السرعة <select id="cvSpd" data-nosearch style="min-height:0;padding:4px"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label> <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cvLoop"> 🔁 كرّر الحوار</label> <button class="btn btn-ghost sm" id="cvTr" type="button">👁 أظهر الترجمة</button>' + (IS_T ? ' <label class="muted" style="display:inline-flex;gap:6px;align-items:center">⏱ تختفي بعد <input id="cvSecs" type="number" min="3" max="120" style="width:64px;min-height:0;padding:4px"> ثانية</label>' : "") + ' ' +
         (cv.chars || []).map(function (n) { return '<button class="btn btn-ghost sm" data-role="' + esc(n) + '" type="button">أنا ' + esc(n) + "</button>"; }).join(" ") + ' <button class="btn btn-ghost sm" id="cvClr" type="button">إظهار الكل</button>' + (IS_T ? ' <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">🖼 صورة المحادثة<input type="file" id="cvUp" accept="image/*" hidden></label> <label class="btn btn-ghost sm" style="margin:0;cursor:pointer">📎 ارفع ملفاً<input type="file" id="cvFile" multiple hidden></label>' : "") + "</div>" +
         '<div id="cvBox">' + (cv.lines || []).map(function (l, i) { var right = who[l.w] === 1; return '<div class="cv-b' + (right ? " r" : "") + '" data-w="' + esc(l.w) + '"><div class="cv-av" aria-hidden="true">' + esc(l.w.slice(0, 1)) + '</div><div class="cv-t"><div class="cv-nm">' + esc(l.w) + '<button class="cv-play" type="button" data-i="' + i + '" aria-label="استمع">🔊</button></div><div class="cv-en en" dir="ltr" data-w="' + esc(l.w) + '">' + cvMark(l.en) + '</div><div class="cv-ar cv-trl" style="display:none">' + esc(l.ar || "") + "</div></div></div>"; }).join("") + "</div></div>";
       (function () { var exts = ["jpg", "png", "webp"], q = 0, im = document.getElementById("cvImg"); function tryNext() { if (q >= exts.length) { im.style.display = "none"; return; } im.onerror = function () { q++; tryNext(); }; im.onload = function () { im.style.display = "inline-block"; }; im.src = IBC + exts[q] + "?v=" + Date.now() % 100000; } tryNext(); })();
+      document.getElementById("cvCopy").addEventListener("click", function () { copyForReading((cv.lines || []).map(function (l) { return l.en; }).join("\n")); });
       var cvUp = document.getElementById("cvUp"); if (cvUp) cvUp.addEventListener("change", async function () { try { var blob = await KZ.prepImage(cvUp.files[0]); var up = await sb.storage.from("lesson-images").upload(id + "-conv-1.jpg", blob, { upsert: true, contentType: "image/jpeg" }); KZ.toast(up.error ? "تعذر الرفع: " + up.error.message : "رُفعت الصورة ✔", !!up.error); if (!up.error) show("conv"); } catch (e) { KZ.toast(e.message || "تعذر الرفع.", true); } });
       var cvSecs = 10; try { var sx = await sb.from("site_texts").select("ar").eq("key", "conv.ar_secs").maybeSingle(); if (sx.data && Number(sx.data.ar) >= 3) cvSecs = Number(sx.data.ar); } catch (e) {}
       var cvIn = document.getElementById("cvSecs"); if (cvIn) { cvIn.value = cvSecs; cvIn.addEventListener("change", async function () { var v = Math.max(3, Math.min(120, Number(cvIn.value) || 10)); cvIn.value = v; cvSecs = v; var r = await sb.from("site_texts").upsert({ key: "conv.ar_secs", ar: String(v), en: String(v) }, { onConflict: "key" }); KZ.toast(r.error ? "تعذر الحفظ" : "تم حفظ المدة: " + v + " ثانية", !!r.error); }); }
@@ -325,11 +342,11 @@
           sh += '<div class="st-row" data-i="' + i + '"><div class="st-en" dir="ltr">' + esc(r.en) + '</div>' + (r.ar ? '<button type="button" class="st-tr" aria-label="ترجمة">🌐</button><div class="st-ar" dir="rtl" style="display:none">' + esc(r.ar) + "</div>" : "") + "</div>";
         });
         h += '<style>.st-row{position:relative;padding:10px 8px 10px 44px;border-radius:12px;cursor:pointer}.st-row:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.st-en{font-size:1.5rem;line-height:1.8;font-weight:600}.st-ar{font-family:Tajawal,sans-serif;font-size:1.25rem;line-height:1.9;color:#8a6d00;margin-top:4px}.st-tr{position:absolute;left:6px;right:auto;top:8px;background:none;border:0;cursor:pointer;font-size:1.2rem;opacity:.6}@media(max-width:600px){.st-en{font-size:1.3rem}}</style>';
-        h += '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="stReadAll" type="button">📖 اقرأ القصة كاملة</button> <button class="btn btn-ghost sm" id="stTrAll" type="button">👁 أظهر الترجمة</button> <span class="muted">اضغط على أي سطر لترى ترجمته، وتختفي بعد ثوانٍ. للاستماع إلى الملف الصوتي انظر أسفل القصة.</span></div>';
+        h += '<div class="btns" style="margin:8px 0"><button class="btn btn-primary sm" id="stReadAll" type="button">📖 اقرأ القصة كاملة</button> <button class="btn btn-ghost sm" id="stCopy" type="button">📋 نسخ النص للقراءة السريعة</button> <button class="btn btn-ghost sm" id="stTrAll" type="button">👁 أظهر الترجمة</button> <span class="muted">اضغط على أي سطر لترى ترجمته، وتختفي بعد ثوانٍ. للاستماع إلى الملف الصوتي انظر أسفل القصة.</span></div>';
         if (IS_T) h += '<p style="margin:8px 0"><button class="btn btn-ghost sm" id="stEdit" type="button">✎ تعديل نص القصة</button></p>';
         h += '<div class="tile story kz-copyok" id="stText">' + sh + "</div>";
         setTimeout(function () {
-          var box = document.getElementById("stText"); if (!box) return; var tm = {}, secs = 10;
+          var box = document.getElementById("stText"); if (!box) return; var cp = document.getElementById("stCopy"); if (cp) cp.addEventListener("click", function () { copyForReading(stRows.map(function (r) { return r.en; }).filter(Boolean).join("\n")); }); var tm = {}, secs = 10;
           function hide(row) { var a = row.querySelector(".st-ar"); if (a) a.style.display = "none"; }
           function showAr(row) { var a = row.querySelector(".st-ar"); if (!a) return; a.style.display = ""; var i = row.getAttribute("data-i"); clearTimeout(tm[i]); tm[i] = setTimeout(function () { hide(row); }, secs * 1000); }
           box.querySelectorAll(".st-row").forEach(function (row) { row.addEventListener("click", function (e) { if (String(window.getSelection && window.getSelection()).trim()) return; var a = row.querySelector(".st-ar"); if (!a) return; if (e.target.closest(".st-tr") || e.target === row || e.target.classList.contains("st-en")) { if (a.style.display === "none") showAr(row); else hide(row); } }); });
@@ -523,9 +540,12 @@
       $("pvF").onclick = function () { zoom = 1; mode = mode === "page" ? "width" : "page"; this.textContent = mode === "page" ? "ملاءمة الشاشة" : "ملاءمة العرض"; draw(); };
       function setFull(on) {
         full = on; document.body.classList.toggle("kz-pvfull", !!on); root.style.cssText = on ? "position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border-radius:0;overflow:hidden" : "display:flex;flex-direction:column;background:var(--bg,#f4f1e8);border:1px solid var(--line,#ddd);border-radius:14px;overflow:hidden";
+        document.body.classList.toggle("kz-bigview", !!on); KZ.fsUp(root, on);
+        try { if (on && !document.fullscreenElement && root.requestFullscreen) { var rq = root.requestFullscreen(); if (rq && rq.catch) rq.catch(function () {}); } else if (!on && document.fullscreenElement === root) document.exitFullscreen(); } catch (e) {}
         stage.style.height = on ? "auto" : "calc(100vh - 190px)"; stage.style.flex = on ? "1" : ""; stage.style.minHeight = on ? "0" : "380px"; draw();
       }
       $("pvW").onclick = function () { setFull(!full); };
+      document.addEventListener("fullscreenchange", function () { if (full && !document.fullscreenElement && document.body.contains(root)) setFull(false); });
       var key = function (e) { if (!document.body.contains(host)) { document.body.classList.remove("kz-pvfull"); document.removeEventListener("keydown", key); return; } if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
         if (e.key === "ArrowLeft" || e.key === "PageDown") { go(pg + 1); e.preventDefault(); } else if (e.key === "ArrowRight" || e.key === "PageUp") { go(pg - 1); e.preventDefault(); } else if (e.key === "Escape" && full) setFull(false); };
       document.addEventListener("keydown", key);
