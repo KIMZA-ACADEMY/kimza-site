@@ -343,22 +343,8 @@
     KZ.dragFab(b, "kz-fab-board", 8, function () { return Math.round(innerHeight * 0.42); });
   };
   // ----- fullscreen: move fixed FABs into the fullscreen element so they remain visible -----
-  (function () {
-    var FAB_IDS = ["kzBell", "kzrFab", "kzbFab", "kzTodo", "kzPen", "kzTick", "kzHand", "kzTimFab", "kzNbFab"];
-    document.addEventListener("fullscreenchange", function () {
-      var fs = document.fullscreenElement;
-      FAB_IDS.forEach(function (id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        var panel = document.getElementById(id + "P");
-        if (fs) {
-          if (el.parentNode !== fs) { fs.appendChild(el); if (panel && panel.parentNode !== fs) fs.appendChild(panel); }
-        } else {
-          if (el.parentNode !== document.body) { document.body.appendChild(el); if (panel && panel.parentNode !== document.body) document.body.appendChild(panel); }
-        }
-      });
-    });
-  })();
+  // the sound board inside class pages (same origin, same storage) starts closed; 🎛️ opens it
+  try { if (localStorage.getItem("kz_board") === null) localStorage.setItem("kz_board", "off"); } catch (e) {}
   // ----- WhatsApp-style reply: swipe a message (either direction) or tap the arrow to reply to it -----
   KZ.quote = function (m) {
     if (!m) return "";
