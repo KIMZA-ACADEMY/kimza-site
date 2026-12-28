@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=my6j5yh6">
+<link rel="stylesheet" href="site.css?v=my6jd5mu">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -59,13 +59,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=my6j5yh6"></script>
+<script src="i18n.js?v=my6jd5mu"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=my6j5yh6"></script>
-<script src="site.js?v=my6j5yh6"></script>
+<script src="site-config.js?v=my6jd5mu"></script>
+<script src="site.js?v=my6jd5mu"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="teach-fields.js?v=my6j5yh6"></script>
+<script src="teach-fields.js?v=my6jd5mu"></script>
 <script>
 /* KIMZA teacher application: form, consent, English test, speaking, written situations, monthly agreement.
    The applicant has no account: a long secret token (private link) identifies the application. All scoring is on the server. */
@@ -507,7 +507,7 @@
       card("<h2>" + L("انضم إلينا كمعلم", "Teach with us") + "</h2><p>" + L("خمس خطوات قصيرة: طلب التوظيف، التعهدات، اختبار إنجليزية (40 سؤالاً)، تسجيل صوتي قصير، ومواقف من داخل الحصة. يمكنك التوقف بعد أي خطوة والعودة برابطك الخاص.", "Five short steps: application, consent, a 40-question English test, short voice answers and classroom situations. You may stop between steps and return with your private link.") + "</p>" +
         '<p class="hint">' + L("وقت التقييم كله نحو نصف ساعة. يمكنك إرفاق سيرتك الذاتية وشهاداتك إن وُجدت (اختياري).", "About half an hour in total. You may attach your CV and certificates (optional).") + "</p>" +
         (info.open ? '<form id="taStart" class="form" novalidate><div><label for="sn">' + L("الاسم الكامل", "Full name") + '</label><input id="sn" autocomplete="name" maxlength="120" required></div><div><label for="sp">' + L("رقم الهاتف / واتساب مع رمز الدولة", "Phone / WhatsApp with country code") + '</label><input id="sp" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="+966 5XXXXXXXX" required></div><div><label for="se">' + L("البريد الإلكتروني", "Email") + '</label><input id="se" type="email" dir="ltr" autocomplete="email" maxlength="160" required></div><p class="hint">' +
-          L("بياناتك وملفاتك تُستخدم لدراسة طلبك فقط، ولا يراها إلا إدارة الأكاديمية.", "Your details and files are used only to assess your application and are seen only by the academy's management.") + '</p><div class="msg bad" id="taErr" role="alert" hidden></div><button type="submit" class="btn btn-primary">' + L("ابدأ الطلب", "Start my application") + "</button></form>" : "")));
+          L("بياناتك وملفاتك تُستخدم لدراسة طلبك فقط، ولا يراها إلا إدارة الأكاديمية.", "Your details and files are used only to assess your application and are seen only by the academy's management.") + " " + L("ويستخدم الموقع ملفات الارتباط (الكوكيز) وبيانات الاتصال والجهاز المعتادة.", "The site uses the usual cookies and connection and device data.") + '</p><div class="msg bad" id="taErr" role="alert" hidden></div><button type="submit" class="btn btn-primary">' + L("ابدأ الطلب", "Start my application") + "</button></form>" : "")));
     var fm = $("taStart"); if (!fm) return;
     fm.addEventListener("submit", async function (e) {
       e.preventDefault(); if (busy) return; busy = true;
