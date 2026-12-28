@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my6i2wro">
-<link rel="stylesheet" href="app.css?v=my6i2wro">
+<link rel="stylesheet" href="site.css?v=my6j5ylq">
+<link rel="stylesheet" href="app.css?v=my6j5ylq">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my6i2wro"></script>
-<script src="portal-i18n.js?v=my6i2wro"></script>
-<script src="i18n.js?v=my6i2wro"></script><script src="teach-fields.js?v=my6i2wro"></script>
+<script src="app.js?v=my6j5ylq"></script>
+<script src="portal-i18n.js?v=my6j5ylq"></script>
+<script src="i18n.js?v=my6j5ylq"></script><script src="teach-fields.js?v=my6j5ylq"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -3636,7 +3636,7 @@
 
     // ---------- list, filters, comparison ----------
     VIEWS.recruit = async function () {
-      var apps = await load();
+      var apps = await load(), seen = (await sb.from("ta_visits").select("app_id,device,full_name").limit(5000)).data || [];
       var open = ((await sb.from("site_features").select("enabled").eq("key", "teacher_apply").maybeSingle()).data || {}).enabled;
       function uniq(k) { var o = {}; apps.forEach(function (a) { var v = (a.data || {})[k]; if (v) o[String(v).trim()] = 1; }); return Object.keys(o).sort(); }
       function sel(id, first, list) { return '<select id="' + id + '" data-nosearch><option value="">' + first + "</option>" + list.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (F[id.slice(3)] === x[0] ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>"; }
@@ -3675,10 +3675,12 @@
       var vis = [];
       function draw() {
         vis = apps.filter(match);
+        var same = sameDevice(seen);
         $("rfList").innerHTML = vis.length ? vis.map(function (a) {
-          var o = score(a, "overall", "overall");
+          var o = score(a, "overall", "overall"), dup = same[a.id];
           return '<div class="tile" style="margin-top:10px"><div class="row" style="border:0;padding:0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:auto;min-height:0" data-pick="' + a.id + '"' + (picked.indexOf(a.id) >= 0 ? " checked" : "") + '><strong dir="auto">' + esc(a.full_name) + '</strong></label><span class="badge gold">' + ST2[a.status] + "</span></div>" +
             '<div class="muted">' + esc(val(a, "country")) + " · " + esc(val(a, "city")) + " · خبرة: " + esc(val(a, "years")) + " · " + esc(val(a, "qualification")) + " · أجر الحصة: " + esc(pay(a)) + "</div>" +
+            (dup ? '<div class="warnbox">⚠️ نفس الجهاز استُخدم في طلب آخر: <bdi>' + esc(dup.join("، ")) + "</bdi></div>" : "") +
             "<div>الاختبار: <b>" + pct(o) + "</b>" + (a.att && a.att.outcome ? " (" + OUT[a.att.outcome] + ")" : "") + " · المحادثة: <b>" + pct(avg(a.speaking_grades)) + "</b> · المواقف: <b>" + pct(avg(a.writing_grades)) + "</b> · " + tech(a).t + "</div>" +
             '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" data-open="' + a.id + '">📄 الملف الكامل</button><a class="btn btn-ghost sm" target="_blank" rel="noopener" href="' + wa(a) + '">💬 واتساب</a></div></div>';
         }).join("") : '<div class="tile" style="margin-top:10px"><p class="muted" style="margin:0">لا يوجد متقدمون' + (apps.length ? " بهذه الفلاتر" : " بعد") + ".</p></div>";
@@ -3701,6 +3703,15 @@
       };
       draw();
     };
+    function sameDevice(rows) {
+      var by = {}, out = {};
+      rows.forEach(function (v) { (by[v.device] = by[v.device] || {})[v.app_id] = v.full_name; });
+      Object.keys(by).forEach(function (d) {
+        var ids = Object.keys(by[d]); if (ids.length < 2) return;
+        ids.forEach(function (i) { ids.forEach(function (j) { if (i !== j && (out[i] = out[i] || []).indexOf(by[d][j]) < 0) out[i].push(by[d][j]); }); });
+      });
+      return out;
+    }
     function compare(list) {
       var rows = [["الحالة", function (a) { return ST2[a.status]; }], ["الدولة / المدينة", function (a) { return val(a, "country") + " / " + val(a, "city"); }]]
         .concat(["years", "taught_at", "qualification", "certs", "levels", "working_now", "conflicts", "mixed", "face", "cover", "internet", "device", "commit", "per_lesson", "month_end"].map(function (k) { return [FIELDS[k] ? FIELDS[k].ar : k, function (a) { return val(a, k); }]; }))
@@ -3732,7 +3743,7 @@
       if (!a) { VIEWS.recruit(); return; }
       var res = await Promise.all([sb.from("ta_attempts").select("*").eq("app_id", id).maybeSingle(), sb.from("ta_files").select("*").eq("app_id", id).order("id"),
         sb.from("ta_speaking").select("*").eq("app_id", id).order("n"), sb.from("ta_agreements").select("*").eq("app_id", id).order("starts_on", { ascending: false }),
-        sb.from("ta_settings").select("*").eq("id", 1).maybeSingle()]);
+        sb.from("ta_settings").select("*").eq("id", 1).maybeSingle(), sb.from("ta_visits").select("*").order("at", { ascending: false }).limit(2000)]);
       var att = res[0].data, files = res[1].data || [], spk = res[2].data || [], agr = res[3].data || [], set = res[4].data || {};
       a.att = att;
       var urls = await signed(files.map(function (f) { return f.path; }).concat(spk.filter(function (s) { return s.audio_path; }).map(function (s) { return s.audio_path; })));
@@ -3750,6 +3761,22 @@
       h += '<div class="tile" style="margin-top:10px"><h3>الجاهزية التقنية: ' + t.t + "</h3>" + (t.bad.length ? "<p>" + esc(t.bad.join("، ")) + "</p>" : "") + "</div>";
       h += '<div class="tile" style="margin-top:10px"><h3>المستندات</h3>' + (files.length ? files.map(function (f) { return '<div class="row"><span dir="auto">' + ({ cv: "السيرة الذاتية", academic: "شهادة أكاديمية", teaching: "شهادة تدريس", other: "ملف آخر" })[f.kind] + ": " + esc(f.name) + '</span>' + (urls[f.path] ? '<a class="btn btn-ghost sm" data-np target="_blank" rel="noopener noreferrer" href="' + urls[f.path] + '">فتح</a>' : "") + "</div>"; }).join("") : '<p class="muted">لا توجد ملفات.</p>') + "</div>";
       h += '<div class="tile" style="margin-top:10px"><h3>التعهدات</h3><p>' + (a.consent_at ? "✅ وافق على الثمانية في " + KZ.fmtDate(a.consent_at, true) + ' · نسخة السياسة <span dir="ltr">' + esc(a.consent_version) + "</span>" : "لم يوافق بعد.") + "</p></div>";
+      // visits: when, from which address and device, and who else used the same ones
+      var all = res[5].data || [], mine = all.filter(function (v) { return v.app_id === id; });
+      var EV = { start: "قدّم الطلب", open: "فتح الصفحة", test: "الاختبار", speaking: "المحادثة", writing: "المواقف" };
+      var match = {};
+      all.forEach(function (v) {
+        if (v.app_id === id) return;
+        var dev = mine.some(function (m) { return m.device === v.device; }), ip = mine.some(function (m) { return m.ip && m.ip === v.ip; });
+        if (!dev && !ip) return;
+        var x = match[v.app_id] || (match[v.app_id] = { id: v.app_id, name: v.full_name, phone: v.phone });
+        if (dev) x.dev = 1; if (ip) x.ip = 1;
+      });
+      var others = Object.keys(match).map(function (k) { return match[k]; });
+      var ua = function (s) { s = String(s || ""); return (/iPhone|iPad/.test(s) ? "آيفون/آيباد" : /Android/.test(s) ? "أندرويد" : /Windows/.test(s) ? "ويندوز" : /Mac OS/.test(s) ? "ماك" : "جهاز آخر") + " · " + (/Edg\//.test(s) ? "Edge" : /Firefox/.test(s) ? "Firefox" : /Chrome|CriOS/.test(s) ? "Chrome" : /Safari/.test(s) ? "Safari" : "متصفح آخر"); };
+      h += '<div class="tile" data-np style="margin-top:10px" data-kzl-skip><h3>🌐 سجل الدخول</h3>' +
+        (others.length ? '<div class="warnbox">⚠️ طلبات أخرى من نفس الجهاز أو العنوان:<br>' + others.map(function (o) { return '<bdi>' + esc(o.name) + '</bdi> <span dir="ltr">+' + esc(o.phone) + "</span> — " + (o.dev ? "نفس الجهاز" : "نفس الـ IP فقط (قد يكون شخصاً آخر على نفس الشبكة)"); }).join("<br>") + "</div>" : "") +
+        (mine.length ? '<div style="overflow:auto"><table class="t"><tr><th>الوقت</th><th>ماذا</th><th>IP</th><th>الجهاز</th></tr>' + mine.slice(0, 60).map(function (v) { return "<tr><td>" + KZ.fmtDate(v.at, true) + "</td><td>" + (EV[v.event] || v.event) + '</td><td dir="ltr">' + esc(v.ip || "—") + '</td><td>' + esc(ua(v.ua)) + ' <small dir="ltr">' + esc(String(v.device).slice(0, 6)) + "</small></td></tr>"; }).join("") + "</table></div>" : '<p class="muted">لا يوجد سجل (الطلب أقدم من تشغيل السجل).</p>') + "</div>";
       // test report
       h += '<div class="tile" style="margin-top:10px" data-kzl-skip><h3>اختبار الإنجليزية (40 سؤالاً)</h3>';
       if (att && att.score) {
@@ -3902,7 +3929,7 @@
       var area = function (id, label, v, dir, rows) { return "<label>" + label + '<textarea id="' + id + '" dir="' + dir + '" rows="' + rows + '" style="width:100%">' + esc(v) + "</textarea></label>"; };
       view.innerHTML = '<h2>⚙️ إعدادات التوظيف</h2><div class="tile"><h3>استقبال الطلبات: ' + (open ? "🟢 مفتوح" : "🔴 مغلق") + '</h3><p>رابط التقديم: <span dir="ltr">' + esc(link) + '</span></p><p class="muted">عند الفتح يظهر رابط «انضم إلينا كمعلم» أسفل الموقع وتحت اختبار المستوى. الأسئلة المنشورة: ' + pub + '.</p><div class="btns"><button type="button" class="btn btn-primary sm" id="tsOpen">' + (open ? "أغلق الاستقبال" : "افتح الاستقبال") + '</button><button type="button" class="btn btn-ghost sm" id="tsCopy">انسخ الرابط</button></div></div>' +
         '<div class="tile" style="margin-top:10px"><h3>النجاح في اختبار الإنجليزية (%)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">' +
-        num("pass_mark", "درجة النجاح الإجمالية") + num("min_grammar", "أقل قواعد") + num("min_vocab", "أقل مفردات") + num("min_reading", "أقل قراءة") + num("min_written", "أقل كتابي") + num("review_band", "هامش «مراجعة يدوية»") + num("test_minutes", "مدة الاختبار (دقيقة)") + num("write_minutes", "مدة المواقف (دقيقة)") + num("q_seconds", "ثواني سؤال الاختيار") + num("typed_seconds", "ثواني السؤال الكتابي") + num("read_seconds", "ثواني قراءة النص (تُضاف)") + num("speak_read", "محادثة: ثواني القراءة") + num("speak_talk", "محادثة: ثواني الكلام") +
+        num("pass_mark", "درجة النجاح الإجمالية") + num("min_grammar", "أقل قواعد") + num("min_vocab", "أقل مفردات") + num("min_reading", "أقل قراءة") + num("min_written", "أقل كتابي") + num("review_band", "هامش «مراجعة يدوية»") + num("test_minutes", "مدة الاختبار (دقيقة)") + num("write_minutes", "مدة المواقف (دقيقة)") + num("q_seconds", "ثواني سؤال الاختيار") + num("passage_extra", "زيادة لأسئلة النصوص (ثوانٍ)") + num("typed_seconds", "ثواني السؤال الكتابي") + num("read_seconds", "ثواني قراءة النص (تُضاف)") + num("speak_read", "محادثة: ثواني القراءة") + num("speak_talk", "محادثة: ثواني الكلام") +
         '</div><p class="muted">مراجعة يدوية = أقل من النجاح بمقدار الهامش أو أقل، وقسم واحد على الأكثر تحت الحد. التغيير يطبّق على الاختبارات القادمة.</p></div>' +
         '<div class="tile" style="margin-top:10px">' + area("tsSp", "أسئلة المحادثة (كل سؤال في سطر، 3 أو 4)", (s.speaking || []).join("\n"), "ltr", 5) + area("tsWr", "المواقف الصفية (كل موقف في سطر)", (s.writing || []).join("\n"), "ltr", 5) + "</div>" +
         '<div class="tile" style="margin-top:10px"><p class="warnbox">نص العقد يحتاج مراجعة قانونية. تعديله يطبَّق على العقود الجديدة فقط.</p>' + area("tsAa", "نص العقد بالعربية", s.agreement_ar, "rtl", 14) + area("tsAe", "نص العقد بالإنجليزية", s.agreement_en, "ltr", 10) + '</div><div class="btns"><button type="button" class="btn btn-primary" id="tsSave">💾 احفظ الإعدادات</button></div>';

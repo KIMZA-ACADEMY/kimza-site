@@ -592,3 +592,6 @@ body.ta-lock #teach{-webkit-user-select:none;user-select:none;-webkit-touch-call
 body.ta-lock #teach textarea{-webkit-user-select:text;user-select:text}
 body.ta-lock.ta-away #teach .ta-card{filter:blur(14px)}
 @media print{body.ta-lock{display:none!important}}
+#teach{position:relative}
+.ta-wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;gap:34px 26px;opacity:.11;z-index:5;direction:ltr}
+.ta-wm span{transform:rotate(-24deg);font-size:13px;white-space:nowrap}

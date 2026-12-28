@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=my6i2wms">
+<link rel="stylesheet" href="site.css?v=my6j5yh6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -59,13 +59,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=my6i2wms"></script>
+<script src="i18n.js?v=my6j5yh6"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=my6i2wms"></script>
-<script src="site.js?v=my6i2wms"></script>
+<script src="site-config.js?v=my6j5yh6"></script>
+<script src="site.js?v=my6j5yh6"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="teach-fields.js?v=my6i2wms"></script>
+<script src="teach-fields.js?v=my6j5yh6"></script>
 <script>
 /* KIMZA teacher application: form, consent, English test, speaking, written situations, monthly agreement.
    The applicant has no account: a long secret token (private link) identifies the application. All scoring is on the server. */
@@ -83,6 +83,18 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function device() {
+    var d = lsGet("kz-teach-dev");
+    if (!d) { try { d = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); } catch (e) { d = Date.now().toString(16) + Math.random().toString(16).slice(2, 10); } lsSet("kz-teach-dev", d); }
+    return d;
+  }
+  function visit(ev) { if (token) sb.rpc("ta_visit", { p_token: token, p_device: device(), p_event: ev }).then(function () {}, function () {}); }
+  // a faint name + phone over every question, so a photographed question shows who took the picture
+  function mark() {
+    if (!me) return;
+    var w = document.createElement("div"), one = "<span>" + esc(me.name) + " · +" + esc(me.phone) + "</span>";
+    w.className = "ta-wm"; w.setAttribute("aria-hidden", "true"); w.innerHTML = new Array(61).join(one); box.appendChild(w);
+  }
   function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function hm(m) { m = m % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   // every call is retried: weak networks must not lose an answer
@@ -115,7 +127,7 @@
   function show(html, lock) {
     document.body.classList.toggle("ta-lock", !!lock); box.classList.toggle("notranslate", !!lock); box.setAttribute("translate", lock ? "no" : "yes");
     if (!lock) document.body.classList.remove("ta-away"); else if (window.getSelection) window.getSelection().removeAllRanges();
-    box.innerHTML = html; window.scrollTo(0, 0);
+    box.innerHTML = html; if (lock) mark(); window.scrollTo(0, 0);
   }
   function locked() { return document.body.classList.contains("ta-lock"); }
   ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach(function (ev) {
@@ -306,7 +318,7 @@
   function testIntro() {
     var running = me.test === "running";
     show(stepsBar(2) + card("<h2>" + L("اختبار اللغة الإنجليزية", "English test") + "</h2><ul class=\"plist\"><li>" +
-      L("40 سؤالاً متقدماً منها تحليل نصوص. لكل سؤال اختيار من متعدد " + info.q_seconds + " ثانية فقط، وللسؤال الكتابي " + info.typed_seconds + " ثانية، وتُضاف " + info.read_seconds + " ثانية لقراءة كل نص في أول سؤال منه.", "40 advanced questions, including text analysis. Each multiple-choice question has only " + info.q_seconds + " seconds, typed ones " + info.typed_seconds + " seconds, plus " + info.read_seconds + " seconds to read each text on its first question.") + "</li><li>" +
+      L("40 سؤالاً متقدماً منها تحليل نصوص. لكل سؤال اختيار من متعدد " + info.q_seconds + " ثانية فقط، وأسئلة النصوص " + (info.q_seconds + info.passage_extra) + " ثانية، وللسؤال الكتابي " + info.typed_seconds + " ثانية، وتُضاف " + info.read_seconds + " ثانية لقراءة كل نص في أول سؤال منه.", "40 advanced questions, including text analysis. Each multiple-choice question has only " + info.q_seconds + " seconds, questions on a text " + (info.q_seconds + info.passage_extra) + ", typed ones " + info.typed_seconds + " seconds, plus " + info.read_seconds + " seconds to read each text on its first question.") + "</li><li>" +
       L("العدّاد في الخادم ولا يتوقف. إذا انتهى وقت السؤال انتقل تلقائياً. النسخ مغلق.", "The clock runs on our server. When a question's time ends it moves on by itself. Copying is disabled.") + "</li><li>" +
       L("سؤال واحد في كل مرة، ولا يمكنك الرجوع.", "One question at a time. You cannot go back.") + "</li><li>" +
       L("اعمل بنفسك: لا ترجمة ولا قاموس ولا ذكاء اصطناعي. اللصق والإملاء الصوتي مغلقان، ونسجّل مغادرة الصفحة.", "Work alone: no translation, dictionary or AI. Paste and dictation are blocked, and leaving the page is recorded.") + "</li></ul>" +
@@ -314,6 +326,7 @@
     $("taGo").addEventListener("click", async function () {
       $("taGo").disabled = true;
       if (!running) { var s = await rpc("ta_test_start", { p_token: token }); if (!s.ok) { $("taGo").disabled = false; msg("taErr", s.err); return; } }
+      visit("test");
       var q = await rpc("ta_test_current", { p_token: token });
       if (q.err) { $("taGo").disabled = false; msg("taErr", q.err); return; }
       question(q);
@@ -366,7 +379,7 @@
       var stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
       catch (e) { $("taGo").disabled = false; var m = $("taErr"); m.textContent = L("لم يُسمح بالميكروفون. اسمح به من إعدادات المتصفح ثم أعد المحاولة.", "The microphone was blocked. Allow it in your browser settings and try again."); m.hidden = false; return; }
-      live = true; speakNext(stream);
+      live = true; visit("speaking"); speakNext(stream);
     });
   }
   function stopStream(s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
@@ -411,6 +424,7 @@
       '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taGo">' + (running ? L("أكمل", "Continue") : L("ابدأ", "Start")) + "</button></div>") + linkBox());
     $("taGo").addEventListener("click", async function () {
       $("taGo").disabled = true;
+      visit("writing");
       var w = await rpc("ta_write_start", { p_token: token });
       if (w.err) { $("taGo").disabled = false; msg("taErr", w.err); return; }
       if (w.done) { await reload(); route(); return; }
@@ -501,7 +515,7 @@
       var r = await rpc("ta_start", { p_name: $("sn").value, p_phone: ph, p_email: $("se").value }); busy = false;
       if (!r.token) { msg("taErr", r.err); return; }
       token = r.token; lsSet("kz-teach", token); draft = {}; avail = []; sec = 0;
-      await reload(); route();
+      await reload(); visit("start"); route();
     });
   }
   async function boot() {
@@ -514,6 +528,7 @@
     var r = await reload();
     if (r.err === "bad_link") { lsSet("kz-teach", null); token = ""; start(); flash(errText("bad_link")); return; }
     if (r.err) { show(card("<p>" + errText(r.err) + '</p><button type="button" class="btn btn-primary" onclick="location.reload()">↻</button>')); return; }
+    visit("open");
     draft = me.data || {}; avail = (me.availability || []).slice();
     try { var l = JSON.parse(lsGet("kz-teach-draft") || "null"); if (l && l.t === token.slice(0, 8) && !me.form_done) { draft = l.d || draft; avail = l.a || avail; } } catch (e) {}
     route();
