@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=my6jd5mu">
+<link rel="stylesheet" href="site.css?v=my8qw81u">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -59,13 +59,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=my6jd5mu"></script>
+<script src="i18n.js?v=my8qw81u"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=my6jd5mu"></script>
-<script src="site.js?v=my6jd5mu"></script>
+<script src="site-config.js?v=my8qw81u"></script>
+<script src="site.js?v=my8qw81u"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="teach-fields.js?v=my6jd5mu"></script>
+<script src="teach-fields.js?v=my8qw81u"></script>
 <script>
 /* KIMZA teacher application: form, consent, English test, speaking, written situations, monthly agreement.
    The applicant has no account: a long secret token (private link) identifies the application. All scoring is on the server. */
@@ -76,6 +76,7 @@
   var sb = window.supabase.createClient(cfg.url, cfg.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, storageKey: "kz-teach-anon" } });
   var FN = cfg.url + "/functions/v1/teacher-apply";
   var token = "", info = {}, me = null, busy = false, live = false, timer = null;
+  var chain = false; // the previous part ended in this visit: open the next one at once
 
   function L(ar, en) { return (window.KIMZA_LANG ? window.KIMZA_LANG() : "ar") === "en" ? en : ar; }
   function $(id) { return document.getElementById(id); }
@@ -157,9 +158,10 @@
     if (navigator.clipboard) navigator.clipboard.writeText(link()).then(done, function () { prompt(L("انسخ الرابط:", "Copy the link:"), link()); });
     else prompt(L("انسخ الرابط:", "Copy the link:"), link());
   });
+  // two stages only: what stage 2 holds is not announced
   function stepsBar(n) {
-    var names = [L("الطلب", "Application"), L("التعهدات", "Consent"), L("الإنجليزية", "English"), L("المحادثة", "Speaking"), L("المواقف", "Situations")];
-    return '<ol class="ta-steps">' + names.map(function (t, i) { return '<li class="' + (i < n ? "done" : i === n ? "on" : "") + '"><b>' + (i < n ? "✓" : i + 1) + "</b><span>" + t + "</span></li>"; }).join("") + "</ol>";
+    var names = [L("المرحلة الأولى", "Stage one"), L("المرحلة الثانية", "Stage two")], at = n >= 5 ? 2 : n >= 2 ? 1 : 0;
+    return '<ol class="ta-steps">' + names.map(function (t, i) { return '<li class="' + (i < at ? "done" : i === at ? "on" : "") + '"><b>' + (i < at ? "✓" : i + 1) + "</b><span>" + t + "</span></li>"; }).join("") + "</ol>";
   }
   // written fields: no paste, no drop, no dictation-like bursts
   var events = 0;
@@ -314,27 +316,37 @@
   }
 
   // ---------- English test ----------
-  var SEC = { grammar: "Grammar", vocab: "Vocabulary", reading: "Reading", error: "Error correction", transform: "Sentence transformation", fill: "Fill in the blank" };
-  function testIntro() {
-    var running = me.test === "running";
-    show(stepsBar(2) + card("<h2>" + L("اختبار اللغة الإنجليزية", "English test") + "</h2><ul class=\"plist\"><li>" +
-      L("40 سؤالاً متقدماً منها تحليل نصوص. لكل سؤال اختيار من متعدد " + info.q_seconds + " ثانية فقط، وأسئلة النصوص " + (info.q_seconds + info.passage_extra) + " ثانية، وللسؤال الكتابي " + info.typed_seconds + " ثانية، وتُضاف " + info.read_seconds + " ثانية لقراءة كل نص في أول سؤال منه.", "40 advanced questions, including text analysis. Each multiple-choice question has only " + info.q_seconds + " seconds, questions on a text " + (info.q_seconds + info.passage_extra) + ", typed ones " + info.typed_seconds + " seconds, plus " + info.read_seconds + " seconds to read each text on its first question.") + "</li><li>" +
-      L("العدّاد في الخادم ولا يتوقف. إذا انتهى وقت السؤال انتقل تلقائياً. النسخ مغلق.", "The clock runs on our server. When a question's time ends it moves on by itself. Copying is disabled.") + "</li><li>" +
-      L("سؤال واحد في كل مرة، ولا يمكنك الرجوع.", "One question at a time. You cannot go back.") + "</li><li>" +
-      L("اعمل بنفسك: لا ترجمة ولا قاموس ولا ذكاء اصطناعي. اللصق والإملاء الصوتي مغلقان، ونسجّل مغادرة الصفحة.", "Work alone: no translation, dictionary or AI. Paste and dictation are blocked, and leaving the page is recorded.") + "</li></ul>" +
-      '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taGo">' + (running ? L("أكمل الاختبار", "Continue the test") : L("ابدأ الاختبار الآن", "Start the test now")) + "</button></div>") + linkBox());
+  var MIC = ["لم يُسمح بالميكروفون. اسمح به من إعدادات المتصفح ثم أعد المحاولة.", "The microphone was blocked. Allow it in your browser settings and try again."];
+  function canRecord() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+  // shown before stage 2 starts, and again only if the applicant left in the middle of it
+  function gate(err) {
+    var fresh = me.test === "todo", can = canRecord();
+    show(stepsBar(2) + card((fresh ? '<div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>' + L("تأهلت للمرحلة الثانية", "You are through to stage two") + "</h2></div>" : "<h2>" + L("المرحلة الثانية", "Stage two") + "</h2>") +
+      '<ul class="plist"><li>' + L("بعد أن تبدأ لا يمكنك التوقف ولا الرجوع، وكل شيء بوقت محدد.", "Once you start you cannot pause or go back, and everything is timed.") + "</li><li>" +
+      L("تحتاج إنترنت ثابتاً ومكاناً هادئاً وميكروفوناً. سيُسجَّل صوتك خلال المرحلة.", "You need a stable connection, a quiet place and a microphone. Your voice will be recorded during this stage.") + "</li><li>" +
+      L("اعمل بنفسك: النسخ واللصق مغلقان، ونسجّل مغادرة الصفحة.", "Work alone: copy and paste are blocked, and leaving the page is recorded.") + "</li></ul>" +
+      (can ? "" : '<div class="msg bad">' + L("متصفحك لا يدعم التسجيل. افتح رابطك الخاص في Chrome أو Safari حديث.", "Your browser cannot record. Open your private link in an up-to-date Chrome or Safari.") + "</div>") +
+      '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taGo"' + (can ? "" : " disabled") + ">" + (fresh ? L("أنا مستعد، ابدأ", "I am ready, start") : L("أكمل", "Continue")) + "</button></div>") + linkBox());
+    if (err) msg("taErr", err);
     $("taGo").addEventListener("click", async function () {
       $("taGo").disabled = true;
-      if (!running) { var s = await rpc("ta_test_start", { p_token: token }); if (!s.ok) { $("taGo").disabled = false; msg("taErr", s.err); return; } }
-      visit("test");
-      var q = await rpc("ta_test_current", { p_token: token });
-      if (q.err) { $("taGo").disabled = false; msg("taErr", q.err); return; }
-      question(q);
+      // ask for the microphone now, so nothing interrupts the stage later
+      try { stopStream(await navigator.mediaDevices.getUserMedia({ audio: true })); }
+      catch (e) { $("taGo").disabled = false; var m = $("taErr"); m.textContent = L(MIC[0], MIC[1]); m.hidden = false; return; }
+      if (me.test !== "done") startTest(); else if (me.speaking !== "done") startSpeaking(); else startWriting();
     });
+  }
+  var SEC = { grammar: "Grammar", vocab: "Vocabulary", reading: "Reading", error: "Error correction", transform: "Sentence transformation", fill: "Fill in the blank" };
+  async function startTest() {
+    if (me.test === "todo") { var st = await rpc("ta_test_start", { p_token: token }); if (!st.ok) { gate(st.err); return; } }
+    visit("test");
+    var q = await rpc("ta_test_current", { p_token: token });
+    if (q.err) { await reload(); gate(q.err); return; }
+    question(q);
   }
   async function question(q) {
     clearInterval(timer);
-    if (q.done) { live = false; await reload(); route(); return; }
+    if (q.done) { live = false; chain = true; await reload(); route(); return; }
     live = true;
     var shown = Date.now(), changes = [], end = Date.now() + q.left * 1000;
     show('<div class="ta-top"><span dir="ltr">' + (q.pos + 1) + " / " + q.total + '</span><div class="bar"><i style="width:' + (q.pos / q.total * 100) + '%"></i></div><strong id="taT" dir="ltr">' + mmss(q.left) + "</strong></div>" +
@@ -366,27 +378,17 @@
 
   // ---------- speaking ----------
   function beep() { try { var A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.connect(g); g.connect(A.destination); g.gain.value = 0.08; o.frequency.value = 880; o.start(); o.stop(A.currentTime + 0.18); } catch (e) {} }
-  function speakIntro() {
-    var can = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-    show(stepsBar(3) + card("<h2>" + L("المحادثة", "Speaking") + '</h2><ul class="plist"><li>' +
-      L(info.speaking_count + " أسئلة بالإنجليزية. تقرأ كل سؤال " + info.speak_read + " ثوانٍ، ثم يبدأ التسجيل تلقائياً " + info.speak_talk + " ثانية.", info.speaking_count + " questions in English. You read each for " + info.speak_read + " seconds, then recording starts automatically for " + info.speak_talk + " seconds.") + "</li><li>" +
-      L("لا يوجد تحضير إضافي ولا إعادة تسجيل. تحديث الصفحة أثناء السؤال يُضيّع ذلك السؤال.", "No extra preparation and no re-recording. Reloading during a question forfeits it.") + "</li><li>" +
-      L("اجلس في مكان هادئ واسمح باستخدام الميكروفون.", "Sit somewhere quiet and allow the microphone.") + "</li></ul>" +
-      (can ? "" : '<div class="msg bad">' + L("متصفحك لا يدعم التسجيل. افتح رابطك الخاص في Chrome أو Safari حديث.", "Your browser cannot record. Open your private link in an up-to-date Chrome or Safari.") + "</div>") +
-      '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taGo"' + (can ? "" : " disabled") + ">" + L("جاهز، ابدأ", "I am ready") + "</button></div>") + linkBox());
-    $("taGo").addEventListener("click", async function () {
-      $("taGo").disabled = true;
-      var stream;
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-      catch (e) { $("taGo").disabled = false; var m = $("taErr"); m.textContent = L("لم يُسمح بالميكروفون. اسمح به من إعدادات المتصفح ثم أعد المحاولة.", "The microphone was blocked. Allow it in your browser settings and try again."); m.hidden = false; return; }
-      live = true; visit("speaking"); speakNext(stream);
-    });
-  }
   function stopStream(s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+  async function startSpeaking() {
+    var stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { gate(); var m = $("taErr"); m.textContent = L(MIC[0], MIC[1]); m.hidden = false; return; }
+    live = true; visit("speaking"); speakNext(stream);
+  }
   async function speakNext(stream) {
     var q = await rpc("ta_speak_next", { p_token: token });
     if (q.err) { live = false; stopStream(stream); flash(errText(q.err)); await reload(); route(); return; }
-    if (q.done) { live = false; stopStream(stream); await reload(); route(); return; }
+    if (q.done) { live = false; chain = true; stopStream(stream); await reload(); route(); return; }
     show(stepsBar(3) + card('<p class="hint" dir="ltr">' + q.n + " / " + q.total + '</p><p class="ta-q ta-en ta-big">' + esc(q.prompt) + '</p><div class="ta-count" id="taC" aria-live="polite"></div><p class="ta-state" id="taS"></p><div class="bar"><i id="taB"></i></div>'), true);
     for (var i = info.speak_read; i > 0; i--) { $("taC").textContent = i; $("taS").textContent = L("اقرأ السؤال…", "Read the question…"); await wait(1000); }
     var mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
@@ -416,27 +418,19 @@
   }
 
   // ---------- written classroom situations ----------
-  function writeIntro() {
-    var running = me.writing === "running";
-    show(stepsBar(4) + card("<h2>" + L("مواقف من داخل الحصة", "Classroom situations") + '</h2><ul class="plist"><li>' +
-      L(info.writing_count + " مواقف. اكتب إجاباتك بالإنجليزية خلال " + info.write_minutes + " دقيقة.", info.writing_count + " situations. Answer in English within " + info.write_minutes + " minutes.") + "</li><li>" +
-      L("اكتب ما ستقوله وتفعله فعلاً. اللصق مغلق.", "Write what you would really say and do. Paste is blocked.") + "</li></ul>" +
-      '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taGo">' + (running ? L("أكمل", "Continue") : L("ابدأ", "Start")) + "</button></div>") + linkBox());
-    $("taGo").addEventListener("click", async function () {
-      $("taGo").disabled = true;
-      visit("writing");
-      var w = await rpc("ta_write_start", { p_token: token });
-      if (w.err) { $("taGo").disabled = false; msg("taErr", w.err); return; }
-      if (w.done) { await reload(); route(); return; }
-      writing(w);
-    });
+  async function startWriting() {
+    visit("writing");
+    var w = await rpc("ta_write_start", { p_token: token });
+    if (w.err) { gate(w.err); return; }
+    if (w.done) { await reload(); route(); return; }
+    writing(w);
   }
   function writing(w) {
     clearInterval(timer); live = true;
     var local = null; try { local = JSON.parse(lsGet("kz-teach-write") || "null"); } catch (e) {}
     var d = w.draft || (local && local.t === token.slice(0, 8) ? local.a : null) || [], end = Date.now() + w.left * 1000;
     show('<div class="ta-top"><span>' + L("المواقف", "Situations") + '</span><div></div><strong id="taT" dir="ltr">' + mmss(w.left) + "</strong></div>" +
-      card(w.prompts.map(function (p, i) { return '<div class="ta-en ta-f"><p class="ta-q">' + (i + 1) + ". " + esc(p) + '</p><textarea data-w="' + i + '" rows="7" maxlength="2500" aria-label="Answer ' + (i + 1) + '" ' + QUIET + ">" + esc(d[i] || "") + '</textarea><div class="hint" data-wc="' + i + '"></div></div>'; }).join("") +
+      card('<p class="hint">' + L("اكتب إجاباتك بالإنجليزية. اللصق مغلق.", "Write your answers in English. Paste is blocked.") + "</p>" + w.prompts.map(function (p, i) { return '<div class="ta-en ta-f"><p class="ta-q">' + (i + 1) + ". " + esc(p) + '</p><textarea data-w="' + i + '" rows="7" maxlength="2500" aria-label="Answer ' + (i + 1) + '" ' + QUIET + ">" + esc(d[i] || "") + '</textarea><div class="hint" data-wc="' + i + '"></div></div>'; }).join("") +
         '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taSend">' + L("سلّم الإجابات", "Submit answers") + "</button></div>"), true);
     var tas = Array.prototype.slice.call(box.querySelectorAll("[data-w]")), sending = false, dirty = false;
     function vals() { return tas.map(function (t) { return t.value; }); }
@@ -496,16 +490,23 @@
     if (me.rejected_closed) { show(card("<h2>" + L("شكراً لك", "Thank you") + "</h2><p>" + L("اكتملت مراجعة طلبك. نشكرك على وقتك.", "Your application has been reviewed. Thank you for your time.") + "</p>")); return; }
     if (!me.form_done) return form();
     if (!me.consent_done) return consent();
-    if (me.test !== "done") return testIntro();
-    if (me.speaking !== "done") return speakIntro();
-    if (me.writing !== "done") return writeIntro();
+    var go = chain; chain = false;
+    if (me.test !== "done") return gate();
+    if (me.speaking !== "done") return go ? startSpeaking() : gate();
+    if (me.writing !== "done") return go ? startWriting() : gate();
     show(stepsBar(5) + card('<div style="text-align:center"><div style="font-size:3rem">✅</div><h2>' + L("وصلنا طلبك كاملاً", "Your application is complete") + "</h2><p>" +
       L("ستراجع الإدارة إجاباتك وتسجيلاتك وتتواصل معك. النجاح في التقييم لا يعني التوظيف تلقائياً.", "We will review your answers and recordings and contact you. Passing does not guarantee hiring.") + "</p></div>") + linkBox());
   }
-  function start() {
-    show((info.open ? "" : '<div class="msg bad">' + errText("closed") + "</div>") +
-      card("<h2>" + L("انضم إلينا كمعلم", "Teach with us") + "</h2><p>" + L("خمس خطوات قصيرة: طلب التوظيف، التعهدات، اختبار إنجليزية (40 سؤالاً)، تسجيل صوتي قصير، ومواقف من داخل الحصة. يمكنك التوقف بعد أي خطوة والعودة برابطك الخاص.", "Five short steps: application, consent, a 40-question English test, short voice answers and classroom situations. You may stop between steps and return with your private link.") + "</p>" +
-        '<p class="hint">' + L("وقت التقييم كله نحو نصف ساعة. يمكنك إرفاق سيرتك الذاتية وشهاداتك إن وُجدت (اختياري).", "About half an hour in total. You may attach your CV and certificates (optional).") + "</p>" +
+  function start(ready) {
+    var head = (info.open ? "" : '<div class="msg bad">' + errText("closed") + "</div>");
+    if (info.open && !ready) {
+      show(head + card("<h2>" + L("انضم إلينا كمعلم", "Teach with us") + "</h2><p>" + L("التقديم يأخذ منك نحو 40 دقيقة. يحتوي على بعض المعلومات الأساسية عنك، والسيرة الذاتية وما شابهها، وكذلك بعض الاختبارات البسيطة.", "Applying takes about 40 minutes. It covers some basic information about you, your CV and the like, and a few simple tests.") + "</p>" +
+        "<p><strong>" + L("هل أنت مستعد للتقديم؟", "Are you ready to apply?") + '</strong></p><p class="hint" id="taLater" hidden>' + L("لا مشكلة. ارجع إلينا عندما تكون جاهزاً ومعك وقت كافٍ.", "No problem. Come back when you are ready and have enough time.") + '</p><div class="btns"><button type="button" class="btn btn-primary" id="taYes">' + L("نعم", "Yes") + '</button><button type="button" class="btn btn-ghost" id="taNo">' + L("لا", "No") + "</button></div>"));
+      $("taYes").addEventListener("click", function () { start(true); });
+      $("taNo").addEventListener("click", function () { $("taLater").hidden = false; });
+      return;
+    }
+    show(head + card("<h2>" + L("انضم إلينا كمعلم", "Teach with us") + "</h2>" +
         (info.open ? '<form id="taStart" class="form" novalidate><div><label for="sn">' + L("الاسم الكامل", "Full name") + '</label><input id="sn" autocomplete="name" maxlength="120" required></div><div><label for="sp">' + L("رقم الهاتف / واتساب مع رمز الدولة", "Phone / WhatsApp with country code") + '</label><input id="sp" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="+966 5XXXXXXXX" required></div><div><label for="se">' + L("البريد الإلكتروني", "Email") + '</label><input id="se" type="email" dir="ltr" autocomplete="email" maxlength="160" required></div><p class="hint">' +
           L("بياناتك وملفاتك تُستخدم لدراسة طلبك فقط، ولا يراها إلا إدارة الأكاديمية.", "Your details and files are used only to assess your application and are seen only by the academy's management.") + " " + L("ويستخدم الموقع ملفات الارتباط (الكوكيز) وبيانات الاتصال والجهاز المعتادة.", "The site uses the usual cookies and connection and device data.") + '</p><div class="msg bad" id="taErr" role="alert" hidden></div><button type="submit" class="btn btn-primary">' + L("ابدأ الطلب", "Start my application") + "</button></form>" : "")));
     var fm = $("taStart"); if (!fm) return;
