@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=my60qqgn">
+<link rel="stylesheet" href="site.css?v=my80a5s9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -78,6 +78,8 @@
       <div class="form">
         <div><label for="ptName"><span data-i18n="pt.name2">الاسم الكامل (إجباري)</span></label><input id="ptName" autocomplete="name" maxlength="120"></div>
         <div><label for="ptContact"><span data-i18n="pt.wa">رقم واتساب (مع رمز الدولة أو بدونه، إجباري)</span></label><input id="ptContact" inputmode="tel" dir="ltr" maxlength="25" placeholder="202 555 0123  /  +1 202 555 0123"></div>
+        <div><label for="ptIg"><span data-i18n="pt.ig">يوزر إنستغرام (إجباري)</span></label><input id="ptIg" dir="ltr" maxlength="80" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="username"></div>
+        <label class="chk"><input type="checkbox" id="ptNoIg"> <span data-i18n="pt.noig">ما عندي إنستغرام</span></label>
         <div id="ptErr" class="msg bad" role="alert" hidden></div>
         <div class="btns"><button class="btn btn-ghost" id="ptBack2" type="button"><span data-i18n="pt.back">رجوع</span></button><button class="btn btn-primary" id="ptNext2" type="button"><span data-i18n="pt.next">التالي</span></button></div>
       </div>
@@ -136,14 +138,14 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=my60qqgn"></script>
+<script src="i18n.js?v=my80a5s9"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=my60qqgn"></script>
-<script src="site.js?v=my60qqgn"></script>
+<script src="site-config.js?v=my80a5s9"></script>
+<script src="site.js?v=my80a5s9"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="speedtest.js?v=my60qqgn"></script>
-<script src="placement-data.js?v=my60qqgn"></script>
+<script src="speedtest.js?v=my80a5s9"></script>
+<script src="placement-data.js?v=my80a5s9"></script>
 <script>
 (function () {
   var Q = window.PLACEMENT || [], REF = window.PLACEMENT_REF || { reading: {}, listening: {} };
@@ -291,7 +293,7 @@
       if (!up.error) audioPath = id + "." + ext;
     }
     var payload = {
-      full_name: $("ptName").value.trim() || null, contact: $("ptContact").value.trim() || null,
+      full_name: $("ptName").value.trim() || null, contact: $("ptContact").value.trim() || null, instagram: igName() || null,
       recommended_level: r.level, start_month: r.month, correct: r.correct, skipped: r.skipped, total: zero ? 0 : Q.length, by_level: r.by, skill_scores: r.skill,
       writing: zero ? "beginner-from-zero (no test)" : null, audio_path: audioPath, typed: typed,
       answers: (zero ? [] : Q).map(function (q, i) { return { skill: q.skill, level: q.level, given: answers[i] === undefined ? null : answers[i], correct: q.a }; })
@@ -300,7 +302,7 @@
     if (!sb) { $("ptSave").textContent = T("js.notsaved"); return; }
     var res = await sb.from("placement_attempts").insert(payload);
     // the new student also appears in the teacher's applications list
-    if (!res.error) await sb.from("applications").insert({ full_name: payload.full_name, phone: payload.contact, placement_level: r.level, current_level: r.level, status: "new" });
+    if (!res.error) await sb.from("applications").insert({ full_name: payload.full_name, phone: payload.contact, instagram: payload.instagram, placement_level: r.level, current_level: r.level, status: "new" });
     // NO account is created here: the person must contact the academy on Instagram and the teacher activates the account himself
     $("ptSave").textContent = res.error ? T("js.notsaved") : "";
     try { await showPlace(r.level, payload.full_name, localNum(payload.contact), zero); } catch (e) { var hm2 = document.getElementById("ptHome"); if (hm2) hm2.hidden = false; }
@@ -387,11 +389,15 @@
     return d;
   }
   function blockedMsg() { return window.KIMZA_LANG() === "ar" ? "عذراً، هذا الرقم موجود في القائمة المحظورة بسبب تسجيل سابق لم يكتمل (لم يتم الدفع خلال المهلة). لفتح الحظر تواصل مع الإدارة على إنستغرام: @kimza_academy" : "Sorry, this number is on the blocked list because of an earlier registration that was not completed (no payment within the deadline). To lift the block, contact the administration on Instagram: @kimza_academy"; }
+  // Instagram username: accepts "@name" or a profile link; empty when the person has no Instagram
+  function igName() { return $("ptNoIg").checked ? "" : $("ptIg").value.trim().replace(/^.*instagram\.com\//i, "").replace(/^@/, "").replace(/[\/?#].*$/, ""); }
+  $("ptNoIg").addEventListener("change", function () { $("ptIg").disabled = this.checked; });
   $("ptNext2").addEventListener("click", async function () {
     var name = $("ptName").value.trim().replace(/\s+/g, " "), wa = asciiDigits($("ptContact").value).replace(/[\s\-().]/g, "").replace(/\+/g, ""), er = $("ptErr");
     var ar = window.KIMZA_LANG() === "ar", msg = "";
     if (name.split(" ").length < 2 || name.length < 5) msg = ar ? "اكتب اسمك الكامل الحقيقي (اسمان على الأقل)." : "Write your real full name (at least two names).";
     else if (!/^\d{7,15}$/.test(wa)) msg = ar ? "اكتب رقم واتساب صحيحاً (أرقام فقط، مع رمز الدولة أو بدونه)." : "Enter a valid WhatsApp number (digits only, with or without the country code).";
+    else if (!$("ptNoIg").checked && !/^[A-Za-z0-9._]{1,30}$/.test(igName())) msg = ar ? "اكتب يوزر إنستغرام بالحروف الإنجليزية (مثل: ahmed_ali)، أو اختر «ما عندي إنستغرام»." : "Enter your Instagram username (for example: ahmed_ali), or tick \"I do not have Instagram\".";
     if (msg) { er.textContent = msg; er.hidden = false; return; }
     var nb = $("ptNext2"), nbOld = nb.textContent; nb.disabled = true; nb.textContent = ar ? "جارٍ التحقق..." : "Checking...";
     var bl = false;
