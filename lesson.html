@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my79h213">
-<link rel="stylesheet" href="app.css?v=my79h213">
+<link rel="stylesheet" href="site.css?v=my80zssi">
+<link rel="stylesheet" href="app.css?v=my80zssi">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my79h213"></script>
-<script src="portal-i18n.js?v=my79h213"></script>
+<script src="app.js?v=my80zssi"></script>
+<script src="portal-i18n.js?v=my80zssi"></script>
 
 <script>
 (async function () {
@@ -555,6 +555,8 @@
       draw();
     }
     async function fileBlobUrl(f, onp) {
+      var ck = "lesson-files/" + f.path, type = f.mime || "application/octet-stream", hit = await KZ.fileCache.get(ck, f.size);
+      if (hit) return URL.createObjectURL(new Blob([hit], { type: type }));
       var su = await sb.storage.from("lesson-files").createSignedUrl(f.path, 600);
       if (su.error || !su.data) throw new Error(su.error ? su.error.message : "no url");
       var res = await fetch(su.data.signedUrl);
@@ -563,7 +565,9 @@
       var rd = res.body && res.body.getReader ? res.body.getReader() : null;
       if (rd) { for (;;) { var r = await rd.read(); if (r.done) break; chunks.push(r.value); got += r.value.length; if (total) onp(Math.min(99, Math.round(got * 100 / total))); } }
       else chunks.push(new Uint8Array(await res.arrayBuffer()));
-      return URL.createObjectURL(new Blob(chunks, { type: f.mime || "application/octet-stream" }));
+      var full = new Blob(chunks, { type: type }), len = Number(res.headers.get("content-length")) || 0;
+      if (!len || full.size === len) KZ.fileCache.put(ck, f.size, full);
+      return URL.createObjectURL(full);
     }
     if (t === "files") {
       if (!document.getElementById("fbcss")) {

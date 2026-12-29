@@ -877,6 +877,25 @@
     }
     return { error: { message: err } };
   };
+  // lesson files and library books are kept on the device after the first download (saves Supabase bandwidth).
+  // The key holds the size, so a replaced file is downloaded again. Oldest files go first above 200 MB.
+  KZ.fileCache = (function () {
+    var NAME = "kimza-files-v1", MAX = 200 * 1048576;
+    function key(id, size) { return location.origin + "/__kzfile/" + encodeURIComponent(id) + "?s=" + (size || 0); }
+    return {
+      get: async function (id, size) { try { var c = await caches.open(NAME), r = await c.match(key(id, size)); return r ? await r.blob() : null; } catch (e) { return null; } },
+      put: async function (id, size, blob) {
+        try {
+          if (!blob || !blob.size || blob.size > MAX / 4) return;
+          var c = await caches.open(NAME);
+          await c.put(key(id, size), new Response(blob, { headers: { "content-type": blob.type, "x-kz-size": String(blob.size) } }));
+          var ks = await c.keys(), list = [], total = 0;
+          for (var i = 0; i < ks.length; i++) { var r = await c.match(ks[i]), n = r ? Number(r.headers.get("x-kz-size")) || 0 : 0; list.push([ks[i], n]); total += n; }
+          for (var j = 0; total > MAX && j < list.length; j++) { await c.delete(list[j][0]); total -= list[j][1]; }
+        } catch (e) {}
+      }
+    };
+  })();
   KZ.lightPdf = async function (file, prog) {
     await KZ.loadScript("pdf.min.js"); var lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
     var doc = await lib.getDocument({ data: await file.arrayBuffer(), disableFontFace: true }).promise, N = doc.numPages;
