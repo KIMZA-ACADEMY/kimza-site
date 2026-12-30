@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=my8qw81u">
+<link rel="stylesheet" href="site.css?v=mya2sl16">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -59,13 +59,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=my8qw81u"></script>
+<script src="i18n.js?v=mya2sl16"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=my8qw81u"></script>
-<script src="site.js?v=my8qw81u"></script>
+<script src="site-config.js?v=mya2sl16"></script>
+<script src="site.js?v=mya2sl16"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="teach-fields.js?v=my8qw81u"></script>
+<script src="teach-fields.js?v=mya2sl16"></script>
 <script>
 /* KIMZA teacher application: form, consent, English test, speaking, written situations, monthly agreement.
    The applicant has no account: a long secret token (private link) identifies the application. All scoring is on the server. */
@@ -147,7 +147,8 @@
   function card(h) { return '<div class="card ta-card">' + h + "</div>"; }
   function msg(id, code) { var m = $(id); if (m) { m.textContent = code ? errText(code) : ""; m.hidden = !code; } }
   function link() { return location.origin + location.pathname + "#t=" + token; }
-  function linkBox() {
+  function linkBox(always) {
+    if (!always && !(me && me.classic)) return ""; // one-shot applicants see the link only at the end
     return '<div class="ta-link"><strong>' + L("🔑 رابطك الخاص — احفظه الآن", "🔑 Your private link — save it now") + "</strong><p>" +
       L("به تكمل طلبك من أي جهاز وتوقّع العقد لاحقاً. لا ترسله لأحد.", "Use it to continue on any device and to sign the agreement later. Do not share it.") +
       '</p><button type="button" class="btn btn-ghost sm" data-copy>' + L("انسخ الرابط", "Copy the link") + "</button></div>";
@@ -158,8 +159,9 @@
     if (navigator.clipboard) navigator.clipboard.writeText(link()).then(done, function () { prompt(L("انسخ الرابط:", "Copy the link:"), link()); });
     else prompt(L("انسخ الرابط:", "Copy the link:"), link());
   });
-  // two stages only: what stage 2 holds is not announced
+  // the two-stage bar is for applications made before 2026-12-30 only
   function stepsBar(n) {
+    if (!me || !me.classic) return "";
     var names = [L("المرحلة الأولى", "Stage one"), L("المرحلة الثانية", "Stage two")], at = n >= 5 ? 2 : n >= 2 ? 1 : 0;
     return '<ol class="ta-steps">' + names.map(function (t, i) { return '<li class="' + (i < at ? "done" : i === at ? "on" : "") + '"><b>' + (i < at ? "✓" : i + 1) + "</b><span>" + t + "</span></li>"; }).join("") + "</ol>";
   }
@@ -304,14 +306,14 @@
   function consent() {
     show(stepsBar(1) + card("<h2>" + L("تعهدات قبل التقييم", "Before the assessment") + '</h2><p class="hint">' + L("كلها مطلوبة. يُحفظ وقت موافقتك ونسخة السياسة ", "All are required. We record the time and the policy version ") + '<span dir="ltr">' + esc(info.consent_version) + "</span>.</p>" +
       CONSENT.map(function (c) { return '<label class="chk"><input type="checkbox" data-c="' + c[0] + '"> <span>' + L(c[1], c[2]) + "</span></label>"; }).join("") +
-      '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taOk" disabled>' + L("أوافق على الجميع وأتابع", "I agree to all and continue") + "</button></div>") + linkBox());
+      (me.classic ? "" : '<p class="hint">' + L("بعد الضغط تبدأ الأسئلة مباشرة، ولكل سؤال وقت محدد.", "The questions start as soon as you press. Each one is timed.") + "</p>") + '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taOk" disabled>' + L("أوافق على الجميع وأتابع", "I agree to all and continue") + "</button></div>") + linkBox());
     var all = box.querySelectorAll("[data-c]");
     all.forEach(function (c) { c.addEventListener("change", function () { $("taOk").disabled = Array.prototype.some.call(all, function (x) { return !x.checked; }); }); });
     $("taOk").addEventListener("click", async function () {
       var items = {}; all.forEach(function (c) { items[c.dataset.c] = true; });
       $("taOk").disabled = true;
       var r = await rpc("ta_consent", { p_token: token, p_items: items, p_version: info.consent_version });
-      if (r.ok) { await reload(); route(); } else { $("taOk").disabled = false; msg("taErr", r.err); }
+      if (r.ok) { chain = !me.classic; await reload(); route(); } else { $("taOk").disabled = false; msg("taErr", r.err); }
     });
   }
 
@@ -321,7 +323,10 @@
   // shown before stage 2 starts, and again only if the applicant left in the middle of it
   function gate(err) {
     var fresh = me.test === "todo", can = canRecord();
-    show(stepsBar(2) + card((fresh ? '<div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>' + L("تأهلت للمرحلة الثانية", "You are through to stage two") + "</h2></div>" : "<h2>" + L("المرحلة الثانية", "Stage two") + "</h2>") +
+    if (!me.classic) { // only after a reload or an error: no stages, just continue
+      fresh = false;
+    }
+    show(stepsBar(2) + card((fresh ? '<div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>' + L("تأهلت للمرحلة الثانية", "You are through to stage two") + "</h2></div>" : "<h2>" + (me.classic ? L("المرحلة الثانية", "Stage two") : L("أكمل تقديمك", "Finish your application")) + "</h2>") +
       '<ul class="plist"><li>' + L("بعد أن تبدأ لا يمكنك التوقف ولا الرجوع، وكل شيء بوقت محدد.", "Once you start you cannot pause or go back, and everything is timed.") + "</li><li>" +
       L("تحتاج إنترنت ثابتاً ومكاناً هادئاً وميكروفوناً. سيُسجَّل صوتك خلال المرحلة.", "You need a stable connection, a quiet place and a microphone. Your voice will be recorded during this stage.") + "</li><li>" +
       L("اعمل بنفسك: النسخ واللصق مغلقان، ونسجّل مغادرة الصفحة.", "Work alone: copy and paste are blocked, and leaving the page is recorded.") + "</li></ul>" +
@@ -486,32 +491,34 @@
   async function reload() { var r = await rpc("ta_load", { p_token: token }); if (!r.err) me = r; return r; }
   function route() {
     clearInterval(timer); live = false;
-    if (me.agreements && me.agreements.length) { show(agreements() + linkBox()); bindSign(); return; }
+    if (me.agreements && me.agreements.length) { show(agreements() + linkBox(true)); bindSign(); return; }
     if (me.rejected_closed) { show(card("<h2>" + L("شكراً لك", "Thank you") + "</h2><p>" + L("اكتملت مراجعة طلبك. نشكرك على وقتك.", "Your application has been reviewed. Thank you for your time.") + "</p>")); return; }
     if (!me.form_done) return form();
     if (!me.consent_done) return consent();
     var go = chain; chain = false;
-    if (me.test !== "done") return gate();
+    if (me.test !== "done") return go ? startTest() : gate();
     if (me.speaking !== "done") return go ? startSpeaking() : gate();
     if (me.writing !== "done") return go ? startWriting() : gate();
     show(stepsBar(5) + card('<div style="text-align:center"><div style="font-size:3rem">✅</div><h2>' + L("وصلنا طلبك كاملاً", "Your application is complete") + "</h2><p>" +
-      L("ستراجع الإدارة إجاباتك وتسجيلاتك وتتواصل معك. النجاح في التقييم لا يعني التوظيف تلقائياً.", "We will review your answers and recordings and contact you. Passing does not guarantee hiring.") + "</p></div>") + linkBox());
+      L("ستراجع الإدارة إجاباتك وتسجيلاتك وتتواصل معك. النجاح في التقييم لا يعني التوظيف تلقائياً.", "We will review your answers and recordings and contact you. Passing does not guarantee hiring.") + "</p></div>") + linkBox(true));
   }
-  function start(ready) {
+  function start() {
     var head = (info.open ? "" : '<div class="msg bad">' + errText("closed") + "</div>");
-    if (info.open && !ready) {
-      show(head + card("<h2>" + L("انضم إلينا كمعلم", "Teach with us") + "</h2><p>" + L("التقديم يأخذ منك نحو 40 دقيقة. يحتوي على بعض المعلومات الأساسية عنك، والسيرة الذاتية وما شابهها، وكذلك بعض الاختبارات البسيطة.", "Applying takes about 40 minutes. It covers some basic information about you, your CV and the like, and a few simple tests.") + "</p>" +
-        "<p><strong>" + L("هل أنت مستعد للتقديم؟", "Are you ready to apply?") + '</strong></p><p class="hint" id="taLater" hidden>' + L("لا مشكلة. ارجع إلينا عندما تكون جاهزاً ومعك وقت كافٍ.", "No problem. Come back when you are ready and have enough time.") + '</p><div class="btns"><button type="button" class="btn btn-primary" id="taYes">' + L("نعم", "Yes") + '</button><button type="button" class="btn btn-ghost" id="taNo">' + L("لا", "No") + "</button></div>"));
-      $("taYes").addEventListener("click", function () { start(true); });
-      $("taNo").addEventListener("click", function () { $("taLater").hidden = false; });
-      return;
-    }
     show(head + card("<h2>" + L("انضم إلينا كمعلم", "Teach with us") + "</h2>" +
-        (info.open ? '<form id="taStart" class="form" novalidate><div><label for="sn">' + L("الاسم الكامل", "Full name") + '</label><input id="sn" autocomplete="name" maxlength="120" required></div><div><label for="sp">' + L("رقم الهاتف / واتساب مع رمز الدولة", "Phone / WhatsApp with country code") + '</label><input id="sp" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="+966 5XXXXXXXX" required></div><div><label for="se">' + L("البريد الإلكتروني", "Email") + '</label><input id="se" type="email" dir="ltr" autocomplete="email" maxlength="160" required></div><p class="hint">' +
-          L("بياناتك وملفاتك تُستخدم لدراسة طلبك فقط، ولا يراها إلا إدارة الأكاديمية.", "Your details and files are used only to assess your application and are seen only by the academy's management.") + " " + L("ويستخدم الموقع ملفات الارتباط (الكوكيز) وبيانات الاتصال والجهاز المعتادة.", "The site uses the usual cookies and connection and device data.") + '</p><div class="msg bad" id="taErr" role="alert" hidden></div><button type="submit" class="btn btn-primary">' + L("ابدأ الطلب", "Start my application") + "</button></form>" : "")));
+        (info.open ? "<p>" + L("التقديم كله مرة واحدة، ولا يأخذ أكثر من 40 دقيقة. يشمل:", "The whole application is done in one sitting and takes no more than 40 minutes. It includes:") + '</p><ul class="plist"><li>' +
+          L("أسئلة عنك وعن خبرتك، وسيرتك الذاتية إن وجدت.", "Questions about you and your experience, and your CV if you have one.") + "</li><li>" +
+          L("بعض أسئلة اللغة الإنجليزية، وكل سؤال بوقت محدد.", "Some English questions, each with a time limit.") + "</li><li>" +
+          L("تسجيلات صوتية قصيرة ترد فيها على مواقف.", "Short voice recordings where you respond to situations.") + "</li></ul><p><strong>" +
+          L("ابدأ عندما يكون معك وقت كافٍ وإنترنت ثابت ومكان هادئ وميكروفون. لا يمكن إيقاف الاختبار بعد أن يبدأ.", "Start when you have enough time, a stable connection, a quiet place and a microphone. The test cannot be paused once it begins.") + "</strong></p>" +
+          '<form id="taStart" class="form" novalidate><div><label for="sn">' + L("الاسم الكامل", "Full name") + '</label><input id="sn" autocomplete="name" maxlength="120" required></div><div><label for="sp">' + L("رقم الهاتف / واتساب مع رمز الدولة", "Phone / WhatsApp with country code") + '</label><input id="sp" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="+966 5XXXXXXXX" required></div><div><label for="se">' + L("البريد الإلكتروني", "Email") + '</label><input id="se" type="email" dir="ltr" autocomplete="email" maxlength="160" required></div><p class="hint">' +
+          L("بياناتك وملفاتك تُستخدم لدراسة طلبك فقط، ولا يراها إلا إدارة الأكاديمية.", "Your details and files are used only to assess your application and are seen only by the academy's management.") + " " + L("ويستخدم الموقع ملفات الارتباط (الكوكيز) وبيانات الاتصال والجهاز المعتادة.", "The site uses the usual cookies and connection and device data.") + '</p><div class="msg bad" id="taErr" role="alert" hidden></div><button type="submit" class="btn btn-primary">' + L("ابدأ التقديم", "Start the application") + "</button></form>" : "")));
     var fm = $("taStart"); if (!fm) return;
     fm.addEventListener("submit", async function (e) {
       e.preventDefault(); if (busy) return; busy = true;
+      var bad = null;
+      if (!canRecord()) bad = L("متصفحك لا يدعم التسجيل. افتح الصفحة في Chrome أو Safari حديث.", "Your browser cannot record. Open this page in an up-to-date Chrome or Safari.");
+      else try { stopStream(await navigator.mediaDevices.getUserMedia({ audio: true })); } catch (x) { bad = L(MIC[0], MIC[1]); }
+      if (bad) { busy = false; var m = $("taErr"); m.textContent = bad; m.hidden = false; return; }
       var ph = $("sp").value.replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; });
       var r = await rpc("ta_start", { p_name: $("sn").value, p_phone: ph, p_email: $("se").value }); busy = false;
       if (!r.token) { msg("taErr", r.err); return; }

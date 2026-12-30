@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=my80a5wk">
-<link rel="stylesheet" href="app.css?v=my80a5wk">
+<link rel="stylesheet" href="site.css?v=mya2sqa2">
+<link rel="stylesheet" href="app.css?v=mya2sqa2">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=my80a5wk"></script>
-<script src="portal-i18n.js?v=my80a5wk"></script>
-<script src="i18n.js?v=my80a5wk"></script><script src="teach-fields.js?v=my80a5wk"></script>
+<script src="app.js?v=mya2sqa2"></script>
+<script src="portal-i18n.js?v=mya2sqa2"></script>
+<script src="i18n.js?v=mya2sqa2"></script><script src="teach-fields.js?v=mya2sqa2"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -3778,7 +3778,7 @@
         (others.length ? '<div class="warnbox">⚠️ طلبات أخرى من نفس الجهاز أو العنوان:<br>' + others.map(function (o) { return '<bdi>' + esc(o.name) + '</bdi> <span dir="ltr">+' + esc(o.phone) + "</span> — " + (o.dev ? "نفس الجهاز" : "نفس الـ IP فقط (قد يكون شخصاً آخر على نفس الشبكة)"); }).join("<br>") + "</div>" : "") +
         (mine.length ? '<div style="overflow:auto"><table class="t"><tr><th>الوقت</th><th>ماذا</th><th>IP</th><th>الجهاز</th></tr>' + mine.slice(0, 60).map(function (v) { return "<tr><td>" + KZ.fmtDate(v.at, true) + "</td><td>" + (EV[v.event] || v.event) + '</td><td dir="ltr">' + esc(v.ip || "—") + '</td><td>' + esc(ua(v.ua)) + ' <small dir="ltr">' + esc(String(v.device).slice(0, 6)) + "</small></td></tr>"; }).join("") + "</table></div>" : '<p class="muted">لا يوجد سجل (الطلب أقدم من تشغيل السجل).</p>') + "</div>";
       // test report
-      h += '<div class="tile" style="margin-top:10px" data-kzl-skip><h3>اختبار الإنجليزية (40 سؤالاً)</h3>';
+      h += '<div class="tile" style="margin-top:10px" data-kzl-skip><h3>اختبار الإنجليزية (' + (a.classic ? 40 : 30) + ' سؤالاً)</h3>';
       if (att && att.score) {
         var sc = att.score, bars = function (grp, keys, names) { return keys.filter(function (k) { return sc[grp] && sc[grp][k]; }).map(function (k) { var x = sc[grp][k]; return "<tr><th>" + (names[k] || k) + '</th><td dir="ltr">' + x.c + " / " + x.n + "</td><td><b>" + x.p + "%</b></td></tr>"; }).join(""); };
         var topics = Object.keys(sc.topic || {}), strong = topics.filter(function (k) { return sc.topic[k].p >= 80; }), weak = topics.filter(function (k) { return sc.topic[k].p < 50; });
@@ -3792,7 +3792,7 @@
         return '<div style="margin:10px 0"><p dir="ltr" style="text-align:left"><b>' + s.n + ". " + esc(s.prompt) + "</b></p>" + (s.audio_path && urls[s.audio_path] ? '<audio controls preload="none" style="width:100%" src="' + urls[s.audio_path] + '"></audio> <a data-np href="' + urls[s.audio_path] + '" target="_blank" rel="noopener noreferrer">تنزيل الأصل</a>' : '<p class="muted">' + (s.missed ? "فاته هذا السؤال (خرج أو تعذر الرفع)." : "لم يُسجَّل بعد.") + "</p>") + "</div>";
       }).join("") + '<div data-np>' + gradeBox("s", SPK, a.speaking_grades, "المحادثة") + "</div><p>الدرجة: <b>" + pct(avg(a.speaking_grades)) + "</b></p>" : '<p class="muted">لم يبدأ.</p>') + "</div>";
       // writing
-      var wp = set.writing || [], wd = a.write_draft || [];
+      var wp = (a.classic && a.classic.writing) || set.writing || [], wd = a.write_draft || [];
       h += '<div class="tile" style="margin-top:10px"><h3>المواقف الصفية</h3>' + (a.write_at ? wp.map(function (p, i) { return '<div dir="ltr" style="text-align:left;margin:10px 0"><p><b>' + (i + 1) + ". " + esc(p) + '</b></p><p style="white-space:pre-wrap">' + esc(wd[i] || "—") + "</p></div>"; }).join("") +
         (a.write_late ? '<p class="warnbox">سُلّمت بعد انتهاء الوقت (آخر مسودة محفوظة قبل الانتهاء).</p>' : "") + '<p class="muted">مغادرة الصفحة أو محاولة لصق: ' + (((a.write_log || {}).events) || 0) + '</p><div data-np>' + gradeBox("w", WRT, a.writing_grades, "المواقف") + "</div><p>الدرجة: <b>" + pct(avg(a.writing_grades)) + "</b></p>" : '<p class="muted">لم يسلّم بعد.</p>') + "</div>";
       h += (a.notes ? '<div class="tile" data-pr style="display:none;margin-top:10px"><h3>ملاحظات</h3><p style="white-space:pre-wrap">' + esc(a.notes) + "</p></div>" : "") + "</div>";
@@ -3873,7 +3873,7 @@
       var drafts = all.filter(function (q) { return q.status === "draft"; }).length;
       var pub = all.filter(function (q) { return q.status === "published"; }).length;
       function sel(id, first, o) { return '<select id="' + id + '" data-nosearch><option value="">' + first + "</option>" + Object.keys(o).map(function (k) { return '<option value="' + k + '"' + (QF[id.slice(3)] === k ? " selected" : "") + ">" + o[k] + "</option>"; }).join("") + "</select>"; }
-      view.innerHTML = '<h2>❓ أسئلة اختبار المعلمين</h2><p class="muted">كل متقدم يأخذ 40 سؤالاً عشوائياً من <b>المنشور فقط</b> (14 قواعد، 10 مفردات، 8 قراءة، 3 تصحيح، 2 تحويل، 3 إكمال). المنشور: ' + pub + "، المسودة: " + drafts + '. راجع ثم انشر.</p><div class="tile"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">' +
+      view.innerHTML = '<h2>❓ أسئلة اختبار المعلمين</h2><p class="muted">كل متقدم يأخذ 30 سؤالاً عشوائياً من <b>المنشور فقط</b> (8 قواعد، 5 مفردات، 10 قراءة، 3 تصحيح، 2 تحويل، 2 إكمال). المنشور: ' + pub + "، المسودة: " + drafts + '. راجع ثم انشر.</p><div class="tile"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">' +
         sel("qf_section", "كل الأقسام", QS) + sel("qf_level", "كل المستويات", { A1: "A1", A2: "A2", B1: "B1", B2: "B2", C1: "C1" }) + sel("qf_status", "كل الحالات", QST) +
         '</div><div class="btns" style="margin-top:8px"><button type="button" class="btn btn-primary sm" id="qAdd">➕ سؤال جديد</button><button type="button" class="btn btn-ghost sm" id="qPub">✅ انشر المسودات المعروضة</button></div></div><div id="qEd"></div><div id="qList"></div>';
       var vis = [];
