@@ -7,7 +7,7 @@
 <meta name="description" content="KIMZA Academy: Your English. Your Future. Learn. Practise. Progress.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="site.css?v=mya2sl16">
+<link rel="stylesheet" href="site.css?v=myaaf5h1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -59,13 +59,13 @@
     <p class="copy">&copy; KIMZA Academy</p>
   </div>
 </footer>
-<script src="i18n.js?v=mya2sl16"></script>
+<script src="i18n.js?v=myaaf5h1"></script>
 <script src="config.js"></script>
-<script src="site-config.js?v=mya2sl16"></script>
-<script src="site.js?v=mya2sl16"></script>
+<script src="site-config.js?v=myaaf5h1"></script>
+<script src="site.js?v=myaaf5h1"></script>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="teach-fields.js?v=mya2sl16"></script>
+<script src="teach-fields.js?v=myaaf5h1"></script>
 <script>
 /* KIMZA teacher application: form, consent, English test, speaking, written situations, monthly agreement.
    The applicant has no account: a long secret token (private link) identifies the application. All scoring is on the server. */
@@ -302,11 +302,24 @@
     if (r.ok) { await reload(); form(); } else msg("taUpErr", r.err);
   }
 
+  // full instructions, shown before the application and again right before the timed questions
+  function rules() {
+    var rd = Number(info.speak_read) || 10, tk = Number(info.speak_talk) || 30;
+    var items = [
+      L("<strong>الوقت ضيق.</strong> لكل سؤال وقت محدد وقصير، فأجب بسرعة. إذا انتهى الوقت ينتقل الاختبار للسؤال التالي، ولا يمكنك الرجوع.", "<strong>Time is tight.</strong> Every question has a short time limit, so answer quickly. When the time is up the test moves on, and you cannot go back."),
+      L("<strong>جهّز نفسك قبل أن تبدأ:</strong> مكان هادئ، إنترنت ثابت، وجهاز بطارية مشحونة وميكروفون يعمل.", "<strong>Get ready first:</strong> a quiet place, a stable connection, a charged device and a working microphone."),
+      L("<strong>لا يمكن إيقاف الاختبار بعد أن يبدأ.</strong> أغلق الإشعارات ولا تغادر الصفحة.", "<strong>The test cannot be paused once it begins.</strong> Turn off notifications and stay on the page."),
+      L("<strong>أسئلة التحدث:</strong> يظهر السؤال ومعك " + rd + " ثوانٍ لقراءته، وبعدها <strong>يبدأ تسجيل صوتك تلقائياً</strong> ومعك " + tk + " ثانية للإجابة. لا يمكن إعادة التسجيل.", "<strong>Speaking questions:</strong> you see the question and have " + rd + " seconds to read it, then <strong>recording starts by itself</strong> and you have " + tk + " seconds to answer. You cannot record again."),
+      L("<strong>في النهاية</strong> مواقف تكتب إجابتها بالإنجليزية، ولها وقت محدد أيضاً.", "<strong>At the end</strong> there are situations you answer in writing, in English, also timed.")
+    ];
+    return '<div class="msg" id="taRules" style="text-align:start"><strong>' + L("تعليمات مهمة، اقرأها كاملة قبل أن تبدأ", "Important: read all of this before you start") + '</strong><ul class="plist"><li>' + items.join("</li><li>") + "</li></ul></div>";
+  }
+
   // ---------- consent ----------
   function consent() {
     show(stepsBar(1) + card("<h2>" + L("تعهدات قبل التقييم", "Before the assessment") + '</h2><p class="hint">' + L("كلها مطلوبة. يُحفظ وقت موافقتك ونسخة السياسة ", "All are required. We record the time and the policy version ") + '<span dir="ltr">' + esc(info.consent_version) + "</span>.</p>" +
       CONSENT.map(function (c) { return '<label class="chk"><input type="checkbox" data-c="' + c[0] + '"> <span>' + L(c[1], c[2]) + "</span></label>"; }).join("") +
-      (me.classic ? "" : '<p class="hint">' + L("بعد الضغط تبدأ الأسئلة مباشرة، ولكل سؤال وقت محدد.", "The questions start as soon as you press. Each one is timed.") + "</p>") + '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taOk" disabled>' + L("أوافق على الجميع وأتابع", "I agree to all and continue") + "</button></div>") + linkBox());
+      (me.classic ? "" : rules() + '<p class="hint"><strong>' + L("بعد الضغط على الزر تبدأ الأسئلة مباشرة. اضغط فقط وأنت جاهز.", "The questions start as soon as you press the button. Press it only when you are ready.") + "</strong></p>") + '<div class="msg bad" id="taErr" role="alert" hidden></div><div class="btns"><button type="button" class="btn btn-primary" id="taOk" disabled>' + (me.classic ? L("أوافق على الجميع وأتابع", "I agree to all and continue") : L("أوافق وأنا جاهز، ابدأ", "I agree and I am ready, start")) + "</button></div>") + linkBox());
     var all = box.querySelectorAll("[data-c]");
     all.forEach(function (c) { c.addEventListener("change", function () { $("taOk").disabled = Array.prototype.some.call(all, function (x) { return !x.checked; }); }); });
     $("taOk").addEventListener("click", async function () {
@@ -327,7 +340,7 @@
       fresh = false;
     }
     show(stepsBar(2) + card((fresh ? '<div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>' + L("تأهلت للمرحلة الثانية", "You are through to stage two") + "</h2></div>" : "<h2>" + (me.classic ? L("المرحلة الثانية", "Stage two") : L("أكمل تقديمك", "Finish your application")) + "</h2>") +
-      '<ul class="plist"><li>' + L("بعد أن تبدأ لا يمكنك التوقف ولا الرجوع، وكل شيء بوقت محدد.", "Once you start you cannot pause or go back, and everything is timed.") + "</li><li>" +
+      (me.classic ? "" : rules()) + '<ul class="plist"><li>' + L("بعد أن تبدأ لا يمكنك التوقف ولا الرجوع، وكل شيء بوقت محدد.", "Once you start you cannot pause or go back, and everything is timed.") + "</li><li>" +
       L("تحتاج إنترنت ثابتاً ومكاناً هادئاً وميكروفوناً. سيُسجَّل صوتك خلال المرحلة.", "You need a stable connection, a quiet place and a microphone. Your voice will be recorded during this stage.") + "</li><li>" +
       L("اعمل بنفسك: النسخ واللصق مغلقان، ونسجّل مغادرة الصفحة.", "Work alone: copy and paste are blocked, and leaving the page is recorded.") + "</li></ul>" +
       (can ? "" : '<div class="msg bad">' + L("متصفحك لا يدعم التسجيل. افتح رابطك الخاص في Chrome أو Safari حديث.", "Your browser cannot record. Open your private link in an up-to-date Chrome or Safari.") + "</div>") +
@@ -509,7 +522,7 @@
           L("أسئلة عنك وعن خبرتك، وسيرتك الذاتية إن وجدت.", "Questions about you and your experience, and your CV if you have one.") + "</li><li>" +
           L("بعض أسئلة اللغة الإنجليزية، وكل سؤال بوقت محدد.", "Some English questions, each with a time limit.") + "</li><li>" +
           L("تسجيلات صوتية قصيرة ترد فيها على مواقف.", "Short voice recordings where you respond to situations.") + "</li></ul><p><strong>" +
-          L("ابدأ عندما يكون معك وقت كافٍ وإنترنت ثابت ومكان هادئ وميكروفون. لا يمكن إيقاف الاختبار بعد أن يبدأ.", "Start when you have enough time, a stable connection, a quiet place and a microphone. The test cannot be paused once it begins.") + "</strong></p>" +
+          L("ابدأ فقط عندما تكون جاهزاً ومعك وقت كافٍ.", "Start only when you are ready and have enough time.") + "</strong></p>" + rules() +
           '<form id="taStart" class="form" novalidate><div><label for="sn">' + L("الاسم الكامل", "Full name") + '</label><input id="sn" autocomplete="name" maxlength="120" required></div><div><label for="sp">' + L("رقم الهاتف / واتساب مع رمز الدولة", "Phone / WhatsApp with country code") + '</label><input id="sp" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="+966 5XXXXXXXX" required></div><div><label for="se">' + L("البريد الإلكتروني", "Email") + '</label><input id="se" type="email" dir="ltr" autocomplete="email" maxlength="160" required></div><p class="hint">' +
           L("بياناتك وملفاتك تُستخدم لدراسة طلبك فقط، ولا يراها إلا إدارة الأكاديمية.", "Your details and files are used only to assess your application and are seen only by the academy's management.") + " " + L("ويستخدم الموقع ملفات الارتباط (الكوكيز) وبيانات الاتصال والجهاز المعتادة.", "The site uses the usual cookies and connection and device data.") + '</p><div class="msg bad" id="taErr" role="alert" hidden></div><button type="submit" class="btn btn-primary">' + L("ابدأ التقديم", "Start the application") + "</button></form>" : "")));
     var fm = $("taStart"); if (!fm) return;
