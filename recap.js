@@ -59,7 +59,7 @@
       "#kzRecap .rc-muted{opacity:.7}",
       // keep the shared screen clean: only the class tools stay (roll call, random pick, timer, pen, whiteboard), and none on a phone
       "body.kz-recap-on #kzBell,body.kz-recap-on #kzTodo,body.kz-recap-on #kzNbFab,body.kz-recap-on #kzrFab,body.kz-recap-on #kzTrFab,body.kz-recap-on #kzAwFab,body.kz-recap-on #kzSrFab,body.kz-recap-on #kzInstall{display:none!important}",
-      "@media (max-width:1150px){body.kz-recap-on #kzAttFab,body.kz-recap-on #kzRndFab,body.kz-recap-on #kzTimFab,body.kz-recap-on #kzPen,body.kz-recap-on #kzbFab{display:none!important}}"
+      "@media (max-width:1150px){body.kz-recap-on #kzAttFab,body.kz-recap-on #kzRndFab,body.kz-recap-on #kzTimFab,body.kz-recap-on #kzPen,body.kz-recap-on #kzbFab,body.kz-recap-on #kzPtsFab{display:none!important}}"
     ].join("");
     document.head.appendChild(s);
   }
@@ -80,7 +80,8 @@
       street: get("kz-rc-street", true), enFirst: get("kz-rc-enfirst", false), sound: get("kz-rc-sound", true),
       types: get("kz-rc-types", ["sentence", "question", "tense", "ar2en", "sen2ar", "gap"]),
       forms: null, cards: {}, titles: {},
-      deck: [], i: 0, shown: false, qs: []
+      deck: [], i: 0, shown: false, qs: [],
+      older: get("kz-rc-older", true), tr: [], ti: 0, part: 0, hint: false
     };
     if (LEVELS.indexOf(st.level) < 0) st.level = "A1";
 
@@ -149,7 +150,7 @@
     function chip(attr, val, label, on) { return '<button type="button" class="rc-chip" ' + attr + '="' + esc(val) + '" aria-pressed="' + (on ? "true" : "false") + '">' + label + "</button>"; }
     function onClick(sel, fn) { box.querySelectorAll(sel).forEach(function (b) { b.addEventListener("click", function () { fn(b); }); }); }
 
-    function draw() { if (st.view === "setup") setup(); else if (st.mode === "cards") card(); else ask(); }
+    function draw() { if (st.view === "setup") setup(); else if (st.mode === "tr") tr(); else if (st.mode === "cards") card(); else ask(); }
 
     function setup() {
       var ns = nums(), s = st.sel[st.level] || {}, count = selected().length, names = st.titles[st.level] || {};
@@ -163,7 +164,8 @@
         row(ns.filter(function (n) { return n > 100; }), "دروس المكثف ⚡:") +
         (ns.length ? '<div class="rc-chips" style="margin-top:8px"><button type="button" class="rc-chip" data-q="none">إلغاء التحديد</button>' + chip("data-street", "1", "🗣️ مع كلام الشارع", st.street) + "</div>" : '<p>لا توجد كلمات لهذا المستوى.</p>') +
         '<p style="margin:16px 0 6px"><strong>' + (count ? "المحدد: " + count + " كلمة" : "حدّد درساً واحداً على الأقل") + "</strong></p>" +
-        '<div class="rc-nav" style="justify-content:flex-start"><button type="button" class="btn btn-primary" id="rcCards"' + (count ? "" : " disabled") + '>🃏 البطاقات</button><button type="button" class="btn btn-gold btn-primary" id="rcAsk"' + (count ? "" : " disabled") + ">🗣️ أسئلة شفهية</button></div>";
+        '<div class="rc-nav" style="justify-content:flex-start"><button type="button" class="btn btn-primary" id="rcCards"' + (count ? "" : " disabled") + '>🃏 البطاقات</button><button type="button" class="btn btn-gold btn-primary" id="rcAsk"' + (count ? "" : " disabled") + ">🗣️ أسئلة شفهية</button>" + '<button type="button" class="btn btn-primary" id="rcTr"' + (trTop() ? "" : " disabled") + ">📝 ترجمة قطع</button></div>" +
+        (count && !trTop() ? '<p class="rc-muted">قطع الترجمة لدروس المكثف ⚡ فقط.</p>' : "");
       box.innerHTML = h; bindHead();
       onClick("[data-lv]", function (b) { st.level = b.getAttribute("data-lv"); set("kz-rc-level", st.level); go(); });
       onClick("[data-n]", function (b) { var n = b.getAttribute("data-n"), m = st.sel[st.level] || (st.sel[st.level] = {}); if (m[n]) delete m[n]; else m[n] = 1; setup(); });
@@ -171,6 +173,59 @@
       onClick("[data-street]", function () { st.street = !st.street; set("kz-rc-street", st.street); setup(); });
       box.querySelector("#rcCards").onclick = function () { start("cards"); };
       box.querySelector("#rcAsk").onclick = function () { start("ask"); };
+      box.querySelector("#rcTr").onclick = function () { startTr(); };
+    }
+
+    // ---- translation passages (Arabic paragraph -> the class says it in English) ----
+    function picked() { var s = st.sel[st.level] || {}; return Object.keys(s).map(Number).filter(function (n) { return n > 100 && n <= 124; }).sort(function (a, b) { return a - b; }).map(function (n) { return n - 100; }); }
+    function trTop() { var p = picked(); return p.length ? p[p.length - 1] : 0; }
+    function loadTr() {
+      if (window.KZ_TR) return Promise.resolve();
+      var me = document.querySelector('script[src*="recap.js"]'), src = me ? me.getAttribute("src").replace("recap.js", "recap-tr.js") : "recap-tr.js";
+      return KZ.loadScript(src).then(function () { if (!window.KZ_TR) throw new Error("no data"); }).catch(function (e) { var s = document.querySelector('script[data-src="' + src + '"]'); if (s) s.remove(); throw e; });
+    }
+    // the chosen lessons come first, then (optionally) everything before them; both shuffled
+    function trDeck() {
+      var sel = picked(), bank = window.KZ_TR.text[st.level] || {};
+      function of(list) { var out = []; list.forEach(function (n) { (bank[n] || []).forEach(function (p) { out.push({ n: n, ar: p[0], en: p[1] }); }); }); return shuffle(out); }
+      var rest = [];
+      if (st.older) for (var i = 1; i < trTop(); i++) if (sel.indexOf(i) < 0) rest.push(i);
+      return of(sel).concat(of(rest));
+    }
+    async function startTr() {
+      hush(); box.innerHTML = '<p class="rc-muted">جارٍ تحميل القطع...</p>';
+      try { await loadTr(); } catch (e) { KZ.toast("تعذر تحميل القطع، تأكد من الاتصال.", true); st.view = "setup"; draw(); return; }
+      st.mode = "tr"; st.view = "play"; st.tr = trDeck(); st.ti = 0; st.part = 0; st.hint = false; root.scrollTop = 0; draw();
+    }
+    function sentences(s) { return s.match(/[^.!?؟]+[.!?؟]+["”]?\s*|[^.!?؟]+$/g) || [s]; }
+    function trStep(d) {
+      var n = st.ti + d; if (n < 0 || !st.tr.length) return;
+      if (n >= st.tr.length) { st.tr = trDeck(); n = 0; KZ.toast("انتهت كل القطع، بدأنا جولة جديدة بترتيب آخر"); }
+      hush(); st.ti = n; st.part = 0; st.hint = false; root.scrollTop = 0; tr();
+    }
+    function trShow(all) {
+      var len = sentences(st.tr[st.ti].en).length;
+      st.part = all ? (st.part >= len ? 0 : len) : (st.part >= len ? 0 : st.part + 1); tr();
+    }
+    function tr() {
+      var p = st.tr[st.ti], g = window.KZ_TR.grammar[st.level] || {}, parts = sentences(p.en), done = st.part >= parts.length;
+      var old = []; for (var i = 1; i < p.n; i++) if (g[i] && g[i] !== g[p.n] && old.indexOf(g[i]) < 0) old.push(g[i]);
+      box.innerHTML = head('<button type="button" class="rc-chip" id="rcBack">← تغيير الدروس</button>' + chip("data-old", "1", "➕ قطع الدروس الأقدم", st.older)) +
+        '<div class="rc-muted">' + (st.ti + 1) + " / " + st.tr.length + " · " + st.level + " · الدرس ⚡" + p.n + '</div><div class="rc-card" style="gap:16px"><div class="rc-muted" style="font-size:1.2rem">ترجم إلى الإنجليزية</div>' +
+        '<div id="rcTrAr" dir="rtl" style="font-weight:800;font-size:clamp(1.5rem,3.6vw,2.4rem);line-height:2;max-width:30em">' + esc(p.ar) + "</div>" +
+        (st.part ? '<hr style="width:60%;border:0;border-top:1px solid var(--line,#ddd)"><div id="rcTrEn" dir="ltr" style="font-size:clamp(1.35rem,3vw,2rem);line-height:1.8;max-width:34em">' + esc(parts.slice(0, st.part).join("")) + "</div>" : "") +
+        (st.hint ? '<div class="rc-muted" id="rcTrHint" style="font-size:1.05rem"><div>قاعدة هذا الدرس: <bdi dir="ltr">' + esc(g[p.n] || "") + "</bdi></div>" + (old.length ? '<div>ومن قبله: <bdi dir="ltr">' + esc(old.join(" · ")) + "</bdi></div>" : "") + "</div>" : "") +
+        '<div class="rc-chips"><button type="button" class="rc-chip" id="rcTrOne">' + (done ? "🙈 أخف الترجمة" : "👁 جملة جملة") + '</button><button type="button" class="rc-chip" id="rcTrHintB" aria-pressed="' + (st.hint ? "true" : "false") + '">💡 القواعد</button>' + (done ? '<button type="button" class="rc-chip" id="rcTrSay">🔊 اسمعها</button>' : "") + "</div></div>" +
+        '<div class="rc-nav"><button type="button" class="btn btn-ghost" id="rcPrev"' + (st.ti ? "" : " disabled") + '>→ السابقة</button><button type="button" class="btn btn-ghost" id="rcFlip">' + (done ? "🙈 أخف" : "👁 الترجمة كاملة") + '</button><button type="button" class="btn btn-primary" id="rcNext">قطعة جديدة ←</button></div>';
+      bindHead();
+      box.querySelector("#rcBack").onclick = function () { hush(); st.view = "setup"; draw(); };
+      box.querySelector("#rcPrev").onclick = function () { trStep(-1); };
+      box.querySelector("#rcNext").onclick = function () { trStep(1); };
+      box.querySelector("#rcFlip").onclick = function () { trShow(true); };
+      box.querySelector("#rcTrOne").onclick = function () { trShow(false); };
+      box.querySelector("#rcTrHintB").onclick = function () { st.hint = !st.hint; tr(); };
+      var say = box.querySelector("#rcTrSay"); if (say) say.onclick = function () { hush(); KZ.speak(p.en); };
+      onClick("[data-old]", function () { st.older = !st.older; set("kz-rc-older", st.older); st.tr = trDeck(); st.ti = 0; st.part = 0; tr(); });
     }
 
     function start(mode) {
@@ -303,6 +358,12 @@
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (st.view !== "play") return;
+      if (st.mode === "tr") {
+        if (e.key === "ArrowLeft" || e.key === "PageDown") { e.preventDefault(); e.stopPropagation(); trStep(1); }
+        else if (e.key === "ArrowRight" || e.key === "PageUp") { e.preventDefault(); e.stopPropagation(); trStep(-1); }
+        else if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); trShow(false); }
+        return;
+      }
       if (e.key === "ArrowLeft" || e.key === "PageDown") { e.preventDefault(); e.stopPropagation(); step(1); }
       else if (e.key === "ArrowRight" || e.key === "PageUp") { e.preventDefault(); e.stopPropagation(); step(-1); }
       else if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); flip(); }
