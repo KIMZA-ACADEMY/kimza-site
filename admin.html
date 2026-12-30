@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mya2sqa2">
-<link rel="stylesheet" href="app.css?v=mya2sqa2">
+<link rel="stylesheet" href="site.css?v=mya4f678">
+<link rel="stylesheet" href="app.css?v=mya4f678">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mya2sqa2"></script>
-<script src="portal-i18n.js?v=mya2sqa2"></script>
-<script src="i18n.js?v=mya2sqa2"></script><script src="teach-fields.js?v=mya2sqa2"></script>
+<script src="app.js?v=mya4f678"></script>
+<script src="portal-i18n.js?v=mya4f678"></script>
+<script src="i18n.js?v=mya4f678"></script><script src="teach-fields.js?v=mya4f678"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -2721,25 +2721,25 @@
     function draw() {
       var vis = list.filter(function (s) { return (!fLv || s.level === fLv) && (!fKind || s.items.some(function (i) { return i.kind === fKind; })); });
       var lvs = list.map(function (s) { return s.level; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
-      var h = '<h2>📡 المتابعة التلقائية</h2><p class="muted">النظام يراقب الحضور والواجبات والاختبارات والكلمات ووقت الدخول، ويُظهر لك هنا من يحتاج رسالة منك مع نصّ جاهز. يصلك إشعار على جوالك كل يوم الساعة 4 عصراً (بتوقيت اليمن)، وفوراً عند تكرار الغياب أو التأخر. بعد مراسلة الطالب اضغط «تمت المتابعة» ليختفي عدة أيام.</p>' +
+      var h = '<h2>📡 المتابعة التلقائية</h2><p class="muted">النظام يراقب الحضور والواجبات والاختبارات والكلمات ووقت الدخول، ويُظهر لك هنا من يحتاج رسالة منك مع نصّ جاهز. يصلك إشعار على جوالك كل يوم الساعة 4 عصراً (بتوقيت اليمن)، وفوراً عند تكرار الغياب أو التأخر. بعد مراسلة الطالب اضغط «تمت المتابعة» ليختفي بقية اليوم، ويرجع غداً إن استمر التقصير. الغياب والتأخر يختفيان حتى يغيب أو يتأخر من جديد.</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"><button type="button" class="btn ' + (!fKind ? "btn-primary" : "btn-ghost") + ' sm" data-fk="">الكل (' + list.length + ')</button>' + Object.keys(KIND).filter(function (k) { return cnt[k]; }).map(function (k) { return '<button type="button" class="btn ' + (fKind === k ? "btn-primary" : "btn-ghost") + ' sm" data-fk="' + k + '">' + KIND[k][0] + " " + KIND[k][1] + " (" + cnt[k] + ")</button>"; }).join("") + '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"><span class="muted">المستوى:</span><button type="button" class="btn ' + (!fLv ? "btn-primary" : "btn-ghost") + ' sm" data-fl="">الكل</button>' + lvs.map(function (l) { return '<button type="button" class="btn ' + (fLv === l ? "btn-primary" : "btn-ghost") + ' sm" data-fl="' + esc(l) + '">' + esc(l) + "</button>"; }).join("") + '</div>' +
         (vis.length ? '<div class="btns"><button class="btn btn-ghost sm" id="fuAll" type="button">✉️ أرسل الرسالة الجاهزة لكل المعروضين (' + vis.length + ')</button></div>' : "");
       h += vis.length ? vis.map(function (s) {
         return '<div class="tile" style="margin-top:12px;border-inline-start:6px solid ' + (s.sev >= 3 ? "#c62828" : s.sev === 2 ? "#e08a00" : "#d4af37") + '"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(s.name) + ' <span class="muted">' + esc(s.level) + '</span></b><span>' + s.items.map(function (i) { return '<span class="badge" title="' + esc(i.detail) + '">' + KIND[i.kind][0] + " " + KIND[i.kind][1] + "</span>"; }).join(" ") + '</span></div>' +
           '<ul style="margin:6px 0;padding-inline-start:18px">' + s.items.map(function (i) { return "<li>" + esc(i.detail) + "</li>"; }).join("") + '</ul>' +
-          '<textarea rows="4" data-fm="' + s.id + '" style="width:100%">' + esc(msgFor(s)) + '</textarea><div class="btns" style="margin-top:6px"><button class="btn btn-primary sm" data-fs="' + s.id + '" type="button">✉️ أرسل في الموقع</button>' + (phones[s.id] ? '<button class="btn btn-ghost sm" data-fw="' + s.id + '" type="button">📲 واتساب</button>' : "") + '<button class="btn btn-ghost sm" data-fz="' + s.id + '" type="button">✔ تمت المتابعة (أخفِه 3 أيام)</button></div></div>';
+          '<textarea rows="4" data-fm="' + s.id + '" style="width:100%">' + esc(msgFor(s)) + '</textarea><div class="btns" style="margin-top:6px"><button class="btn btn-primary sm" data-fs="' + s.id + '" type="button">✉️ أرسل في الموقع</button>' + (phones[s.id] ? '<button class="btn btn-ghost sm" data-fw="' + s.id + '" type="button">📲 واتساب</button>' : "") + '<button class="btn btn-ghost sm" data-fz="' + s.id + '" type="button">✔ تمت المتابعة (أخفِه اليوم)</button></div></div>';
       }).join("") : '<div class="tile" style="margin-top:12px"><p style="margin:0">🎉 لا أحد يحتاج متابعة الآن' + (fKind || fLv ? " بهذا الفلتر" : "") + '.</p></div>';
       h += tplTile() + setF();
       view.innerHTML = h;
       view.querySelectorAll("[data-fk]").forEach(function (b) { b.onclick = function () { fKind = b.getAttribute("data-fk"); draw(); }; });
       view.querySelectorAll("[data-fl]").forEach(function (b) { b.onclick = function () { fLv = b.getAttribute("data-fl"); draw(); }; });
       function send(id, text) { return sb.from("direct_messages").insert({ student_id: id, from_teacher: true, kind: "chat", body: text }); }
-      async function done(id) { await sb.rpc("followup_snooze_set", { p_user: id, p_kind: "all", p_days: 3 }); list = list.filter(function (x) { return x.id !== id; }); draw(); }
+      async function done(id) { await sb.rpc("followup_snooze_set", { p_user: id, p_kind: "all", p_days: 1 }); list = list.filter(function (x) { return x.id !== id; }); draw(); }
       view.querySelectorAll("[data-fs]").forEach(function (b) { b.onclick = async function () { var id = b.getAttribute("data-fs"), t = view.querySelector('[data-fm="' + id + '"]').value.trim(); if (!t) return; b.disabled = true; var r = await send(id, t); if (r.error) { b.disabled = false; KZ.toast("تعذّر الإرسال.", true); return; } KZ.toast("أُرسلت ✅"); done(id); }; });
       view.querySelectorAll("[data-fw]").forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-fw"), t = view.querySelector('[data-fm="' + id + '"]').value; window.open("https://api.whatsapp.com/send?phone=" + phones[id] + "&text=" + encodeURIComponent(t), "_blank"); }; });
       view.querySelectorAll("[data-fz]").forEach(function (b) { b.onclick = function () { done(b.getAttribute("data-fz")); }; });
-      var fa = $("fuAll"); if (fa) fa.onclick = async function () { if (!confirm("سيُرسل لكل طالب نصّه الجاهز كما هو الآن (" + vis.length + " طالباً). متابعة؟")) return; fa.disabled = true; var bad = 0; for (var i = 0; i < vis.length; i++) { var s = vis[i], ta = view.querySelector('[data-fm="' + s.id + '"]'); var r = await send(s.id, (ta ? ta.value : msgFor(s)).trim()); if (r.error) bad++; else await sb.rpc("followup_snooze_set", { p_user: s.id, p_kind: "all", p_days: 3 }); } KZ.toast(bad ? "أُرسلت مع " + bad + " أخطاء." : "أُرسلت للجميع ✅", !!bad); VIEWS.followup(); };
+      var fa = $("fuAll"); if (fa) fa.onclick = async function () { if (!confirm("سيُرسل لكل طالب نصّه الجاهز كما هو الآن (" + vis.length + " طالباً). متابعة؟")) return; fa.disabled = true; var bad = 0; for (var i = 0; i < vis.length; i++) { var s = vis[i], ta = view.querySelector('[data-fm="' + s.id + '"]'); var r = await send(s.id, (ta ? ta.value : msgFor(s)).trim()); if (r.error) bad++; else await sb.rpc("followup_snooze_set", { p_user: s.id, p_kind: "all", p_days: 1 }); } KZ.toast(bad ? "أُرسلت مع " + bad + " أخطاء." : "أُرسلت للجميع ✅", !!bad); VIEWS.followup(); };
       $("tpSave").onclick = async function () { var kinds = {}; view.querySelectorAll("[data-tk]").forEach(function (t) { var k = t.getAttribute("data-tk"); if (t.value.trim() && t.value.trim() !== KIND0[k]) kinds[k] = t.value.trim(); }); var o = { intro: $("tpIntro").value.trim(), outro: $("tpOutro").value.trim(), kinds: kinds }; var r = await sb.from("teacher_settings").upsert({ key: "followup_tpl", value: JSON.stringify(o) }); KZ.toast(r.error ? "تعذّر الحفظ." : "حُفظت النصوص ✅", !!r.error); if (!r.error) VIEWS.followup(); };
       $("tpReset").onclick = async function () { if (!confirm("الرجوع للنصوص الافتراضية؟")) return; var r = await sb.from("teacher_settings").delete().eq("key", "followup_tpl"); KZ.toast(r.error ? "تعذّر." : "رجعت للافتراضي ✅", !!r.error); if (!r.error) VIEWS.followup(); };
       $("fuSave").onclick = async function () { var o = {}; view.querySelectorAll("[data-cf]").forEach(function (i) { if (i.value !== "") o[i.getAttribute("data-cf")] = Number(i.value); }); var r = await sb.from("followup_settings").update(o).eq("id", 1); KZ.toast(r.error ? "تعذّر الحفظ." : "حُفظت الحدود ✅", !!r.error); if (!r.error) VIEWS.followup(); };

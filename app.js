@@ -2458,11 +2458,30 @@
       var d = new Date(), day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       var studs = [], att = {}, loaded = false;
       function norm(s) { return String(s || "").toLowerCase().replace(/[ً-ْ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); }
+      var pts = {}, ptsOk = true, ptsView = "total", rules = null, rulesOpen = false;
+      var RULES0 = "➕ حضر في الوقت: نقطة (تُضاف تلقائياً من التحضير)\n➕ فاز بالمسابقة: نقطة\n✖ المشاركة أو الإجابة الصحيحة وحدها: بدون نقطة";
+      async function loadRules() { if (rules !== null) return; var r = await sb.from("teacher_settings").select("value").eq("key", "points_rules").maybeSingle(); rules = (r.data && r.data.value) || RULES0; }
+      async function afterAtt() { await loadPts(); redraw(); }
+      async function loadPts() { var r = await sb.rpc("points_totals", { p_level: level }); ptsOk = !r.error; if (r.error) return; pts = {}; (r.data || []).forEach(function (x) { pts[x.user_id] = { total: x.total, month: x.month, today: x.today }; }); }
+      function pt(id) { return pts[id] || (pts[id] = { total: 0, month: 0, today: 0 }); }
+      var ptBusy = {};
+      async function addPts(uid, delta) {
+        if (ptBusy[uid]) return; ptBusy[uid] = 1;
+        var r = await sb.from("points_log").insert({ user_id: uid, level: level, delta: delta });
+        ptBusy[uid] = 0;
+        if (r.error) { KZ.toast("تعذّر حفظ النقطة.", true); return; }
+        var p = pt(uid); p.total += delta; p.month += delta; p.today += delta;
+        redraw();
+      }
+      function ptBtns(id) { var b = function (d, lab, col) { return '<button type="button" data-pt="' + d + ":" + id + '" aria-label="' + (d > 0 ? "أضف نقطة" : "اخصم نقطة") + '" style="width:34px;height:34px;border-radius:10px;border:2px solid ' + col + ";background:transparent;color:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;line-height:1;padding:0\">" + lab + "</button>"; }; return b(-1, "−", "#c62828") + '<b style="min-width:30px;text-align:center">' + pt(id)[ptsView] + "</b>" + b(1, "+", "#2e7d32"); }
+      function wirePts(root) { root.querySelectorAll("[data-pt]").forEach(function (c) { c.onclick = function () { var x = c.getAttribute("data-pt").split(":"); addPts(x[1], Number(x[0])); }; }); }
+      function redraw() { if (panel) { var q = panel.querySelector("#atQ"), l = panel.querySelector("#atL"), top = l ? l.scrollTop : 0; draw(q ? q.value : ""); var l2 = panel.querySelector("#atL"); if (l2) l2.scrollTop = top; } drawPts(); }
       async function load() {
         var r = await sb.from("profiles").select("id,full_name,username,level,completed_levels").eq("role", "student").eq("status", "active").order("full_name");
         studs = (r.data || []).filter(function (p) { return p.level === level || (p.completed_levels || []).indexOf(level) >= 0; });
         att = {};
         if (studs.length) { var a = await sb.from("attendance").select("user_id,status").eq("session_date", day).in("user_id", studs.map(function (p) { return p.id; })); (a.data || []).forEach(function (x) { att[x.user_id] = x.status; }); }
+        await loadPts();
         loaded = true;
       }
       function present() { return studs.filter(function (p) { return att[p.id] === "present" || att[p.id] === "late"; }); }
@@ -2495,16 +2514,61 @@
           '<div id="atL" style="overflow:auto;flex:1;min-height:80px">' + (list.length ? list.map(function (p) {
             var s = att[p.id], on = s === "present" || s === "late";
             var bt = function (k, lab, col) { var act = s === k; return '<button type="button" data-st="' + k + ':' + p.id + '" style="border:2px solid ' + col + ';background:' + (act ? col : 'transparent') + ';color:' + (act ? '#fff' : 'inherit') + ';border-radius:10px;padding:6px 9px;font-weight:700;cursor:pointer;font-size:.9rem">' + lab + '</button>'; };
-            return '<div style="display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid var(--line,#ddd);font-weight:600;flex-wrap:wrap"><span style="flex:1;min-width:110px">' + esc(p.full_name) + '</span>' + bt("present", "✅ حاضر", "#2e7d32") + bt("late", "⏰ متأخر", "#e08a00") + bt("absent", "❌ غائب", "#c62828") + "</div>";
+            return '<div style="display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid var(--line,#ddd);font-weight:600;flex-wrap:wrap"><span style="flex:1;min-width:110px">' + esc(p.full_name) + '</span>' + (ptsOk ? '<span style="display:inline-flex;align-items:center;gap:4px" title="نقاط الطالب">⭐' + ptBtns(p.id) + "</span>" : "") + bt("present", "✅ حاضر", "#2e7d32") + bt("late", "⏰ متأخر", "#e08a00") + bt("absent", "❌ غائب", "#c62828") + "</div>";
           }).join("") : '<p class="muted">' + (studs.length ? "لا نتائج." : "لا يوجد طلاب نشطون في هذا المستوى.") + "</p>") + "</div>" +
           '<div class="btns" style="margin-top:8px"><button type="button" class="btn btn-ghost sm" id="atAll">✅ الكل حاضر</button><button type="button" class="btn btn-primary sm" id="atRest">💾 إنهاء: سجّل الباقين غائبين</button></div>';
+        wirePts(panel);
         panel.querySelector("#atX").onclick = function () { panel.remove(); panel = null; };
         var qi = panel.querySelector("#atQ"); qi.oninput = function () { var v = qi.value, pos = qi.selectionStart; draw(v); var n2 = panel && panel.querySelector("#atQ"); if (n2) { n2.focus(); try { n2.setSelectionRange(pos, pos); } catch (e) {} } };
-        panel.querySelectorAll("[data-st]").forEach(function (c) { c.onclick = async function () { var pr = c.getAttribute("data-st").split(":"), st = pr[0], uid = pr[1]; var r = await sb.from("attendance").upsert({ user_id: uid, session_date: day, status: st, marked_by: KZ.user.id }, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return; } att[uid] = st; draw(panel.querySelector("#atQ").value); }; });
-        panel.querySelector("#atAll").onclick = async function () { var rows = studs.filter(function (p) { return att[p.id] !== "present"; }).map(function (p) { return { user_id: p.id, session_date: day, status: "present", marked_by: KZ.user.id }; }); if (!rows.length) return; var r = await sb.from("attendance").upsert(rows, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } rows.forEach(function (x) { att[x.user_id] = "present"; }); draw(""); };
-        panel.querySelector("#atRest").onclick = async function () { var rows = studs.filter(function (p) { return !att[p.id]; }).map(function (p) { return { user_id: p.id, session_date: day, status: "absent", marked_by: KZ.user.id }; }); if (rows.length) { var r = await sb.from("attendance").upsert(rows, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } rows.forEach(function (x) { att[x.user_id] = "absent"; }); } KZ.toast("حُفظ الحضور ✅ حاضر " + present().length + " من " + studs.length); panel.remove(); panel = null; };
+        panel.querySelectorAll("[data-st]").forEach(function (c) { c.onclick = async function () { var pr = c.getAttribute("data-st").split(":"), st = pr[0], uid = pr[1]; var r = await sb.from("attendance").upsert({ user_id: uid, session_date: day, status: st, marked_by: KZ.user.id }, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ: " + r.error.message, true); return; } att[uid] = st; draw(panel.querySelector("#atQ").value); afterAtt(); }; });
+        panel.querySelector("#atAll").onclick = async function () { var rows = studs.filter(function (p) { return att[p.id] !== "present"; }).map(function (p) { return { user_id: p.id, session_date: day, status: "present", marked_by: KZ.user.id }; }); if (!rows.length) return; var r = await sb.from("attendance").upsert(rows, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } rows.forEach(function (x) { att[x.user_id] = "present"; }); draw(""); afterAtt(); };
+        panel.querySelector("#atRest").onclick = async function () { var rows = studs.filter(function (p) { return !att[p.id]; }).map(function (p) { return { user_id: p.id, session_date: day, status: "absent", marked_by: KZ.user.id }; }); if (rows.length) { var r = await sb.from("attendance").upsert(rows, { onConflict: "user_id,session_date" }); if (r.error) { KZ.toast("تعذر الحفظ.", true); return; } rows.forEach(function (x) { att[x.user_id] = "absent"; }); } KZ.toast("حُفظ الحضور ✅ حاضر " + present().length + " من " + studs.length); panel.remove(); panel = null; afterAtt(); };
       }
       fa.addEventListener("click", openAtt);
+      // class points: floating window, stays open while teaching, can be dragged by its header
+      var fp = fab("kzPtsFab", "🏆", "نقاط طلاب " + level, "kz-fab-pts", 120), pp = null, ppPos = null;
+      function drawPts() {
+        if (!pp) return;
+        var old = pp.querySelector("#ptL"), top = old ? old.scrollTop : 0;
+        var list = studs.slice().sort(function (a, b) { return pt(b.id)[ptsView] - pt(a.id)[ptsView] || String(a.full_name).localeCompare(String(b.full_name), "ar"); });
+        var best = list.length ? pt(list[0].id)[ptsView] : 0;
+        var tab = function (k, lab) { return '<button type="button" class="btn ' + (ptsView === k ? "btn-primary" : "btn-ghost") + ' sm" data-ptv="' + k + '">' + lab + "</button>"; };
+        var rank = 0, prev = null;
+        pp.innerHTML = '<div id="ptH" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:move;touch-action:none"><strong style="font-size:1.1rem">🏆 نقاط ' + level + '</strong><button type="button" class="btn btn-ghost sm" id="ptX" aria-label="إغلاق">✕</button></div>' +
+          '<div style="display:flex;gap:6px;margin:6px 0">' + tab("total", "كل الرحلة") + tab("month", "هذا الشهر") + tab("today", "اليوم") + "</div>" +
+          (!ptsOk ? '<p class="muted">تعذّر تحميل النقاط.</p>' : '<div id="ptL" style="overflow:auto;flex:1;min-height:60px">' + (list.length ? list.map(function (p, i) {
+            var v = pt(p.id)[ptsView]; if (v !== prev) { rank = i + 1; prev = v; }
+            var lead = best > 0 && v === best && ptsView !== "today";
+            return '<div style="display:flex;align-items:center;gap:6px;padding:6px 4px;border-bottom:1px solid var(--line,#ddd);font-weight:600' + (lead ? ";background:rgba(212,175,55,.18)" : "") + '"><span style="min-width:24px;text-align:center">' + (lead ? "🥇" : rank) + '</span><span style="flex:1">' + esc(p.full_name) + "</span>" + ptBtns(p.id) + "</div>";
+          }).join("") : '<p class="muted">لا يوجد طلاب نشطون في هذا المستوى.</p>') + "</div>") +
+          '<p class="muted" style="margin:6px 0 0;font-size:.8rem">🥇 الأعلى نقاطاً = المرشّح لخصم 30% الشهر القادم. الطلاب لا يرون النقاط حالياً.</p>' +
+          '<details id="ptR"' + (rulesOpen ? " open" : "") + ' style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">📋 قوانيني (لي فقط)</summary><textarea id="ptRT" rows="6" style="width:100%;margin-top:6px">' + esc(rules || "") + '</textarea><button type="button" class="btn btn-primary sm" id="ptRS">حفظ القوانين</button></details>';
+        var det = pp.querySelector("#ptR"), ta = pp.querySelector("#ptRT");
+        det.ontoggle = function () { rulesOpen = det.open; };
+        ta.oninput = function () { rules = ta.value; };
+        pp.querySelector("#ptRS").onclick = async function () { var r = await sb.from("teacher_settings").upsert({ key: "points_rules", value: ta.value }, { onConflict: "key" }); KZ.toast(r.error ? "تعذّر الحفظ." : "حُفظت قوانينك ✅", !!r.error); };
+        var l2 = pp.querySelector("#ptL"); if (l2) l2.scrollTop = top;
+        wirePts(pp);
+        pp.querySelectorAll("[data-ptv]").forEach(function (b) { b.onclick = function () { ptsView = b.getAttribute("data-ptv"); redraw(); }; });
+        pp.querySelector("#ptX").onclick = function () { pp.remove(); pp = null; };
+        var h = pp.querySelector("#ptH");
+        h.onpointerdown = function (e) {
+          if (e.target.closest("button")) return;
+          var r = pp.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+          h.setPointerCapture(e.pointerId);
+          h.onpointermove = function (m) { ppPos = { x: Math.min(Math.max(0, m.clientX - dx), Math.max(0, innerWidth - r.width)), y: Math.min(Math.max(0, m.clientY - dy), Math.max(0, innerHeight - 60)) }; pp.style.left = ppPos.x + "px"; pp.style.top = ppPos.y + "px"; };
+          h.onpointerup = h.onpointercancel = function () { h.onpointermove = null; };
+        };
+      }
+      fp.addEventListener("click", async function () {
+        if (pp) { pp.remove(); pp = null; return; }
+        pp = document.createElement("div"); pp.id = "kzPtsP"; pp.dir = "rtl"; pp.setAttribute("role", "dialog");
+        var w = Math.min(340, innerWidth - 16), at = ppPos || { x: 8, y: 70 };
+        pp.style.cssText = "position:fixed;z-index:100002;left:" + at.x + "px;top:" + at.y + "px;width:" + w + "px;max-height:80vh;overflow-y:auto;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#111);border:2px solid #D4AF37;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.45);padding:12px";
+        pp.innerHTML = '<p class="muted" style="margin:0">جارٍ تحميل النقاط...</p>';
+        (document.fullscreenElement || document.body).appendChild(pp);
+        await load(); await loadRules(); drawPts();
+      });
       // random pick: present students only, no repeats until everyone had a turn
       var pk = "kz-rnd-" + level + "-" + day;
       load().catch(function () {}); setInterval(function () { if (document.visibilityState === "visible") load().catch(function () {}); }, 60000);
