@@ -595,3 +595,6 @@ body.ta-lock.ta-away #teach .ta-card{filter:blur(14px)}
 #teach{position:relative}
 .ta-wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;gap:34px 26px;opacity:.11;z-index:5;direction:ltr}
 .ta-wm span{transform:rotate(-24deg);font-size:13px;white-space:nowrap}
+
+.ta-must{border:2px solid var(--gold);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:1.08rem;line-height:1.9;background:var(--surface-2)}
+.ta-part{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:12px 0;line-height:1.9}.ta-part h3{margin:10px 0 4px}
