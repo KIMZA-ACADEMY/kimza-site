@@ -2451,6 +2451,31 @@
 // ----- teacher class tools on a lesson page: 📋 roll call for the lesson's level (saved to attendance at once) and 🎲 random pick among today's present students -----
 (function () {
   var KZ = window.KZ; if (!KZ) return;
+  // ----- today's present students fill the player list of the class exercises and the grammar corner -----
+  var rosterNames = [], rosterFrames = [];
+  // runs INSIDE the exercise page (same origin): it uses that page's own students list
+  function fillPage(names) {
+    var G = {}; try { G = JSON.parse(localStorage.getItem("kz_gender") || "{}"); } catch (e) {}
+    var old = {}; students.forEach(function (s) { old[s.name] = s; });
+    students = names.map(function (n) { var o = old[n]; return o ? o : { name: n, gender: G[n] || (/[ةه]$/.test(n.split(" ")[0]) && !/^(عبدالله|طه)/.test(n) ? "girl" : "boy"), points: 0 }; });
+    var c = document.getElementById("count"); if (c) { c.max = Math.max(15, names.length); c.value = names.length; }
+    renderRoster();
+    var ses = document.getElementById("session"); if (ses && !ses.classList.contains("hidden") && typeof renderBoard === "function") renderBoard();
+    var box = document.getElementById("roster");
+    if (box && !box.dataset.kzG) { box.dataset.kzG = "1"; box.addEventListener("change", function (e) { var m = /^g(\d+)$/.exec(e.target.id || ""); if (!m) return; var i = +m[1], inp = document.getElementById("n" + i); students[i].gender = e.target.value; try { var g = JSON.parse(localStorage.getItem("kz_gender") || "{}"); g[inp.value] = e.target.value; localStorage.setItem("kz_gender", JSON.stringify(g)); } catch (x) {} }); }
+  }
+  function fillFrame(fr) {
+    try { var w = fr.contentWindow; if (rosterNames.length < 2 || !w || !w.document.getElementById("roster")) return; w.eval("(" + fillPage + ")(" + JSON.stringify(rosterNames) + ")"); } catch (e) { console.warn("roster", e); }
+  }
+  KZ.rosterFrame = function (fr) { if (rosterFrames.indexOf(fr) < 0) rosterFrames.push(fr); fillFrame(fr); };
+  KZ.rosterSet = function (people) {
+    var firsts = {}, clean = function (p) { return String(p.full_name || p.username || "").replace(/[<>"'`\\]/g, "").trim().split(/\s+/); };
+    people.forEach(function (p) { var f = clean(p)[0]; firsts[f] = (firsts[f] || 0) + 1; });
+    var names = people.map(function (p) { var w = clean(p); return firsts[w[0]] > 1 ? w.slice(0, 2).join(" ") : w[0]; }).filter(Boolean);
+    if (names.join("|") === rosterNames.join("|")) return;
+    rosterNames = names; rosterFrames = rosterFrames.filter(function (f) { return f.isConnected; }); rosterFrames.forEach(fillFrame);
+  };
+
   KZ.classTools = async function (level) {
     try {
       if (!level || !KZ.profile || KZ.profile.role !== "teacher" || document.getElementById("kzAttFab")) return;
@@ -2461,7 +2486,7 @@
       var pts = {}, ptsOk = true, ptsView = "total", rules = null, rulesOpen = false;
       var RULES0 = "➕ حضر في الوقت: نقطة (تُضاف تلقائياً من التحضير)\n➕ فاز بالمسابقة: نقطة\n✖ المشاركة أو الإجابة الصحيحة وحدها: بدون نقطة";
       async function loadRules() { if (rules !== null) return; var r = await sb.from("teacher_settings").select("value").eq("key", "points_rules").maybeSingle(); rules = (r.data && r.data.value) || RULES0; }
-      async function afterAtt() { await loadPts(); redraw(); }
+      async function afterAtt() { KZ.rosterSet(present()); await loadPts(); redraw(); }
       async function loadPts() { var r = await sb.rpc("points_totals", { p_level: level }); ptsOk = !r.error; if (r.error) return; pts = {}; (r.data || []).forEach(function (x) { pts[x.user_id] = { total: x.total, month: x.month, today: x.today }; }); }
       function pt(id) { return pts[id] || (pts[id] = { total: 0, month: 0, today: 0 }); }
       var ptBusy = {};
@@ -2483,6 +2508,7 @@
         if (studs.length) { var a = await sb.from("attendance").select("user_id,status").eq("session_date", day).in("user_id", studs.map(function (p) { return p.id; })); (a.data || []).forEach(function (x) { att[x.user_id] = x.status; }); }
         await loadPts();
         loaded = true;
+        KZ.rosterSet(present());
       }
       function present() { return studs.filter(function (p) { return att[p.id] === "present" || att[p.id] === "late"; }); }
       function fab(id, icon, title, key, dy) {
@@ -2492,6 +2518,7 @@
         KZ.dragFab(b, key, Math.max(8, innerWidth - 60), function () { return Math.round(innerHeight * 0.42) + dy; });
         return b;
       }
+      load().catch(function () {}); // attendance already taken today fills the exercises straight away
       var fa = fab("kzAttFab", "📋", "تحضير طلاب " + level, "kz-fab-att", 0);
       var fr = fab("kzRndFab", "🎲", "اختيار طالب عشوائي من الحاضرين", "kz-fab-rnd", 60);
       // roll call panel
