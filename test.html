@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mxrcmzpn">
-<link rel="stylesheet" href="app.css?v=mxrcmzpn">
+<link rel="stylesheet" href="site.css?v=mye7pcs5">
+<link rel="stylesheet" href="app.css?v=mye7pcs5">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mxrcmzpn"></script>
-<script src="portal-i18n.js?v=mxrcmzpn"></script>
+<script src="app.js?v=mye7pcs5"></script>
+<script src="portal-i18n.js?v=mye7pcs5"></script>
 
 <script>
 (async function () {
@@ -50,7 +50,7 @@
   }
 
   // ---------------- review of answers (only when the teacher opens it) ----------------
-  var KN = { drop: "فراغ في القطعة", type: "إجابة مباشرة", gram: "قواعد", trans: "ترجمة", vocab: "مفردات", idiom: "تعبير", gap: "إكمال" };
+  var KN = { drop: "فراغ في القطعة", type: "إجابة مباشرة", gram: "قواعد", trans: "ترجمة", vocab: "مفردات", link: "أدوات الربط", idiom: "تعبير", gap: "إكمال" };
   async function loadReview() {
     var box = document.getElementById("kzRev"); if (!box) return;
     var r; try { r = await sb.rpc("test_review", { p_test_id: id }); } catch (e) { return; }
@@ -74,7 +74,7 @@
         body = '<p dir="auto" style="margin:4px 0;color:' + col + '">' + ic + ' إجابتك: ' + (g === null ? "لم تجب" : esc(o[g] || "")) + '</p>' + (full ? "" : '<p dir="auto" style="margin:4px 0;color:#2e7d32">✅ الصحيح: ' + esc(o[x.correct] || "") + "</p>");
       }
       var qtxt = x.kind === "drop" ? "فراغ " + esc(x.q) : esc(x.q);
-      return '<div style="margin:12px 0;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span class="muted">سؤال ' + x.n + ' · ' + esc(KN[x.kind] || "") + '</span><span style="font-weight:700;color:' + col + '">' + (Math.round(Number(x.earned) * 10) / 10) + ' / ' + x.pts + '</span></div><p dir="auto" style="font-weight:700;margin:6px 0">' + qtxt + '</p>' + body +
+      return '<div style="margin:12px 0;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span class="muted">سؤال ' + x.n + ' · ' + esc(KN[x.kind] || "") + '</span><span style="font-weight:700;color:' + col + '">' + (Math.round(Number(x.earned) * 10) / 10) + ' / ' + x.pts + '</span></div><p dir="auto" style="font-weight:700;margin:6px 0;white-space:pre-line;unicode-bidi:plaintext">' + qtxt + '</p>' + body +
         (x.explain ? '<p class="muted" dir="auto" style="margin:6px 0 0">💡 ' + (full ? "" : "<strong>لماذا؟</strong> ") + esc(x.explain) + '</p>' : "") +
         (!full && !dis ? '<label style="display:block;margin-top:6px;font-size:.9rem"><input type="checkbox" data-dis="' + x.idx + '"> أعترض على تصحيح هذا السؤال</label>' : (disIdx.indexOf(x.idx) >= 0 ? '<p class="muted" style="margin:6px 0 0">✋ عليه اعتراض</p>' : "")) + '</div>';
     }).join("");
@@ -96,7 +96,7 @@
 
   app.innerHTML = '<div class="tile"><h1>' + esc(KINDS[test.kind] || "اختبار") + ' <span class="en muted" style="font-size:.6em">' + esc(test.id) + '</span></h1>' +
     '<p><strong>المدة:</strong> ' + test.minutes + ' دقيقة. يبدأ العدّاد عند الضغط على «ابدأ» ولا يتوقف.</p>' +
-    '<ul class="muted"><li>يتكوّن الاختبار من أجزاء: قطعة بفراغات تسحب إليها الكلمات، ثم أسئلة مباشرة تكتب إجابتها، ثم قواعد، ثم ترجمة ومفردات.</li><li>يُسلَّم الاختبار تلقائياً عند انتهاء الوقت.</li><li>لا يمكن إعادة الاختبار.</li><li>النسخ والطباعة محظوران على هذه الصفحة.</li></ul>' +
+    '<ul class="muted"><li>يتكوّن الاختبار من أجزاء: قطعة بفراغات تسحب إليها الكلمات، ثم أسئلة مباشرة تكتب إجابتها، ثم قواعد، ثم ترجمة ومفردات، وقد يكون فيه قسم لأدوات الربط.</li><li>يُسلَّم الاختبار تلقائياً عند انتهاء الوقت.</li><li>لا يمكن إعادة الاختبار.</li><li>النسخ والطباعة محظوران على هذه الصفحة.</li></ul>' +
     '<button class="btn btn-primary" id="go" type="button">ابدأ الاختبار</button></div>';
   document.getElementById("go").addEventListener("click", async function () {
     var ok = await KZ.confirmBox("هل أنت جاهز؟", "<p>سيبدأ " + esc(KINDS[test.kind] || "الاختبار") + " الآن ومدته <strong>" + test.minutes + " دقيقة</strong>.</p><p>يبدأ العدّاد فور الضغط على «نعم، ابدأ» <strong>ولا يتوقف</strong> حتى لو خرجت من الصفحة، ولا يمكن إعادة الاختبار.</p>", "نعم، ابدأ الاختبار", "ليس بعد");
@@ -122,13 +122,15 @@
   function render(d) {
     var qs = d.questions || [], passage = d.passage || "";
     var G1 = qs.filter(function (q) { return q.kind === "drop"; }), G2 = qs.filter(function (q) { return q.kind === "type"; }), G3 = qs.filter(function (q) { return q.kind === "gram"; });
-    var G4 = qs.filter(function (q) { return ["drop", "type", "gram"].indexOf(q.kind) < 0; });
+    var G4 = qs.filter(function (q) { return ["drop", "type", "gram", "link"].indexOf(q.kind) < 0; });
+    var G5 = qs.filter(function (q) { return q.kind === "link"; });
     var steps = [];
     if (G1.length && passage) steps.push({ n: "1 · القطعة والفراغات", k: "drop", qs: G1 });
     else G4 = G1.concat(G4);
     if (G2.length) steps.push({ n: (steps.length + 1) + " · أسئلة مباشرة", k: "type", qs: G2 });
     if (G3.length) steps.push({ n: (steps.length + 1) + " · القواعد", k: "mc", qs: G3 });
     if (G4.length) steps.push({ n: (steps.length + 1) + " · ترجمة ومفردات", k: "mc", qs: G4 });
+    if (G5.length) steps.push({ n: (steps.length + 1) + " · أدوات الربط", k: "mc", qs: G5 });
     if (!steps.length) steps.push({ n: "", k: "mc", qs: qs });
     var totalQ = qs.length;
     app.innerHTML = '<div class="timer"><div>' + esc(KINDS[test.kind] || "اختبار") + ' · <span id="count">0</span> / ' + totalQ + '</div><div class="clock" id="clock">--:--</div></div><div id="stepNav" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div><div id="stepBody"></div><div id="stepBtns" class="btns" style="margin:14px 0"></div>';
@@ -173,7 +175,7 @@
       var opts = (q.options || []).map(function (o, j) {
         return '<label class="opt"><input type="radio" name="q' + q.idx + '" value="' + j + '"' + (answers[q.idx] === j ? " checked" : "") + "> <span dir=\"auto\">" + esc(o) + "</span></label>";
       }).join("");
-      return '<div class="tile" style="margin:14px 0"><p class="muted" style="margin:0">' + (i + 1) + (q.pts > 1 ? " · " + q.pts + " درجات" : "") + '</p><p dir="auto" style="font-weight:700;margin:6px 0 10px">' + esc(q.q) + "</p>" + opts + "</div>";
+      return '<div class="tile" style="margin:14px 0"><p class="muted" style="margin:0">' + (i + 1) + (q.pts > 1 ? " · " + q.pts + " درجات" : "") + '</p><p dir="auto" style="font-weight:700;margin:6px 0 10px;white-space:pre-line;unicode-bidi:plaintext">' + esc(q.q) + "</p>" + opts + "</div>";
     }).join("");
     body.querySelectorAll("input[type=radio]").forEach(function (r) {
       r.addEventListener("change", function (e) { answers[e.target.name.slice(1)] = Number(e.target.value); saveLocal(); counter(); });
@@ -193,7 +195,7 @@
     var bank = (qs[0] && qs[0].options) || [], slots = {}, qBy = {};
     qs.forEach(function (q) { var m = /^\((\d+)\)\s*(.*)$/.exec(q.q); if (m) { slots[m[1]] = { idx: q.idx, ar: m[2] }; qBy[q.idx] = m[1]; } });
     var sel = null; // selected bank word index (tap mode)
-    var html = '<div class="tile"><p class="muted" style="margin:0">اسحب الكلمة (أو اضغط عليها ثم اضغط على الفراغ) إلى مكانها المناسب في القطعة. بجانب رقم كل فراغ معنى الكلمة بالعربية. الكلمات أكثر من الفراغات، فبعضها لا يُستخدم. اضغط على كلمة داخل فراغ لإرجاعها.</p></div>';
+    var html = '<div class="tile"><p class="muted" style="margin:0">اسحب الكلمة (أو اضغط عليها ثم اضغط على الفراغ) إلى مكانها المناسب في القطعة. ' + (qs.some(function (q) { return /^\(\d+\)\s+\S/.test(q.q); }) ? "بجانب رقم كل فراغ معنى الكلمة بالعربية." : "اختر الكلمة المناسبة من سياق الجملة.") + ' الكلمات أكثر من الفراغات، فبعضها لا يُستخدم. اضغط على كلمة داخل فراغ لإرجاعها.</p></div>';
     html += '<div class="tile" dir="ltr" style="margin:12px 0;text-align:left;line-height:2.4;font-size:1.05rem">' + esc(passage).split(/\n\n/).map(function (p) {
       return "<p style=\"margin:0 0 12px\">" + p.replace(/\((\d+)\)/g, function (m0, n) { var s = slots[n]; return s ? '<span class="kzslot" data-n="' + n + '" data-i="' + s.idx + '" style="display:inline-flex;gap:4px;align-items:center;border:2px dashed var(--gold,#D4AF37);border-radius:10px;padding:0 6px;min-width:90px;min-height:34px;vertical-align:middle;margin:0 2px;cursor:pointer"><b>' + n + '</b><small dir="rtl" class="muted">' + esc(s.ar) + '</small><span class="kzfill" style="font-weight:700"></span></span>' : m0; }) + "</p>";
     }).join("") + "</div>";

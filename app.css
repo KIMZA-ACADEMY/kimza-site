@@ -332,6 +332,11 @@ html[data-motion="off"] *{animation:none!important;transition:none!important}
   .cert-scale,.cert2 *{animation:none!important}
   .cert2 .c-shine{display:none}
   .cert2{box-shadow:none!important;border-radius:0!important}
+  /* fill exactly one A4 landscape sheet: ignore the reader's text size, and nothing outside the certificate may widen or lengthen the page (Chrome would shrink it to fit) */
+  html:has(#certBox),html:has(#certBox) body{width:297mm!important;height:209.8mm!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+  html:has(#certBox) body.app #app{zoom:1!important;animation:none!important;transform:none!important}
+  .cert-stage{position:fixed!important;left:0!important;top:0!important;width:297mm!important;height:209.8mm!important;overflow:hidden!important;z-index:2147483000}
+  .cert-scale{position:absolute!important;left:0!important;top:0!important}
 }
 
 .app-nav .links{gap:2px}
