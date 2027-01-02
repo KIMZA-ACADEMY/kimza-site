@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mye8893m">
-<link rel="stylesheet" href="app.css?v=mye8893m">
+<link rel="stylesheet" href="site.css?v=mye8mir6">
+<link rel="stylesheet" href="app.css?v=mye8mir6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,9 +25,9 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mye8893m"></script>
-<script src="portal-i18n.js?v=mye8893m"></script>
-<script src="i18n.js?v=mye8893m"></script><script src="teach-fields.js?v=mye8893m"></script>
+<script src="app.js?v=mye8mir6"></script>
+<script src="portal-i18n.js?v=mye8mir6"></script>
+<script src="i18n.js?v=mye8mir6"></script><script src="teach-fields.js?v=mye8mir6"></script>
 <script>
 (async function () {
   var prof = await KZ.requireAuth("teacher");
@@ -825,7 +825,7 @@
     var t = ((await sb.from("tests").select("id,level,kind,minutes,is_open,passage,review_open").eq("id", id).maybeSingle()).data) || {};
     var qs = (await sb.from("test_questions").select("idx,kind,q,options").eq("test_id", id).order("idx")).data || [];
     var A = {}; ((await sb.from("test_answers").select("idx,correct,explain,pts,accept").eq("test_id", id)).data || []).forEach(function (a) { A[a.idx] = a; });
-    var KN = { vocab: "مفردات", gram: "قواعد", gap: "إكمال", trans: "ترجمة", idiom: "تعبير", drop: "فراغ في القطعة", type: "إجابة مباشرة" };
+    var KN = { sit: "موقف", why: "ليش هذه الصيغة", ask: "كوّن السؤال", ans: "الإجابة المناسبة", link: "أدوات الربط", vocab: "مفردات", gram: "قواعد", gap: "إكمال", trans: "ترجمة", idiom: "تعبير", drop: "فراغ في القطعة", type: "إجابة مباشرة" };
     var bank = []; qs.forEach(function (q) { if (q.kind === "drop" && !bank.length) bank = (q.options || []).slice(); });
     function optRow(qi, i, o, ok) { return '<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="radio" name="c' + qi + '" value="' + i + '"' + (ok ? " checked" : "") + ' title="الإجابة الصحيحة"><input data-o value="' + esc(o) + '" style="flex:1" dir="auto"><button type="button" class="btn btn-ghost sm" data-rmo title="احذف الخيار">✕</button></div>'; }
     function card(q, isNew) {

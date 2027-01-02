@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Tajawal:wght@400;500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <script>try{var t=localStorage.getItem("kimza-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("kimza-lang")==="en"?"en":"ar";document.documentElement.setAttribute("lang",l);document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=mye81w05">
-<link rel="stylesheet" href="app.css?v=mye81w05">
+<link rel="stylesheet" href="site.css?v=mye8mir6">
+<link rel="stylesheet" href="app.css?v=mye8mir6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -25,8 +25,8 @@
 <main class="app-main" id="app"><p class="muted">جارٍ التحميل...</p></main>
 <script src="supabase-lib.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=mye81w05"></script>
-<script src="portal-i18n.js?v=mye81w05"></script>
+<script src="app.js?v=mye8mir6"></script>
+<script src="portal-i18n.js?v=mye8mir6"></script>
 
 <script>
 (async function () {
@@ -51,7 +51,7 @@
   }
 
   // ---------------- review of answers (only when the teacher opens it) ----------------
-  var KN = { drop: "فراغ في القطعة", type: "إجابة مباشرة", gram: "قواعد", trans: "ترجمة", vocab: "مفردات", link: "أدوات الربط", idiom: "تعبير", gap: "إكمال" };
+  var KN = { drop: "فراغ في القطعة", type: "إجابة مباشرة", gram: "قواعد", sit: "موقف: اختر الصيغة", why: "ليش هذه الصيغة؟", ask: "كوّن السؤال", ans: "الإجابة المناسبة", trans: "ترجمة", vocab: "مفردات", link: "أدوات الربط", idiom: "تعبير", gap: "إكمال" };
   async function loadReview() {
     var box = document.getElementById("kzRev"); if (!box) return;
     var r; try { r = await sb.rpc("test_review", { p_test_id: id }); } catch (e) { return; }
@@ -97,7 +97,7 @@
 
   app.innerHTML = '<div class="tile"><h1>' + esc(KINDS[test.kind] || "اختبار") + ' <span class="en muted" style="font-size:.6em">' + esc(test.id) + '</span></h1>' +
     '<p><strong>المدة:</strong> ' + test.minutes + ' دقيقة. يبدأ العدّاد عند الضغط على «ابدأ» ولا يتوقف.</p>' +
-    '<ul class="muted"><li>يتكوّن الاختبار من أجزاء: قطعة بفراغات تسحب إليها الكلمات، ثم أسئلة مباشرة تكتب إجابتها، ثم قواعد، ثم ترجمة ومفردات، وقد يكون فيه قسم لأدوات الربط.</li><li>يُسلَّم الاختبار تلقائياً عند انتهاء الوقت.</li><li>لا يمكن إعادة الاختبار.</li><li>النسخ والطباعة محظوران على هذه الصفحة.</li></ul>' +
+    '<ul class="muted"><li>يتكوّن الاختبار من أجزاء: قطعة بفراغات تسحب إليها الكلمات، ثم أسئلة مباشرة تكتب إجابتها، ثم مواقف تختار فيها الجملة المناسبة، ثم سؤال وجواب، ثم ترجمة ومفردات، وقد يكون فيه قسم لأدوات الربط.</li><li>يُسلَّم الاختبار تلقائياً عند انتهاء الوقت.</li><li>لا يمكن إعادة الاختبار.</li><li>النسخ والطباعة محظوران على هذه الصفحة.</li></ul>' +
     '<button class="btn btn-primary" id="go" type="button">ابدأ الاختبار</button></div>';
   document.getElementById("go").addEventListener("click", async function () {
     var ok = await KZ.confirmBox("هل أنت جاهز؟", "<p>سيبدأ " + esc(KINDS[test.kind] || "الاختبار") + " الآن ومدته <strong>" + test.minutes + " دقيقة</strong>.</p><p>يبدأ العدّاد فور الضغط على «نعم، ابدأ» <strong>ولا يتوقف</strong> حتى لو خرجت من الصفحة، ولا يمكن إعادة الاختبار.</p>", "نعم، ابدأ الاختبار", "ليس بعد");
@@ -125,14 +125,16 @@
     // no translator, word look-up or add-word while the test is running
     if (!document.getElementById("kzTestCss")) { var tc = document.createElement("style"); tc.id = "kzTestCss"; tc.textContent = "html.kz-testing #kzTrFab,html.kz-testing #kzTrP,html.kz-testing #kzTr,html.kz-testing #kzAwFab,html.kz-testing #kzAwP{display:none!important}"; document.head.appendChild(tc); }
     document.documentElement.classList.add("kz-testing");
-    var G1 = qs.filter(function (q) { return q.kind === "drop"; }), G2 = qs.filter(function (q) { return q.kind === "type"; }), G3 = qs.filter(function (q) { return q.kind === "gram"; });
-    var G4 = qs.filter(function (q) { return ["drop", "type", "gram", "link"].indexOf(q.kind) < 0; });
+    var G1 = qs.filter(function (q) { return q.kind === "drop"; }), G2 = qs.filter(function (q) { return q.kind === "type"; }), G3 = qs.filter(function (q) { return ["gram", "sit", "why"].indexOf(q.kind) >= 0; });
+    var GA = qs.filter(function (q) { return q.kind === "ask" || q.kind === "ans"; });
+    var G4 = qs.filter(function (q) { return ["drop", "type", "gram", "sit", "why", "ask", "ans", "link"].indexOf(q.kind) < 0; });
     var G5 = qs.filter(function (q) { return q.kind === "link"; });
     var steps = [];
     if (G1.length && passage) steps.push({ n: "1 · القطعة والفراغات", k: "drop", qs: G1 });
     else G4 = G1.concat(G4);
     if (G2.length) steps.push({ n: (steps.length + 1) + " · أسئلة مباشرة", k: "type", qs: G2 });
-    if (G3.length) steps.push({ n: (steps.length + 1) + " · القواعد", k: "mc", qs: G3 });
+    if (G3.length) steps.push({ n: (steps.length + 1) + " · المواقف والصيغ", k: "mc", qs: G3 });
+    if (GA.length) steps.push({ n: (steps.length + 1) + " · السؤال والجواب", k: "mc", qs: GA });
     if (G4.length) steps.push({ n: (steps.length + 1) + " · ترجمة ومفردات", k: "mc", qs: G4 });
     if (G5.length) steps.push({ n: (steps.length + 1) + " · أدوات الربط", k: "mc", qs: G5 });
     if (!steps.length) steps.push({ n: "", k: "mc", qs: qs });
